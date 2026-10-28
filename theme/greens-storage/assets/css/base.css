@@ -1,0 +1,300 @@
+:root {
+  --ink: #121418;
+  --ink-2: #1b1e24;
+  --ink-3: #262a32;
+  --slate: #5a5f6b;
+  --mute: #8a8f99;
+  --paper: #f3f4ee;
+  --paper-2: #e8eae1;
+  --white: #ffffff;
+  --lime: #8dc63f;
+  --lime-hi: #b6ee5c;
+  --lime-deep: #5f8f22;
+  --line-dark: rgba(255, 255, 255, 0.1);
+  --line-light: rgba(18, 20, 24, 0.12);
+
+  --display: 'Archivo', system-ui, sans-serif;
+  --body: 'Figtree', system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --r: 18px;
+  --r-sm: 10px;
+  /* full-bleed layout: content spans the screen, gutters scale with it */
+  --gutter: clamp(20px, 4.5vw, 104px);
+  --header-h: 76px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.wrap {
+  width: 100%;
+  padding: 0 var(--gutter);
+}
+
+.section {
+  padding: clamp(80px, 12vw, 160px) 0;
+  position: relative;
+}
+
+.dark {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lime-deep);
+}
+.dark .eyebrow {
+  color: var(--lime);
+}
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+}
+
+.h-xl {
+  font-size: clamp(48px, 9vw, 136px);
+}
+.h-lg {
+  font-size: clamp(40px, 6.2vw, 88px);
+}
+.h-md {
+  font-size: clamp(30px, 3.6vw, 50px);
+}
+.h-sm {
+  font-size: clamp(22px, 2vw, 28px);
+  font-stretch: 105%;
+}
+
+.lede {
+  font-size: clamp(18px, 1.5vw, 21px);
+  color: var(--slate);
+  max-width: 56ch;
+}
+.dark .lede {
+  color: #b9bdc6;
+}
+
+.accent {
+  color: var(--lime-deep);
+}
+.dark .accent {
+  color: var(--lime);
+}
+
+.btn {
+  --bg: var(--lime);
+  --fg: var(--ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--display);
+  font-stretch: 110%;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  isolation: isolate;
+  white-space: nowrap;
+  transition: transform 0.4s var(--ease);
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lime-hi);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--ease);
+  z-index: -1;
+}
+.btn:hover::after {
+  transform: translateY(0);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn svg {
+  transition: transform 0.45s var(--ease);
+}
+.btn:hover svg {
+  transform: translateX(4px);
+}
+.btn.ghost {
+  --bg: transparent;
+  --fg: currentColor;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.btn.ghost::after {
+  background: currentColor;
+  opacity: 0.08;
+}
+.btn.dark-btn {
+  --bg: var(--ink);
+  --fg: var(--white);
+}
+.btn.dark-btn::after {
+  background: var(--ink-3);
+}
+.btn.sm {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(141, 198, 63, 0.14);
+  color: var(--lime-deep);
+}
+.dark .chip {
+  color: var(--lime);
+}
+
+.card {
+  background: var(--white);
+  border-radius: var(--r);
+  border: 1px solid var(--line-light);
+}
+
+.grid-lines {
+  background-image: linear-gradient(var(--line-dark) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-dark) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Roll-up door slats: the brand motif. */
+.slats {
+  background: repeating-linear-gradient(
+      180deg,
+      #2b3038 0px,
+      #343a44 9px,
+      #1f232a 11px,
+      #2b3038 12px
+    ),
+    #2b3038;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

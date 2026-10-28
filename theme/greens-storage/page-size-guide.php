@@ -1,0 +1,88 @@
+<?php
+// Any size works here, e.g. /size-guide/?size=10x40 or ?size=12x40-parking
+$param = sanitize_text_field(wp_unslash($_GET['size'] ?? ''));
+$initial = gs_find_size($param) ? $param : null;
+$tips = [
+    ['icon' => 'sofa', 'title' => 'List the big pieces', 'body' => 'Beds, sofas, dressers and appliances set the footprint. Everything else fits around them.'],
+    ['icon' => 'box', 'title' => 'Count your boxes', 'body' => 'A standard medium moving box is about 1.5 ft on a side. Stack heavy ones low.'],
+    ['icon' => 'footprints', 'title' => 'Leave a walkway', 'body' => 'Plan a path down the middle so you can reach things at the back without unpacking.'],
+    ['icon' => 'list-checks', 'title' => 'When in doubt, call', 'body' => 'Our managers size units every day. A two-minute call saves a second trip.'],
+];
+
+gs_set_description('Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size and watch it load up at true proportions.');
+get_header();
+
+gs_page_hero([
+    'eyebrow' => 'Size guide',
+    'title' => 'See it before you store it.',
+    'highlight' => [3, 4],
+    'lede' => 'Our units range from a 25 sq ft closet to a 300+ sq ft garage. Open the container below, pick a size, and watch it load up at true proportions.',
+]);
+?>
+
+<section class="section dark sg-picker">
+    <div class="wrap">
+        <?php get_template_part('template-parts/size-picker', null, ['initial' => $initial]); ?>
+    </div>
+</section>
+
+<section class="section sg-table-sec">
+    <div class="wrap">
+        <div class="sg-head">
+            <span class="eyebrow">Side by side</span>
+            <?= gs_split('Every size at a glance.', 'h2', 'h-lg', [3]) ?>
+        </div>
+        <div class="sg-table" role="table" aria-label="Unit size comparison">
+            <div class="sg-row sg-th" role="row">
+                <span role="columnheader">Unit</span>
+                <span role="columnheader">Size</span>
+                <span role="columnheader">Feels like</span>
+                <span role="columnheader">Holds</span>
+                <span role="columnheader">Move with</span>
+            </div>
+            <?php $i = 0; foreach (gs_sizes() as $s) : if ($s['kind'] !== 'storage') continue; ?>
+                <div class="sg-row" role="row"<?= gs_reveal($i++ * 0.05) ?>>
+                    <span role="cell" class="sg-img"><img src="<?= esc_url($s['img']) ?>" alt="<?= esc_attr($s['id']) ?> unit illustration" loading="lazy"></span>
+                    <span role="cell" class="sg-size"><strong><?= esc_html($s['label']) ?></strong><small><?= esc_html($s['sqft']) ?> sq ft · ~<?= esc_html(number_format($s['cuft'])) ?> cu ft</small></span>
+                    <span role="cell"><?= esc_html($s['compare']) ?></span>
+                    <span role="cell"><?= esc_html($s['holds']) ?></span>
+                    <span role="cell"><?= esc_html($s['truck']) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <p class="fine sg-disclaimer">Unit sizes are approximate and vary slightly by facility. Please inspect your unit before renting.</p>
+    </div>
+</section>
+
+<section class="section sg-vehicle dark">
+    <div class="wrap two-col">
+        <div class="sg-vehicle-img"<?= gs_reveal() ?>><img src="<?= esc_url(gs_unit_img('vehicle.png')) ?>" alt="Vehicle parking illustration" loading="lazy"></div>
+        <div class="stack">
+            <span class="eyebrow">Vehicle parking</span>
+            <?= gs_split('Got a boat, RV or project car?', 'h2', 'h-lg', [3, 4]) ?>
+            <p class="muted">Free up garage space and keep the HOA happy. Every Greens location offers RV, car and boat parking, with covered spaces in Escondido and enclosed RV units with 12 and 14 ft doors in Valley Center.</p>
+            <a href="<?= esc_url(home_url('/storage-types/rv-boat/')) ?>" class="btn">RV & boat storage <?= gs_icon('arrow-right', 18) ?></a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <div class="sg-head">
+            <span class="eyebrow">Packing smart</span>
+            <?= gs_split('Four ways to size it right.', 'h2', 'h-lg', [4]) ?>
+        </div>
+        <div class="tip-grid">
+            <?php foreach ($tips as $i => $t) : ?>
+                <div class="tip-card"<?= gs_reveal($i * 0.08) ?>>
+                    <span class="tip-num">0<?= $i + 1 ?></span>
+                    <?= gs_icon($t['icon'], 26) ?>
+                    <h3><?= esc_html($t['title']) ?></h3>
+                    <p class="muted"><?= esc_html($t['body']) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<?php get_footer(); ?>

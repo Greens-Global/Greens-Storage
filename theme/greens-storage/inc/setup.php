@@ -1,0 +1,153 @@
+<?php
+// Theme supports, menus, and per-page styles and scripts.
+
+add_action('after_setup_theme', function () {
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script']);
+    register_nav_menus(['primary' => 'Main navigation']);
+});
+
+// "Greens Storage · Self, RV & Boat Storage" on the home page, "Page · Greens Storage" elsewhere.
+add_filter('document_title_separator', fn() => '·');
+add_filter('document_title_parts', function ($parts) {
+    if (is_front_page()) {
+        return ['title' => 'Greens Storage', 'tagline' => 'Self, RV & Boat Storage'];
+    }
+    if (is_post_type_archive('location')) {
+        $parts['title'] = 'Storage Locations';
+    }
+    if (is_singular('location')) {
+        $parts['title'] = 'Greens Storage ' . get_the_title();
+    }
+    return $parts;
+});
+
+add_action('wp_head', function () {
+    $desc = $GLOBALS['gs_description'] ?? 'Simple, fast and affordable self, RV and boat storage for home and business. Rent online in minutes, month to month.';
+    echo '<meta name="description" content="' . esc_attr($desc) . "\">\n";
+    echo '<meta name="theme-color" content="#121418">' . "\n";
+    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(GS_URI . '/assets/img/favicon.svg') . "\">\n";
+}, 1);
+
+// Fonts are on Google; let the browser open the connection early.
+add_filter('wp_resource_hints', function ($urls, $type) {
+    if ($type === 'preconnect') {
+        $urls[] = 'https://fonts.googleapis.com';
+        $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin'];
+    }
+    return $urls;
+}, 10, 2);
+
+// Which page-specific bundle this request needs.
+function gs_view(): string
+{
+    if (is_front_page()) return 'home';
+    if (is_post_type_archive('location')) return 'locations';
+    if (is_singular('location')) return 'facility';
+    if (is_post_type_archive('storage_type')) return 'types';
+    if (is_singular('storage_type')) return 'type';
+    if (is_page('size-guide')) return 'size-guide';
+    if (is_page('about')) return 'about';
+    if (is_page('contact')) return 'contact';
+    return 'page';
+}
+
+add_action('wp_enqueue_scripts', function () {
+    $css = fn($name, $deps = ['gs-base']) => wp_enqueue_style("gs-{$name}", GS_URI . "/assets/css/{$name}.css", $deps, GS_VERSION);
+    $js = fn($name, $deps = ['gs-app']) => wp_enqueue_script("gs-{$name}", GS_URI . "/assets/js/{$name}.js", $deps, GS_VERSION, true);
+    $vendor = GS_URI . '/assets/vendor';
+
+    wp_enqueue_style('gs-fonts', 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..700&display=swap', [], null);
+    wp_enqueue_style('gs-base', GS_URI . '/assets/css/base.css', ['gs-fonts'], GS_VERSION);
+    foreach (['motion', 'header', 'footer', 'search', 'accordion', 'pages'] as $name) {
+        $css($name);
+    }
+
+    wp_enqueue_script('gsap', "{$vendor}/gsap.min.js", [], '3.15.0', true);
+    wp_enqueue_script('gsap-scrolltrigger', "{$vendor}/ScrollTrigger.min.js", ['gsap'], '3.15.0', true);
+    wp_enqueue_script('lenis', "{$vendor}/lenis.min.js", [], '1.3.27', true);
+    wp_enqueue_script('gs-app', GS_URI . '/assets/js/app.js', ['gsap', 'gsap-scrolltrigger', 'lenis'], GS_VERSION, true);
+
+    // What the search box, maps and links need on every page.
+    wp_add_inline_script('gs-app', 'window.GS = ' . wp_json_encode([
+        'locationsUrl' => home_url('/locations/'),
+        'locations' => array_map(fn($l) => [
+            'slug' => $l['slug'],
+            'url' => $l['url'],
+            'city' => $l['city'],
+            'region' => $l['region'],
+            'zip' => $l['zip'],
+            'serves' => $l['serves'],
+            'address' => $l['address'],
+            'cityLine' => $l['cityLine'],
+            'coords' => $l['coords'],
+            'types' => $l['types'],
+        ], gs_locations()),
+        'icons' => [
+            'arrowRight' => gs_icon('arrow-right', 16, 'go'),
+            'mapPin' => gs_icon('map-pin', 16),
+            'menu' => gs_icon('menu', 22),
+            'x' => gs_icon('x', 22),
+        ],
+    ]) . ';', 'before');
+
+    $map = function () use ($css, $js, $vendor) {
+        wp_enqueue_style('leaflet', "{$vendor}/leaflet/leaflet.css", [], '1.9.4');
+        $css('locations-map', ['gs-base', 'leaflet']);
+        wp_enqueue_script('leaflet', "{$vendor}/leaflet/leaflet.js", [], '1.9.4', true);
+        $js('map', ['gs-app', 'leaflet']);
+    };
+    $picker = function () use ($css, $js) {
+        $css('size-picker');
+        $js('size-picker');
+    };
+
+    switch (gs_view()) {
+        case 'home':
+            $css('home');
+            $picker();
+            $map();
+            $js('home', ['gs-app', 'gs-map', 'gs-size-picker']);
+            break;
+        case 'locations':
+            $css('locations');
+            $map();
+            $js('locations', ['gs-app', 'gs-map']);
+            break;
+        case 'facility':
+            $css('facility');
+            $js('facility');
+            break;
+        case 'types':
+        case 'type':
+            $css('types');
+            $js('types');
+            break;
+        case 'size-guide':
+            $css('size-guide');
+            $picker();
+            break;
+        case 'about':
+            $css('about');
+            $js('about');
+            break;
+        case 'contact':
+            $css('contact');
+            break;
+    }
+
+    // WordPress-specific additions load last so they can adjust the shared styles.
+    wp_enqueue_style('gs-wp', GS_URI . '/assets/css/wp.css', ['gs-base'], GS_VERSION);
+});
+
+// Keep the front end lean: no emoji script or block library CSS (the theme doesn't use blocks on its pages).
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+add_action('wp_enqueue_scripts', function () {
+    if (gs_view() !== 'page') {
+        wp_dequeue_style('wp-block-library');
+        wp_dequeue_style('global-styles');
+        wp_dequeue_style('classic-theme-styles');
+    }
+}, 100);

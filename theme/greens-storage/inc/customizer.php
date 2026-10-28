@@ -1,0 +1,20 @@
+<?php
+// Company-wide details staff can change under Appearance → Customize → Greens Storage.
+
+add_action('customize_register', function (WP_Customize_Manager $c) {
+    $c->add_section('gs_brand', ['title' => 'Greens Storage', 'priority' => 30]);
+
+    $fields = [
+        'gs_phone' => ['Main phone', '(949) 546-0570', 'text', 'sanitize_text_field'],
+        'gs_email' => ['Email', 'info@greensstorage.com', 'email', 'sanitize_email'],
+        'gs_pay_url' => ['Pay bill link', 'https://greensstorage.cubby.cc', 'url', 'esc_url_raw'],
+        'gs_founded' => ['Greens Storage founded (year)', 2001, 'number', 'absint'],
+        'gs_parent_since' => ['Greens Global since (year)', 1955, 'number', 'absint'],
+        'gs_fees' => ['Fees and move-in rules (one per line)', '', 'textarea', 'sanitize_textarea_field'],
+    ];
+    foreach ($fields as $id => [$label, $default, $type, $sanitize]) {
+        // Fees default lives in gs_fees() so the list isn't duplicated here.
+        $c->add_setting($id, ['default' => $id === 'gs_fees' ? implode("\n", gs_fees()) : $default, 'sanitize_callback' => $sanitize]);
+        $c->add_control($id, ['label' => $label, 'section' => 'gs_brand', 'type' => $type]);
+    }
+});
