@@ -1,0 +1,68 @@
+<?php
+$brand = gs_brand();
+?>
+</main>
+
+<footer class="site-footer dark">
+    <div class="wrap">
+        <div class="foot-cta">
+            <h2 class="h-lg">Need space?<br><span class="accent">Let's open a door.</span></h2>
+            <div class="foot-cta-actions">
+                <?= gs_magnetic('<a href="' . esc_url(home_url('/locations/')) . '" class="btn">Find a unit ' . gs_icon('arrow-right', 18) . '</a>') ?>
+                <a href="<?= esc_url($brand['phoneHref']) ?>" class="btn ghost"><?= gs_icon('phone', 18) ?> <?= esc_html($brand['phone']) ?></a>
+            </div>
+        </div>
+
+        <div class="foot-cols">
+            <div class="foot-brand">
+                <?= gs_logo('foot-logo') ?>
+                <p>The storage arm of Greens Global, a family-owned Southern California company operating since <?= esc_html($brand['parentSince']) ?>.</p>
+                <a href="mailto:<?= esc_attr($brand['email']) ?>" class="foot-mail"><?= gs_icon('mail', 16) ?> <?= esc_html($brand['email']) ?></a>
+            </div>
+            <div>
+                <h4>Locations</h4>
+                <ul>
+                    <?php foreach (gs_locations() as $l) : ?>
+                        <li>
+                            <a href="<?= esc_url($l['url']) ?>"><?= esc_html($l['city']) ?></a>
+                            <a href="<?= esc_url(gs_tel($l['phone'])) ?>" class="foot-phone"><?= esc_html($l['phone']) ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <div>
+                <h4>Storage</h4>
+                <ul>
+                    <?php foreach (gs_storage_types() as $t) : ?>
+                        <li><a href="<?= esc_url($t['url']) ?>"><?= esc_html($t['name']) ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <div>
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="<?= esc_url(home_url('/size-guide/')) ?>">Size guide</a></li>
+                    <li><a href="<?= esc_url(home_url('/faq/')) ?>">FAQ</a></li>
+                    <li><a href="<?= esc_url(home_url('/about/')) ?>">About us</a></li>
+                    <li><a href="<?= esc_url(home_url('/contact/')) ?>">Contact</a></li>
+                    <li><a href="<?= esc_url($brand['payUrl']) ?>" target="_blank" rel="noreferrer">Pay bill online <?= gs_icon('arrow-up-right', 14) ?></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <ul class="foot-fees">
+            <?php foreach (gs_fees() as $f) : ?>
+                <li><?= esc_html($f) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+
+    <div class="wrap foot-legal">
+        <span>© <?= esc_html(wp_date('Y')) ?> Greens Storage. All rights reserved.</span>
+        <span>Unit sizes are approximate. Inspect your unit before renting.</span>
+    </div>
+</footer>
+
+<?php wp_footer(); ?>
+</body>
+</html>
