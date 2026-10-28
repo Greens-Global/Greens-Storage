@@ -141,6 +141,9 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('gs-wp', GS_URI . '/assets/css/wp.css', ['gs-base'], GS_VERSION);
 });
 
+// Customer-facing site: no admin toolbar for logged-in staff, it overlaps the header. Edit from /wp-admin.
+add_filter('show_admin_bar', '__return_false');
+
 // Keep the front end lean: no emoji script or block library CSS (the theme doesn't use blocks on its pages).
 remove_action('wp_head', 'print_emoji_detection_script', 7);
 remove_action('wp_print_styles', 'print_emoji_styles');
