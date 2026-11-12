@@ -12,6 +12,35 @@
   const LABEL_ZOOM = 9 // below this, close-together sites would overlap, so labels show on hover only
   const FIT = { padding: [56, 56], maxZoom: 12 }
 
+  // Pages that print Leaflet up front already have window.L. The home page passes
+  // GS.leaflet = { css, js } instead and calls this when the map is about to show.
+  let leafletLoading = null
+  GS.loadLeaflet = () => {
+    if (window.L) return Promise.resolve()
+    if (leafletLoading) return leafletLoading
+    const urls = GS.leaflet
+    if (!urls) return Promise.reject(new Error('Leaflet URLs are not configured'))
+
+    const css = document.createElement('link')
+    css.rel = 'stylesheet'
+    css.href = urls.css
+    // Before our own map styles, matching the order on pages that load it up front.
+    const ours = document.getElementById('gs-locations-map-css')
+    ours ? ours.before(css) : document.head.append(css)
+
+    leafletLoading = new Promise((resolve, reject) => {
+      const js = document.createElement('script')
+      js.src = urls.js
+      js.onload = () => resolve()
+      js.onerror = () => {
+        leafletLoading = null
+        reject(new Error(`Could not load ${urls.js}`))
+      }
+      document.body.append(js)
+    })
+    return leafletLoading
+  }
+
   GS.createMap = (el, { locations, onHover, onClick } = {}) => {
     const m = L.map(el, { zoomControl: false, scrollWheelZoom: false, worldCopyJump: true })
     L.control.zoom({ position: 'bottomright' }).addTo(m)
@@ -25,6 +54,14 @@
     let markers = {}
     let seen = false
     let active = null
+
+    // flyTo leaves the zoom levels it passed through in place; on the see-through
+    // label layer they show as giant blurry place names. One reset view once the
+    // flight lands makes Leaflet drop them.
+    const fly = (bounds, duration) => {
+      m.once('moveend', () => m.setView(m.getCenter(), m.getZoom(), { reset: true }))
+      m.flyToBounds(bounds, { ...FIT, duration })
+    }
 
     const setLocations = (list) => {
       Object.values(markers).forEach((mk) => mk.remove())
@@ -46,7 +83,7 @@
       setActive(active)
 
       const bounds = L.latLngBounds(list.map((l) => l.coords))
-      if (seen) return m.flyToBounds(bounds, { ...FIT, duration: 1.2 })
+      if (seen) return fly(bounds, 1.2)
       // Start zoomed out, then fly in the first time the map scrolls into view.
       m.fitBounds(bounds, { ...FIT, animate: false })
       m.setZoom(Math.max(3, m.getZoom() - 3), { animate: false })
@@ -54,7 +91,7 @@
         ([entry]) => {
           if (!entry.isIntersecting) return
           seen = true
-          m.flyToBounds(bounds, { ...FIT, duration: 1.8 })
+          fly(bounds, 1.8)
           io.disconnect()
         },
         { threshold: 0.4 },

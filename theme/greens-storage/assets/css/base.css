@@ -9,7 +9,11 @@
   --white: #ffffff;
   --lime: #8dc63f;
   --lime-hi: #b6ee5c;
-  --lime-deep: #5f8f22;
+  /* Green text on light backgrounds; #4a7518 clears 4.5:1 contrast on white and
+     on the #f3f4ee page tone (the old #5f8f22 was 3.5-3.9:1). */
+  --lime-deep: #4a7518;
+  /* Shaded side of the 3D boxes in the size picker (decorative, not text). */
+  --lime-shade: #5f8f22;
   --line-dark: rgba(255, 255, 255, 0.1);
   --line-light: rgba(18, 20, 24, 0.12);
 

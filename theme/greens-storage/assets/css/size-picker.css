@@ -193,7 +193,7 @@
   background: var(--lime);
 }
 .brand .c-right {
-  background: var(--lime-deep);
+  background: var(--lime-shade);
 }
 .tall .c-top {
   background: #f1f2ee;
@@ -489,7 +489,7 @@
   background: var(--lime);
 }
 .wheel-stop .b-right {
-  background: var(--lime-deep);
+  background: var(--lime-shade);
 }
 
 .wheel .b-top {
@@ -544,7 +544,7 @@
   background: var(--lime) linear-gradient(180deg, transparent 30%, #f3f4ee 30% 42%, transparent 42%);
 }
 .car .b-right {
-  background: var(--lime-deep);
+  background: var(--lime-shade);
 }
 .car-cab .b-top {
   background: var(--lime);

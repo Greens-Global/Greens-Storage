@@ -11,6 +11,20 @@ $full_address = "{$l['address']}, {$l['cityLine']}";
 $tel = gs_tel($l['phone']);
 $city_words = count(explode(' ', $l['city']));
 
+// "Check availability" opens the contact form with this yard and size filled in, so
+// it works on a computer too; the call link stays for people on a phone.
+$unit_ctas = function (string $size) use ($l, $tel) {
+    // Not ?location=: that is the location post type's query var and WordPress would
+    // load the facility instead of the contact page.
+    $form = gs_contact_url(['facility' => $l['city'], 'unit' => $size]);
+    ?>
+    <div class="unit-ctas">
+        <a href="<?= esc_url($form) ?>" class="unit-cta">Check availability <?= gs_icon('arrow-right', 16) ?></a>
+        <a href="<?= esc_url($tel) ?>" class="unit-call" aria-label="Call Greens Storage <?= esc_attr($l['city']) ?>"><?= gs_icon('phone', 14) ?> Call</a>
+    </div>
+    <?php
+};
+
 gs_set_description("{$l['headline']}. {$full_address}. Call {$l['phone']} to check availability.");
 get_header();
 ?>
@@ -107,7 +121,7 @@ get_header();
                 <span class="eyebrow">Units</span>
                 <?= gs_split("Sizes in {$l['city']}.", 'h2', 'h-lg', gs_word_range(2, $city_words)) ?>
             </div>
-            <p class="muted">Availability changes daily. Call the office to check a size and hold it. Our team will help you pick the right one.</p>
+            <p class="muted">Availability changes daily. Ask about a size online or call the office to hold it. Our team will help you pick the right one.</p>
         </div>
         <div class="unit-grid">
             <?php $n = 0; foreach (gs_sizes() as $s) : if ($s['kind'] !== 'storage') continue; ?>
@@ -116,7 +130,7 @@ get_header();
                     <div class="unit-body">
                         <div class="unit-top"><h3><?= esc_html($s['label']) ?></h3><span><?= esc_html($s['sqft']) ?> sq ft</span></div>
                         <p><?= esc_html($s['compare']) ?>. Holds <?= esc_html(strtolower($s['holds'])) ?>.</p>
-                        <a href="<?= esc_url($tel) ?>" class="unit-cta">Check availability <?= gs_icon('arrow-right', 16) ?></a>
+                        <?php $unit_ctas($s['id']); ?>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -125,7 +139,7 @@ get_header();
                 <div class="unit-body">
                     <div class="unit-top"><h3>RV, car & boat</h3></div>
                     <p>Free up the driveway. Parking for cars, boats, trailers and RVs.</p>
-                    <a href="<?= esc_url($tel) ?>" class="unit-cta">Check availability <?= gs_icon('arrow-right', 16) ?></a>
+                    <?php $unit_ctas('vehicle'); ?>
                 </div>
             </div>
         </div>

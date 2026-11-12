@@ -42,8 +42,16 @@
   object-fit: cover;
   transform-origin: 60% 50%;
 }
+/* Full-slide track that slides up with transform (wp.css); the visible bar rides
+   on its top edge. */
 .hero-slide-edge {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-slide-bar {
+  position: absolute;
+  top: -40px;
   left: 0;
   right: 0;
   height: 40px;
@@ -367,6 +375,33 @@
 .type-card h3 {
   margin-bottom: 10px;
 }
+/* Key points fill the middle of the card so it doesn't read as a missing photo. */
+.type-points {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--slate);
+  transition: color 0.4s;
+}
+.type-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.type-points svg {
+  flex: none;
+  color: var(--lime-deep);
+  transition: color 0.4s;
+}
+.type-card:hover .type-points {
+  color: #b9bdc6;
+}
+.type-card:hover .type-points svg {
+  color: var(--lime);
+}
 .type-card p {
   color: var(--slate);
   transition: color 0.4s;
@@ -658,7 +693,9 @@
   .type-card {
     scroll-snap-align: start;
     width: 290px;
-    height: 360px;
+    height: auto;
+    min-height: 360px;
+    gap: 20px;
   }
   .steps-row {
     grid-template-columns: 1fr;

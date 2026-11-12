@@ -25,15 +25,14 @@
     else target.scrollIntoView({ behavior: 'smooth' })
   }
 
-  // ---------- roll-up door: lifts on load, drops before leaving ----------
+  // ---------- roll-up door: CSS lifts it on load (wp.css); drop it before leaving ----------
   const door = document.querySelector('.door-transition')
-  const lift = () => door && requestAnimationFrame(() => door.classList.add('is-up'))
-  lift()
-  window.addEventListener('pageshow', (e) => e.persisted && lift())
+  // Coming back via the back button restores the page with the door down; lift it again.
+  window.addEventListener('pageshow', (e) => e.persisted && door?.classList.remove('is-down'))
 
   GS.go = (url) => {
     if (!door || reduced) return (window.location.href = url)
-    door.classList.remove('is-up')
+    door.classList.add('is-down')
     setTimeout(() => (window.location.href = url), 620)
   }
 

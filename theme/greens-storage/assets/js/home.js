@@ -71,7 +71,8 @@
   // ---------- locations list + map ----------
   const locs = document.querySelector('[data-locs]')
   const mapEl = locs?.querySelector('[data-map]')
-  if (mapEl && GS.createMap) {
+  const MAP_PRELOAD_MARGIN = '800px 0px' // start fetching Leaflet this far before the map shows
+  const buildMap = () => {
     const rows = [...locs.querySelectorAll('.loc-row')]
     const setActive = (slug) => rows.forEach((r) => r.classList.toggle('on', r.dataset.slug === slug))
     const map = GS.createMap(mapEl, {
@@ -84,6 +85,29 @@
       r.addEventListener('mouseenter', () => map.setActive(r.dataset.slug))
       r.addEventListener('mouseleave', () => map.setActive(null))
     })
+  }
+  const startMap = () =>
+    GS.loadLeaflet()
+      .then(buildMap)
+      .catch((err) => {
+        console.error('[Greens] Locations map failed to load:', err)
+        mapEl.classList.add('is-unavailable')
+        mapEl.textContent = 'The map could not load. Every location is listed alongside.'
+      })
+  if (mapEl && GS.createMap && GS.loadLeaflet) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          io.disconnect()
+          startMap()
+        },
+        { rootMargin: MAP_PRELOAD_MARGIN },
+      )
+      io.observe(mapEl)
+    } else {
+      startMap()
+    }
   }
 
   // ---------- steps: the rail fills as you scroll past ----------

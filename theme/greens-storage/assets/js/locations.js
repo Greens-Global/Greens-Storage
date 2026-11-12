@@ -48,13 +48,19 @@
 
   input.addEventListener('input', apply)
   clear.addEventListener('click', () => ((input.value = ''), apply(), input.focus()))
-  pills.forEach((p) =>
+  pills.forEach((p) => {
     p.addEventListener('click', (e) => {
       e.preventDefault()
       type = type === p.dataset.filterType ? '' : p.dataset.filterType
       apply()
-    }),
-  )
+    })
+    // They're announced as buttons, so Space toggles them like one (Enter already clicks).
+    p.addEventListener('keydown', (e) => {
+      if (e.key !== ' ') return
+      e.preventDefault()
+      p.click()
+    })
+  })
   reset?.addEventListener('click', (e) => {
     e.preventDefault()
     input.value = ''
@@ -65,4 +71,12 @@
     c.addEventListener('mouseenter', () => map?.setActive(c.dataset.slug))
     c.addEventListener('mouseleave', () => map?.setActive(null))
   })
+
+  // Arriving from a search (?q=, ?type= or ?size=): bring the results up past the
+  // page hero once the door has lifted, instead of leaving them below the fold.
+  const params = new URLSearchParams(location.search)
+  const RESULTS_SCROLL_DELAY_MS = 450
+  if (['q', 'type', 'size'].some((k) => params.get(k)) && window.scrollY < 50) {
+    setTimeout(() => GS.scrollTo(root), RESULTS_SCROLL_DELAY_MS)
+  }
 })()

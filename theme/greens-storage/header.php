@@ -15,7 +15,8 @@ $nav = gs_nav();
 
 <header class="site-header">
     <div class="bar">
-        <a href="<?= esc_url(home_url('/')) ?>" class="brand" aria-label="Greens Storage home"><?= gs_logo('logo') ?></a>
+        <?php // The logo SVG names itself "Greens Storage", matching what's written in it. ?>
+        <a href="<?= esc_url(home_url('/')) ?>" class="brand"><?= gs_logo('logo') ?></a>
         <nav class="links" aria-label="Main">
             <?php foreach ($nav as $n) : ?>
                 <a href="<?= esc_url($n['url']) ?>" class="nav-link<?= gs_is_current($n['url']) ? ' active' : '' ?>"<?= gs_is_current($n['url']) ? ' aria-current="page"' : '' ?>>

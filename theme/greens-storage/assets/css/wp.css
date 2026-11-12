@@ -20,14 +20,34 @@
   font-weight: 700;
 }
 
-/* ---------- roll-up door between pages ---------- */
+/* ---------- roll-up door between pages ----------
+   Lifts with CSS as soon as the page paints (no waiting on the scripts at the
+   bottom of the page); assets/js/app.js only drops it before leaving. */
 .door-transition {
-  transform: scaleY(1);
-  transform-origin: top;
-  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
-}
-.door-transition.is-up {
   transform: scaleY(0);
+  transform-origin: top;
+}
+.js .door-transition {
+  animation: door-open 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.js .door-transition.is-down {
+  animation: door-close 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes door-open {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes door-close {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 html:not(.js) .door-transition {
   display: none;
@@ -50,6 +70,32 @@ html:not(.js) .door-transition {
 }
 .js [data-split].is-in .word {
   transform: none;
+}
+
+/* The first screen (home, interior and facility heroes) animates in with CSS on
+   page load instead of waiting for app.js, which loads last. Delays are halved
+   so the headline and intro are readable within about half a second. */
+.js :is(.hero, .page-hero, .fac-hero) [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: reveal-in 0.9s var(--ease) calc(var(--delay, 0s) * 0.5) both;
+}
+.js :is(.hero, .page-hero, .fac-hero) [data-split] .word {
+  transform: none;
+  transition: none;
+  animation: word-up 0.9s var(--ease) calc(var(--d, 0s) * 0.5 + var(--i, 0) * 0.05s) both;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0px), var(--y, 28px));
+  }
+}
+@keyframes word-up {
+  from {
+    transform: translateY(110%);
+  }
 }
 
 /* ---------- header ---------- */
@@ -172,8 +218,10 @@ html:not(.js) .door-transition {
 .js .hero-slide.on img {
   animation: slide-zoom calc(var(--slide-ms, 6500ms) + 1.4s) linear both;
 }
+/* The edge rides up with the slide. It moves with transform, not top, so it
+   never shifts layout (it used to cost a 0.2 layout-shift score on mobile). */
 .hero-slide-edge {
-  top: 100%;
+  transform: translateY(100%);
   visibility: hidden;
 }
 .js .hero-slide.on .hero-slide-edge {
@@ -198,10 +246,10 @@ html:not(.js) .door-transition {
 }
 @keyframes edge-up {
   from {
-    top: 100%;
+    transform: translateY(100%);
   }
   to {
-    top: -40px;
+    transform: translateY(0);
   }
 }
 .hero-tab-fill {

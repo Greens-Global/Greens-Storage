@@ -33,7 +33,8 @@ gs_page_hero([
                     $on = $type === $slug;
                     $href = add_query_arg(array_filter(['q' => $q, 'type' => $on ? null : $slug]), home_url('/locations/'));
                     ?>
-                    <a href="<?= esc_url($href) ?>" class="pill<?= $on ? ' on' : '' ?>" data-filter-type="<?= esc_attr($slug) ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>"><?= gs_icon($t['icon'], 15) ?> <?= esc_html($t['name']) ?></a>
+                    <?php // A link without JS; locations.js turns it into an on/off toggle, hence role="button". ?>
+                    <a href="<?= esc_url($href) ?>" class="pill<?= $on ? ' on' : '' ?>" role="button" data-filter-type="<?= esc_attr($slug) ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>"><?= gs_icon($t['icon'], 15) ?> <?= esc_html($t['name']) ?></a>
                 <?php endforeach; ?>
             </div>
             <?php if ($size) : ?><input type="hidden" name="size" value="<?= esc_attr($size['id']) ?>"><?php endif; ?>

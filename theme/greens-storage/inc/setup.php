@@ -107,7 +107,14 @@ add_action('wp_enqueue_scripts', function () {
         case 'home':
             $css('home');
             $picker();
-            $map();
+            // The map sits far down the home page, so Leaflet (~150 KB) is fetched by
+            // assets/js/home.js only as that section nears the screen.
+            $css('locations-map');
+            $js('map');
+            wp_add_inline_script('gs-map', 'window.GS.leaflet = ' . wp_json_encode([
+                'css' => "{$vendor}/leaflet/leaflet.css?ver=1.9.4",
+                'js' => "{$vendor}/leaflet/leaflet.js?ver=1.9.4",
+            ]) . ';', 'before');
             $js('home', ['gs-app', 'gs-map', 'gs-size-picker']);
             break;
         case 'locations':
