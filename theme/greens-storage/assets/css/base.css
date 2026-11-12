@@ -6,6 +6,11 @@
   --mute: #8a8f99;
   --paper: #f3f4ee;
   --paper-2: #e8eae1;
+  /* Grey band for alternating sections; light enough that --lime-deep text on it
+     still clears 4.5:1 (4.65:1). */
+  --paper-3: #eceee6;
+  /* Pale lime for highlighted cards (--lime-deep text on it: 4.86:1). */
+  --lime-wash: #eef4e3;
   --white: #ffffff;
   --lime: #8dc63f;
   --lime-hi: #b6ee5c;
@@ -17,8 +22,10 @@
   --line-dark: rgba(255, 255, 255, 0.1);
   --line-light: rgba(18, 20, 24, 0.12);
 
-  --display: 'Archivo', system-ui, sans-serif;
-  --body: 'Figtree', system-ui, sans-serif;
+  /* Inter throughout: the workhorse sans of enterprise and product sites. Swap
+     both lines to retheme the type (e.g. 'IBM Plex Sans', 'Source Sans 3'). */
+  --display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --r: 18px;
@@ -84,7 +91,7 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--lime-deep);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -99,10 +106,9 @@ h2,
 h3,
 h4 {
   font-family: var(--display);
-  font-stretch: 112%;
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   margin: 0;
   text-wrap: balance;
 }
@@ -122,9 +128,17 @@ p {
   position: relative;
 }
 
-.dark {
-  background: var(--ink);
-  color: var(--white);
+/* Light-only site: sections alternate between the paper page tone, white (.alt)
+   and a soft grey (.tint). .panel-lime marks a highlighted card on any of them. */
+.alt {
+  background: var(--white);
+}
+.tint {
+  background: var(--paper-3);
+}
+.panel-lime {
+  background: var(--lime-wash);
+  border: 1px solid rgba(74, 117, 24, 0.18);
 }
 
 .eyebrow {
@@ -132,15 +146,11 @@ p {
   align-items: center;
   gap: 10px;
   font-family: var(--display);
-  font-stretch: 125%;
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--lime-deep);
-}
-.dark .eyebrow {
-  color: var(--lime);
 }
 .eyebrow::before {
   content: '';
@@ -160,7 +170,6 @@ p {
 }
 .h-sm {
   font-size: clamp(22px, 2vw, 28px);
-  font-stretch: 105%;
 }
 
 .lede {
@@ -168,15 +177,9 @@ p {
   color: var(--slate);
   max-width: 56ch;
 }
-.dark .lede {
-  color: #b9bdc6;
-}
 
 .accent {
   color: var(--lime-deep);
-}
-.dark .accent {
-  color: var(--lime);
 }
 
 .btn {
@@ -192,7 +195,6 @@ p {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--display);
-  font-stretch: 110%;
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.01em;
@@ -256,9 +258,6 @@ p {
   background: rgba(141, 198, 63, 0.14);
   color: var(--lime-deep);
 }
-.dark .chip {
-  color: var(--lime);
-}
 
 .card {
   background: var(--white);
@@ -267,13 +266,25 @@ p {
 }
 
 .grid-lines {
-  background-image: linear-gradient(var(--line-dark) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-dark) 1px, transparent 1px);
+  background-image: linear-gradient(var(--line-light) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-light) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Roll-up door slats: the brand motif. */
+/* Roll-up door slats: the brand motif, in light galvanised steel. */
 .slats {
+  background: repeating-linear-gradient(
+      180deg,
+      #e9ebe3 0px,
+      #f6f7f2 9px,
+      #d3d7ca 11px,
+      #e9ebe3 12px
+    ),
+    #e9ebe3;
+}
+/* Black steel for the shutter animations: the page-transition door, the photo
+   reveal on location pages and the edge of each hero slide. */
+.slats.slats-dark {
   background: repeating-linear-gradient(
       180deg,
       #2b3038 0px,

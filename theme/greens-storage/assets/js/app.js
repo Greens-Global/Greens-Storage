@@ -65,8 +65,9 @@
   inView('[data-reveal]', '0px 0px -60px 0px', (el) => el.classList.add('is-in'))
   inView('[data-split]', '0px 0px -40px 0px', (el) => el.classList.add('is-in'))
 
-  // ---------- header: solid after 30px, hides while scrolling down ----------
+  // ---------- header: solid after 30px, hides while scrolling down, shows progress ----------
   const header = document.querySelector('.site-header')
+  const bar = header?.querySelector('.bar')
   const menu = document.getElementById('mobile-menu')
   const menuBtn = document.querySelector('.menu-btn')
   let lastY = window.scrollY
@@ -75,7 +76,80 @@
     const y = window.scrollY
     header.classList.toggle('is-solid', y > 30)
     header.classList.toggle('is-hidden', y > 400 && y > lastY && !menuOpen)
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    bar?.style.setProperty('--progress', max > 0 ? Math.min(1, y / max).toFixed(4) : '0')
     lastY = y
+  }
+
+  // ---------- header nav: a lime spotlight glides to the hovered link ----------
+  const links = header?.querySelector('.links')
+  const glide = links?.querySelector('.nav-glide')
+  if (links && glide) {
+    // The glide covers the whole item: the link plus its dropdown chevron, if any.
+    const items = [...links.querySelectorAll('.nav-item')]
+    const current = links.querySelector('.nav-link.active')?.closest('.nav-item')
+    const moveTo = (el) => {
+      if (!el) return glide.style.setProperty('--glide-o', '0')
+      const x = el.getBoundingClientRect().left - links.getBoundingClientRect().left
+      glide.style.setProperty('--glide-x', `${x}px`)
+      glide.style.setProperty('--glide-w', `${el.offsetWidth}px`)
+      glide.style.setProperty('--glide-o', '1')
+    }
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => moveTo(item))
+      item.addEventListener('focusin', () => moveTo(item))
+    })
+    links.addEventListener('mouseleave', () => moveTo(current))
+    links.addEventListener('focusout', (e) => !links.contains(e.relatedTarget) && moveTo(current))
+
+    // Dropdowns open on hover and keyboard focus (CSS); the chevron toggles them
+    // for touch, Esc closes, and aria-expanded follows what is on screen.
+    const menus = items.filter((i) => i.classList.contains('has-menu'))
+    const sync = (item) => {
+      const shown = !item.classList.contains('closed') && item.matches(':hover, :focus-within, .open')
+      item.querySelector('.nav-caret').setAttribute('aria-expanded', String(shown))
+    }
+    const close = (item) => {
+      item.classList.remove('open')
+      sync(item)
+    }
+    menus.forEach((item) => {
+      const caret = item.querySelector('.nav-caret')
+      caret.addEventListener('click', () => {
+        const opening = !item.classList.contains('open')
+        menus.forEach((m) => m !== item && close(m))
+        item.classList.remove('closed')
+        item.classList.toggle('open', opening)
+        sync(item)
+      })
+      item.addEventListener('mouseenter', () => sync(item))
+      item.addEventListener('mouseleave', () => {
+        item.classList.remove('closed')
+        requestAnimationFrame(() => sync(item))
+      })
+      item.addEventListener('focusin', () => sync(item))
+      item.addEventListener('focusout', (e) => {
+        if (item.contains(e.relatedTarget)) return
+        item.classList.remove('closed')
+        close(item)
+      })
+      item.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return
+        item.classList.add('closed')
+        close(item)
+        caret.focus()
+      })
+    })
+    document.addEventListener('click', (e) => menus.forEach((m) => !m.contains(e.target) && close(m)))
+    // Rest on the current page without sliding in; redo once web fonts settle the widths.
+    const rest = () => {
+      glide.classList.add('no-anim')
+      moveTo(current)
+      requestAnimationFrame(() => requestAnimationFrame(() => glide.classList.remove('no-anim')))
+    }
+    rest()
+    document.fonts?.ready.then(rest)
+    window.addEventListener('resize', rest, { passive: true })
   }
   if (header) {
     onScroll()

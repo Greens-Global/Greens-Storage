@@ -61,7 +61,7 @@ gs_page_hero([
         </div>
 
         <div class="contact-side">
-            <div class="contact-corp dark"<?= gs_reveal() ?>>
+            <div class="contact-corp panel-lime"<?= gs_reveal() ?>>
                 <span class="eyebrow">Corporate office</span>
                 <a href="<?= esc_url($brand['phoneHref']) ?>"><?= gs_icon('phone', 18) ?> <?= esc_html($brand['phone']) ?></a>
                 <a href="mailto:<?= esc_attr($brand['email']) ?>"><?= gs_icon('mail', 18) ?> <?= esc_html($brand['email']) ?></a>

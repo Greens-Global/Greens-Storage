@@ -77,7 +77,7 @@ function gs_page_hero(array $a): void
 {
     $image = $a['image'] ?? null;
     ?>
-    <section class="page-hero dark<?= $image ? ' has-image' : '' ?>">
+    <section class="page-hero<?= $image ? ' has-image' : '' ?>">
         <div class="grid-lines page-hero-grid" aria-hidden="true"></div>
         <?php if ($image) : ?>
             <div class="page-hero-img"><img src="<?= esc_url($image) ?>" alt="" fetchpriority="high"></div>
@@ -123,6 +123,18 @@ function gs_accordion(array $items, int $open = 0): void
 function gs_magnetic(string $html): string
 {
     return '<span class="magnetic">' . $html . '</span>';
+}
+
+// Which dropdown, if any, a header nav item gets: matched on the page it links to,
+// so it still works when staff rename or reorder the menu in WordPress.
+function gs_nav_menu_kind(string $url): ?string
+{
+    $path = fn(string $u) => trailingslashit((string) wp_parse_url($u, PHP_URL_PATH));
+    $kinds = [
+        $path(home_url('/locations/')) => 'locations',
+        $path(home_url('/storage-types/')) => 'types',
+    ];
+    return $kinds[$path($url)] ?? null;
 }
 
 // Is $url the current page or one of its children? Used for the active nav link.

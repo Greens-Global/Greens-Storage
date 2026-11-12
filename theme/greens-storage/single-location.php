@@ -29,7 +29,7 @@ gs_set_description("{$l['headline']}. {$full_address}. Call {$l['phone']} to che
 get_header();
 ?>
 
-<section class="fac-hero dark">
+<section class="fac-hero alt">
     <div class="grid-lines page-hero-grid" aria-hidden="true"></div>
     <div class="wrap fac-hero-grid">
         <div class="stack">
@@ -52,7 +52,7 @@ get_header();
                 <?php foreach ($l['photos'] as $i => $p) : ?>
                     <img src="<?= esc_url($p['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>, photo <?= $i + 1 ?>"<?= $i === 0 ? ' class="on" fetchpriority="high"' : ' hidden loading="lazy"' ?>>
                 <?php endforeach; ?>
-                <div class="gallery-door slats" aria-hidden="true"></div>
+                <div class="gallery-door slats slats-dark" aria-hidden="true"></div>
             </div>
             <?php if (count($l['photos']) > 1) : ?>
                 <div class="gallery-thumbs">
@@ -67,7 +67,7 @@ get_header();
 
 <section class="section fac-info">
     <div class="wrap fac-info-grid">
-        <div class="hours-card dark"<?= gs_reveal() ?>>
+        <div class="hours-card panel-lime"<?= gs_reveal() ?>>
             <h2 class="h-sm">Hours</h2>
             <div class="hours-block">
                 <span class="hours-label"><?= gs_icon('clock', 16) ?> Office</span>
@@ -114,7 +114,7 @@ get_header();
     </div>
 </section>
 
-<section class="section fac-units dark">
+<section class="section fac-units alt">
     <div class="wrap">
         <div class="fac-units-head">
             <div class="stack">

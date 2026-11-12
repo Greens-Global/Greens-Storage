@@ -13,18 +13,17 @@
 .crumb {
   font-size: 14px;
   font-weight: 600;
-  color: #9aa0aa;
+  color: var(--slate);
 }
 .crumb:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .crumb-sep {
   margin: 0 10px;
-  color: #5a5f6b;
+  color: var(--mute);
 }
 .fac-title {
   font-size: clamp(40px, 5vw, 78px) !important;
-  font-stretch: 100%;
 }
 .fac-addr {
   display: flex;
@@ -33,7 +32,7 @@
   font-weight: 600;
 }
 .fac-addr svg {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .fac-ctas {
   display: flex;
@@ -50,8 +49,9 @@
   aspect-ratio: 5 / 3.4;
   border-radius: 24px;
   overflow: hidden;
-  background: #000;
-  border: 8px solid #2a2f37;
+  background: var(--paper-2);
+  border: 8px solid var(--paper-2);
+  box-shadow: 0 24px 60px rgba(18, 20, 24, 0.12);
 }
 .gallery-main img {
   position: absolute;
@@ -87,7 +87,7 @@
   opacity: 1;
 }
 .gallery-thumbs button.on {
-  outline-color: var(--lime);
+  outline-color: var(--lime-deep);
 }
 .gallery-thumbs img {
   width: 100%;
@@ -113,7 +113,7 @@
   display: grid;
   gap: 10px;
   padding-top: 20px;
-  border-top: 1px solid var(--line-dark);
+  border-top: 1px solid rgba(74, 117, 24, 0.18);
 }
 .hours-label {
   display: inline-flex;
@@ -123,7 +123,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .hours-card dl {
   margin: 0;
@@ -136,7 +136,7 @@
   gap: 12px;
 }
 .hours-card dt {
-  color: #9aa0aa;
+  color: var(--slate);
 }
 .hours-card dd {
   margin: 0;
@@ -146,14 +146,13 @@
   font-family: var(--display);
   font-weight: 800;
   font-size: 26px;
-  font-stretch: 105%;
 }
 .pay-link {
   display: inline-flex;
   gap: 6px;
   align-items: center;
   font-weight: 700;
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .feat-grid {
   list-style: none;
@@ -194,7 +193,6 @@
 .fac-lists h3,
 .fac-sub {
   font-size: 18px;
-  font-stretch: 105%;
   margin-bottom: 14px;
 }
 
@@ -217,13 +215,13 @@
 .unit-card {
   border-radius: 22px;
   overflow: hidden;
-  background: var(--ink-2);
-  border: 1px solid var(--line-dark);
+  background: var(--paper);
+  border: 1px solid var(--line-light);
   transition: transform 0.5s var(--ease), border-color 0.4s;
 }
 .unit-card:hover {
   transform: translateY(-6px);
-  border-color: var(--lime);
+  border-color: var(--lime-deep);
 }
 .unit-img {
   background: #fff;
@@ -255,15 +253,14 @@
 }
 .unit-top h3 {
   font-size: 30px;
-  font-stretch: 115%;
 }
 .unit-top span {
-  color: var(--lime);
+  color: var(--lime-deep);
   font-weight: 700;
   font-size: 14px;
 }
 .unit-body p {
-  color: #9aa0aa;
+  color: var(--slate);
   font-size: 15px;
 }
 .unit-cta {
@@ -272,7 +269,7 @@
   gap: 6px;
   font-weight: 700;
   margin-top: 6px;
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .unit-ctas {
   display: flex;
@@ -290,15 +287,16 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--line-dark);
-  color: #c9cdd4;
+  border: 1px solid var(--line-light);
+  background: var(--white);
+  color: var(--slate);
   font-size: 13px;
   font-weight: 600;
   transition: border-color 0.3s, color 0.3s;
 }
 .unit-call:hover {
-  border-color: var(--lime);
-  color: var(--lime);
+  border-color: var(--lime-deep);
+  color: var(--lime-deep);
 }
 .unit-cta svg {
   transition: transform 0.4s var(--ease);

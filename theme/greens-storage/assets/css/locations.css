@@ -39,21 +39,22 @@
   padding: 14px 18px;
   margin-bottom: 28px;
   border-radius: var(--r);
-  background: var(--ink);
-  color: #fff;
+  background: var(--lime-wash);
+  border: 1px solid rgba(74, 117, 24, 0.18);
+  color: var(--ink);
 }
 .size-note img {
   width: 72px;
-  background: #fff;
+  background: var(--white);
   border-radius: 12px;
   padding: 4px;
 }
 .size-note p {
   flex: 1;
-  color: #c9ccd3;
+  color: var(--slate);
 }
 .size-note strong {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .locs-layout {
   display: grid;
@@ -104,8 +105,8 @@
   top: 12px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(18, 20, 24, 0.75);
-  color: var(--lime);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--lime-deep);
   font-size: 12px;
   font-weight: 700;
 }
