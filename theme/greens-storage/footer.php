@@ -3,7 +3,7 @@ $brand = gs_brand();
 ?>
 </main>
 
-<footer class="site-footer dark">
+<footer class="site-footer">
     <div class="wrap">
         <div class="foot-cta">
             <h2 class="h-lg">Need space?<br><span class="accent">Let's open a door.</span></h2>
@@ -15,7 +15,7 @@ $brand = gs_brand();
 
         <div class="foot-cols">
             <div class="foot-brand">
-                <?= gs_logo('foot-logo') ?>
+                <?= gs_logo('foot-logo', 'dark') ?>
                 <p>The storage arm of Greens Global, a family-owned Southern California company operating since <?= esc_html($brand['parentSince']) ?>.</p>
                 <a href="mailto:<?= esc_attr($brand['email']) ?>" class="foot-mail"><?= gs_icon('mail', 16) ?> <?= esc_html($brand['email']) ?></a>
             </div>

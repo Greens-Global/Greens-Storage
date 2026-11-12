@@ -106,8 +106,8 @@ html:not(.js) .door-transition {
   transform: translateY(-110px);
 }
 .nav-link.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  background: rgba(18, 20, 24, 0.06);
 }
 
 /* ---------- mobile menu ---------- */

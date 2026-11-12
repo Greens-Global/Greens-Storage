@@ -44,7 +44,7 @@ gs_page_hero([
     </div>
 </section>
 
-<section class="section dark">
+<section class="section alt">
     <div class="wrap two-col">
         <div class="stack about-sticky">
             <span class="eyebrow">Milestones</span>

@@ -16,7 +16,7 @@ gs_page_hero([
     <div class="wrap faq-page">
         <?php gs_accordion(gs_faqs()); ?>
         <aside class="faq-side">
-            <div class="faq-help dark"<?= gs_reveal() ?>>
+            <div class="faq-help panel-lime"<?= gs_reveal() ?>>
                 <h2 class="h-sm">Still unsure?</h2>
                 <p class="muted">Talk to a storage expert. We'll help you pick a size and a location.</p>
                 <a href="<?= esc_url($brand['phoneHref']) ?>" class="btn"><?= gs_icon('phone', 18) ?> <?= esc_html($brand['phone']) ?></a>

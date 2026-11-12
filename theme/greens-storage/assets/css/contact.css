@@ -89,7 +89,7 @@
   font-size: 18px;
 }
 .contact-corp svg {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .contact-loc {
   display: flex;

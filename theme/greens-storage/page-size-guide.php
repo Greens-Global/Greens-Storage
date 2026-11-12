@@ -20,8 +20,9 @@ gs_page_hero([
 ]);
 ?>
 
-<section class="section dark sg-picker">
+<section class="section sg-picker sp-showroom">
     <div class="wrap">
+        <h2 class="sr-only">Interactive size picker</h2>
         <?php get_template_part('template-parts/size-picker', null, ['initial' => $initial]); ?>
     </div>
 </section>
@@ -54,7 +55,7 @@ gs_page_hero([
     </div>
 </section>
 
-<section class="section sg-vehicle dark">
+<section class="section sg-vehicle alt">
     <div class="wrap two-col">
         <div class="sg-vehicle-img"<?= gs_reveal() ?>><img src="<?= esc_url(gs_unit_img('vehicle.png')) ?>" alt="Vehicle parking illustration" loading="lazy"></div>
         <div class="stack">

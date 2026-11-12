@@ -52,7 +52,7 @@ gs_page_hero([
     </div>
 </section>
 
-<section class="section dark">
+<section class="section alt">
     <div class="wrap">
         <span class="eyebrow">Explore more</span>
         <div class="more-grid">

@@ -26,7 +26,7 @@ add_filter('document_title_parts', function ($parts) {
 add_action('wp_head', function () {
     $desc = $GLOBALS['gs_description'] ?? 'Simple, fast and affordable self, RV and boat storage for home and business. Rent online in minutes, month to month.';
     echo '<meta name="description" content="' . esc_attr($desc) . "\">\n";
-    echo '<meta name="theme-color" content="#121418">' . "\n";
+    echo '<meta name="theme-color" content="#f3f4ee">' . "\n";
     echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(GS_URI . '/assets/img/favicon.svg') . "\">\n";
 }, 1);
 

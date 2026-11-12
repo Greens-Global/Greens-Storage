@@ -21,7 +21,7 @@
     left: clamp(0px, 22vw, 560px);
   }
   .hero {
-    background: var(--ink);
+    background: var(--paper);
   }
 }
 .hero-slides,
@@ -31,7 +31,7 @@
 }
 .hero-slide {
   overflow: hidden;
-  background: var(--ink);
+  background: var(--paper);
 }
 .hero-slide.on {
   z-index: 2;
@@ -55,16 +55,18 @@
   left: 0;
   right: 0;
   height: 40px;
-  box-shadow: 0 -14px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -14px 30px rgba(0, 0, 0, 0.35);
   border-bottom: 3px solid var(--lime);
 }
 .hero-shade {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(18, 20, 24, 1) 0%, rgba(18, 20, 24, 0.92) 22%, rgba(18, 20, 24, 0.55) 45%, rgba(18, 20, 24, 0.12) 75%, rgba(18, 20, 24, 0.05) 100%),
-    linear-gradient(0deg, rgba(18, 20, 24, 0.92) 0%, rgba(18, 20, 24, 0) 34%),
-    linear-gradient(180deg, rgba(18, 20, 24, 0.6) 0%, rgba(18, 20, 24, 0) 22%);
+  /* Paper-toned wash so the dark headline reads over the photo: solid behind the
+     copy on the left, clear on the right, and soft at the top and bottom edges. */
+  background: linear-gradient(90deg, rgba(243, 244, 238, 1) 0%, rgba(243, 244, 238, 0.94) 24%, rgba(243, 244, 238, 0.6) 46%, rgba(243, 244, 238, 0.08) 76%, rgba(243, 244, 238, 0) 100%),
+    linear-gradient(0deg, rgba(243, 244, 238, 0.96) 0%, rgba(243, 244, 238, 0) 32%),
+    linear-gradient(180deg, rgba(243, 244, 238, 0.55) 0%, rgba(243, 244, 238, 0) 20%);
 }
 .hero-inner {
   position: relative;
@@ -99,18 +101,17 @@
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  color: #e3e5ea;
-  background: rgba(18, 20, 24, 0.35);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--line-light);
   transition: all 0.3s var(--ease);
 }
 .quick svg {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .quick:hover {
-  color: #fff;
-  border-color: var(--lime);
+  border-color: var(--lime-deep);
   transform: translateY(-2px);
 }
 
@@ -129,7 +130,7 @@
   gap: 10px;
   font-size: 14px;
   font-weight: 600;
-  color: #c9ccd3;
+  color: var(--slate);
 }
 .hero-facts span {
   display: inline-flex;
@@ -137,7 +138,7 @@
   gap: 8px;
 }
 .hero-facts svg {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .hero-switch {
   display: grid;
@@ -155,7 +156,7 @@
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--lime-deep);
   font-weight: 700;
 }
 .hero-now strong {
@@ -169,7 +170,7 @@
 }
 .hero-now:hover svg {
   transform: translate(3px, -3px);
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .hero-tabs {
   display: grid;
@@ -181,24 +182,24 @@
   gap: 4px;
   text-align: left;
   padding-top: 2px;
-  color: #9aa0aa;
+  color: var(--slate);
   transition: color 0.3s;
 }
 .hero-tab:hover,
 .hero-tab.on {
-  color: #fff;
+  color: var(--ink);
 }
 .hero-tab-track {
   height: 3px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(18, 20, 24, 0.14);
   overflow: hidden;
   margin-bottom: 8px;
 }
 .hero-tab-fill {
   display: block;
   height: 100%;
-  background: var(--lime);
+  background: var(--lime-deep);
   transform-origin: left;
   animation: hero-fill linear forwards;
 }
@@ -267,16 +268,7 @@
   justify-items: center;
 }
 
-.find-size {
-  overflow: hidden;
-}
-.find-size::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 30% 50%, rgba(141, 198, 63, 0.08), transparent 60%);
-  pointer-events: none;
-}
+/* .find-size backdrop lives in size-picker.css (.sp-showroom), shared with the size guide. */
 
 /* ---------- types (pinned horizontal) ---------- */
 .types {
@@ -336,7 +328,6 @@
 .type-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 30px 60px rgba(18, 20, 24, 0.18);
-  color: #fff;
 }
 .type-card:hover .type-door {
   transform: scaleY(1);
@@ -357,7 +348,7 @@
   transition: -webkit-text-stroke-color 0.4s;
 }
 .type-card:hover .type-num {
-  -webkit-text-stroke-color: var(--lime);
+  -webkit-text-stroke-color: var(--ink);
 }
 .type-ico {
   width: 58px;
@@ -397,17 +388,14 @@
   transition: color 0.4s;
 }
 .type-card:hover .type-points {
-  color: #b9bdc6;
-}
-.type-card:hover .type-points svg {
-  color: var(--lime);
+  color: var(--ink);
 }
 .type-card p {
   color: var(--slate);
   transition: color 0.4s;
 }
 .type-card:hover p {
-  color: #b9bdc6;
+  color: var(--ink);
 }
 .type-go {
   display: inline-flex;
@@ -418,7 +406,7 @@
   color: var(--lime-deep);
 }
 .type-card:hover .type-go {
-  color: var(--lime);
+  color: var(--ink);
 }
 
 /* ---------- locations ---------- */
@@ -526,13 +514,13 @@
   right: 16%;
   top: 74px;
   height: 2px;
-  background: var(--line-dark);
+  background: var(--line-light);
 }
 .steps-line {
   height: 100%;
   background: var(--lime);
   transform-origin: left;
-  box-shadow: 0 0 16px var(--lime);
+  box-shadow: 0 0 12px rgba(141, 198, 63, 0.6);
 }
 .step {
   position: relative;
@@ -548,7 +536,7 @@
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.2em;
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .step-ico {
   width: 76px;
@@ -556,14 +544,14 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--ink-2);
+  background: var(--white);
   border: 2px solid var(--lime);
-  color: var(--lime);
+  color: var(--lime-deep);
   position: relative;
   z-index: 1;
 }
 .step p {
-  color: #9aa0aa;
+  color: var(--slate);
   max-width: 30ch;
 }
 .steps-cta {
@@ -631,8 +619,8 @@
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: var(--lime);
+  background: var(--lime-wash);
+  color: var(--lime-deep);
   margin-bottom: 8px;
 }
 .hl-card h3 {
@@ -680,7 +668,7 @@
     justify-self: start;
   }
   .hero-shade {
-    background: linear-gradient(0deg, rgba(18, 20, 24, 0.95) 0%, rgba(18, 20, 24, 0.7) 55%, rgba(18, 20, 24, 0.55) 100%);
+    background: linear-gradient(0deg, rgba(243, 244, 238, 0.97) 0%, rgba(243, 244, 238, 0.86) 55%, rgba(243, 244, 238, 0.74) 100%);
   }
   .types-track {
     width: auto;

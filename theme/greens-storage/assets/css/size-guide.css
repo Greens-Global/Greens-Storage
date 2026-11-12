@@ -1,6 +1,6 @@
 .sg-picker {
   padding-top: clamp(48px, 6vw, 80px);
-  border-top: 1px solid var(--line-dark);
+  border-top: 1px solid var(--line-light);
 }
 .sg-head {
   display: grid;
@@ -60,7 +60,7 @@
   margin-top: 18px;
 }
 .sg-vehicle-img {
-  background: #fff;
+  background: var(--paper);
   border-radius: 28px;
   padding: 32px;
   display: grid;

@@ -13,13 +13,13 @@ $slide_ms = 6500;
 get_header();
 ?>
 
-<section class="hero dark" data-hero data-slide-ms="<?= $slide_ms ?>">
+<section class="hero" data-hero data-slide-ms="<?= $slide_ms ?>">
     <div class="hero-bg">
         <div class="hero-slides" aria-hidden="true">
             <?php foreach ($slides as $n => $l) : ?>
                 <div class="hero-slide<?= $n === 0 ? ' on' : '' ?>" data-city="<?= esc_attr($l['city']) ?>" data-url="<?= esc_url($l['url']) ?>">
                     <img src="<?= esc_url($l['hero']['src']) ?>" alt=""<?= $n === 0 ? ' fetchpriority="high"' : '' ?>>
-                    <span class="hero-slide-edge"><span class="hero-slide-bar slats"></span></span>
+                    <span class="hero-slide-edge"><span class="hero-slide-bar slats slats-dark"></span></span>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -79,7 +79,7 @@ get_header();
     </div>
 </div>
 
-<section class="section dark find-size" id="sizes">
+<section class="section find-size sp-showroom" id="sizes">
     <div class="wrap">
         <div class="sec-head">
             <span class="eyebrow">Interactive size guide</span>
@@ -158,7 +158,7 @@ $steps = [
     ['icon' => 'key-round', 'title' => 'Get your code. Move in.', 'body' => 'Bring an ID and a lock. Your personal gate code works 6 AM to 10 PM.'],
 ];
 ?>
-<section class="section dark steps" data-steps>
+<section class="section tint steps" data-steps>
     <div class="wrap">
         <div class="sec-head center">
             <span class="eyebrow">How it works</span>

@@ -39,7 +39,7 @@
   top: 8px;
   bottom: 8px;
   width: 2px;
-  background: var(--line-dark);
+  background: var(--line-light);
 }
 .tl-fill {
   width: 100%;
@@ -58,7 +58,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--white);
   border: 3px solid var(--lime);
 }
 .tl-year {
@@ -67,7 +67,7 @@
   font-weight: 900;
   font-size: clamp(40px, 5vw, 64px);
   line-height: 1;
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .tl-item h3 {
   margin-bottom: 6px;

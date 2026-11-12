@@ -21,10 +21,11 @@
   box-shadow: 0 -20px 60px rgba(18, 20, 24, 0.08);
   transform-origin: top center;
 }
+/* Washes out each card as the next one slides over it (opacity set by types.js). */
 .stack-dim {
   position: absolute;
   inset: 0;
-  background: var(--ink);
+  background: var(--paper);
   pointer-events: none;
   z-index: 3;
 }
@@ -54,8 +55,8 @@
   border-radius: 18px;
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: var(--lime);
+  background: var(--lime-wash);
+  color: var(--lime-deep);
 }
 .stack-points {
   list-style: none;
@@ -176,19 +177,19 @@
   gap: 8px;
   padding: 24px;
   border-radius: 20px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--line-light);
   transition: border-color 0.3s, background 0.3s, transform 0.4s var(--ease);
 }
 .more-card svg {
-  color: var(--lime);
+  color: var(--lime-deep);
 }
 .more-card span {
-  color: #9aa0aa;
+  color: var(--slate);
   font-size: 14px;
 }
 .more-card:hover {
-  border-color: var(--lime);
-  background: var(--ink-2);
+  border-color: var(--lime-deep);
+  background: var(--paper);
   transform: translateY(-4px);
 }
 
