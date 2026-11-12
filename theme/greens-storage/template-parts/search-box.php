@@ -8,7 +8,8 @@ $id = 'loc-q-' . wp_unique_id();
         <?= gs_icon('search', 20, 'search-ico') ?>
         <label class="sr-only" for="<?= $id ?>">City or ZIP code</label>
         <input id="<?= $id ?>" name="q" placeholder="City or ZIP, e.g. Temecula or 92026" autocomplete="off">
-        <button type="button" class="near-me" data-near-me><?= gs_icon('locate-fixed', 18) ?><span>Near me</span></button>
+        <!-- aria-label: on phones the "Near me" text is hidden and only the icon shows. -->
+        <button type="button" class="near-me" data-near-me aria-label="Find storage near me"><?= gs_icon('locate-fixed', 18) ?><span>Near me</span></button>
         <button type="submit" class="btn">Find storage <?= gs_icon('arrow-right', 18) ?></button>
     </div>
     <ul class="search-results" hidden></ul>

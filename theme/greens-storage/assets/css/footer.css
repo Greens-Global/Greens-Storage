@@ -43,7 +43,8 @@
 .foot-mail svg {
   color: var(--lime);
 }
-.site-footer h4 {
+/* h3, not h4: the footer's last heading is the h2 above, so h4 skipped a level. */
+.foot-cols h3 {
   font-size: 13px;
   font-stretch: 125%;
   letter-spacing: 0.16em;
@@ -97,7 +98,7 @@
   border-top: 1px solid var(--line-dark);
   padding-bottom: 28px;
   font-size: 13px;
-  color: #6f7580;
+  color: var(--mute); /* #8a8f99: 5.7:1 on the footer; #6f7580 was 3.97:1 */
 }
 
 @media (max-width: 900px) {

@@ -20,7 +20,7 @@ $brand = gs_brand();
                 <a href="mailto:<?= esc_attr($brand['email']) ?>" class="foot-mail"><?= gs_icon('mail', 16) ?> <?= esc_html($brand['email']) ?></a>
             </div>
             <div>
-                <h4>Locations</h4>
+                <h3>Locations</h3>
                 <ul>
                     <?php foreach (gs_locations() as $l) : ?>
                         <li>
@@ -31,7 +31,7 @@ $brand = gs_brand();
                 </ul>
             </div>
             <div>
-                <h4>Storage</h4>
+                <h3>Storage</h3>
                 <ul>
                     <?php foreach (gs_storage_types() as $t) : ?>
                         <li><a href="<?= esc_url($t['url']) ?>"><?= esc_html($t['name']) ?></a></li>
@@ -39,7 +39,7 @@ $brand = gs_brand();
                 </ul>
             </div>
             <div>
-                <h4>Resources</h4>
+                <h3>Resources</h3>
                 <ul>
                     <li><a href="<?= esc_url(home_url('/size-guide/')) ?>">Size guide</a></li>
                     <li><a href="<?= esc_url(home_url('/faq/')) ?>">FAQ</a></li>

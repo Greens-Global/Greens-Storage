@@ -2,6 +2,16 @@
 $brand = gs_brand();
 $sent = isset($_GET['sent']) ? (int) $_GET['sent'] : null;
 
+// "Check availability" on a location page links here with ?facility=City&unit=10x10.
+// Only a known city is accepted; the size becomes a starter message.
+$cities = array_column(gs_locations(), 'city');
+$want_city = sanitize_text_field(wp_unslash($_GET['facility'] ?? ''));
+$pick_city = in_array($want_city, $cities, true) ? $want_city : '';
+$want_size = sanitize_text_field(wp_unslash($_GET['unit'] ?? ''));
+$size = $want_size === 'vehicle' ? null : gs_find_size($want_size);
+$what = $want_size === 'vehicle' ? 'RV, car or boat parking' : ($size ? "a {$size['label']} unit" : '');
+$starter = $what ? "Hi, I'd like to check availability for {$what}" . ($pick_city ? " at Greens Storage {$pick_city}" : '') . '.' : '';
+
 gs_set_description('Ask a question, get advice on sizes, or give us feedback. Call the location nearest you or send a message.');
 get_header();
 
@@ -41,10 +51,10 @@ gs_page_hero([
                         <span>Location</span>
                         <select name="location">
                             <option value="">Any location</option>
-                            <?php foreach (gs_locations() as $l) : ?><option value="<?= esc_attr($l['city']) ?>"><?= esc_html($l['city']) ?></option><?php endforeach; ?>
+                            <?php foreach ($cities as $city) : ?><option value="<?= esc_attr($city) ?>"<?php selected($city, $pick_city); ?>><?= esc_html($city) ?></option><?php endforeach; ?>
                         </select>
                     </label>
-                    <label class="field"><span>How can we help?</span><textarea required rows="5" name="message"></textarea></label>
+                    <label class="field"><span>How can we help?</span><textarea required rows="5" name="message"><?= esc_textarea($starter) ?></textarea></label>
                     <button type="submit" class="btn">Send message <?= gs_icon('arrow-right', 18) ?></button>
                 </form>
             <?php endif; ?>

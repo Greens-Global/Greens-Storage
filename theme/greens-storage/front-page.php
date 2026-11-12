@@ -19,7 +19,7 @@ get_header();
             <?php foreach ($slides as $n => $l) : ?>
                 <div class="hero-slide<?= $n === 0 ? ' on' : '' ?>" data-city="<?= esc_attr($l['city']) ?>" data-url="<?= esc_url($l['url']) ?>">
                     <img src="<?= esc_url($l['hero']['src']) ?>" alt=""<?= $n === 0 ? ' fetchpriority="high"' : '' ?>>
-                    <span class="hero-slide-edge slats"></span>
+                    <span class="hero-slide-edge"><span class="hero-slide-bar slats"></span></span>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -106,6 +106,13 @@ get_header();
                         <span class="type-num"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
                         <span class="type-ico"><?= gs_icon($t['icon'], 26) ?></span>
                     </div>
+                    <?php if ($t['points']) : ?>
+                        <ul class="type-points">
+                            <?php foreach (array_slice($t['points'], 0, 3) as $pt) : ?>
+                                <li><?= gs_icon('check', 15) ?> <?= esc_html($pt) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
                     <div>
                         <h3 class="h-sm"><?= esc_html($t['name']) ?></h3>
                         <p><?= esc_html($t['short']) ?></p>
