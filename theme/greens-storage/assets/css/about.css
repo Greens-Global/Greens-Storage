@@ -14,8 +14,7 @@
 }
 .about-nums strong {
   font-family: var(--display);
-  font-stretch: 125%;
-  font-weight: 900;
+  font-weight: 800;
   font-size: clamp(64px, 8vw, 110px);
   line-height: 0.9;
   color: var(--lime-deep);
@@ -63,8 +62,7 @@
 }
 .tl-year {
   font-family: var(--display);
-  font-stretch: 125%;
-  font-weight: 900;
+  font-weight: 800;
   font-size: clamp(40px, 5vw, 64px);
   line-height: 1;
   color: var(--lime-deep);
@@ -91,7 +89,6 @@
 }
 .value-card h3 {
   font-size: 20px;
-  font-stretch: 105%;
 }
 .invest {
   margin-top: 48px;

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const ICONS = [
   'arrow-right', 'arrow-up-right', 'bell-ring', 'box', 'briefcase', 'building-2', 'calendar-days', 'caravan',
-  'cctv', 'check', 'clock', 'footprints', 'heart-handshake', 'key-round', 'leaf', 'list-checks', 'locate-fixed',
+  'cctv', 'check', 'chevron-down', 'clock', 'credit-card', 'footprints', 'heart-handshake', 'key-round', 'leaf', 'list-checks', 'locate-fixed',
   'mail', 'map-pin', 'menu', 'mouse-pointer-click', 'navigation', 'phone', 'plus', 'ruler', 'search',
   'shield-check', 'sofa', 'sparkles', 'thermometer', 'truck', 'x',
 ]

@@ -48,7 +48,6 @@
 /* h3, not h4: the footer's last heading is the h2 above, so h4 skipped a level. */
 .foot-cols h3 {
   font-size: 13px;
-  font-stretch: 125%;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--lime-deep);

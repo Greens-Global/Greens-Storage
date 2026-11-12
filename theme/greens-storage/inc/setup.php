@@ -58,7 +58,10 @@ add_action('wp_enqueue_scripts', function () {
     $js = fn($name, $deps = ['gs-app']) => wp_enqueue_script("gs-{$name}", GS_URI . "/assets/js/{$name}.js", $deps, GS_VERSION, true);
     $vendor = GS_URI . '/assets/vendor';
 
-    wp_enqueue_style('gs-fonts', 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..700&display=swap', [], null);
+    // Inter for all text. Archivo is fetched only for the 11 letters in the logo
+    // (&text= makes Google serve a tiny subset), so the brand mark is unchanged.
+    wp_enqueue_style('gs-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400..900&display=swap', [], null);
+    wp_enqueue_style('gs-logo-font', 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600&text=GREENSTORAG&display=swap', [], null);
     wp_enqueue_style('gs-base', GS_URI . '/assets/css/base.css', ['gs-fonts'], GS_VERSION);
     foreach (['motion', 'header', 'footer', 'search', 'accordion', 'pages'] as $name) {
         $css($name);

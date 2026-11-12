@@ -125,6 +125,18 @@ function gs_magnetic(string $html): string
     return '<span class="magnetic">' . $html . '</span>';
 }
 
+// Which dropdown, if any, a header nav item gets: matched on the page it links to,
+// so it still works when staff rename or reorder the menu in WordPress.
+function gs_nav_menu_kind(string $url): ?string
+{
+    $path = fn(string $u) => trailingslashit((string) wp_parse_url($u, PHP_URL_PATH));
+    $kinds = [
+        $path(home_url('/locations/')) => 'locations',
+        $path(home_url('/storage-types/')) => 'types',
+    ];
+    return $kinds[$path($url)] ?? null;
+}
+
 // Is $url the current page or one of its children? Used for the active nav link.
 function gs_is_current(string $url): bool
 {

@@ -1,7 +1,7 @@
 <?php
 // Greens Storage theme bootstrap.
 
-define('GS_VERSION', '1.1.0');
+define('GS_VERSION', '1.2.0');
 define('GS_DIR', get_template_directory());
 define('GS_URI', get_template_directory_uri());
 

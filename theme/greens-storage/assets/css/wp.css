@@ -105,9 +105,9 @@ html:not(.js) .door-transition {
 .site-header.is-hidden {
   transform: translateY(-110px);
 }
+/* Current page is marked by the dot and the resting glide in header.css. */
 .nav-link.active {
   color: var(--ink);
-  background: rgba(18, 20, 24, 0.06);
 }
 
 /* ---------- mobile menu ---------- */

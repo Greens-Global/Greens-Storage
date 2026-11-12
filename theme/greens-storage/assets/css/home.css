@@ -83,7 +83,6 @@
 }
 .hero-title {
   font-size: clamp(48px, 6.4vw, 124px);
-  font-stretch: 100%;
 }
 .hero-search {
   width: 100%;
@@ -161,7 +160,6 @@
 }
 .hero-now strong {
   font-family: var(--display);
-  font-stretch: 110%;
   font-size: 20px;
   display: inline-block;
 }
@@ -215,7 +213,6 @@
   font-family: var(--display);
   font-weight: 700;
   font-size: 16px;
-  font-stretch: 105%;
 }
 .hero-tab-region {
   font-size: 12px;
@@ -239,7 +236,6 @@
   display: inline-flex;
   align-items: center;
   font-family: var(--display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: clamp(22px, 2.6vw, 36px);
   text-transform: uppercase;
@@ -339,8 +335,7 @@
 }
 .type-num {
   font-family: var(--display);
-  font-stretch: 125%;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 64px;
   line-height: 0.8;
   color: transparent;
@@ -468,7 +463,6 @@
 .loc-city {
   grid-area: city;
   font-family: var(--display);
-  font-stretch: 112%;
   font-weight: 800;
   font-size: clamp(24px, 2.4vw, 32px);
   line-height: 1.1;
@@ -532,7 +526,6 @@
 }
 .step-num {
   font-family: var(--display);
-  font-stretch: 125%;
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.2em;
@@ -578,8 +571,7 @@
 }
 .stats strong {
   font-family: var(--display);
-  font-stretch: 125%;
-  font-weight: 900;
+  font-weight: 800;
   font-size: clamp(48px, 6vw, 88px);
   line-height: 0.9;
   letter-spacing: -0.03em;
@@ -625,7 +617,6 @@
 }
 .hl-card h3 {
   font-size: 22px;
-  font-stretch: 105%;
 }
 .hl-card p {
   color: var(--slate);

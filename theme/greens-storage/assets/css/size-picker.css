@@ -177,8 +177,7 @@
 }
 .lid-label {
   font-family: var(--display);
-  font-weight: 900;
-  font-stretch: 125%;
+  font-weight: 800;
   font-size: 15px;
   letter-spacing: 0.2em;
   color: var(--lime-deep);
@@ -336,7 +335,6 @@
 .sp-chip-size {
   font-family: var(--display);
   font-weight: 800;
-  font-stretch: 110%;
   font-size: 18px;
 }
 .sp-chip-tier {
@@ -404,8 +402,7 @@
 }
 .sp-big {
   font-size: clamp(72px, 9vw, 132px);
-  font-stretch: 125%;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.85;
   margin-top: 8px;

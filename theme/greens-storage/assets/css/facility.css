@@ -24,7 +24,6 @@
 }
 .fac-title {
   font-size: clamp(40px, 5vw, 78px) !important;
-  font-stretch: 100%;
 }
 .fac-addr {
   display: flex;
@@ -147,7 +146,6 @@
   font-family: var(--display);
   font-weight: 800;
   font-size: 26px;
-  font-stretch: 105%;
 }
 .pay-link {
   display: inline-flex;
@@ -195,7 +193,6 @@
 .fac-lists h3,
 .fac-sub {
   font-size: 18px;
-  font-stretch: 105%;
   margin-bottom: 14px;
 }
 
@@ -256,7 +253,6 @@
 }
 .unit-top h3 {
   font-size: 30px;
-  font-stretch: 115%;
 }
 .unit-top span {
   color: var(--lime-deep);

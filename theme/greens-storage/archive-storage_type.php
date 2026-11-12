@@ -34,7 +34,7 @@ gs_page_hero([
                         </ul>
                         <div class="stack-foot">
                             <span class="fine"><?= gs_icon('map-pin', 13) ?> <?= esc_html(implode(' · ', array_column($where, 'city'))) ?></span>
-                            <a href="<?= esc_url($t['url']) ?>" class="btn sm">Learn more <?= gs_icon('arrow-right', 16) ?></a>
+                            <a href="<?= esc_url($t['url']) ?>" class="btn sm">Learn more<span class="sr-only"> about <?= esc_html($t['name']) ?></span> <?= gs_icon('arrow-right', 16) ?></a>
                         </div>
                     </div>
                     <div class="stack-photo">
