@@ -3,6 +3,8 @@
 // current greensstorage.com (Oct 2026), with photos imported into the media library.
 // Run from Tools → Greens Storage, or `wp greens seed`. Skips anything that exists.
 
+defined('ABSPATH') || exit;
+
 function gs_seed_data(): array
 {
     $f = fn($file) => "facilities/{$file}";
@@ -197,7 +199,7 @@ function gs_seed_image(string $rel): int
     require_once ABSPATH . 'wp-admin/includes/media.php';
     require_once ABSPATH . 'wp-admin/includes/image.php';
 
-    $src = GS_DIR . '/seed/img/' . $rel;
+    $src = GSC_DIR . '/seed/img/' . $rel;
     $tmp = wp_tempnam(basename($src));
     copy($src, $tmp);
     $id = media_handle_sideload(['name' => basename($src), 'tmp_name' => $tmp], 0);
@@ -319,7 +321,7 @@ add_action('admin_post_gs_seed', function () {
     exit;
 });
 
-// Nudge after activating the theme on a site with no locations yet.
+// Nudge after activating the plugin on a site with no locations yet.
 add_action('admin_notices', function () {
     if (!current_user_can('manage_options') || (get_current_screen()->id ?? '') === 'tools_page_gs-setup' || wp_count_posts('location')->publish) {
         return;

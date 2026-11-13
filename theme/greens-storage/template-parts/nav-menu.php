@@ -3,10 +3,10 @@
 // focus, or the chevron button (assets/js/app.js).
 // Args: kind ('locations' | 'types'), id (element id), url (the item's own page).
 $kind = $args['kind'] ?? '';
-$id = $args['id'] ?? '';
+$menu_id = $args['id'] ?? '';
 $all_url = $args['url'] ?? '';
 ?>
-<div class="nav-menu nav-menu-<?= esc_attr($kind) ?>" id="<?= esc_attr($id) ?>">
+<div class="nav-menu nav-menu-<?= esc_attr($kind) ?>" id="<?= esc_attr($menu_id) ?>">
     <?php if ($kind === 'locations') : $locations = gs_locations(); ?>
         <div class="nm-head">
             <span class="eyebrow"><?= count($locations) ?> California locations</span>

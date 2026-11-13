@@ -37,8 +37,8 @@ gs_page_hero([
             <?= gs_split("From one yard in Temecula to {$network['countWord']} across {$network['where']}.", 'h2', 'h-lg', [6]) ?>
         </div>
         <div class="stack about-nums">
-            <div><strong data-count="<?= $years ?>">0</strong><span>years as a family business</span></div>
-            <div><strong data-count="<?= $network['count'] ?>">0</strong><span>storage facilities</span></div>
+            <div><strong data-count="<?= (int) $years ?>">0</strong><span>years as a family business</span></div>
+            <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span>storage facilities</span></div>
             <p class="muted">Whether you need temporary storage during a move or long-term space for your home or business, we offer unit sizes that fit, with extended access on many units so you can get to your things without disrupting your schedule.</p>
         </div>
     </div>

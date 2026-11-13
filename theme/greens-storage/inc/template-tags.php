@@ -91,6 +91,7 @@ function gs_page_hero(array $a): void
                 <div<?= gs_reveal(0.85) ?>><p class="lede"><?= esc_html($a['lede']) ?></p></div>
             <?php endif; ?>
             <?php if (!empty($a['actions'])) : ?>
+                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buttons built by templates from escaped parts ?>
                 <div<?= gs_reveal(1) ?>><?= $a['actions'] ?></div>
             <?php endif; ?>
         </div>
@@ -108,11 +109,11 @@ function gs_accordion(array $items, int $open = 0): void
             $id = 'acc-' . wp_unique_id();
             ?>
             <div class="acc-item<?= $on ? ' on' : '' ?>">
-                <button class="acc-q" aria-expanded="<?= $on ? 'true' : 'false' ?>" aria-controls="<?= $id ?>">
+                <button class="acc-q" aria-expanded="<?= $on ? 'true' : 'false' ?>" aria-controls="<?= esc_attr($id) ?>">
                     <span><?= esc_html($q) ?></span>
                     <span class="acc-ico"><?= gs_icon('plus', 20) ?></span>
                 </button>
-                <div class="acc-a" id="<?= $id ?>"><div><p><?= esc_html($a) ?></p></div></div>
+                <div class="acc-a" id="<?= esc_attr($id) ?>"><div><p><?= esc_html($a) ?></p></div></div>
             </div>
         <?php endforeach; ?>
     </div>
@@ -141,7 +142,8 @@ function gs_nav_menu_kind(string $url): ?string
 function gs_is_current(string $url): bool
 {
     $path = trailingslashit((string) wp_parse_url($url, PHP_URL_PATH));
-    $here = trailingslashit((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+    $uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
+    $here = trailingslashit((string) wp_parse_url($uri, PHP_URL_PATH));
     return $path !== '/' && str_starts_with($here, $path);
 }
 

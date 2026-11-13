@@ -28,7 +28,7 @@ gs_page_hero([
             <div class="point-grid">
                 <?php foreach ($t['points'] as $n => $p) : ?>
                     <div class="point-card"<?= gs_reveal($n * 0.08) ?>>
-                        <span><?= str_pad((string) ($n + 1), 2, '0', STR_PAD_LEFT) ?></span>
+                        <span><?= esc_html(str_pad((string) ($n + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                         <strong><?= esc_html($p) ?></strong>
                     </div>
                 <?php endforeach; ?>

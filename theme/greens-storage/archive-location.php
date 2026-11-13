@@ -1,10 +1,13 @@
 <?php
 $network = gs_network();
 $types = gs_storage_types();
+// Read-only filters from the URL (links and a GET form), so no nonce is involved.
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
 $q = sanitize_text_field(wp_unslash($_GET['q'] ?? ''));
-$type = sanitize_title(wp_unslash($_GET['type'] ?? ''));
+$want_type = sanitize_title(wp_unslash($_GET['type'] ?? ''));
 $size = gs_find_size(sanitize_text_field(wp_unslash($_GET['size'] ?? '')));
-$results = array_values(array_filter(gs_find_locations($q), fn($l) => !$type || in_array($type, $l['types'], true)));
+// phpcs:enable
+$results = array_values(array_filter(gs_find_locations($q), fn($l) => !$want_type || in_array($want_type, $l['types'], true)));
 $filters = ['rv-boat', 'climate-controlled', 'drive-up', 'alarmed-units', 'commercial', '24-hour-access'];
 
 gs_set_description("Greens Storage locations in {$network['where']}: {$network['cities']}. Every yard is gated, clean and managed on site.");
@@ -30,7 +33,7 @@ gs_page_hero([
                 <?php foreach ($filters as $slug) :
                     $t = gs_storage_type($slug);
                     if (!$t) continue;
-                    $on = $type === $slug;
+                    $on = $want_type === $slug;
                     $href = add_query_arg(array_filter(['q' => $q, 'type' => $on ? null : $slug]), home_url('/locations/'));
                     ?>
                     <?php // A link without JS; locations.js turns it into an on/off toggle, hence role="button". ?>

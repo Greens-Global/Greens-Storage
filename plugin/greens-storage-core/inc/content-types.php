@@ -1,8 +1,14 @@
 <?php
 // Content staff edit in WordPress: locations, storage types and FAQs. Fields live in
-// post meta (see admin-fields.php); inc/data.php turns posts into what templates use.
+// post meta (see admin-fields.php); the theme's inc/data.php turns posts into what
+// templates use.
 
-add_action('init', function () {
+defined('ABSPATH') || exit;
+
+add_action('init', 'gsc_register_content_types');
+
+function gsc_register_content_types(): void
+{
     register_post_type('location', [
         'labels' => [
             'name' => 'Locations',
@@ -56,18 +62,11 @@ add_action('init', function () {
         'menu_position' => 22,
         'supports' => ['title', 'page-attributes'],
     ]);
-});
+}
 
 // Lists in the admin follow the same order as the site (Order field, then title).
 add_action('pre_get_posts', function (WP_Query $q) {
     if (is_admin() && $q->is_main_query() && in_array($q->get('post_type'), ['location', 'storage_type', 'faq'], true) && !$q->get('orderby')) {
         $q->set('orderby', ['menu_order' => 'ASC', 'title' => 'ASC']);
-    }
-});
-
-// Everything on the archives fits on one page.
-add_action('pre_get_posts', function (WP_Query $q) {
-    if (!is_admin() && $q->is_main_query() && ($q->is_post_type_archive('location') || $q->is_post_type_archive('storage_type'))) {
-        $q->set('posts_per_page', -1);
     }
 });

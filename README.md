@@ -13,16 +13,28 @@ the WordPress theme is a faithful port of it, page for page and animation for an
 
 ## Layout
 
+Two things get deployed: a **theme** (how the site looks) and a **plugin** (the content it
+shows). WordPress's own guidance is to keep content out of the theme, so the locations,
+storage types and FAQs survive a redesign or theme change.
+
 ```
-theme/greens-storage/   the WordPress theme (this is what gets deployed)
-  inc/                  data model, admin fields, starter content, setup
-  assets/css            same stylesheets as the prototype + wp.css for CSS-driven states
-  assets/js             plain JS replacing React/Framer Motion (GSAP + Lenis + Leaflet)
-  assets/vendor         gsap, ScrollTrigger, lenis, leaflet (pinned copies)
-  seed/img              facility photos imported into the media library on first run
-  template-parts/       search box, size picker and map mount points
-  *.php                 page templates
-dev/                    local tooling: setup-wp.sh, router.php, build-icons.mjs
+theme/greens-storage/        the theme: presentation only
+  inc/                       data accessors, template helpers, setup, customizer, contact form
+  assets/css                 same stylesheets as the prototype + wp.css for CSS-driven states
+  assets/js                  plain JS replacing React/Framer Motion (GSAP + Lenis + Leaflet)
+  assets/vendor              gsap, ScrollTrigger, lenis, leaflet (copied by npm run vendor)
+  template-parts/            search box, size picker, nav dropdowns, map mount points
+  *.php                      page templates
+plugin/greens-storage-core/  the plugin: content model and security
+  inc/content-types.php      Locations, Storage Types and FAQs post types
+  inc/admin-fields.php       their edit screens
+  inc/seed.php               starter-content import (Tools → Greens Storage, wp greens seed)
+  inc/hardening.php          security hardening (see Security below)
+  seed/img                   facility photos imported into the media library on first run
+tests/                       PHPUnit unit tests (tests/php) and end-to-end smoke tests
+dev/                         local tooling: setup-wp.sh, router.php, build-icons.mjs,
+                             copy-vendor.mjs, package.sh
+.github/workflows/ci.yml     lint + tests on every push and pull request
 (React prototype: see the archive/react-prototype branch)
 ```
 
@@ -33,13 +45,50 @@ Needs PHP 8.1+ with `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `curl`, `gd`
 MySQL: the local site runs on SQLite via the official drop-in.
 
 ```bash
-npm run wp:setup   # downloads WordPress into .wp/, installs it, links the theme
+npm run wp:setup   # downloads WordPress into .wp/, installs it, links and activates the theme and plugin
 npm run wp         # http://localhost:8080  (admin: /wp-admin, admin / admin)
 ```
 
 Then **Tools → Greens Storage → Import starter content** (or `php .wp-tools/wp-cli.phar
 --path=.wp greens seed`) to load the five locations, storage types, FAQ and pages. `.wp/`
 and `.wp-tools/` are git-ignored throwaways; delete them to start over.
+
+## Checks and tests
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request. To run
+them locally, install the PHP tools once with [Composer](https://getcomposer.org):
+`composer install`.
+
+```bash
+npm run lint         # all three below
+npm run lint:js      # ESLint on theme, plugin and tooling scripts
+npm run lint:css     # Stylelint (recommended rules)
+npm run lint:php     # PHP_CodeSniffer: WordPress security rules (escaping, nonces,
+                     # sanitizing, SQL), deprecated APIs, debug leftovers, PHP 8.1 compatibility
+npm run test:unit    # PHPUnit: unit sizing and text helpers (tests/php)
+npm run test:smoke   # needs npm run wp running: every page, plugin wiring, security behaviour
+```
+
+The smoke test's contact rate-limit check is skipped locally because it leaves your IP
+limited for 10 minutes. Run it with `SMOKE_RATE_LIMIT=1 npm run test:smoke`, then clear it
+with `php .wp-tools/wp-cli.phar --path=.wp transient delete --all`.
+
+## Security
+
+Built in (`plugin/greens-storage-core/inc/hardening.php` and the theme's contact form):
+
+- Contact form: nonce, honeypot, field length limits, 5 messages per 10 minutes per visitor
+- Login: one vague error for wrong username or password, 15-minute lockout after 5 failures
+- XML-RPC refused; theme and plugin file editor in wp-admin disabled
+- Usernames kept private: no `?author=` redirects, no public users REST endpoint, users
+  sitemap or oEmbed author
+- `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`
+  headers; HSTS once the site is on HTTPS; WordPress version not advertised
+- Rate limits store a keyed hash of the visitor's IP, never the IP itself
+
+Still to do with hosting (see "Open items"): HTTPS, a firewall/WAF, two-factor login for
+admins, automatic updates, off-site backups, and the `gsc_client_ip` filter if the site sits
+behind a proxy or CDN (otherwise every visitor shares the proxy's IP for rate limits).
 
 ## What staff can edit
 
@@ -59,6 +108,10 @@ is derived from the list, so a sixth site in Texas turns "5 California locations
 Unit **sizes** stay in code (`gs_sizes()` in `inc/data.php`) because live inventory will come
 from Cubby. Any size still renders: `/size-guide/?size=10x40` or `?size=12x25-parking`.
 
+**Theme version.** `Version:` in `theme/greens-storage/style.css` is the one version number:
+bump it on each release and every stylesheet and script URL changes with it, so visitors
+never get stale cached files.
+
 ## Pages
 
 | Route | Template | What's there |
@@ -72,7 +125,8 @@ from Cubby. Any size still renders: `/size-guide/?size=10x40` or `?size=12x25-pa
 
 ## Stack
 
-- **WordPress 6.5+ / PHP 8.1+**, custom theme, no page builder, no plugins required
+- **WordPress 6.5+ / PHP 8.1+**, custom theme plus our own Greens Storage Core plugin, no
+  page builder, no third-party plugins required
 - **GSAP + ScrollTrigger** for pinned and scroll-scrubbed sections, counters, the size picker
 - **Lenis** for smooth scrolling, driven by GSAP's ticker so both stay in sync
 - **Leaflet** for the locations map; **lucide** icons inlined as SVG via `inc/icon-paths.php`
@@ -81,9 +135,13 @@ from Cubby. Any size still renders: `/size-guide/?size=10x40` or `?size=12x25-pa
 
 ## Deploy
 
-Any WordPress host (WP Engine, Kinsta, SiteGround…). Upload or git-deploy
-`theme/greens-storage` to `wp-content/themes/`, activate it, run the starter-content import,
-then set pretty permalinks (Settings → Permalinks → Post name) if the import didn't. Don't
+Any WordPress host (WP Engine, Kinsta, SiteGround…). `npm run package` builds
+`release/greens-storage-theme.zip` and `release/greens-storage-core.zip` from the last
+commit (CI also attaches them to every build of `main`). Upload the plugin (Plugins → Add New
+→ Upload) and the theme (Appearance → Themes → Add New → Upload), activate both, run the
+starter-content import, then set pretty permalinks (Settings → Permalinks → Post name) if
+the import didn't. Or git-deploy `plugin/greens-storage-core` to `wp-content/plugins/` and
+`theme/greens-storage` to `wp-content/themes/`. Don't
 point `greensstorage.com` here until launch day; it still runs the live rental site.
 
 ## Open items before launch

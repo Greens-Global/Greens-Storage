@@ -2,6 +2,8 @@
 // Edit screens for locations, storage types and FAQs. Each field is stored as post
 // meta "gs_<key>"; lists are one item per line so staff never deal with markup.
 
+defined('ABSPATH') || exit;
+
 const GS_ICON_CHOICES = [
     'thermometer' => 'Thermometer',
     'truck' => 'Truck',
@@ -101,19 +103,18 @@ function gs_render_fields(WP_Post $post): void
 
 function gs_render_field(string $name, string $type, $value): void
 {
-    $id = esc_attr($name);
     switch ($type) {
         case 'textarea':
-            printf('<textarea id="%1$s" name="%1$s" rows="4" class="large-text">%2$s</textarea>', $id, esc_textarea($value));
+            printf('<textarea id="%1$s" name="%1$s" rows="4" class="large-text">%2$s</textarea>', esc_attr($name), esc_textarea($value));
             break;
         case 'lines':
-            printf('<textarea id="%1$s" name="%1$s" rows="5" class="large-text">%2$s</textarea>', $id, esc_textarea($value));
+            printf('<textarea id="%1$s" name="%1$s" rows="5" class="large-text">%2$s</textarea>', esc_attr($name), esc_textarea($value));
             break;
         case 'number':
-            printf('<input type="number" id="%1$s" name="%1$s" value="%2$s" class="small-text">', $id, esc_attr($value));
+            printf('<input type="number" id="%1$s" name="%1$s" value="%2$s" class="small-text">', esc_attr($name), esc_attr($value));
             break;
         case 'icon':
-            echo '<select id="' . $id . '" name="' . $id . '">';
+            printf('<select id="%1$s" name="%1$s">', esc_attr($name));
             foreach (GS_ICON_CHOICES as $k => $label) {
                 printf('<option value="%s"%s>%s</option>', esc_attr($k), selected($value, $k, false), esc_html($label));
             }
@@ -129,7 +130,7 @@ function gs_render_field(string $name, string $type, $value): void
             foreach ($types as $t) {
                 printf(
                     '<label><input type="checkbox" name="%s[]" value="%s"%s> %s</label>',
-                    $id,
+                    esc_attr($name),
                     esc_attr($t->post_name),
                     checked(in_array($t->post_name, $value, true), true, false),
                     esc_html(get_the_title($t))
@@ -141,24 +142,25 @@ function gs_render_field(string $name, string $type, $value): void
         case 'image':
             $ids = array_filter(array_map('absint', (array) ($value ?: [])));
             $multiple = $type === 'gallery';
-            printf('<div class="gs-media" data-multiple="%d">', $multiple);
-            printf('<input type="hidden" name="%s" value="%s">', $id, esc_attr(implode(',', $ids)));
+            printf('<div class="gs-media" data-multiple="%d">', (int) $multiple);
+            printf('<input type="hidden" name="%s" value="%s">', esc_attr($name), esc_attr(implode(',', $ids)));
             echo '<ul class="gs-media-list">';
             foreach ($ids as $aid) {
-                printf('<li data-id="%d">%s<button type="button" class="gs-media-remove" aria-label="Remove">×</button></li>', $aid, wp_get_attachment_image($aid, 'thumbnail'));
+                printf('<li data-id="%d">%s<button type="button" class="gs-media-remove" aria-label="Remove">×</button></li>', (int) $aid, wp_get_attachment_image($aid, 'thumbnail'));
             }
             echo '</ul>';
             printf('<button type="button" class="button gs-media-add">%s</button>', $multiple ? 'Add photos' : 'Choose photo');
             echo '</div>';
             break;
         default:
-            printf('<input type="text" id="%1$s" name="%1$s" value="%2$s" class="regular-text">', $id, esc_attr($value));
+            printf('<input type="text" id="%1$s" name="%1$s" value="%2$s" class="regular-text">', esc_attr($name), esc_attr($value));
     }
 }
 
 add_action('save_post', function (int $post_id, WP_Post $post) {
     $fields = gs_fields($post->post_type);
-    if (!$fields || !isset($_POST['gs_fields_nonce']) || !wp_verify_nonce($_POST['gs_fields_nonce'], 'gs_fields')) {
+    $nonce = isset($_POST['gs_fields_nonce']) ? sanitize_text_field(wp_unslash($_POST['gs_fields_nonce'])) : '';
+    if (!$fields || !wp_verify_nonce($nonce, 'gs_fields')) {
         return;
     }
     if ((defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || !current_user_can('edit_post', $post_id)) {
@@ -167,7 +169,8 @@ add_action('save_post', function (int $post_id, WP_Post $post) {
     foreach ($fields as $group) {
         foreach ($group as $key => [$label, $type]) {
             $name = "gs_{$key}";
-            $raw = wp_unslash($_POST[$name] ?? '');
+            // Sanitized per field type in the switch below.
+            $raw = wp_unslash($_POST[$name] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
             switch ($type) {
                 case 'textarea':
                 case 'lines':
@@ -202,7 +205,7 @@ add_action('admin_enqueue_scripts', function (string $hook) {
         return;
     }
     wp_enqueue_media();
-    wp_enqueue_script('gs-admin-fields', GS_URI . '/assets/js/admin-fields.js', ['jquery', 'jquery-ui-sortable'], GS_VERSION, true);
+    wp_enqueue_script('gs-admin-fields', GSC_URI . '/assets/js/admin-fields.js', ['jquery', 'jquery-ui-sortable'], GSC_VERSION, true);
     wp_add_inline_style('wp-admin', '
         .gs-group { margin: 1.5em 0 0; padding-bottom: .4em; border-bottom: 1px solid #dcdcde; }
         .gs-group:first-of-type { margin-top: .5em; }

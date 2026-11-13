@@ -1,6 +1,6 @@
 <?php
 // Any size works here, e.g. /size-guide/?size=10x40 or ?size=12x40-parking
-$param = sanitize_text_field(wp_unslash($_GET['size'] ?? ''));
+$param = sanitize_text_field(wp_unslash($_GET['size'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only link parameter
 $initial = gs_find_size($param) ? $param : null;
 $tips = [
     ['icon' => 'sofa', 'title' => 'List the big pieces', 'body' => 'Beds, sofas, dressers and appliances set the footprint. Everything else fits around them.'],
@@ -41,13 +41,13 @@ gs_page_hero([
                 <span role="columnheader">Holds</span>
                 <span role="columnheader">Move with</span>
             </div>
-            <?php $i = 0; foreach (gs_sizes() as $s) : if ($s['kind'] !== 'storage') continue; ?>
+            <?php $i = 0; foreach (gs_sizes() as $unit) : if ($unit['kind'] !== 'storage') continue; ?>
                 <div class="sg-row" role="row"<?= gs_reveal($i++ * 0.05) ?>>
-                    <span role="cell" class="sg-img"><img src="<?= esc_url($s['img']) ?>" alt="<?= esc_attr($s['id']) ?> unit illustration" loading="lazy"></span>
-                    <span role="cell" class="sg-size"><strong><?= esc_html($s['label']) ?></strong><small><?= esc_html($s['sqft']) ?> sq ft · ~<?= esc_html(number_format($s['cuft'])) ?> cu ft</small></span>
-                    <span role="cell"><?= esc_html($s['compare']) ?></span>
-                    <span role="cell"><?= esc_html($s['holds']) ?></span>
-                    <span role="cell"><?= esc_html($s['truck']) ?></span>
+                    <span role="cell" class="sg-img"><img src="<?= esc_url($unit['img']) ?>" alt="<?= esc_attr($unit['id']) ?> unit illustration" loading="lazy"></span>
+                    <span role="cell" class="sg-size"><strong><?= esc_html($unit['label']) ?></strong><small><?= esc_html($unit['sqft']) ?> sq ft · ~<?= esc_html(number_format($unit['cuft'])) ?> cu ft</small></span>
+                    <span role="cell"><?= esc_html($unit['compare']) ?></span>
+                    <span role="cell"><?= esc_html($unit['holds']) ?></span>
+                    <span role="cell"><?= esc_html($unit['truck']) ?></span>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -76,7 +76,7 @@ gs_page_hero([
         <div class="tip-grid">
             <?php foreach ($tips as $i => $t) : ?>
                 <div class="tip-card"<?= gs_reveal($i * 0.08) ?>>
-                    <span class="tip-num">0<?= $i + 1 ?></span>
+                    <span class="tip-num">0<?= (int) $i + 1 ?></span>
                     <?= gs_icon($t['icon'], 26) ?>
                     <h3><?= esc_html($t['title']) ?></h3>
                     <p class="muted"><?= esc_html($t['body']) ?></p>
