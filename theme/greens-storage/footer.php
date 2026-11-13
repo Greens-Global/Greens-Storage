@@ -8,6 +8,7 @@ $brand = gs_brand();
         <div class="foot-cta">
             <h2 class="h-lg">Need space?<br><span class="accent">Let's open a door.</span></h2>
             <div class="foot-cta-actions">
+                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
                 <?= gs_magnetic('<a href="' . esc_url(home_url('/locations/')) . '" class="btn">Find a unit ' . gs_icon('arrow-right', 18) . '</a>') ?>
                 <a href="<?= esc_url($brand['phoneHref']) ?>" class="btn ghost"><?= gs_icon('phone', 18) ?> <?= esc_html($brand['phone']) ?></a>
             </div>

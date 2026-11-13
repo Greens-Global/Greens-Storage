@@ -303,9 +303,10 @@
 }
 
 /* ---------- chips ---------- */
+/* seven options: six sizes + vehicle parking */
 .sp-chips {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 8px;
   width: 100%;
   max-width: 720px;
@@ -681,10 +682,6 @@
   opacity: 0.35;
 }
 
-/* seven options: six sizes + vehicle parking */
-.sp-chips {
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-}
 .sp-chip.parking {
   border-style: dashed;
 }

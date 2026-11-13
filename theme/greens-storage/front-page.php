@@ -13,7 +13,7 @@ $slide_ms = 6500;
 get_header();
 ?>
 
-<section class="hero" data-hero data-slide-ms="<?= $slide_ms ?>">
+<section class="hero" data-hero data-slide-ms="<?= (int) $slide_ms ?>">
     <div class="hero-bg">
         <div class="hero-slides" aria-hidden="true">
             <?php foreach ($slides as $n => $l) : ?>
@@ -56,7 +56,7 @@ get_header();
                     <strong>Greens Storage <?= esc_html($slides[0]['city']) ?></strong>
                     <?= gs_icon('arrow-up-right', 18) ?>
                 </a>
-                <div class="hero-tabs" role="tablist" aria-label="Facility photos" style="--slide-ms:<?= $slide_ms ?>ms">
+                <div class="hero-tabs" role="tablist" aria-label="Facility photos" style="--slide-ms:<?= (int) $slide_ms ?>ms">
                     <?php foreach ($slides as $n => $l) : ?>
                         <button role="tab" aria-selected="<?= $n === 0 ? 'true' : 'false' ?>" class="hero-tab<?= $n === 0 ? ' on' : '' ?>">
                             <span class="hero-tab-track"><span class="hero-tab-fill"></span></span>
@@ -103,7 +103,7 @@ get_header();
                 <a href="<?= esc_url($t['url']) ?>" class="type-card">
                     <div class="type-door slats" aria-hidden="true"></div>
                     <div class="type-top">
-                        <span class="type-num"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+                        <span class="type-num"><?= esc_html(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                         <span class="type-ico"><?= gs_icon($t['icon'], 26) ?></span>
                     </div>
                     <?php if ($t['points']) : ?>
@@ -166,16 +166,17 @@ $steps = [
         </div>
         <div class="steps-row">
             <div class="steps-rail" aria-hidden="true"><div class="steps-line"></div></div>
-            <?php foreach ($steps as $i => $s) : ?>
+            <?php foreach ($steps as $i => $step) : ?>
                 <div class="step"<?= gs_reveal($i * 0.12) ?>>
-                    <span class="step-num">0<?= $i + 1 ?></span>
-                    <span class="step-ico"><?= gs_icon($s['icon'], 26) ?></span>
-                    <h3 class="h-sm"><?= esc_html($s['title']) ?></h3>
-                    <p><?= esc_html($s['body']) ?></p>
+                    <span class="step-num">0<?= (int) $i + 1 ?></span>
+                    <span class="step-ico"><?= gs_icon($step['icon'], 26) ?></span>
+                    <h3 class="h-sm"><?= esc_html($step['title']) ?></h3>
+                    <p><?= esc_html($step['body']) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
         <div class="steps-cta"<?= gs_reveal() ?>>
+            <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
             <?= gs_magnetic('<a href="' . esc_url(home_url('/locations/')) . '" class="btn">Start renting ' . gs_icon('arrow-right', 18) . '</a>') ?>
         </div>
     </div>
@@ -184,7 +185,7 @@ $steps = [
 <section class="section highlights">
     <div class="wrap">
         <div class="stats">
-            <div><strong data-count="<?= $network['count'] ?>">0</strong><span><?= esc_html($network['statLabel']) ?></span></div>
+            <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span><?= esc_html($network['statLabel']) ?></span></div>
             <div><strong data-count="<?= (int) wp_date('Y') - $brand['founded'] ?>">0</strong><span>Years in storage</span></div>
             <div><strong data-count="300" data-suffix="+">0</strong><span>Sq ft in our largest units</span></div>
             <div><strong data-count="365">0</strong><span>Days a year of gate access</span></div>

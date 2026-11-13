@@ -41,13 +41,19 @@ if ! wp core is-installed 2>/dev/null; then
   wp rewrite structure '/%postname%/'
 fi
 
-# Link the theme (a junction on Windows, a symlink elsewhere).
-if [ ! -e .wp/wp-content/themes/greens-storage ]; then
+# Link a folder from the repo into wp-content (a junction on Windows, a symlink elsewhere).
+link() {
+  [ -e "$2" ] && return
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
-      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w .wp/wp-content/themes/greens-storage)" "$(cygpath -w theme/greens-storage)" >/dev/null ;;
-    *) ln -s "$ROOT/theme/greens-storage" .wp/wp-content/themes/greens-storage ;;
+      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$2")" "$(cygpath -w "$1")" >/dev/null ;;
+    *) ln -s "$ROOT/$1" "$2" ;;
   esac
-fi
+}
+link theme/greens-storage .wp/wp-content/themes/greens-storage
+link plugin/greens-storage-core .wp/wp-content/plugins/greens-storage-core
+
+wp theme activate greens-storage >/dev/null
+wp plugin activate greens-storage-core >/dev/null
 
 echo "WordPress ready. Start it with: npm run wp   (then open $URL, admin: admin / admin)"

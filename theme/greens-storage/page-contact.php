@@ -1,5 +1,9 @@
 <?php
 $brand = gs_brand();
+
+// Read-only values from links (the form's own result code and the "Check availability"
+// prefill), so no nonce is involved; the form submission itself is nonce-checked.
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
 $sent = isset($_GET['sent']) ? (int) $_GET['sent'] : null;
 
 // "Check availability" on a location page links here with ?facility=City&unit=10x10.
@@ -8,6 +12,7 @@ $cities = array_column(gs_locations(), 'city');
 $want_city = sanitize_text_field(wp_unslash($_GET['facility'] ?? ''));
 $pick_city = in_array($want_city, $cities, true) ? $want_city : '';
 $want_size = sanitize_text_field(wp_unslash($_GET['unit'] ?? ''));
+// phpcs:enable
 $size = $want_size === 'vehicle' ? null : gs_find_size($want_size);
 $what = $want_size === 'vehicle' ? 'RV, car or boat parking' : ($size ? "a {$size['label']} unit" : '');
 $starter = $what ? "Hi, I'd like to check availability for {$what}" . ($pick_city ? " at Greens Storage {$pick_city}" : '') . '.' : '';
@@ -36,6 +41,8 @@ gs_page_hero([
             <?php else : ?>
                 <?php if ($sent === 0) : ?>
                     <p class="contact-error">We couldn't send that. Please check the form and try again, or email <a href="mailto:<?= esc_attr($brand['email']) ?>"><?= esc_html($brand['email']) ?></a>.</p>
+                <?php elseif ($sent === 2) : ?>
+                    <p class="contact-error">You've sent several messages in a short time. Please wait a few minutes, or call <a href="<?= esc_url($brand['phoneHref']) ?>"><?= esc_html($brand['phone']) ?></a>.</p>
                 <?php endif; ?>
                 <form method="post" action="<?= esc_url(admin_url('admin-post.php')) ?>" class="contact-form">
                     <input type="hidden" name="action" value="gs_contact">
@@ -43,10 +50,10 @@ gs_page_hero([
                     <!-- honeypot: humans never see this field -->
                     <label class="sr-only" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                     <div class="field-row">
-                        <label class="field"><span>Name</span><input required name="name" autocomplete="name"></label>
-                        <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+                        <label class="field"><span>Name</span><input required name="name" autocomplete="name" maxlength="<?= (int) GS_CONTACT_MAX_LENGTH['name'] ?>"></label>
+                        <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="<?= (int) GS_CONTACT_MAX_LENGTH['phone'] ?>"></label>
                     </div>
-                    <label class="field"><span>Email</span><input required name="email" type="email" autocomplete="email"></label>
+                    <label class="field"><span>Email</span><input required name="email" type="email" autocomplete="email" maxlength="<?= (int) GS_CONTACT_MAX_LENGTH['email'] ?>"></label>
                     <label class="field">
                         <span>Location</span>
                         <select name="location">
@@ -54,7 +61,7 @@ gs_page_hero([
                             <?php foreach ($cities as $city) : ?><option value="<?= esc_attr($city) ?>"<?php selected($city, $pick_city); ?>><?= esc_html($city) ?></option><?php endforeach; ?>
                         </select>
                     </label>
-                    <label class="field"><span>How can we help?</span><textarea required rows="5" name="message"><?= esc_textarea($starter) ?></textarea></label>
+                    <label class="field"><span>How can we help?</span><textarea required rows="5" name="message" maxlength="<?= (int) GS_CONTACT_MAX_LENGTH['message'] ?>"><?= esc_textarea($starter) ?></textarea></label>
                     <button type="submit" class="btn">Send message <?= gs_icon('arrow-right', 18) ?></button>
                 </form>
             <?php endif; ?>

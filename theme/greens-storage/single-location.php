@@ -42,6 +42,7 @@ get_header();
             <div<?= gs_reveal(0.8) ?>><p class="lede"><?= esc_html("{$l['headline']}. {$l['directions']}") ?></p></div>
             <div class="fac-addr"<?= gs_reveal(0.95) ?>><?= gs_icon('map-pin', 18) ?> <?= esc_html($full_address) ?></div>
             <div class="fac-ctas"<?= gs_reveal(1.05) ?>>
+                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
                 <?= gs_magnetic('<a href="' . esc_url($tel) . '" class="btn">' . gs_icon('phone', 18) . ' Rent: ' . esc_html($l['phone']) . '</a>') ?>
                 <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode($full_address) ?>" target="_blank" rel="noreferrer" class="btn ghost"><?= gs_icon('navigation', 18) ?> Directions</a>
             </div>
@@ -50,14 +51,14 @@ get_header();
         <div class="gallery" data-gallery>
             <div class="gallery-main">
                 <?php foreach ($l['photos'] as $i => $p) : ?>
-                    <img src="<?= esc_url($p['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>, photo <?= $i + 1 ?>"<?= $i === 0 ? ' class="on" fetchpriority="high"' : ' hidden loading="lazy"' ?>>
+                    <img src="<?= esc_url($p['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>, photo <?= (int) $i + 1 ?>"<?= $i === 0 ? ' class="on" fetchpriority="high"' : ' hidden loading="lazy"' ?>>
                 <?php endforeach; ?>
                 <div class="gallery-door slats slats-dark" aria-hidden="true"></div>
             </div>
             <?php if (count($l['photos']) > 1) : ?>
                 <div class="gallery-thumbs">
                     <?php foreach ($l['photos'] as $i => $p) : ?>
-                        <button type="button" class="<?= $i === 0 ? 'on' : '' ?>" aria-label="Show photo <?= $i + 1 ?>"><img src="<?= esc_url($p['thumb']) ?>" alt="" loading="lazy"></button>
+                        <button type="button" class="<?= $i === 0 ? 'on' : '' ?>" aria-label="Show photo <?= (int) $i + 1 ?>"><img src="<?= esc_url($p['thumb']) ?>" alt="" loading="lazy"></button>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
@@ -100,11 +101,11 @@ get_header();
             <?php endif; ?>
             <?php if ($l['services'] || $l['extras']) : ?>
                 <div class="fac-lists">
-                    <?php foreach (['On-site services' => $l['services'], 'Also here' => $l['extras']] as $title => $items) : if (!$items) continue; ?>
+                    <?php foreach (['On-site services' => $l['services'], 'Also here' => $l['extras']] as $heading => $items) : if (!$items) continue; ?>
                         <div>
-                            <h3><?= esc_html($title) ?></h3>
+                            <h3><?= esc_html($heading) ?></h3>
                             <ul class="check-list">
-                                <?php foreach ($items as $s) : ?><li><?= gs_icon('check', 16) ?> <?= esc_html($s) ?></li><?php endforeach; ?>
+                                <?php foreach ($items as $item) : ?><li><?= gs_icon('check', 16) ?> <?= esc_html($item) ?></li><?php endforeach; ?>
                             </ul>
                         </div>
                     <?php endforeach; ?>
@@ -124,13 +125,13 @@ get_header();
             <p class="muted">Availability changes daily. Ask about a size online or call the office to hold it. Our team will help you pick the right one.</p>
         </div>
         <div class="unit-grid">
-            <?php $n = 0; foreach (gs_sizes() as $s) : if ($s['kind'] !== 'storage') continue; ?>
+            <?php $n = 0; foreach (gs_sizes() as $unit) : if ($unit['kind'] !== 'storage') continue; ?>
                 <div class="unit-card"<?= gs_reveal(($n++ % 3) * 0.08) ?>>
-                    <div class="unit-img"><img src="<?= esc_url($s['img']) ?>" alt="<?= esc_attr($s['id']) ?> storage unit illustration" loading="lazy"></div>
+                    <div class="unit-img"><img src="<?= esc_url($unit['img']) ?>" alt="<?= esc_attr($unit['id']) ?> storage unit illustration" loading="lazy"></div>
                     <div class="unit-body">
-                        <div class="unit-top"><h3><?= esc_html($s['label']) ?></h3><span><?= esc_html($s['sqft']) ?> sq ft</span></div>
-                        <p><?= esc_html($s['compare']) ?>. Holds <?= esc_html(strtolower($s['holds'])) ?>.</p>
-                        <?php $unit_ctas($s['id']); ?>
+                        <div class="unit-top"><h3><?= esc_html($unit['label']) ?></h3><span><?= esc_html($unit['sqft']) ?> sq ft</span></div>
+                        <p><?= esc_html($unit['compare']) ?>. Holds <?= esc_html(strtolower($unit['holds'])) ?>.</p>
+                        <?php $unit_ctas($unit['id']); ?>
                     </div>
                 </div>
             <?php endforeach; ?>

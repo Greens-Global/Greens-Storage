@@ -8,6 +8,13 @@ add_action('after_setup_theme', function () {
     register_nav_menus(['primary' => 'Main navigation']);
 });
 
+// Everything on the locations and storage-types archives fits on one page.
+add_action('pre_get_posts', function (WP_Query $q) {
+    if (!is_admin() && $q->is_main_query() && ($q->is_post_type_archive('location') || $q->is_post_type_archive('storage_type'))) {
+        $q->set('posts_per_page', -1);
+    }
+});
+
 // "Greens Storage · Self, RV & Boat Storage" on the home page, "Page · Greens Storage" elsewhere.
 add_filter('document_title_separator', fn() => '·');
 add_filter('document_title_parts', function ($parts) {

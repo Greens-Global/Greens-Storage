@@ -50,7 +50,7 @@ $nav = gs_nav();
 <div class="mobile-menu slats" id="mobile-menu" hidden>
     <ul>
         <?php foreach (array_merge([['url' => home_url('/'), 'label' => 'Home']], $nav) as $i => $n) : ?>
-            <li style="--i:<?= $i ?>"><a href="<?= esc_url($n['url']) ?>"><?= esc_html($n['label']) ?></a></li>
+            <li style="--i:<?= (int) $i ?>"><a href="<?= esc_url($n['url']) ?>"><?= esc_html($n['label']) ?></a></li>
         <?php endforeach; ?>
     </ul>
     <div class="mobile-foot">

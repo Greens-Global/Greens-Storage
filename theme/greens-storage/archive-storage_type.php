@@ -19,12 +19,12 @@ gs_page_hero([
         <?php foreach ($types as $i => $t) :
             $where = gs_locations_with_type($t['slug']);
             ?>
-            <div class="stack-slot" style="top:calc(110px + <?= $i * 14 ?>px)" data-stack-slot data-shrink="<?= ($total - $i) * 0.025 ?>">
+            <div class="stack-slot" style="top:calc(110px + <?= (int) $i * 14 ?>px)" data-stack-slot data-shrink="<?= esc_attr(($total - $i) * 0.025) ?>">
                 <article class="stack-card">
                     <div class="stack-dim"></div>
                     <div class="stack-copy">
                         <div class="stack-top">
-                            <span class="stack-num"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+                            <span class="stack-num"><?= esc_html(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                             <span class="stack-ico"><?= gs_icon($t['icon'], 28) ?></span>
                         </div>
                         <h2 class="h-md"><?= esc_html($t['name']) ?></h2>
