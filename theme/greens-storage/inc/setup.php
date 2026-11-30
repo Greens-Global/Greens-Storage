@@ -42,6 +42,10 @@ add_filter('wp_resource_hints', function ($urls, $type) {
     if ($type === 'preconnect') {
         $urls[] = 'https://fonts.googleapis.com';
         $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin'];
+        if (gs_cubby_on_page()) {
+            $urls[] = 'https://cdn.cubbystorage.com';
+            $urls[] = ['href' => 'https://api.cubbystorage.com', 'crossorigin'];
+        }
     }
     return $urls;
 }, 10, 2);
@@ -57,6 +61,7 @@ function gs_view(): string
     if (is_page('size-guide')) return 'size-guide';
     if (is_page('about')) return 'about';
     if (is_page('contact')) return 'contact';
+    if (is_page(GS_CUBBY_CHECKOUT_SLUG)) return 'checkout';
     return 'page';
 }
 
@@ -154,8 +159,40 @@ add_action('wp_enqueue_scripts', function () {
             break;
     }
 
+    if (gs_cubby_on_page()) {
+        $css('cubby');
+        // Cubby's rolling build, so no version. In <head> as Cubby asks; async so it never holds up the page.
+        wp_enqueue_script('cubby', GS_CUBBY_SCRIPT, [], null, ['strategy' => 'async', 'in_footer' => false]);
+    }
+
     // WordPress-specific additions load last so they can adjust the shared styles.
     wp_enqueue_style('gs-wp', GS_URI . '/assets/css/wp.css', ['gs-base'], GS_VERSION);
+});
+
+// Cubby reads its API key from its own script tag (document.currentScript.dataset.apiKey).
+add_filter('wp_script_attributes', function (array $attributes) {
+    if (($attributes['id'] ?? '') === 'cubby-js') {
+        $attributes['data-api-key'] = gs_cubby_key();
+    }
+    return $attributes;
+});
+
+// The checkout is a step in renting, not a page to find in search results.
+add_filter('wp_robots', fn(array $robots) => is_page(GS_CUBBY_CHECKOUT_SLUG) ? wp_robots_no_robots($robots) : $robots);
+
+// Cubby's own links to a facility, and the old site's addresses, are /facility/<cubby id>.
+add_action('template_redirect', function () {
+    if (!is_404()) {
+        return;
+    }
+    $location = gs_cubby_location_for_path((string) $GLOBALS['wp']->request, gs_locations());
+    if ($location) {
+        // Keep ?utm_… and friends: ads and map listings link to these addresses.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, passed through sanitized
+        $query = urlencode_deep(map_deep(wp_unslash($_GET), 'sanitize_text_field'));
+        wp_safe_redirect(add_query_arg($query, $location['url']), 301);
+        exit;
+    }
 });
 
 // Customer-facing site: no admin toolbar for logged-in staff, it overlaps the header. Edit from /wp-admin.

@@ -121,6 +121,7 @@ function gs_normalize_location(WP_Post $p): array
     return [
         'id' => $p->ID,
         'slug' => $p->post_name,
+        'cubbyId' => gs_cubby_facility_id($p->post_name, (string) $m('cubby_facility')),
         'url' => get_permalink($p),
         'city' => $city,
         'state' => $state,

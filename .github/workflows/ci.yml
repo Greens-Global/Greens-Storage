@@ -74,6 +74,12 @@ jobs:
       - name: Import starter content
         run: php .wp-tools/wp-cli.phar --path=.wp greens seed
 
+      # One run with Cubby switched on, one without, so both versions of the location and
+      # checkout pages are tested. The key is a placeholder; the tests never call Cubby.
+      - name: Switch on Cubby with a placeholder key
+        if: matrix.php == '8.4'
+        run: php .wp-tools/wp-cli.phar --path=.wp theme mod set gs_cubby_key 00000000-0000-4000-8000-000000000000
+
       - name: Start the site
         run: |
           php -S localhost:8080 -t .wp dev/router.php > server.log 2>&1 &

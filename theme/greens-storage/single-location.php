@@ -10,13 +10,15 @@ $others = array_values(array_filter(gs_locations(), fn($x) => $x['slug'] !== $l[
 $full_address = "{$l['address']}, {$l['cityLine']}";
 $tel = gs_tel($l['phone']);
 $city_words = count(explode(' ', $l['city']));
+// With a Cubby key the units, prices and "Rent" buttons come live from Cubby.
+$live_units = gs_cubby_key() !== '';
 
 // "Check availability" opens the contact form with this yard and size filled in, so
 // it works on a computer too; the call link stays for people on a phone.
-$unit_ctas = function (string $size) use ($l, $tel) {
+$unit_ctas = function (string $size = '') use ($l, $tel) {
     // Not ?location=: that is the location post type's query var and WordPress would
     // load the facility instead of the contact page.
-    $form = gs_contact_url(['facility' => $l['city'], 'unit' => $size]);
+    $form = gs_contact_url(array_filter(['facility' => $l['city'], 'unit' => $size]));
     ?>
     <div class="unit-ctas">
         <a href="<?= esc_url($form) ?>" class="unit-cta">Check availability <?= gs_icon('arrow-right', 16) ?></a>
@@ -115,15 +117,29 @@ get_header();
     </div>
 </section>
 
-<section class="section fac-units alt">
+<section class="section fac-units alt" id="units">
     <div class="wrap">
         <div class="fac-units-head">
             <div class="stack">
                 <span class="eyebrow">Units</span>
                 <?= gs_split("Sizes in {$l['city']}.", 'h2', 'h-lg', gs_word_range(2, $city_words)) ?>
             </div>
-            <p class="muted">Availability changes daily. Ask about a size online or call the office to hold it. Our team will help you pick the right one.</p>
+            <?php if ($live_units) : ?>
+                <p class="muted">Live prices and availability. Pick a size and rent or reserve it online in a few minutes, or call the office and our team will help you choose.</p>
+            <?php else : ?>
+                <p class="muted">Availability changes daily. Ask about a size online or call the office to hold it. Our team will help you pick the right one.</p>
+            <?php endif; ?>
         </div>
+        <?php if ($live_units) : ?>
+        <!-- Cubby draws the unit list and runs the rental. The fallback shows only if its script never arrives (assets/css/cubby.css). -->
+        <div class="cubby-box">
+            <cubby-facility facility="<?= esc_attr($l['cubbyId']) ?>" layout="list"></cubby-facility>
+            <div class="cubby-fallback">
+                <p>Live prices are taking longer than usual to load. Ask us about a size and we'll get right back to you.</p>
+                <?php $unit_ctas(); ?>
+            </div>
+        </div>
+        <?php else : ?>
         <div class="unit-grid">
             <?php $n = 0; foreach (gs_sizes() as $unit) : if ($unit['kind'] !== 'storage') continue; ?>
                 <div class="unit-card"<?= gs_reveal(($n++ % 3) * 0.08) ?>>
@@ -144,6 +160,7 @@ get_header();
                 </div>
             </div>
         </div>
+        <?php endif; ?>
         <div class="unit-help">
             <a href="<?= esc_url(home_url('/size-guide/')) ?>" class="btn">Not sure? Open the size guide <?= gs_icon('arrow-right', 18) ?></a>
         </div>
