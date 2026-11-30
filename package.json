@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "wp:setup": "bash dev/setup-wp.sh",
-    "wp": "php -S localhost:8080 -t .wp dev/router.php",
+    "wp": "php -d zend_extension=opcache -d opcache.enable_cli=1 -d opcache.revalidate_freq=0 -S localhost:8080 -t .wp dev/router.php",
     "icons": "node dev/build-icons.mjs",
     "vendor": "node dev/copy-vendor.mjs",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:php",
