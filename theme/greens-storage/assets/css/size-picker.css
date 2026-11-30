@@ -1,7 +1,7 @@
 /* ---------- showroom backdrop ----------
    The section the picker sits in: a pale lime wash with a spotlight behind the
    container, a faint blueprint grid that fades out from it, and a lit platform
-   under it. Shared by the home page (#sizes) and the size guide. */
+   under it. Used on the size guide page. */
 .sp-showroom {
   --spot-x: 28%;
   --spot-y: 60%;

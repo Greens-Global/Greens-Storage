@@ -150,7 +150,7 @@ never get stale cached files.
 
 | Route | Template | What's there |
 | --- | --- | --- |
-| `/` | `front-page.php` | Facility slideshow hero with search, 3D size picker, pinned horizontal storage types, locations map, how-it-works, stats, FAQ |
+| `/` | `front-page.php` | Facility slideshow hero with search, a slim stats band, storage types grid, locations list and map, how-it-works with "Why Greens", three FAQs. Kept to about six screens; the size picker is on `/size-guide/` only |
 | `/locations/` | `archive-location.php` | City/ZIP filter, storage-type filters, cards, sticky map. Accepts `?q=`, `?type=`, `?size=` |
 | `/locations/<slug>/` | `single-location.php` | Gallery, office vs gate hours, features, services, unit sizes, Google map, other sites |
 | `/storage-types/` | `archive-storage_type.php` | Scroll-stacking cards |
