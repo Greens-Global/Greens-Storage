@@ -77,7 +77,7 @@ function gs_page_hero(array $a): void
 {
     $image = $a['image'] ?? null;
     ?>
-    <section class="page-hero<?= $image ? ' has-image' : '' ?>">
+    <section class="page-hero<?= $image ? ' has-image' : '' ?><?= empty($a['compact']) ? '' : ' compact' ?>">
         <div class="grid-lines page-hero-grid" aria-hidden="true"></div>
         <?php if ($image) : ?>
             <div class="page-hero-img"><img src="<?= esc_url($image) ?>" alt="" fetchpriority="high"></div>

@@ -31,7 +31,7 @@ const links = (html, pattern) => [...new Set([...html.matchAll(pattern)].map((m)
 const slugsIn = (html, base) => links(html, new RegExp(`href="[^"]*/${base}/([a-z0-9-]+)/"`, 'g')).filter((s) => s !== 'feed');
 
 test('main pages render', async (t) => {
-    for (const path of ['/', '/locations/', '/storage-types/', '/size-guide/', '/faq/', '/about/', '/contact/']) {
+    for (const path of ['/', '/locations/', '/storage-types/', '/size-guide/', '/faq/', '/about/', '/contact/', '/checkout/']) {
         await t.test(path, async () => {
             const html = await page(path);
             assert.match(html, /<title>[^<]+<\/title>/);
@@ -54,6 +54,51 @@ test('every location page renders', async (t) => {
             assert.match(html, /Check availability/);
         });
     }
+});
+
+// Cubby (live units, prices and checkout) is on once an API key is saved in the Customizer.
+// CI runs once without a key and once with a placeholder; locally it follows your site.
+test('Cubby', async (t) => {
+    const cubbyScript = /<script[^>]+src="https:\/\/cdn\.cubbystorage\.com\/components\/latest"[^>]*>/;
+    const location = await page('/locations/escondido/');
+    const checkout = await page('/checkout/');
+    const script = location.match(cubbyScript)?.[0];
+
+    await t.test("Cubby's /facility/<id> addresses go to the location page", async () => {
+        const res = await get('/facility/greens-storage-escondido');
+        assert.equal(res.status, 301);
+        assert.match(res.headers.get('location'), /\/locations\/escondido\/$/);
+        assert.equal((await get('/facility/greens-storage-nowhere')).status, 404);
+        // Campaign tags on old links survive the redirect.
+        const tagged = await get('/facility/greens-storage-escondido?utm_source=maps&utm_campaign=a%20b');
+        assert.match(tagged.headers.get('location'), /\/locations\/escondido\/\?utm_source=maps&utm_campaign=a(%20|\+)b$/);
+    });
+    await t.test('the checkout page is kept out of search results', () => {
+        assert.match(checkout, /<meta name='robots' content='[^']*noindex/);
+    });
+
+    if (!script) {
+        await t.test('without a key: static size cards and no Cubby script', () => {
+            assert.match(location, /class="unit-grid"/);
+            assert.doesNotMatch(location + checkout, /<cubby-|cubbystorage\.com\/components/);
+            assert.match(checkout, /Online rental isn't switched on yet/);
+        });
+        return;
+    }
+    await t.test('with a key: the script carries it and loads without blocking the page', () => {
+        assert.match(script, /data-api-key="[A-Za-z0-9_-]{16,64}"/);
+        assert.match(script, /\basync\b/);
+        assert.match(checkout, cubbyScript);
+    });
+    await t.test('with a key: live units on the location page, checkout on its own page', () => {
+        assert.match(location, /<cubby-facility facility="greens-storage-escondido" layout="list">/);
+        assert.doesNotMatch(location, /class="unit-grid"/);
+        assert.match(checkout, /<cubby-checkout>/);
+    });
+    await t.test('with a key: pages without a component do not load the script', async () => {
+        assert.doesNotMatch(await page('/'), /cubbystorage/);
+        assert.doesNotMatch(await page('/locations/'), /cubbystorage/);
+    });
 });
 
 test('every storage type page renders', async (t) => {

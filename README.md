@@ -97,7 +97,7 @@ behind a proxy or CDN (otherwise every visitor shares the proxy's IP for rate li
 | **Locations** | City, address, phone, map pin, hours, features, services, storage types offered, photo gallery, home-slideshow photo and order |
 | **Storage Types** | Name, icon, summary, description, key points, photo |
 | **FAQs** | Question and answer, drag order via the Order field |
-| **Appearance → Customize → Greens Storage** | Main phone, email, pay-bill link, founding years, move-in fees |
+| **Appearance → Customize → Greens Storage** | Main phone, email, pay-bill link, founding years, move-in fees, Cubby API key |
 | **Appearance → Menus** | Optional: assign a menu to "Main navigation" to override the default links |
 
 A location only needs the basics Cubby already has (city, address, phone, coordinates);
@@ -105,8 +105,42 @@ A location only needs the basics Cubby already has (city, address, phone, coordi
 is derived from the list, so a sixth site in Texas turns "5 California locations" into
 "6 locations in 2 states" on its own.
 
-Unit **sizes** stay in code (`gs_sizes()` in `inc/data.php`) because live inventory will come
-from Cubby. Any size still renders: `/size-guide/?size=10x40` or `?size=12x25-parking`.
+Unit **sizes** in the size guide stay in code (`gs_sizes()` in `inc/data.php`); the units,
+prices and availability on location pages come live from Cubby (see below). Any size still
+renders in the guide: `/size-guide/?size=10x40` or `?size=12x25-parking`.
+
+## Cubby (live units, prices and online rental)
+
+Cubby holds the inventory and runs the rental: move-in date, lease, e-signature and payment.
+There is no plugin. Their script goes in `<head>` with the storefront's API key, and it
+draws itself into the tags our templates print. Everything is in `inc/cubby.php` (helpers)
+and `inc/setup.php` (hooks).
+
+- **Switch it on:** Appearance → Customize → Greens Storage → **Cubby API key**. The key is
+  under the storefront's Settings on marketing.cubbystorage.com. All five facilities share
+  one storefront, so one key. Locally: `php .wp-tools/wp-cli.phar --path=.wp theme mod set
+  gs_cubby_key <key>`. The key is never committed; it lives in the site's settings.
+- **Without a key** the site still works: location pages show the static size cards with
+  "Check availability", and `/checkout/` asks people to call.
+- **Location pages** print `<cubby-facility facility="greens-storage-<slug>" layout="list">`.
+  If a facility's ID in Cubby is not `greens-storage-<slug>`, set **Cubby facility ID** on
+  that location.
+- **`/checkout/`** prints `<cubby-checkout>`. "Rent Now" sends people to `/checkout`, and
+  Cubby's own links to a facility use `/facility/<id>`; both paths are settings on the
+  storefront in Cubby, mirrored by `GS_CUBBY_CHECKOUT_SLUG` and `GS_CUBBY_FACILITY_BASE`.
+  `/facility/<id>` (also the old site's addresses) redirects to our location page. The
+  starter-content import creates the Checkout page; keep its slug `checkout`. On a site set
+  up before this change, run the import again (Tools → Greens Storage, or `wp greens seed`):
+  it only adds what is missing, and without that page "Rent Now" lands on a 404.
+- **Only those pages load the script** (about 750 KB before compression), so the home
+  page and guides stay fast.
+- **Look and feel:** `assets/css/cubby.css` sets Cubby's `--cubby-*` variables to our
+  colours and type. If Cubby's script fails to load, a "call us" fallback appears after a
+  few seconds.
+- **The key is live.** There is no separate test storefront yet, so finishing a checkout
+  on a development site creates a real rental and a real charge. Stop at the Pay button.
+- The script comes from Cubby's CDN as a rolling `latest` build and sends its own Google
+  Analytics events, the same as on the current site.
 
 **Theme version.** `Version:` in `theme/greens-storage/style.css` is the one version number:
 bump it on each release and every stylesheet and script URL changes with it, so visitors
@@ -122,6 +156,7 @@ never get stale cached files.
 | `/storage-types/` | `archive-storage_type.php` | Scroll-stacking cards |
 | `/storage-types/<slug>/` | `single-storage_type.php` | Type detail with the facilities that offer it |
 | `/size-guide/`, `/faq/`, `/about/`, `/contact/` | `page-*.php` | As in the prototype; contact form posts to `admin-post.php` and emails the corporate inbox |
+| `/checkout/` | `page-checkout.php` | Cubby's checkout for the unit picked on a location page; not indexed by search engines |
 
 ## Stack
 
@@ -146,22 +181,19 @@ point `greensstorage.com` here until launch day; it still runs the live rental s
 
 ## Open items before launch
 
-- **Cubby.** Pricing, live availability and rent/reserve checkout. Units show "Check
-  availability" (calls the facility) for now. Confirm with Cubby what their WordPress
-  integration is (plugin or embed) and get the storefront key; findings from the prototype:
-  - Storefront API: `GET https://api.cubbystorage.com/sf/facilities/greens-storage-{city}`
-    with `Authorization: Bearer <storefront key>`. Slugs: `escondido`, `fairfield`, `murrieta`,
-    `temecula`, `valley-center`. Returns `collections[].pricingGroups[]` with `name`, `width`,
-    `depth`, `price` (cents), `displayedUnitsLeft`, `occupied`, plus hours and images.
-  - Rentals should stay in Cubby: its components (`cdn.cubbystorage.com/components/latest`,
-    tags `<cubby-facility>`, `<cubby-checkout>`) handle leases, payment and e-sign, and theme
-    via `--cubby-primary-color`, `--cubby-radius`, `--cubby-body-font`.
-  - Real inventory differs from the static sizes (e.g. 10×25, 15×40, gravel parking), so unit
-    lists must come from Cubby, not `gs_sizes()`.
+- **Cubby.** Live units, prices and checkout are built (see "Cubby" above) and work on a
+  local site. Still open with Peter at Cubby support:
+  - A test or sandbox mode, so a full rental can be tried without a real charge.
+  - Whether staging and production domains need allow-listing. `localhost` already works,
+    and Stripe's live mode needs HTTPS on any real domain.
+  - Opened with nothing in the cart, Cubby's checkout shows an empty form with unfinished
+    labels ("paymentForm.cardInformation"). We add a "choose a location" line above it.
+  - Before launch: one real end-to-end rental on staging, and decide whether the header's
+    "Rent now" button and the home search should use Cubby's `<cubby-search>`.
 - **Email.** The contact form uses `wp_mail`; most hosts need an SMTP plugin (WP Mail SMTP)
   for reliable delivery.
-- **Online rental links.** "Pay bill" points at `greensstorage.cubby.cc`. Per-facility
-  "Rent online" URLs from Cubby still need to be added.
+- **Pay bill** points at `greensstorage.cubby.cc` (Cubby's tenant portal). Per-facility
+  "Rent online" links are not needed: renting happens on each location page.
 - **Logo** is a vector redraw (`gs_logo()` in `inc/template-tags.php`). Replace with the
   official SVG if one exists.
 - **Access hours.** The old site lists 6 AM–10 PM in the header boxes but 6 AM–7 PM in the

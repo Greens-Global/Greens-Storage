@@ -13,7 +13,12 @@
   // ---------- smooth scroll: Lenis drives the scroll, GSAP's ticker drives Lenis ----------
   let lenis = null
   if (!reduced && window.Lenis) {
-    lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4) })
+    lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
+      // An open pop-up (Cubby's pricing dialogs) scrolls its own content, not the page behind it.
+      prevent: (node) => node.tagName === 'DIALOG',
+    })
     lenis.on('scroll', ScrollTrigger.update)
     gsap.ticker.add((time) => lenis.raf(time * 1000))
     gsap.ticker.lagSmoothing(0)

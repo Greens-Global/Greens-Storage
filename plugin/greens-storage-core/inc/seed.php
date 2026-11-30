@@ -179,6 +179,8 @@ function gs_seed_data(): array
             ['slug' => 'faq', 'title' => 'FAQ'],
             ['slug' => 'about', 'title' => 'About Us', 'photo' => $h('escondido.webp')],
             ['slug' => 'contact', 'title' => 'Contact'],
+            // Where Cubby sends renters; the slug must match the storefront's checkout path.
+            ['slug' => 'checkout', 'title' => 'Checkout'],
         ],
     ];
 }

@@ -31,6 +31,7 @@ function gs_fields(string $post_type): array
                     'region' => ['Region', 'text', 'e.g. San Diego County. Leave empty to show the state.'],
                     'lat' => ['Latitude', 'text', 'For the map pin, e.g. 33.178'],
                     'lng' => ['Longitude', 'text', 'e.g. -117.098'],
+                    'cubby_facility' => ['Cubby facility ID', 'text', 'Leave empty to use greens-storage-<this page\'s slug>, e.g. greens-storage-escondido. Fill in only if this facility has a different ID in Cubby.'],
                 ],
                 'Page copy' => [
                     'headline' => ['Headline', 'text', 'e.g. Premium RV, Boat & Self Storage in Escondido'],

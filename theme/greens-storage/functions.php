@@ -10,6 +10,7 @@ define('GS_URI', get_template_directory_uri());
 
 require GS_DIR . '/inc/units.php';
 require GS_DIR . '/inc/data.php';
+require GS_DIR . '/inc/cubby.php';
 require GS_DIR . '/inc/template-tags.php';
 require GS_DIR . '/inc/setup.php';
 require GS_DIR . '/inc/customizer.php';
