@@ -1,5 +1,5 @@
-// Home page: hero slideshow with parallax, pinned horizontal storage types, the
-// locations list/map hover sync and the "how it works" progress line.
+// Home page: hero slideshow with parallax, the locations list/map hover sync and the
+// "how it works" progress line. Storage types are a plain CSS grid (home.css).
 ;(function () {
   const GS = window.GS
   const reduced = GS.reduced
@@ -52,20 +52,6 @@
       gsap.to('.hero-copy', { opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } })
       gsap.to('.hero-bg', { yPercent: 18, ease: 'none', scrollTrigger: st })
     }
-  }
-
-  // ---------- storage types: pinned, scroll-scrubbed horizontal track ----------
-  const types = document.querySelector('[data-types-pin]')
-  if (types && !reduced) {
-    const track = types.querySelector('.types-track')
-    gsap.matchMedia().add('(min-width: 961px)', () => {
-      const distance = () => track.scrollWidth - window.innerWidth + 80
-      gsap.to(track, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: { trigger: types, start: 'top top', end: () => `+=${distance()}`, scrub: 0.8, pin: true, invalidateOnRefresh: true },
-      })
-    })
   }
 
   // ---------- locations list + map ----------

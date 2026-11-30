@@ -70,28 +70,21 @@ get_header();
     </div>
 </section>
 
-<?php $marquee = ['Self storage', 'RV & boat', 'Climate controlled', 'Drive-up', 'Commercial', 'Alarmed units', 'Vehicle parking']; ?>
-<div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-        <?php foreach (array_merge($marquee, $marquee) as $t) : ?>
-            <span><?= esc_html($t) ?><i>✦</i></span>
-        <?php endforeach; ?>
+<!-- Four numbers in a slim band; they count up as it scrolls into view (assets/js/app.js). -->
+<div class="stats-band">
+    <div class="wrap stats">
+        <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span><?= esc_html($network['statLabel']) ?></span></div>
+        <div><strong data-count="<?= (int) wp_date('Y') - $brand['founded'] ?>">0</strong><span>Years in storage</span></div>
+        <div><strong data-count="300" data-suffix="+">0</strong><span>Sq ft in our largest units</span></div>
+        <div><strong data-count="365">0</strong><span>Days a year of gate access</span></div>
     </div>
 </div>
 
-<section class="section find-size sp-showroom" id="sizes">
+<!-- Every storage type at a glance: a grid on wide screens, a swipeable row on phones.
+     Each card's key points are on its own page, one click away. -->
+<section class="section types">
     <div class="wrap">
-        <div class="sec-head">
-            <span class="eyebrow">Interactive size guide</span>
-            <?= gs_split('Open the box. Find your fit.', 'h2', 'h-lg', [3, 4]) ?>
-        </div>
-        <?php get_template_part('template-parts/size-picker', null, ['compact' => true]); ?>
-    </div>
-</section>
-
-<section class="types" data-types-pin>
-    <div class="types-inner">
-        <div class="wrap types-head">
+        <div class="types-head">
             <div>
                 <span class="eyebrow">Storage types</span>
                 <?= gs_split("Whatever you're storing, there's a door for it.", 'h2', 'h-lg', [5, 6, 7]) ?>
@@ -103,16 +96,9 @@ get_header();
                 <a href="<?= esc_url($t['url']) ?>" class="type-card">
                     <div class="type-door slats" aria-hidden="true"></div>
                     <div class="type-top">
+                        <span class="type-ico"><?= gs_icon($t['icon'], 22) ?></span>
                         <span class="type-num"><?= esc_html(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
-                        <span class="type-ico"><?= gs_icon($t['icon'], 26) ?></span>
                     </div>
-                    <?php if ($t['points']) : ?>
-                        <ul class="type-points">
-                            <?php foreach (array_slice($t['points'], 0, 3) as $pt) : ?>
-                                <li><?= gs_icon('check', 15) ?> <?= esc_html($pt) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
                     <div>
                         <h3 class="h-sm"><?= esc_html($t['name']) ?></h3>
                         <p><?= esc_html($t['short']) ?></p>
@@ -121,6 +107,30 @@ get_header();
                 </a>
             <?php endforeach; ?>
         </div>
+    </div>
+</section>
+
+<?php
+// How renting works, as one slim strip right above the locations: a short heading, three
+// numbered steps and a line that fills as it scrolls past (assets/js/home.js).
+$steps = [
+    ['icon' => 'search', 'title' => 'Find your unit'],
+    ['icon' => 'mouse-pointer-click', 'title' => 'Rent in minutes'],
+    ['icon' => 'key-round', 'title' => 'Get your code. Move in.'],
+];
+?>
+<section class="section tint steps" data-steps>
+    <div class="wrap">
+        <?= gs_split('Three steps to more space.', 'h2', 'steps-title', [3, 4]) ?>
+        <ol class="steps-row">
+            <?php foreach ($steps as $i => $step) : ?>
+                <li class="step"<?= gs_reveal($i * 0.1) ?>>
+                    <span class="step-ico"><?= gs_icon($step['icon'], 24) ?></span>
+                    <h3 class="step-title"><span class="step-num"><?= (int) $i + 1 ?>.</span> <?= esc_html($step['title']) ?></h3>
+                </li>
+            <?php endforeach; ?>
+            <li class="steps-rail" aria-hidden="true"><div class="steps-line"></div></li>
+        </ol>
     </div>
 </section>
 
@@ -137,8 +147,10 @@ get_header();
                     <li<?= gs_reveal(0.05 * $i) ?>>
                         <a href="<?= esc_url($l['url']) ?>" class="loc-row" data-slug="<?= esc_attr($l['slug']) ?>">
                             <span class="loc-city"><?= esc_html($l['city']) ?></span>
-                            <span class="loc-addr"><?= gs_icon('map-pin', 14) ?> <?= esc_html("{$l['address']}, {$l['cityLine']}") ?></span>
-                            <span class="loc-phone"><?= gs_icon('phone', 14) ?> <?= esc_html($l['phone']) ?></span>
+                            <span class="loc-meta">
+                                <span class="loc-addr"><?= gs_icon('map-pin', 14) ?> <?= esc_html("{$l['address']}, {$l['cityLine']}") ?></span>
+                                <span class="loc-phone"><?= gs_icon('phone', 14) ?> <?= esc_html($l['phone']) ?></span>
+                            </span>
                             <?= gs_icon('arrow-right', 20, 'loc-arrow') ?>
                         </a>
                     </li>
@@ -151,57 +163,30 @@ get_header();
     </div>
 </section>
 
-<?php
-$steps = [
-    ['icon' => 'search', 'title' => 'Find your unit', 'body' => 'Search by city or ZIP, or use the size guide to see exactly what fits.'],
-    ['icon' => 'mouse-pointer-click', 'title' => 'Rent in minutes', 'body' => 'Touchless online rental, or call the office and we will set you up.'],
-    ['icon' => 'key-round', 'title' => 'Get your code. Move in.', 'body' => 'Bring an ID and a lock. Your personal gate code works 6 AM to 10 PM.'],
-];
-?>
-<section class="section tint steps" data-steps>
+<!-- Why Greens: six short reasons in a compact list, then the two ways forward. -->
+<section class="section tint why">
     <div class="wrap">
-        <div class="sec-head center">
-            <span class="eyebrow">How it works</span>
-            <?= gs_split('Three steps to more space.', 'h2', 'h-lg', [3, 4]) ?>
+        <div class="why-head">
+            <span class="eyebrow">Why Greens</span>
+            <?= gs_split('Simple, fast, and genuinely secure.', 'h2', 'h-md', [3, 4]) ?>
         </div>
-        <div class="steps-row">
-            <div class="steps-rail" aria-hidden="true"><div class="steps-line"></div></div>
-            <?php foreach ($steps as $i => $step) : ?>
-                <div class="step"<?= gs_reveal($i * 0.12) ?>>
-                    <span class="step-num">0<?= (int) $i + 1 ?></span>
-                    <span class="step-ico"><?= gs_icon($step['icon'], 26) ?></span>
-                    <h3 class="h-sm"><?= esc_html($step['title']) ?></h3>
-                    <p><?= esc_html($step['body']) ?></p>
-                </div>
+        <ul class="why-grid">
+            <?php foreach (gs_highlights() as $i => $h) : ?>
+                <li class="why-item"<?= gs_reveal(($i % 3) * 0.06) ?>>
+                    <span class="why-ico"><?= gs_icon($h['icon'], 20) ?></span>
+                    <div>
+                        <h3><?= esc_html($h['title']) ?></h3>
+                        <p><?= esc_html($h['body']) ?></p>
+                    </div>
+                </li>
             <?php endforeach; ?>
-        </div>
+        </ul>
+
         <div class="steps-cta"<?= gs_reveal() ?>>
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
             <?= gs_magnetic('<a href="' . esc_url(home_url('/locations/')) . '" class="btn">Start renting ' . gs_icon('arrow-right', 18) . '</a>') ?>
-        </div>
-    </div>
-</section>
-
-<section class="section highlights">
-    <div class="wrap">
-        <div class="stats">
-            <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span><?= esc_html($network['statLabel']) ?></span></div>
-            <div><strong data-count="<?= (int) wp_date('Y') - $brand['founded'] ?>">0</strong><span>Years in storage</span></div>
-            <div><strong data-count="300" data-suffix="+">0</strong><span>Sq ft in our largest units</span></div>
-            <div><strong data-count="365">0</strong><span>Days a year of gate access</span></div>
-        </div>
-        <div class="hl-head">
-            <span class="eyebrow">Why Greens</span>
-            <?= gs_split('Simple, fast, and genuinely secure.', 'h2', 'h-lg', [3, 4]) ?>
-        </div>
-        <div class="hl-grid">
-            <?php foreach (gs_highlights() as $i => $h) : ?>
-                <div class="hl-card"<?= gs_reveal(($i % 3) * 0.08) ?>>
-                    <span class="hl-ico"><?= gs_icon($h['icon'], 24) ?></span>
-                    <h3><?= esc_html($h['title']) ?></h3>
-                    <p><?= esc_html($h['body']) ?></p>
-                </div>
-            <?php endforeach; ?>
+            <?php // The interactive size picker lives on the size guide page only; this is the way to it. ?>
+            <a href="<?= esc_url(home_url('/size-guide/')) ?>" class="btn ghost">Not sure what size? Open the size guide <?= gs_icon('arrow-right', 18) ?></a>
         </div>
     </div>
 </section>
@@ -216,7 +201,7 @@ $steps = [
                 <a href="<?= esc_url(home_url('/faq/')) ?>" class="btn dark-btn faq-btn">All FAQs <?= gs_icon('arrow-right', 18) ?></a>
             </div>
         </div>
-        <?php gs_accordion(array_slice(gs_faqs(), 0, 5)); ?>
+        <?php gs_accordion(array_slice(gs_faqs(), 0, 3)); ?>
     </div>
 </section>
 

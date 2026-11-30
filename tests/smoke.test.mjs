@@ -40,6 +40,33 @@ test('main pages render', async (t) => {
     }
 });
 
+// The home page was shortened from about 11 screens to about 6. Everything a visitor
+// needs must still be on it, without the scroll-locked storage types row.
+test('home page keeps every block in its shorter layout', async () => {
+    const html = await page('/');
+    const count = (pattern) => (html.match(pattern) ?? []).length;
+
+    assert.match(html, /<form class="search lg" role="search"/, 'location search');
+    assert.equal(count(/<strong data-count=/g), 4, 'four stats under the hero');
+    assert.ok(count(/class="type-card"/g) >= 5, 'storage types');
+    assert.ok(count(/class="loc-row"/g) >= 5, 'locations beside the map');
+    assert.match(html, /data-map/, 'locations map');
+    assert.equal(count(/class="step"/g), 3, 'how it works');
+    assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'how it works sits above the locations');
+    assert.ok(count(/class="why-item"/g) >= 3, 'why Greens');
+    const faqs = count(/class="acc-item/g);
+    assert.ok(faqs >= 1 && faqs <= 3, `one to three FAQs, found ${faqs}`);
+    assert.match(html, /href="[^"]*\/faq\/"/, 'link to all FAQs');
+
+    // The interactive size picker is on the size guide page only; the home page links to it.
+    assert.doesNotMatch(html, /data-size-picker=|size-picker\.(js|css)/, 'no size picker or its files on the home page');
+    assert.match(html, /class="btn ghost">Not sure what size\?/, 'button to the size guide');
+    assert.match(await page('/size-guide/'), /data-size-picker=/, 'size picker on the size guide');
+
+    assert.doesNotMatch(html, /data-types-pin/, 'storage types no longer lock the scroll');
+    assert.doesNotMatch(html, /class="marquee"/, 'decorative text strip is gone');
+});
+
 test('unknown pages are a 404 with the theme', async () => {
     const html = await page('/no-such-page-here/', 404);
     assert.match(html, /<header/);
