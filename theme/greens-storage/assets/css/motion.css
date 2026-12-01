@@ -29,9 +29,10 @@
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
 }
+/* No permanent will-change: it gave every word of every heading its own GPU layer for
+   the life of the page. The browser promotes words on its own while they animate. */
 .word {
   display: inline-block;
-  will-change: transform;
 }
 .word-mask:not(:last-child) {
   margin-right: 0.22em;

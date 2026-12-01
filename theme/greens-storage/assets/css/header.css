@@ -22,9 +22,9 @@
   border-radius: 999px;
   color: var(--ink);
   border: 1.5px solid transparent;
-  background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)) padding-box, var(--rim) border-box;
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  /* Near-opaque instead of a backdrop blur: the header is fixed, so a blur behind it
+     is recomputed on every scroll frame, and at this opacity it was barely visible. */
+  background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)) padding-box, var(--rim) border-box;
   box-shadow: 0 14px 40px rgba(46, 74, 14, 0.14), 0 2px 6px rgba(18, 20, 24, 0.05);
   transition: height 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }

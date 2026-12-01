@@ -15,7 +15,6 @@ export default [
                 // Loaded by WordPress before our scripts (inc/setup.php).
                 gsap: 'readonly',
                 ScrollTrigger: 'readonly',
-                Lenis: 'readonly',
                 L: 'readonly',
             },
         },
