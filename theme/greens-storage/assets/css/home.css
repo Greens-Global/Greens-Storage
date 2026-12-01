@@ -101,10 +101,11 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(8px);
+  /* No backdrop blur: these chips ride the hero's scroll parallax, so a blur behind
+     them would be redrawn on every scroll frame. */
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--line-light);
-  transition: all 0.3s var(--ease);
+  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
 }
 .quick svg {
   color: var(--lime-deep);

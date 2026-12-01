@@ -12,7 +12,6 @@ const vendor = join(root, 'theme/greens-storage/assets/vendor');
 const files = [
     ['gsap/dist/gsap.min.js', 'gsap.min.js'],
     ['gsap/dist/ScrollTrigger.min.js', 'ScrollTrigger.min.js'],
-    ['lenis/dist/lenis.min.js', 'lenis.min.js'],
     ['leaflet/dist/leaflet.js', 'leaflet/leaflet.js'],
     ['leaflet/dist/leaflet.css', 'leaflet/leaflet.css'],
     ...readdirSync(join(root, 'node_modules/leaflet/dist/images')).map((f) => [`leaflet/dist/images/${f}`, `leaflet/images/${f}`]),

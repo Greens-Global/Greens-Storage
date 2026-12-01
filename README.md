@@ -21,8 +21,8 @@ storage types and FAQs survive a redesign or theme change.
 theme/greens-storage/        the theme: presentation only
   inc/                       data accessors, template helpers, setup, customizer, contact form
   assets/css                 same stylesheets as the prototype + wp.css for CSS-driven states
-  assets/js                  plain JS replacing React/Framer Motion (GSAP + Lenis + Leaflet)
-  assets/vendor              gsap, ScrollTrigger, lenis, leaflet (copied by npm run vendor)
+  assets/js                  plain JS replacing React/Framer Motion (GSAP + Leaflet)
+  assets/vendor              gsap, ScrollTrigger, leaflet (copied by npm run vendor)
   template-parts/            search box, size picker, nav dropdowns, map mount points
   *.php                      page templates
 plugin/greens-storage-core/  the plugin: content model and security
@@ -163,7 +163,8 @@ never get stale cached files.
 - **WordPress 6.5+ / PHP 8.1+**, custom theme plus our own Greens Storage Core plugin, no
   page builder, no third-party plugins required
 - **GSAP + ScrollTrigger** for pinned and scroll-scrubbed sections, counters, the size picker
-- **Lenis** for smooth scrolling, driven by GSAP's ticker so both stay in sync
+- **Native browser scrolling** (no smooth-scroll library: those lag behind the wheel), and
+  WordPress's speculative loading set to prefetch a page on hover
 - **Leaflet** for the locations map; **lucide** icons inlined as SVG via `inc/icon-paths.php`
   (regenerate with `npm run icons` after adding a name to `dev/build-icons.mjs`)
 - Plain CSS with tokens in `assets/css/base.css`; all motion respects `prefers-reduced-motion`

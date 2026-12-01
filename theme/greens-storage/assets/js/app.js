@@ -1,6 +1,6 @@
-// Shared behaviour for every page: smooth scroll, the roll-up door between pages,
-// scroll-in reveals, header, mobile menu, accordion, counters, magnetic buttons and
-// the location search. Page-specific scripts build on window.GS from here.
+// Shared behaviour for every page: the roll-up door between pages, scroll-in reveals,
+// header, mobile menu, accordion, counters, magnetic buttons and the location search.
+// Page-specific scripts build on window.GS from here.
 ;(function () {
   const GS = (window.GS = window.GS || {})
   const html = document.documentElement
@@ -10,24 +10,14 @@
 
   gsap.registerPlugin(ScrollTrigger)
 
-  // ---------- smooth scroll: Lenis drives the scroll, GSAP's ticker drives Lenis ----------
-  let lenis = null
-  if (!reduced && window.Lenis) {
-    lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-      // An open pop-up (Cubby's pricing dialogs) scrolls its own content, not the page behind it.
-      prevent: (node) => node.tagName === 'DIALOG',
-    })
-    lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.add((time) => lenis.raf(time * 1000))
-    gsap.ticker.lagSmoothing(0)
-  }
-  GS.lenis = lenis
-  GS.scrollTo = (target, opts = {}) => {
-    if (lenis) lenis.scrollTo(target, { offset: -90, ...opts })
-    else if (typeof target === 'number') window.scrollTo(0, target)
-    else target.scrollIntoView({ behavior: 'smooth' })
+  // ---------- scrolling: the browser's own ----------
+  // Native scrolling runs off the main thread and tracks the wheel and finger 1:1. A
+  // JS smooth-scroll library (Lenis, used before) glided the page ~0.85s behind every
+  // wheel notch and stuttered whenever the main thread was busy, which read as lag.
+  const HEADER_CLEARANCE_PX = 90 // keep scrolled-to content clear of the fixed header
+  GS.scrollTo = (target, { offset = -HEADER_CLEARANCE_PX } = {}) => {
+    const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset
+    window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
   }
 
   // ---------- roll-up door: CSS lifts it on load (wp.css); drop it before leaving ----------
@@ -35,10 +25,12 @@
   // Coming back via the back button restores the page with the door down; lift it again.
   window.addEventListener('pageshow', (e) => e.persisted && door?.classList.remove('is-down'))
 
+  // Matches the door-close animation in wp.css. Kept short: it delays every page change.
+  const DOOR_CLOSE_MS = 320
   GS.go = (url) => {
     if (!door || reduced) return (window.location.href = url)
     door.classList.add('is-down')
-    setTimeout(() => (window.location.href = url), 620)
+    setTimeout(() => (window.location.href = url), DOOR_CLOSE_MS)
   }
 
   document.addEventListener('click', (e) => {
@@ -72,18 +64,27 @@
 
   // ---------- header: solid after 30px, hides while scrolling down, shows progress ----------
   const header = document.querySelector('.site-header')
-  const bar = header?.querySelector('.bar')
   const menu = document.getElementById('mobile-menu')
   const menuBtn = document.querySelector('.menu-btn')
+  const progress = header?.querySelector('.bar-progress')
   let lastY = window.scrollY
   let menuOpen = false
-  const onScroll = () => {
+  let framePending = false
+  // At most one header update per frame, and the progress value goes on the thin line
+  // itself, so a scroll restyles one element instead of the whole header.
+  const updateHeader = () => {
+    framePending = false
     const y = window.scrollY
     header.classList.toggle('is-solid', y > 30)
     header.classList.toggle('is-hidden', y > 400 && y > lastY && !menuOpen)
     const max = document.documentElement.scrollHeight - window.innerHeight
-    bar?.style.setProperty('--progress', max > 0 ? Math.min(1, y / max).toFixed(4) : '0')
+    progress?.style.setProperty('--progress', max > 0 ? Math.min(1, y / max).toFixed(4) : '0')
     lastY = y
+  }
+  const onScroll = () => {
+    if (framePending) return
+    framePending = true
+    requestAnimationFrame(updateHeader)
   }
 
   // ---------- header nav: a lime spotlight glides to the hovered link ----------
@@ -168,7 +169,6 @@
       menuBtn.setAttribute('aria-expanded', String(menuOpen))
       menuBtn.innerHTML = menuOpen ? icons.x || '×' : icons.menu || '☰'
       html.style.overflow = menuOpen ? 'hidden' : ''
-      if (lenis) menuOpen ? lenis.stop() : lenis.start()
       if (menuOpen) {
         menu.hidden = false
         requestAnimationFrame(() => menu.classList.add('is-open'))

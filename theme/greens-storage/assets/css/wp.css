@@ -27,11 +27,12 @@
   transform: scaleY(0);
   transform-origin: top;
 }
+/* Short on purpose: the close delays every page change (DOOR_CLOSE_MS in app.js). */
 .js .door-transition {
-  animation: door-open 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: door-open 0.4s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 .js .door-transition.is-down {
-  animation: door-close 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: door-close 0.32s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 @keyframes door-open {
   from {

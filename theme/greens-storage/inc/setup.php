@@ -81,8 +81,7 @@ add_action('wp_enqueue_scripts', function () {
 
     wp_enqueue_script('gsap', "{$vendor}/gsap.min.js", [], '3.15.0', true);
     wp_enqueue_script('gsap-scrolltrigger', "{$vendor}/ScrollTrigger.min.js", ['gsap'], '3.15.0', true);
-    wp_enqueue_script('lenis', "{$vendor}/lenis.min.js", [], '1.3.27', true);
-    wp_enqueue_script('gs-app', GS_URI . '/assets/js/app.js', ['gsap', 'gsap-scrolltrigger', 'lenis'], GS_VERSION, true);
+    wp_enqueue_script('gs-app', GS_URI . '/assets/js/app.js', ['gsap', 'gsap-scrolltrigger'], GS_VERSION, true);
 
     // What the search box, maps and links need on every page.
     wp_add_inline_script('gs-app', 'window.GS = ' . wp_json_encode([
@@ -192,6 +191,16 @@ add_action('template_redirect', function () {
         wp_safe_redirect(add_query_arg($query, $location['url']), 301);
         exit;
     }
+});
+
+// Fetch the next page as soon as a visitor hovers or touches a link (WordPress's
+// speculative loading). Its default waits for the click, but our page-change door already
+// spends that time closing, so the next page is usually ready the moment it shuts.
+add_filter('wp_speculation_rules_configuration', function ($config) {
+    if (!is_array($config)) {
+        return $config; // null means speculative loading is switched off: leave it off.
+    }
+    return array_merge($config, ['mode' => 'prefetch', 'eagerness' => 'moderate']);
 });
 
 // Customer-facing site: no admin toolbar for logged-in staff, it overlaps the header. Edit from /wp-admin.
