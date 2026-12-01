@@ -199,73 +199,7 @@ html:not(.js) .door-transition {
   }
 }
 
-/* ---------- home hero slideshow ---------- */
-.hero-slide {
-  visibility: hidden;
-}
-.hero-slide.on,
-.hero-slide.prev {
-  visibility: visible;
-}
-.hero-slide.prev {
-  z-index: 1;
-}
-.hero-slide.prev img {
-  transform: scale(1.02);
-}
-.js .hero-slide.on {
-  animation: slide-in 1.4s cubic-bezier(0.76, 0, 0.24, 1) both;
-}
-.js .hero-slide.on img {
-  animation: slide-zoom calc(var(--slide-ms, 6500ms) + 1.4s) linear both;
-}
-/* The edge rides up with the slide. It moves with transform, not top, so it
-   never shifts layout (it used to cost a 0.2 layout-shift score on mobile). */
-.hero-slide-edge {
-  transform: translateY(100%);
-  visibility: hidden;
-}
-.js .hero-slide.on .hero-slide-edge {
-  visibility: visible;
-  animation: edge-up 1.4s cubic-bezier(0.76, 0, 0.24, 1) both;
-}
-@keyframes slide-in {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0% 0 0 0);
-  }
-}
-@keyframes slide-zoom {
-  from {
-    transform: scale(1.18);
-  }
-  to {
-    transform: scale(1.02);
-  }
-}
-@keyframes edge-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-.hero-tab-fill {
-  animation: none;
-  transform: scaleX(0);
-}
-.js .hero-tab.on .hero-tab-fill {
-  animation: hero-fill var(--slide-ms, 6500ms) linear forwards;
-}
-.hero-switch.paused .hero-tab-fill {
-  animation-play-state: paused;
-}
-.hero-now strong.swap {
-  animation: fade-up 0.6s var(--ease) both;
-}
+/* used by the search results below */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -275,9 +209,6 @@ html:not(.js) .door-transition {
     opacity: 1;
     transform: none;
   }
-}
-.hero-slides {
-  --slide-ms: inherit;
 }
 
 /* ---------- search results ---------- */

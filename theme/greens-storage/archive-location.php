@@ -60,19 +60,23 @@ gs_page_hero([
                     <li data-slug="<?= esc_attr($l['slug']) ?>" data-types="<?= esc_attr(implode(' ', $l['types'])) ?>"<?= $shown ? '' : ' hidden' ?><?= gs_reveal($i * 0.05, ['y' => 40]) ?>>
                         <div class="loc-card">
                             <div class="loc-card-img">
-                                <img src="<?= esc_url($l['photos'][0]['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>" loading="lazy">
-                                <span class="loc-region"><?= esc_html($l['region']) ?></span>
+                                <img class="loc-card-photo" src="<?= esc_url($l['photos'][0]['thumb']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>" loading="lazy">
                             </div>
                             <div class="loc-card-body">
-                                <h2 class="h-md"><?= esc_html($l['city']) ?></h2>
-                                <p class="loc-meta"><?= gs_icon('map-pin', 15) ?> <?= esc_html("{$l['address']}, {$l['cityLine']}") ?></p>
-                                <p class="loc-meta"><?= gs_icon('clock', 15) ?> Gate access <?= esc_html(str_replace('Daily ', 'daily ', $l['access'])) ?></p>
-                                <div class="loc-tags">
-                                    <?php foreach (array_slice($l['features'], 0, 4) as $f) : ?><span><?= esc_html($f) ?></span><?php endforeach; ?>
+                                <div class="loc-card-head">
+                                    <h2 class="loc-card-city"><?= esc_html($l['city']) ?></h2>
+                                    <span class="loc-region"><?= esc_html($l['region']) ?></span>
+                                    <a href="<?= esc_url(gs_tel($l['phone'])) ?>" class="loc-call"><?= gs_icon('phone', 14) ?> <?= esc_html($l['phone']) ?></a>
                                 </div>
+                                <p class="loc-meta">
+                                    <span class="loc-meta-item"><?= gs_icon('map-pin', 14) ?> <?= esc_html("{$l['address']}, {$l['cityLine']}") ?></span>
+                                    <span class="loc-meta-item"><?= gs_icon('clock', 14) ?> Gate <?= esc_html(str_replace('Daily ', '', $l['access'])) ?></span>
+                                </p>
                                 <div class="loc-card-foot">
-                                    <a href="<?= esc_url($l['url']) ?>" class="loc-view">View location <?= gs_icon('arrow-right', 16) ?></a>
-                                    <a href="<?= esc_url(gs_tel($l['phone'])) ?>" class="loc-call"><?= gs_icon('phone', 15) ?> <?= esc_html($l['phone']) ?></a>
+                                    <div class="loc-tags">
+                                        <?php foreach (array_slice($l['features'], 0, 4) as $f) : ?><span class="loc-tag"><?= esc_html($f) ?></span><?php endforeach; ?>
+                                    </div>
+                                    <a href="<?= esc_url($l['url']) ?>" class="loc-view">View location <?= gs_icon('arrow-right', 15) ?></a>
                                 </div>
                             </div>
                         </div>

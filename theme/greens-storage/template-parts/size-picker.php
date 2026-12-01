@@ -20,7 +20,6 @@ $config = [
     'locationsUrl' => home_url('/locations/'),
     'sizeGuideUrl' => home_url('/size-guide/'),
     'icons' => [
-        'pointer' => gs_icon('mouse-pointer-click', 16),
         'truck' => gs_icon('truck', 15),
         'check' => gs_icon('check', 16),
         'arrow' => gs_icon('arrow-right', 18),

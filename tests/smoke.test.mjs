@@ -54,9 +54,13 @@ test('home page keeps every block in its shorter layout', async () => {
     assert.equal(count(/class="step"/g), 3, 'how it works');
     assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'how it works sits above the locations');
     assert.ok(count(/class="why-item"/g) >= 3, 'why Greens');
-    const faqs = count(/class="acc-item/g);
-    assert.ok(faqs >= 1 && faqs <= 3, `one to three FAQs, found ${faqs}`);
-    assert.match(html, /href="[^"]*\/faq\/"/, 'link to all FAQs');
+    // Questions are on the FAQ page only; the header still links to it.
+    assert.equal(count(/class="acc-item/g), 0, 'no FAQs on the home page');
+    assert.match(html, /href="[^"]*\/faq\/"/, 'link to the FAQ page');
+
+    // The hero is one still mosaic of every facility, not a rotating slideshow.
+    assert.equal(count(/class="hero-tile"/g), 5, 'a mosaic tile for each of the five facilities');
+    assert.doesNotMatch(html, /hero-slide|role="tablist"/, 'no slideshow or its tabs');
 
     // The interactive size picker is on the size guide page only; the home page links to it.
     assert.doesNotMatch(html, /data-size-picker=|size-picker\.(js|css)/, 'no size picker or its files on the home page');
@@ -79,6 +83,11 @@ test('every location page renders', async (t) => {
         await t.test(slug, async () => {
             const html = await page(`/locations/${slug}/`);
             assert.match(html, /Check availability/);
+            // Hours and "At this facility" sit in the page's first section, not one of their own.
+            const hero = html.slice(html.indexOf('class="fac-hero'), html.indexOf('id="units"'));
+            assert.match(hero, /class="[^"]*\bhours-card\b/, "hours beside the photos");
+            assert.match(hero, /At this facility/, 'what is on site, in the first section');
+            assert.doesNotMatch(html, /class="section fac-info"/, 'no separate hours/facility section');
         });
     }
 });

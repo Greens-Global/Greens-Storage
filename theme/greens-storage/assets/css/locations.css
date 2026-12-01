@@ -1,17 +1,17 @@
 .locs-page {
-  padding-top: clamp(40px, 5vw, 64px);
+  padding-top: clamp(28px, 3vw, 44px);
 }
 .loc-tools {
   display: grid;
-  gap: 16px;
-  margin-bottom: 28px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 .loc-filter {
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: 460px;
-  height: 54px;
+  height: 48px;
   padding: 0 18px;
   border-radius: 999px;
   background: var(--white);
@@ -67,28 +67,31 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 18px;
+  gap: 10px;
 }
+/* A location as one slim row: photo, name and county, address and gate hours on a
+   line, then its top features with the link. Five rows fit beside the map. */
 .loc-card {
   position: relative;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  border-radius: 22px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  border-radius: 18px;
   overflow: hidden;
   background: var(--white);
   border: 1px solid var(--line-light);
-  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.3s;
 }
 .loc-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 50px rgba(18, 20, 24, 0.12);
+  transform: translateY(-2px);
+  border-color: rgba(74, 117, 24, 0.35);
+  box-shadow: 0 14px 32px rgba(18, 20, 24, 0.1);
 }
 .loc-card-img {
   position: relative;
   overflow: hidden;
-  min-height: 220px;
+  background: var(--paper-2);
 }
-.loc-card-img img {
+.loc-card-photo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -96,62 +99,74 @@
   object-fit: cover;
   transition: transform 1.2s var(--ease);
 }
-.loc-card:hover .loc-card-img img {
+.loc-card:hover .loc-card-photo {
   transform: scale(1.08);
 }
-.loc-region {
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--lime-deep);
-  font-size: 12px;
-  font-weight: 700;
-}
 .loc-card-body {
-  padding: 24px 26px;
+  padding: 12px 14px 12px 16px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  align-content: center;
+}
+.loc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.loc-card-city {
+  font-size: 20px;
+  line-height: 1.15;
+}
+.loc-region {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--lime-wash);
+  color: var(--lime-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .loc-meta {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 15px;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 13.5px;
   color: var(--slate);
+}
+.loc-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .loc-meta svg {
   color: var(--lime-deep);
   flex: none;
 }
-.loc-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-.loc-tags span {
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--paper);
-}
 .loc-card-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   flex-wrap: wrap;
-  margin-top: 6px;
+}
+.loc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.loc-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--paper);
 }
 .loc-view {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-weight: 700;
+  font-size: 14px;
   color: var(--lime-deep);
 }
 /* whole card clicks through to the location; the phone link sits above it */
@@ -169,15 +184,17 @@
 .loc-call {
   position: relative;
   z-index: 1;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 15px;
-  padding: 8px 14px;
+  font-size: 13.5px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
+  white-space: nowrap;
 }
 .loc-call svg {
   color: var(--lime);
@@ -221,9 +238,13 @@
 }
 @media (max-width: 640px) {
   .loc-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: 96px minmax(0, 1fr);
   }
-  .loc-card-img {
-    min-height: 180px;
+  .loc-card-head {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .loc-call {
+    margin-left: 0;
   }
 }

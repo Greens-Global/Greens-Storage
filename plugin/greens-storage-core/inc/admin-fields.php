@@ -50,8 +50,8 @@ function gs_fields(string $post_type): array
                 ],
                 'Photos' => [
                     'photos' => ['Gallery', 'gallery', 'The first photo is used on cards. Drag to reorder.'],
-                    'hero' => ['Home slideshow photo', 'image', 'Optional. Defaults to the first gallery photo. Use a wide, sharp photo.'],
-                    'hero_rank' => ['Slideshow order', 'number', 'Lower numbers show first.'],
+                    'hero' => ['Home page photo', 'image', 'Optional. Shown in the photo mosaic at the top of the home page. Defaults to the first gallery photo. Use a sharp photo.'],
+                    'hero_rank' => ['Home photo order', 'number', 'Lower numbers come first; the lowest gets the big tile.'],
                 ],
             ];
         case 'storage_type':
