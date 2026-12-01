@@ -1,143 +1,171 @@
-.stack-section {
-  padding-top: clamp(48px, 6vw, 80px);
+/* Storage types list: two compact cards per row (photo left, copy right). */
+.type-list-section {
+  padding-top: clamp(24px, 2.6vw, 36px);
 }
-.stack-slot {
-  position: sticky;
-  height: min(78vh, 640px);
-  margin-bottom: 8vh;
-}
-.stack-slot:last-child {
-  margin-bottom: 0;
-}
-.stack-card {
-  position: relative;
-  height: 100%;
+.type-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border-radius: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.type-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  border-radius: 22px;
   overflow: hidden;
   background: var(--white);
   border: 1px solid var(--line-light);
-  box-shadow: 0 -20px 60px rgba(18, 20, 24, 0.08);
-  transform-origin: top center;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
 }
-/* Washes out each card as the next one slides over it (opacity set by types.js). */
-.stack-dim {
-  position: absolute;
-  inset: 0;
-  background: var(--paper);
-  pointer-events: none;
-  z-index: 3;
+.type-row:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(18, 20, 24, 0.1);
 }
-.stack-copy {
-  padding: clamp(28px, 4vw, 52px);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.stack-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.stack-num {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 56px;
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--lime-deep);
-}
-.stack-ico {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: var(--lime-wash);
-  color: var(--lime-deep);
-}
-.stack-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.stack-points li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-weight: 600;
-  font-size: 15px;
-}
-.stack-points svg {
-  color: var(--lime-deep);
-  flex: none;
-}
-.stack-foot {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.stack-foot .fine {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-.stack-photo {
+.type-row-photo {
   position: relative;
+  min-height: 190px;
   overflow: hidden;
+  background: var(--paper-2);
 }
-.stack-photo img {
+.type-row-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+.type-row:hover .type-row-img {
+  transform: scale(1.06);
+}
+.type-row-ico {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--ink);
+}
+.type-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+.type-row-copy p {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.type-row-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.type-row-points li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.type-row-points svg {
+  color: var(--lime-deep);
+  flex: none;
+}
+.type-row-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+/* Where it is offered stays on one line; a long list of cities is cut with an ellipsis. */
+.type-row-where {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.type-row-where svg {
+  flex: none;
+}
+.type-row-cities {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.type-row-link {
+  flex: none;
+  transition: gap 0.3s var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--lime-deep);
+}
+/* the whole card is the link */
+.type-row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.type-row:hover .type-row-link {
+  gap: 10px;
 }
 
+/* ---------- a single storage type ---------- */
+/* Selling points as one row of slim numbered chips across the page. */
 .point-grid {
-  width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+/* "Available at" label between the points and the location cards */
+.where-label {
+  margin: 22px 0 10px;
 }
 .point-card {
-  padding: 22px;
-  border-radius: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
   background: var(--white);
   border: 1px solid var(--line-light);
-  display: grid;
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .point-card span {
   font-family: var(--display);
   font-weight: 800;
   color: var(--lime-deep);
-  font-size: 14px;
+  font-size: 13px;
 }
 .point-card strong {
-  font-size: 18px;
+  font-size: 15.5px;
 }
 .where-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  width: 100%;
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
 }
 .where-row {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 18px 10px 10px;
+  padding: 7px 16px 7px 7px;
   border-radius: 18px;
   background: var(--white);
   border: 1px solid var(--line-light);
@@ -148,71 +176,81 @@
   box-shadow: 0 16px 40px rgba(18, 20, 24, 0.1);
 }
 .where-row img {
-  width: 80px;
-  height: 64px;
+  width: 64px;
+  height: 46px;
   border-radius: 12px;
   object-fit: cover;
 }
 .where-row div {
   flex: 1;
   display: grid;
+  min-width: 0;
+}
+/* address and phone each keep to one line; a long street name is cut with an ellipsis */
+.where-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .where-row strong {
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 16.5px;
 }
 .where-row span {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--slate);
 }
+/* The other types as one row of small cards. */
 .more-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-  margin-top: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
 }
 .more-card {
   display: grid;
-  gap: 8px;
-  padding: 24px;
-  border-radius: 20px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
   border: 1px solid var(--line-light);
   transition: border-color 0.3s, background 0.3s, transform 0.4s var(--ease);
 }
 .more-card svg {
   color: var(--lime-deep);
 }
+.more-card strong {
+  font-size: 15px;
+}
 .more-card span {
+  grid-column: 1 / -1;
   color: var(--slate);
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .more-card:hover {
   border-color: var(--lime-deep);
   background: var(--paper);
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 
-@media (max-width: 860px) {
-  .stack-slot {
-    height: auto;
-    position: relative;
-    top: auto !important;
-    margin-bottom: 18px;
+@media (max-width: 1100px) {
+  .type-list {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .stack-card {
-    grid-template-columns: 1fr;
-    transform: none !important;
-  }
-  .stack-photo {
-    height: 220px;
-    order: -1;
-  }
-  .stack-dim {
-    display: none;
+  .point-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 520px) {
-  .stack-points,
+  .type-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .type-row-photo {
+    min-height: 170px;
+  }
+  .type-row-points,
   .point-grid {
     grid-template-columns: 1fr;
   }

@@ -3,8 +3,8 @@
    container, a faint blueprint grid that fades out from it, and a lit platform
    under it. Used on the size guide page. */
 .sp-showroom {
-  --spot-x: 28%;
-  --spot-y: 60%;
+  --spot-x: 66%;
+  --spot-y: 34%;
   overflow: hidden;
   isolation: isolate;
   background: radial-gradient(ellipse 48% 58% at var(--spot-x) var(--spot-y), rgba(182, 238, 92, 0.38), rgba(141, 198, 63, 0.1) 55%, transparent 75%),
@@ -42,38 +42,29 @@
   box-shadow: 0 6px 18px rgba(18, 20, 24, 0.05);
 }
 .sp-showroom .sp-chip.on {
-  background: var(--lime);
+  background: var(--lime-wash);
 }
 /* size details read as a spec sheet on frosted glass */
-.sp-showroom .sp-detail,
-.sp-showroom .sp-prompt {
-  padding: clamp(24px, 3vw, 40px);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+.sp-showroom .sp-detail {
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 30px 80px rgba(46, 74, 14, 0.1), 0 2px 6px rgba(18, 20, 24, 0.04);
+  box-shadow: 0 20px 50px rgba(46, 74, 14, 0.08), 0 2px 6px rgba(18, 20, 24, 0.04);
 }
 @media (max-width: 980px) {
   .sp-showroom {
     --spot-x: 50%;
-    --spot-y: 34%;
+    --spot-y: 46%;
   }
 }
 
+/* The size list on the left, the unit with its details on the right. */
 .size-picker {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-}
-
-.sp-stage-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
+  grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
 }
 
 /* ---------- 3D stage ---------- */
@@ -81,7 +72,7 @@
   --morph: 0.95s cubic-bezier(0.65, 0, 0.2, 1);
   position: relative;
   width: 100%;
-  height: 470px;
+  height: 420px;
   perspective: 1800px;
   perspective-origin: 50% 35%;
   display: grid;
@@ -146,8 +137,10 @@
 .wall.far.left {
   background-color: #c6cbbe;
 }
+/* The doorway is cut out of the front wall; --jamb and --head come from size-picker.js. */
 .wall.near.front {
   background-color: #e8eae2;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--jamb, 6px)) 100%, calc(100% - var(--jamb, 6px)) var(--head, 10px), var(--jamb, 6px) var(--head, 10px), var(--jamb, 6px) 100%, 0 100%);
 }
 .wall.near.right {
   background-color: #d8dcd1;
@@ -156,32 +149,45 @@
   border: 1px solid rgba(141, 198, 63, 0);
   border-top: 3px solid var(--lime);
 }
-.is-open .wall.near {
+.wall.near.roof {
+  background-color: #eceee6;
+}
+/* Once the door is up (.is-cut, set by size-picker.js) the roof and near walls turn
+   see-through, so the whole inside shows. */
+.is-cut .wall.near {
   background-color: rgba(141, 198, 63, 0.08);
   background-image: repeating-linear-gradient(90deg, rgba(141, 198, 63, 0.14) 0 1px, transparent 1px 10px);
   border-color: rgba(141, 198, 63, 0.8);
 }
 
-.lid {
+.is-cut .wall.near.roof {
+  background-color: transparent;
+  background-image: none;
+}
+/* The roll-up door, hanging in the doorway by its top edge. The slat
+   pattern is anchored to the bottom edge of the door, so as the door gets shorter
+   the slats ride up with it: it reads as rolling up into the header. */
+.door {
   position: absolute;
   overflow: hidden;
-  transform-origin: 0 0;
-  background: #e3e6dd;
-  background-image: repeating-linear-gradient(0deg, rgba(18, 20, 24, 0.06) 0 2px, transparent 2px 9px);
-  border: 2px solid var(--lime);
   display: grid;
   place-items: center;
-  transition: width var(--morph), height var(--morph), left var(--morph),
-    transform 1.25s cubic-bezier(0.34, 1.36, 0.5, 1);
+  background-color: #d5d9ce;
+  background-image: repeating-linear-gradient(0deg, rgba(18, 20, 24, 0.18) 0 1px, rgba(255, 255, 255, 0.6) 1px 2px, transparent 2px 7px);
+  border: 1px solid rgba(74, 117, 24, 0.55);
+  border-bottom: 3px solid var(--lime-deep);
   backface-visibility: visible;
+  transition: height 1s cubic-bezier(0.65, 0, 0.2, 1), width var(--morph), left var(--morph), transform var(--morph);
 }
-.lid-label {
+.door-label {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(243, 244, 238, 0.9);
   font-family: var(--display);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--lime-deep);
-  opacity: 0.9;
   white-space: nowrap;
 }
 
@@ -223,19 +229,20 @@
   top: 0;
 }
 .cargo-drop {
-  animation: cargo-drop 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: cargo-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 /* visibility, not opacity: animating opacity flattens the 3D boxes into cards */
-@keyframes cargo-drop {
+/* --in (set by size-picker.js) starts each piece just outside the doorway. */
+@keyframes cargo-in {
   from {
-    transform: translateY(-260px);
+    transform: translateZ(var(--in, 220px));
     visibility: hidden;
   }
   1% {
     visibility: visible;
   }
   to {
-    transform: translateY(0);
+    transform: translateZ(0);
     visibility: visible;
   }
 }
@@ -251,37 +258,177 @@
 .kraft .c-right {
   background: #9a7038;
 }
-.brand .c-top {
-  background: var(--lime-hi);
+/* The rest of the load (item models are in size-picker.js). Each material is three
+   shades: lit top, front, and the right side in shadow. */
+/* white file boxes, with a dark hand slot on the front */
+.white .c-top {
+  background: #f6f7f3;
 }
-.brand .c-front {
+.white .c-front {
+  background: #e4e6e0 radial-gradient(ellipse 24% 9% at 50% 36%, #7d828b 96%, transparent 100%);
+}
+.white .c-right {
+  background: #cbcec7;
+}
+/* plastic totes with green lids */
+.tote .c-top,
+.tote .c-front {
+  background: #a3acba;
+}
+.tote .c-right {
+  background: #848d9c;
+}
+.tote-lid .c-top {
   background: var(--lime);
 }
-.brand .c-right {
+.tote-lid .c-front {
   background: var(--lime-shade);
 }
-.tall .c-top {
-  background: #f1f2ee;
+.tote-lid .c-right {
+  background: var(--lime-deep);
 }
-.tall .c-front {
-  background: #d4d7dc linear-gradient(transparent 46%, #9ca2ab 46% 49%, transparent 49%);
+/* shelving, lamp stand, golf clubs */
+.steel .c-top {
+  background: #cdd1d6;
 }
-.tall .c-right {
-  background: #aeb3bb;
+.steel .c-front {
+  background: #a9aeb6;
+}
+.steel .c-right {
+  background: #8b9099;
+}
+/* framed pictures: a wooden frame around a pale print */
+.frame .c-front {
+  background: #f5f0e2 linear-gradient(135deg, rgba(141, 198, 63, 0.35), rgba(120, 150, 190, 0.35));
+  box-shadow: inset 0 0 0 3px #8a5a2b;
+}
+.frame .c-top,
+.frame .c-right {
+  background: #6f4720;
+}
+/* hand truck frame, golf bag trim */
+.red .c-top {
+  background: #e8695b;
+}
+.red .c-front {
+  background: #cf3f33;
+}
+.red .c-right {
+  background: #a53026;
+}
+.rubber .c-top,
+.rubber .c-front,
+.rubber .c-right {
+  background: #2b2f36;
+}
+.bag .c-top {
+  background: #3a3f48;
+}
+.bag .c-front {
+  background: #2c3038 linear-gradient(90deg, transparent 42%, #4b5261 42% 58%, transparent 58%);
+}
+.bag .c-right {
+  background: #1f2228;
+}
+/* sofa */
+.fabric .c-top {
+  background: #9fb1a4;
+}
+.fabric .c-front {
+  background: #879a8c linear-gradient(90deg, transparent 49.4%, rgba(18, 20, 24, 0.18) 49.4% 50.6%, transparent 50.6%);
+}
+.fabric .c-right {
+  background: #6f8074;
+}
+.fabric-dark .c-top {
+  background: #8b9d90;
+}
+.fabric-dark .c-front {
+  background: #74867a;
+}
+.fabric-dark .c-right {
+  background: #5d6c62;
+}
+/* mattress, quilted */
+.mattress .c-top {
+  background: #f6f4ec;
+}
+.mattress .c-front {
+  background: #ece9de repeating-linear-gradient(90deg, transparent 0 9px, rgba(18, 20, 24, 0.07) 9px 10px);
+}
+.mattress .c-right {
+  background: #d6d2c5;
+}
+/* fridge (freezer split) and washer (door glass) */
+.fridge .c-top,
+.washer .c-top {
+  background: #f4f5f1;
+}
+.fridge .c-front {
+  background: #e3e5e8 linear-gradient(180deg, transparent 32%, #9ca2ab 32% 33.5%, transparent 33.5%);
+}
+.washer .c-front {
+  background: #e3e5e8 radial-gradient(circle at 50% 58%, #4b5563 0 24%, #aab0b9 24% 30%, transparent 31%);
+}
+.fridge .c-right,
+.washer .c-right {
+  background: #c1c5cb;
+}
+/* dresser (drawer lines), table */
+.wood .c-top {
+  background: #c2925c;
+}
+.wood .c-front {
+  background: #a87742 repeating-linear-gradient(180deg, transparent 0 30%, rgba(18, 20, 24, 0.24) 30% 33%);
+}
+.wood .c-right {
+  background: #8a5f31;
+}
+.wood-dark .c-top,
+.wood-dark .c-front {
+  background: #7d5429;
+}
+.wood-dark .c-right {
+  background: #62401d;
+}
+.shade .c-top {
+  background: #f8f1dc;
+}
+.shade .c-front {
+  background: #efe4c3;
+}
+.shade .c-right {
+  background: #d9cba1;
 }
 
+/* A dimension line along the ground: tick, line, the length, line, tick. */
 .dim {
   position: absolute;
-  left: -40px;
   top: -10px;
-  width: 80px;
   height: 20px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   font-family: var(--display);
   font-weight: 800;
   font-size: 13px;
   color: var(--lime-deep);
-  transition: transform var(--morph);
+  transition: transform var(--morph), width var(--morph), left var(--morph);
+}
+.dim::before,
+.dim::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  opacity: 0.75;
+}
+.dim::before {
+  border-left: 2px solid currentColor;
+}
+.dim::after {
+  border-right: 2px solid currentColor;
 }
 
 .person {
@@ -302,36 +449,46 @@
   margin-top: 0;
 }
 
-/* ---------- chips ---------- */
-/* seven options: six sizes + vehicle parking */
-.sp-chips {
+/* ---------- size list ---------- */
+/* Seven options down the left: six unit sizes and vehicle parking. */
+.sp-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 8px;
-  width: 100%;
-  max-width: 720px;
-  margin-top: 8px;
-  position: relative;
-  z-index: 6;
+  align-content: start;
 }
 .sp-chip {
   display: grid;
-  gap: 2px;
-  padding: 12px 6px;
-  border-radius: 14px;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 16px;
   background: var(--paper);
   border: 1px solid var(--line-light);
-  text-align: center;
-  transition: background 0.3s, border-color 0.3s, color 0.3s;
+  text-align: left;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease);
 }
 .sp-chip:hover {
   border-color: var(--lime-deep);
+  transform: translateX(3px);
 }
 .sp-chip.on {
-  background: var(--lime);
-  border-color: var(--lime);
-  color: var(--ink);
-  box-shadow: 0 10px 30px rgba(141, 198, 63, 0.35);
+  background: var(--lime-wash);
+  border-color: var(--lime-deep);
+  box-shadow: inset 4px 0 0 var(--lime-deep), 0 10px 26px rgba(74, 117, 24, 0.14);
+}
+.sp-chip-img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--white);
+}
+.sp-chip-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 8px;
 }
 .sp-chip-size {
   font-family: var(--display);
@@ -342,28 +499,86 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  opacity: 0.65;
+  color: var(--lime-deep);
+  font-weight: 700;
+}
+.sp-chip-line {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  color: var(--slate);
 }
 
-/* ---------- panel ---------- */
-.sp-panel {
-  min-height: 440px;
-  display: flex;
-  align-items: center;
-}
-.sp-panel > div {
-  width: 100%;
-}
-.sp-prompt {
+/* ---------- packing tips ---------- */
+/* The left column: the size list, then the tips card that size-picker.js moves in
+   from the page, so the advice sits beside the unit while a size is being chosen. */
+.sp-side {
   display: grid;
-  gap: 20px;
-  justify-items: start;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.sp-tips {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 50px rgba(46, 74, 14, 0.08), 0 2px 6px rgba(18, 20, 24, 0.04);
+}
+/* before the script has moved it (or with scripts off) it follows the picker */
+.size-picker + .sp-tips {
+  margin-top: 20px;
+}
+.sp-tips-title {
+  margin: 0;
+  font-size: 20px;
+}
+.sp-tips-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.sp-tip {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.sp-tip-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--lime-wash);
+  color: var(--lime-deep);
+}
+.sp-tip-title {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.sp-tip-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--slate);
+}
+
+/* ---------- unit, legend and details ---------- */
+.sp-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
 }
 .sp-mini-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  font-size: 14px;
+  justify-content: center;
+  gap: 6px 18px;
+  font-size: 13px;
   color: var(--slate);
 }
 .sp-mini-legend span {
@@ -392,21 +607,29 @@
   border-radius: 50%;
 }
 
+/* What the selected size is and what fits, side by side under the unit. */
 .sp-detail {
   display: grid;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 32px;
+  align-items: start;
+}
+.sp-detail-main,
+.sp-detail-side {
+  display: grid;
+  gap: 14px;
 }
 .sp-detail-head {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   justify-items: start;
 }
 .sp-big {
-  font-size: clamp(72px, 9vw, 132px);
+  font-size: clamp(30px, 2.9vw, 42px);
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 0.85;
-  margin-top: 8px;
+  line-height: 0.95;
+  margin-top: 6px;
 }
 .sp-big span {
   font-family: var(--body);
@@ -415,7 +638,7 @@
   font-weight: 400;
 }
 .sp-compare {
-  font-size: 20px;
+  font-size: 16px;
   color: var(--slate);
 }
 .sp-stats {
@@ -429,7 +652,7 @@
   border: 1px solid var(--line-light);
 }
 .sp-stats div {
-  padding: 14px 16px;
+  padding: 10px 14px;
   background: var(--paper);
 }
 .sp-stats dt {
@@ -449,6 +672,7 @@
   color: var(--lime-deep);
 }
 .sp-copy {
+  font-size: 15px;
   color: var(--slate);
 }
 .sp-fits {
@@ -457,13 +681,13 @@
   padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 18px;
+  gap: 6px 16px;
 }
 .sp-fits li {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 15px;
+  font-size: 14px;
 }
 .sp-fits svg {
   color: var(--lime-deep);
@@ -478,51 +702,62 @@
 
 @media (max-width: 980px) {
   .size-picker {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .sp-panel {
-    min-height: 0;
+  /* One column: the size buttons, the unit and its details, then the packing tips. */
+  .sp-side {
+    display: contents;
+  }
+  .sp-tips {
+    order: 2;
+  }
+  .sp-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }
 @media (max-width: 640px) {
   .crate-stage {
-    height: 360px;
+    height: 330px;
   }
   .world-wrap {
     transform: scale(0.72);
   }
-  .sp-chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .sp-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .sp-chip {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+  }
+  .sp-chip-img {
+    width: 40px;
+    height: 40px;
+  }
+  .sp-chip-line {
+    display: none;
+  }
+  .sp-detail,
   .sp-fits {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* full-width layouts: give the container room to fill large screens */
+/* large screens: a bigger unit, still short enough to sit above its details */
 @media (min-width: 1400px) {
   .crate-stage {
-    height: 600px;
+    height: 470px;
   }
   .world-wrap {
-    transform: scale(1.4);
-  }
-  .sp-chips {
-    max-width: 900px;
-  }
-  .sp-chip {
-    padding: 16px 8px;
-  }
-  .sp-chip-size {
-    font-size: 22px;
+    transform: scale(1.5);
   }
 }
 @media (min-width: 1800px) {
   .crate-stage {
-    height: 680px;
+    height: 540px;
   }
   .world-wrap {
-    transform: scale(1.65);
+    transform: scale(1.75);
   }
 }
 
@@ -687,9 +922,4 @@
 }
 .sp-chip.parking.on {
   border-style: solid;
-}
-@media (max-width: 640px) {
-  .sp-chips {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }

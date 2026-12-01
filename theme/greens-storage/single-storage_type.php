@@ -20,11 +20,15 @@ gs_page_hero([
 ]);
 ?>
 
+<!-- Selling points across the page, then every location that offers it: both rows use the
+     full width, so a type with one location and one with five look equally finished. -->
 <section class="section">
-    <div class="wrap two-col">
-        <div class="stack">
+    <div class="wrap">
+        <div class="stack sec-top">
             <span class="eyebrow">Why it works</span>
             <?= gs_split($t['short'], 'h2', 'h-md') ?>
+        </div>
+        <div>
             <div class="point-grid">
                 <?php foreach ($t['points'] as $n => $p) : ?>
                     <div class="point-card"<?= gs_reveal($n * 0.08) ?>>
@@ -33,15 +37,13 @@ gs_page_hero([
                     </div>
                 <?php endforeach; ?>
             </div>
-        </div>
-        <div class="stack">
-            <span class="eyebrow">Available at</span>
+            <span class="eyebrow where-label">Available at</span>
             <ul class="where-list">
                 <?php foreach ($where as $n => $l) : ?>
                     <li<?= gs_reveal($n * 0.06) ?>>
                         <a href="<?= esc_url($l['url']) ?>" class="where-row">
                             <img src="<?= esc_url($l['photos'][0]['thumb']) ?>" alt="" loading="lazy">
-                            <div><strong><?= esc_html($l['city']) ?></strong><span><?= esc_html("{$l['address']} · {$l['phone']}") ?></span></div>
+                            <div><strong><?= esc_html($l['city']) ?></strong><span class="where-line"><?= esc_html($l['address']) ?></span><span class="where-line"><?= esc_html($l['phone']) ?></span></div>
                             <?= gs_icon('arrow-up-right', 20) ?>
                         </a>
                     </li>

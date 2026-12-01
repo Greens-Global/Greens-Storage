@@ -36,39 +36,39 @@ gs_page_hero([
             <span class="eyebrow">Our story</span>
             <?= gs_split("From one yard in Temecula to {$network['countWord']} across {$network['where']}.", 'h2', 'h-lg', [6]) ?>
         </div>
-        <div class="stack about-nums">
-            <div><strong data-count="<?= (int) $years ?>">0</strong><span>years as a family business</span></div>
-            <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span>storage facilities</span></div>
+        <div class="stack">
+            <div class="about-nums">
+                <div><strong data-count="<?= (int) $years ?>">0</strong><span>years as a family business</span></div>
+                <div><strong data-count="<?= (int) $network['count'] ?>">0</strong><span>storage facilities</span></div>
+            </div>
             <p class="muted">Whether you need temporary storage during a move or long-term space for your home or business, we offer unit sizes that fit, with extended access on many units so you can get to your things without disrupting your schedule.</p>
         </div>
     </div>
 </section>
 
+<!-- The milestones run left to right along one rail, so the whole story fits in one view. -->
 <section class="section alt">
-    <div class="wrap two-col">
-        <div class="stack about-sticky">
+    <div class="wrap">
+        <div class="stack sec-top">
             <span class="eyebrow">Milestones</span>
             <?= gs_split('How we got here.', 'h2', 'h-lg', [3]) ?>
         </div>
-        <div class="timeline" data-timeline>
-            <div class="tl-rail"><div class="tl-fill"></div></div>
-            <?php foreach ($timeline as $t) : ?>
-                <div class="tl-item"<?= gs_reveal(0.05, ['y' => 40]) ?>>
-                    <span class="tl-dot"></span>
+        <ol class="timeline">
+            <?php foreach ($timeline as $n => $t) : ?>
+                <li class="tl-item"<?= gs_reveal($n * 0.08, ['y' => 20]) ?>>
                     <span class="tl-year"><?= esc_html($t['year']) ?></span>
-                    <div>
-                        <h3 class="h-sm"><?= esc_html($t['title']) ?></h3>
-                        <p class="muted"><?= esc_html($t['body']) ?></p>
-                    </div>
-                </div>
+                    <span class="tl-dot" aria-hidden="true"></span>
+                    <h3><?= esc_html($t['title']) ?></h3>
+                    <p class="muted"><?= esc_html($t['body']) ?></p>
+                </li>
             <?php endforeach; ?>
-        </div>
+        </ol>
     </div>
 </section>
 
 <section class="section">
     <div class="wrap">
-        <div class="stack" style="margin-bottom:40px">
+        <div class="stack sec-top">
             <span class="eyebrow">What we stand for</span>
             <?= gs_split('Simple, fast, affordable.', 'h2', 'h-lg', [2]) ?>
         </div>

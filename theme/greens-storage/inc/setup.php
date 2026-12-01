@@ -142,7 +142,6 @@ add_action('wp_enqueue_scripts', function () {
         case 'types':
         case 'type':
             $css('types');
-            $js('types');
             break;
         case 'size-guide':
             $css('size-guide');
@@ -150,7 +149,6 @@ add_action('wp_enqueue_scripts', function () {
             break;
         case 'about':
             $css('about');
-            $js('about');
             break;
         case 'contact':
             $css('contact');

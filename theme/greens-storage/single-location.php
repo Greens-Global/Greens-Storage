@@ -34,90 +34,93 @@ get_header();
 <section class="fac-hero alt">
     <div class="grid-lines page-hero-grid" aria-hidden="true"></div>
     <div class="wrap fac-hero-grid">
-        <div class="stack">
-            <div<?= gs_reveal(0.5, ['x' => -16, 'y' => 0]) ?>>
-                <a href="<?= esc_url(home_url('/locations/')) ?>" class="crumb">Locations</a>
-                <span class="crumb-sep">/</span>
-                <span class="eyebrow"><?= esc_html($l['region']) ?></span>
-            </div>
-            <?= gs_split("Greens Storage {$l['city']}", 'h1', 'h-xl fac-title', gs_word_range(2, $city_words), 0.5) ?>
-            <div<?= gs_reveal(0.8) ?>><p class="lede"><?= esc_html("{$l['headline']}. {$l['directions']}") ?></p></div>
-            <div class="fac-addr"<?= gs_reveal(0.95) ?>><?= gs_icon('map-pin', 18) ?> <?= esc_html($full_address) ?></div>
-            <div class="fac-ctas"<?= gs_reveal(1.05) ?>>
-                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
-                <?= gs_magnetic('<a href="' . esc_url($tel) . '" class="btn">' . gs_icon('phone', 18) . ' Rent: ' . esc_html($l['phone']) . '</a>') ?>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode($full_address) ?>" target="_blank" rel="noreferrer" class="btn ghost"><?= gs_icon('navigation', 18) ?> Directions</a>
-            </div>
-        </div>
-
-        <div class="gallery" data-gallery>
-            <div class="gallery-main">
-                <?php foreach ($l['photos'] as $i => $p) : ?>
-                    <img src="<?= esc_url($p['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>, photo <?= (int) $i + 1 ?>"<?= $i === 0 ? ' class="on" fetchpriority="high"' : ' hidden loading="lazy"' ?>>
-                <?php endforeach; ?>
-                <div class="gallery-door slats slats-dark" aria-hidden="true"></div>
-            </div>
-            <?php if (count($l['photos']) > 1) : ?>
-                <div class="gallery-thumbs">
-                    <?php foreach ($l['photos'] as $i => $p) : ?>
-                        <button type="button" class="<?= $i === 0 ? 'on' : '' ?>" aria-label="Show photo <?= (int) $i + 1 ?>"><img src="<?= esc_url($p['thumb']) ?>" alt="" loading="lazy"></button>
-                    <?php endforeach; ?>
+        <!-- Two independent columns, so neither waits for the other: the intro and what is
+             on site on the left, the photos and the hours on the right. -->
+        <div class="fac-col">
+            <div class="stack">
+                <div<?= gs_reveal(0.5, ['x' => -16, 'y' => 0]) ?>>
+                    <a href="<?= esc_url(home_url('/locations/')) ?>" class="crumb">Locations</a>
+                    <span class="crumb-sep">/</span>
+                    <span class="eyebrow"><?= esc_html($l['region']) ?></span>
                 </div>
-            <?php endif; ?>
-        </div>
-    </div>
-</section>
-
-<section class="section fac-info">
-    <div class="wrap fac-info-grid">
-        <div class="hours-card panel-lime"<?= gs_reveal() ?>>
-            <h2 class="h-sm">Hours</h2>
-            <div class="hours-block">
-                <span class="hours-label"><?= gs_icon('clock', 16) ?> Office</span>
-                <dl>
-                    <?php foreach ($l['office'] as [$d, $h]) : ?>
-                        <div><dt><?= esc_html($d) ?></dt><dd><?= esc_html($h) ?></dd></div>
-                    <?php endforeach; ?>
-                </dl>
+                <?= gs_split("Greens Storage {$l['city']}", 'h1', 'h-xl fac-title', gs_word_range(2, $city_words), 0.5) ?>
+                <div<?= gs_reveal(0.8) ?>><p class="lede"><?= esc_html("{$l['headline']}. {$l['directions']}") ?></p></div>
+                <div class="fac-addr"<?= gs_reveal(0.95) ?>><?= gs_icon('map-pin', 18) ?> <?= esc_html($full_address) ?></div>
+                <div class="fac-ctas"<?= gs_reveal(1.05) ?>>
+                    <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link built from escaped parts ?>
+                    <?= gs_magnetic('<a href="' . esc_url($tel) . '" class="btn">' . gs_icon('phone', 18) . ' Rent: ' . esc_html($l['phone']) . '</a>') ?>
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode($full_address) ?>" target="_blank" rel="noreferrer" class="btn ghost"><?= gs_icon('navigation', 18) ?> Directions</a>
+                </div>
             </div>
-            <div class="hours-block">
-                <span class="hours-label"><?= gs_icon('key-round', 16) ?> Gate access</span>
-                <p class="access"><?= esc_html($l['access']) ?></p>
-                <p class="muted">With your personal access code, 365 days a year.</p>
+            <div class="fac-card fac-onsite"<?= gs_reveal(0.2) ?>>
+                <h2 class="h-sm">At this facility</h2>
+                <?php if ($l['features']) : ?>
+                    <ul class="feat-list">
+                        <?php foreach ($l['features'] as $f) : ?>
+                            <li><?= gs_icon('check', 14) ?><span><?= esc_html($f) ?></span></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else : ?>
+                    <!-- A new site with only the basics: point people to the office instead of an empty list. -->
+                    <p class="muted">Call the office at <a href="<?= esc_url($tel) ?>"><?= esc_html($l['phone']) ?></a> for features, on-site services and current specials at this yard.</p>
+                <?php endif; ?>
+                <?php if ($l['services'] || $l['extras']) : ?>
+                    <div class="fac-card-cols">
+                        <?php foreach (['On-site services' => [$l['services'], 'sparkles'], 'Also here' => [$l['extras'], 'shield-check']] as $heading => [$items, $icon]) : if (!$items) continue; ?>
+                            <div class="hours-block">
+                                <h3 class="hours-label"><?= gs_icon($icon, 16) ?> <?= esc_html($heading) ?></h3>
+                                <ul class="dot-list">
+                                    <?php foreach ($items as $item) : ?><li><?= esc_html($item) ?></li><?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
-            <a href="<?= esc_url($brand['payUrl']) ?>" target="_blank" rel="noreferrer" class="pay-link">Pay your bill online <?= gs_icon('arrow-up-right', 16) ?></a>
         </div>
 
-        <div class="stack">
-            <span class="eyebrow">At this facility</span>
-            <?= gs_split('Everything on site.', 'h2', 'h-md', [2]) ?>
-            <?php if ($l['features']) : ?>
-                <ul class="feat-grid">
-                    <?php foreach ($l['features'] as $n => $f) : ?>
-                        <li<?= gs_reveal($n * 0.04) ?>><?= gs_icon('check', 16) ?> <?= esc_html($f) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php else : ?>
-                <!-- A new site with only the basics: point people to the office instead of an empty grid. -->
-                <p class="muted">Call the office at <a href="<?= esc_url($tel) ?>"><?= esc_html($l['phone']) ?></a> for features, on-site services and current specials at this yard.</p>
-            <?php endif; ?>
-            <?php if ($l['services'] || $l['extras']) : ?>
-                <div class="fac-lists">
-                    <?php foreach (['On-site services' => $l['services'], 'Also here' => $l['extras']] as $heading => $items) : if (!$items) continue; ?>
-                        <div>
-                            <h3><?= esc_html($heading) ?></h3>
-                            <ul class="check-list">
-                                <?php foreach ($items as $item) : ?><li><?= gs_icon('check', 16) ?> <?= esc_html($item) ?></li><?php endforeach; ?>
-                            </ul>
+        <div class="fac-col">
+            <div class="fac-side">
+                <div class="gallery" data-gallery>
+                    <div class="gallery-main">
+                        <?php foreach ($l['photos'] as $i => $p) : ?>
+                            <img src="<?= esc_url($p['large']) ?>" alt="Greens Storage <?= esc_attr($l['city']) ?>, photo <?= (int) $i + 1 ?>"<?= $i === 0 ? ' class="on" fetchpriority="high"' : ' hidden loading="lazy"' ?>>
+                        <?php endforeach; ?>
+                        <div class="gallery-door slats slats-dark" aria-hidden="true"></div>
+                    </div>
+                    <?php if (count($l['photos']) > 1) : ?>
+                        <div class="gallery-thumbs">
+                            <?php foreach ($l['photos'] as $i => $p) : ?>
+                                <button type="button" class="<?= $i === 0 ? 'on' : '' ?>" aria-label="Show photo <?= (int) $i + 1 ?>"><img src="<?= esc_url($p['thumb']) ?>" alt="" loading="lazy"></button>
+                            <?php endforeach; ?>
                         </div>
-                    <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
-            <?php endif; ?>
+            </div>
+            <div class="fac-card hours-card panel-lime"<?= gs_reveal(0.3) ?>>
+                <div class="hours-head">
+                    <h2 class="h-sm">Hours</h2>
+                    <a href="<?= esc_url($brand['payUrl']) ?>" target="_blank" rel="noreferrer" class="pay-link">Pay your bill online <?= gs_icon('arrow-up-right', 16) ?></a>
+                </div>
+                <div class="hours-block">
+                    <span class="hours-label"><?= gs_icon('clock', 16) ?> Office</span>
+                    <dl>
+                        <?php foreach ($l['office'] as [$d, $h]) : ?>
+                            <div><dt><?= esc_html($d) ?></dt><dd><?= esc_html($h) ?></dd></div>
+                        <?php endforeach; ?>
+                    </dl>
+                </div>
+                <div class="hours-block">
+                    <span class="hours-label"><?= gs_icon('key-round', 16) ?> Gate access</span>
+                    <p class="access"><?= esc_html($l['access']) ?></p>
+                    <p class="muted">With your personal access code, 365 days a year.</p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<section class="section fac-units alt" id="units">
+<section class="section fac-units" id="units">
     <div class="wrap">
         <div class="fac-units-head">
             <div class="stack">
@@ -167,7 +170,7 @@ get_header();
     </div>
 </section>
 
-<section class="section fac-where">
+<section class="section fac-where alt">
     <div class="wrap two-col">
         <div class="stack">
             <span class="eyebrow">Getting here</span>
@@ -181,9 +184,6 @@ get_header();
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
-            <ul class="fac-fees">
-                <?php foreach (gs_fees() as $f) : ?><li class="fine"><?= esc_html($f) ?></li><?php endforeach; ?>
-            </ul>
         </div>
         <div class="map-embed"<?= gs_reveal() ?>>
             <iframe title="Map of Greens Storage <?= esc_attr($l['city']) ?>" src="https://maps.google.com/maps?q=<?= rawurlencode("Greens Storage {$full_address}") ?>&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>

@@ -1,14 +1,37 @@
 .fac-hero {
   position: relative;
-  padding: calc(var(--header-h) + clamp(56px, 7vw, 100px)) 0 clamp(64px, 8vw, 100px);
+  padding: calc(var(--header-h) + clamp(28px, 3.5vw, 48px)) 0 clamp(28px, 3vw, 44px);
   overflow: hidden;
 }
+/* Two independent columns: the intro and what is on site on the left, the photos and
+   the hours on the right. Each column is as tall as its own content. */
 .fac-hero-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 22px clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.fac-col {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+}
+.fac-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 22px 26px;
+  border-radius: 24px;
+}
+.fac-card h3 {
+  margin: 0;
+}
+.fac-onsite {
+  background: var(--white);
+  border: 1px solid var(--line-light);
+  box-shadow: 0 12px 32px rgba(18, 20, 24, 0.05);
 }
 .crumb {
   font-size: 14px;
@@ -23,7 +46,7 @@
   color: var(--mute);
 }
 .fac-title {
-  font-size: clamp(40px, 5vw, 78px) !important;
+  font-size: clamp(30px, 3.4vw, 48px) !important;
 }
 .fac-addr {
   display: flex;
@@ -46,7 +69,7 @@
 }
 .gallery-main {
   position: relative;
-  aspect-ratio: 5 / 3.4;
+  aspect-ratio: 16 / 9;
   border-radius: 24px;
   overflow: hidden;
   background: var(--paper-2);
@@ -74,8 +97,8 @@
 }
 .gallery-thumbs button {
   flex: none;
-  width: 92px;
-  height: 64px;
+  width: 78px;
+  height: 52px;
   border-radius: 12px;
   overflow: hidden;
   opacity: 0.5;
@@ -95,24 +118,24 @@
   object-fit: cover;
 }
 
-.fac-info-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: start;
-}
+/* Office hours and gate access side by side, under the photos. */
 .hours-card {
-  padding: 32px;
-  border-radius: 24px;
-  display: grid;
-  gap: 24px;
-  position: sticky;
-  top: 100px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+}
+.hours-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
 }
 .hours-block {
   display: grid;
+  align-content: start;
   gap: 10px;
-  padding-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid rgba(74, 117, 24, 0.18);
 }
 .hours-label {
@@ -145,7 +168,7 @@
 .access {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: 18px;
 }
 .pay-link {
   display: inline-flex;
@@ -154,43 +177,60 @@
   font-weight: 700;
   color: var(--lime-deep);
 }
-.feat-grid {
+/* Features on an even three-column grid, so they line up instead of wrapping raggedly. */
+.feat-list {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
-  width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
 }
-.feat-grid li {
+.feat-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--white);
-  border: 1px solid var(--line-light);
-  font-weight: 600;
-  font-size: 15px;
+  gap: 9px;
+  line-height: 1.25;
 }
-.feat-grid svg {
-  color: var(--ink);
-  background: var(--lime);
-  border-radius: 50%;
-  padding: 3px;
-  width: 22px;
-  height: 22px;
+.feat-list svg {
   flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
 }
-.fac-lists {
+/* On-site services and Also here: labelled blocks styled like the hours card's. */
+.fac-card-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  width: 100%;
-  margin-top: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 28px;
 }
-.fac-lists h3,
+.fac-onsite .hours-block {
+  border-top-color: var(--line-light);
+}
+.dot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 14.5px;
+  color: var(--ink-3);
+}
+.dot-list li::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  vertical-align: middle;
+}
 .fac-sub {
   font-size: 18px;
   margin-bottom: 14px;
@@ -200,8 +240,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 32px;
-  margin-bottom: 48px;
+  gap: 24px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 .fac-units-head > p {
@@ -307,36 +347,28 @@
 .unit-help {
   display: flex;
   justify-content: center;
-  margin-top: 48px;
+  margin-top: 32px;
 }
 
-.fac-fees {
-  list-style: none;
-  padding: 18px 0 0;
-  margin: 12px 0 0;
-  border-top: 1px solid var(--line-light);
-  display: grid;
-  gap: 4px;
-}
 .map-embed {
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid var(--line-light);
-  min-height: 420px;
+  min-height: 300px;
   background: var(--paper-2);
 }
 .map-embed iframe {
   width: 100%;
   height: 100%;
-  min-height: 420px;
+  min-height: 300px;
   border: 0;
   display: block;
   filter: grayscale(0.4) contrast(1.05);
 }
 
+/* Paper, not white: the section above it (.fac-where) is white. */
 .fac-others {
-  background: var(--white);
-  padding-top: clamp(64px, 8vw, 100px);
+  padding-top: clamp(28px, 3vw, 40px);
 }
 .others-row {
   display: grid;
@@ -378,20 +410,38 @@
 }
 
 @media (max-width: 1000px) {
-  .fac-hero-grid,
-  .fac-info-grid {
-    grid-template-columns: 1fr;
+  /* One column: intro, photos, hours, then what is on site. The column wrappers step
+     aside so the four blocks can take that order. */
+  .fac-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fac-col {
+    display: contents;
+  }
+  .fac-side {
+    order: 1;
   }
   .hours-card {
-    position: static;
+    order: 2;
+  }
+  .fac-onsite {
+    order: 3;
   }
   .others-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 600px) {
-  .fac-lists,
   .others-row {
     grid-template-columns: 1fr;
+  }
+  .feat-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hours-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fac-card {
+    padding: 22px;
   }
 }

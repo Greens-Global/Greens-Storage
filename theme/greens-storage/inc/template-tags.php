@@ -88,7 +88,7 @@ function gs_page_hero(array $a): void
             <?php endif; ?>
             <?= gs_split($a['title'], 'h1', 'h-xl', $a['highlight'] ?? [], 0.5) ?>
             <?php if (!empty($a['lede'])) : ?>
-                <div<?= gs_reveal(0.85) ?>><p class="lede"><?= esc_html($a['lede']) ?></p></div>
+                <div class="page-hero-lede"<?= gs_reveal(0.85) ?>><p class="lede"><?= esc_html($a['lede']) ?></p></div>
             <?php endif; ?>
             <?php if (!empty($a['actions'])) : ?>
                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buttons built by templates from escaped parts ?>

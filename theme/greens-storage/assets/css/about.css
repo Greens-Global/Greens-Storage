@@ -1,74 +1,90 @@
 .about-intro {
-  align-items: end;
+  align-items: center;
 }
+/* The two headline numbers side by side. */
 .about-nums {
-  gap: 24px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-light);
 }
 .about-nums > div {
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line-light);
-  width: 100%;
+  gap: 12px;
 }
 .about-nums strong {
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(64px, 8vw, 110px);
+  font-size: clamp(32px, 3.2vw, 44px);
   line-height: 0.9;
   color: var(--lime-deep);
 }
 .about-nums span {
   color: var(--slate);
+  font-size: 15px;
 }
-.about-sticky {
-  position: sticky;
-  top: 120px;
-}
+
+/* ---------- milestones: one horizontal rail ---------- */
 .timeline {
-  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  gap: 56px;
-  padding-left: 48px;
-}
-.tl-rail {
-  position: absolute;
-  left: 9px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: var(--line-light);
-}
-.tl-fill {
-  width: 100%;
-  background: var(--lime);
-  box-shadow: 0 0 14px var(--lime);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .tl-item {
-  position: relative;
   display: grid;
-  gap: 10px;
-}
-.tl-dot {
-  position: absolute;
-  left: -48px;
-  top: 6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--white);
-  border: 3px solid var(--lime);
+  align-content: start;
+  gap: 8px;
+  padding-right: 22px;
 }
 .tl-year {
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(40px, 5vw, 64px);
+  font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1;
   color: var(--lime-deep);
 }
+/* Each item draws its own stretch of the rail; side by side they join into one line. */
+.tl-dot {
+  position: relative;
+  height: 16px;
+  margin-right: -22px;
+}
+.tl-dot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7px;
+  height: 2px;
+  background: var(--lime);
+}
+.tl-dot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--lime);
+}
+.tl-item:last-child .tl-dot::before {
+  background: linear-gradient(90deg, var(--lime), rgba(141, 198, 63, 0));
+}
 .tl-item h3 {
-  margin-bottom: 6px;
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.tl-item p {
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .value-grid {
   display: grid;
@@ -76,23 +92,23 @@
   gap: 14px;
 }
 .value-card {
-  padding: 28px;
-  border-radius: 22px;
+  padding: 20px 22px;
+  border-radius: 20px;
   background: var(--white);
   border: 1px solid var(--line-light);
   display: grid;
-  gap: 12px;
+  gap: 8px;
   align-content: start;
 }
 .value-card svg {
   color: var(--lime-deep);
 }
 .value-card h3 {
-  font-size: 20px;
+  font-size: 17px;
 }
 .invest {
-  margin-top: 48px;
-  padding: 28px 32px;
+  margin-top: 16px;
+  padding: 16px 22px;
   border-radius: 22px;
   background: var(--paper-2);
   display: flex;
@@ -109,12 +125,31 @@
   .value-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .about-sticky {
-    position: static;
+  /* The rail turns vertical: one milestone per row. */
+  .timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .tl-item {
+    grid-template-columns: 16px minmax(0, 1fr);
+    column-gap: 14px;
+    padding-right: 0;
+  }
+  .tl-item > * {
+    grid-column: 2;
+  }
+  .tl-item > .tl-dot {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 4px 0 0;
+  }
+  .tl-dot::before {
+    display: none;
   }
 }
 @media (max-width: 560px) {
-  .value-grid {
+  .value-grid,
+  .about-nums {
     grid-template-columns: 1fr;
   }
 }

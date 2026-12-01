@@ -1,233 +1,155 @@
-/* ---------- hero: full-bleed facility slideshow ---------- */
+/* ---------- hero: copy beside a still mosaic of every facility ---------- */
 .hero {
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: calc(var(--header-h) + 48px) 0 0;
-  overflow: hidden;
-  isolation: isolate;
-}
-.hero-bg {
-  position: absolute;
-  inset: -2% 0 -18%;
-  z-index: -2;
-}
-/* on wide screens the photo starts past the headline so signage stays visible */
-@media (min-width: 961px) {
-  .hero-bg {
-    left: clamp(0px, 22vw, 560px);
-  }
-  .hero {
-    background: var(--paper);
-  }
-}
-.hero-slides,
-.hero-slide {
-  position: absolute;
-  inset: 0;
-}
-.hero-slide {
-  overflow: hidden;
+  padding: calc(var(--header-h) + 30px) 0 clamp(28px, 3vw, 40px);
   background: var(--paper);
-}
-.hero-slide.on {
-  z-index: 2;
-}
-.hero-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 60% 50%;
-}
-/* Full-slide track that slides up with transform (wp.css); the visible bar rides
-   on its top edge. */
-.hero-slide-edge {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.hero-slide-bar {
-  position: absolute;
-  top: -40px;
-  left: 0;
-  right: 0;
-  height: 40px;
-  box-shadow: 0 -14px 30px rgba(0, 0, 0, 0.35);
-  border-bottom: 3px solid var(--lime);
-}
-.hero-shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* Paper-toned wash so the dark headline reads over the photo: solid behind the
-     copy on the left, clear on the right, and soft at the top and bottom edges. */
-  background: linear-gradient(90deg, rgba(243, 244, 238, 1) 0%, rgba(243, 244, 238, 0.94) 24%, rgba(243, 244, 238, 0.6) 46%, rgba(243, 244, 238, 0.08) 76%, rgba(243, 244, 238, 0) 100%),
-    linear-gradient(0deg, rgba(243, 244, 238, 0.96) 0%, rgba(243, 244, 238, 0) 32%),
-    linear-gradient(180deg, rgba(243, 244, 238, 0.55) 0%, rgba(243, 244, 238, 0) 20%);
 }
 .hero-inner {
   position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding-bottom: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(28px, 3.4vw, 56px);
+  /* the photo mosaic takes the height of the copy, so the headline starts at the top */
+  align-items: stretch;
 }
 .hero-copy {
   display: grid;
-  gap: 26px;
+  gap: 20px;
   justify-items: start;
   max-width: 860px;
 }
 .hero-title {
-  font-size: clamp(48px, 6.4vw, 124px);
+  font-size: clamp(38px, 4.3vw, 66px);
 }
 .hero-search {
   width: 100%;
 }
-.hero-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.quick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  /* No backdrop blur: these chips ride the hero's scroll parallax, so a blur behind
-     them would be redrawn on every scroll frame. */
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--line-light);
-  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
-}
-.quick svg {
-  color: var(--lime-deep);
-}
-.quick:hover {
-  border-color: var(--lime-deep);
-  transform: translateY(-2px);
-}
-
-/* bottom bar: quick facts + facility switcher */
-.hero-bar {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 32px;
-  padding-top: 24px;
-  padding-bottom: 32px;
-}
-.hero-facts {
+/* Five photos, one still picture: the first (lowest "Home photo order") takes the big
+   tile. Nothing moves on its own; hovering a tile zooms it a touch and shows the address. */
+.hero-mosaic {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--slate);
+  min-height: 320px;
 }
-.hero-facts span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero-facts svg {
-  color: var(--lime-deep);
-}
-.hero-switch {
-  display: grid;
-  gap: 16px;
-  width: min(860px, 62%);
-}
-.hero-now {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  justify-self: end;
+.hero-tile {
+  position: relative;
+  min-height: 0;
+  border-radius: 22px;
   overflow: hidden;
+  background: var(--paper-3);
 }
-.hero-now-label {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--lime-deep);
-  font-weight: 700;
+.hero-mosaic[data-tiles='5'] {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'a a b'
+    'a a c'
+    'd e c';
 }
-.hero-now strong {
-  font-family: var(--display);
-  font-size: 20px;
-  display: inline-block;
+.hero-mosaic[data-tiles='5'] .hero-tile:nth-child(1) {
+  grid-area: a;
 }
-.hero-now svg {
-  transition: transform 0.4s var(--ease);
+.hero-mosaic[data-tiles='5'] .hero-tile:nth-child(2) {
+  grid-area: b;
 }
-.hero-now:hover svg {
-  transform: translate(3px, -3px);
-  color: var(--lime-deep);
+.hero-mosaic[data-tiles='5'] .hero-tile:nth-child(3) {
+  grid-area: c;
 }
-.hero-tabs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+.hero-mosaic[data-tiles='5'] .hero-tile:nth-child(4) {
+  grid-area: d;
 }
-.hero-tab {
-  display: grid;
-  gap: 4px;
-  text-align: left;
-  padding-top: 2px;
-  color: var(--slate);
-  transition: color 0.3s;
+.hero-mosaic[data-tiles='5'] .hero-tile:nth-child(5) {
+  grid-area: e;
 }
-.hero-tab:hover,
-.hero-tab.on {
-  color: var(--ink);
+/* any other count: big tile across the top, the rest share the rows below */
+.hero-mosaic:not([data-tiles='5']) .hero-tile:first-child {
+  grid-column: 1 / -1;
+  grid-row: span 2;
 }
-.hero-tab-track {
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(18, 20, 24, 0.14);
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-.hero-tab-fill {
+.hero-tile a {
+  position: absolute;
+  inset: 0;
   display: block;
+  color: var(--white);
+}
+.hero-tile a:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+.hero-tile img {
+  width: 100%;
   height: 100%;
-  background: var(--lime-deep);
-  transform-origin: left;
-  animation: hero-fill linear forwards;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
 }
-@keyframes hero-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.hero-tile-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: 36px 16px 14px;
+  background: linear-gradient(0deg, rgba(18, 20, 24, 0.78), rgba(18, 20, 24, 0));
 }
-.hero-tab-city {
+.hero-tile-city {
   font-family: var(--display);
-  font-weight: 700;
   font-size: 16px;
+  line-height: 1.2;
 }
-.hero-tab-region {
+.hero-tile:first-child .hero-tile-label {
+  padding: 60px 24px 20px;
+}
+.hero-tile:first-child .hero-tile-city {
+  font-size: 24px;
+}
+.hero-tile-label small {
   font-size: 12px;
-  opacity: 0.7;
+  opacity: 0.8;
 }
-
-/* The home page is long by nature; tighter section spacing keeps it to about six
-   screens. Other pages keep the roomier default from base.css. */
-.home main > .section {
-  padding: clamp(56px, 6vw, 88px) 0;
+.hero-tile-addr {
+  max-height: 0;
+  overflow: hidden;
+  font-size: 13px;
+  opacity: 0;
+  transition: max-height 0.4s var(--ease), opacity 0.4s var(--ease);
 }
-/* Section headings a step smaller than on inner pages (88px max there), to match. */
-.home main > .section .h-lg {
-  font-size: clamp(36px, 4.8vw, 68px);
+.hero-tile-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.hero-tile a:focus-visible .hero-tile-go {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .hero-tile a:hover img {
+    transform: scale(1.05);
+  }
+  .hero-tile a:hover .hero-tile-addr {
+    max-height: 1.6em;
+    opacity: 0.9;
+  }
+  .hero-tile a:hover .hero-tile-go {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- stats band under the hero ---------- */
@@ -269,8 +191,8 @@
 
 .sec-head {
   display: grid;
-  gap: 18px;
-  margin-bottom: clamp(28px, 3.5vw, 44px);
+  gap: 10px;
+  margin-bottom: clamp(16px, 2vw, 24px);
   max-width: 900px;
 }
 .sec-head.center {
@@ -279,110 +201,93 @@
   justify-items: center;
 }
 
-/* ---------- types: a grid of compact cards (a swipeable row on small screens) ---------- */
+/* ---------- types: the heading on the left, eight compact photo cards on the right ---------- */
 .types {
   background: var(--paper);
 }
-.types-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 32px;
-  flex-wrap: wrap;
-  margin-bottom: clamp(28px, 3.5vw, 44px);
-}
-.types-head > div {
+.types-split {
   display: grid;
-  gap: 18px;
-  max-width: 1000px;
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+.types-head {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
 }
 .types-track {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 .type-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-  border-radius: 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 18px;
   background: var(--white);
   border: 1px solid var(--line-light);
-  overflow: hidden;
-  isolation: isolate;
-  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), color 0.4s;
-}
-.type-door {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s;
 }
 .type-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 22px 44px rgba(18, 20, 24, 0.16);
+  transform: translateY(-2px);
+  border-color: rgba(74, 117, 24, 0.35);
+  box-shadow: 0 14px 30px rgba(18, 20, 24, 0.1);
 }
-.type-card:hover .type-door {
-  transform: scaleY(1);
+/* The type's own photo, with its icon as a small badge on the corner. */
+.type-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--lime-wash);
 }
-.type-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.type-num {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--lime-deep);
-  transition: -webkit-text-stroke-color 0.4s;
-}
-.type-card:hover .type-num {
-  -webkit-text-stroke-color: var(--ink);
+.type-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 .type-ico {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--lime);
-  color: var(--ink);
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  transition: transform 0.6s var(--ease);
-}
-.type-card:hover .type-ico {
-  transform: rotate(-10deg) scale(1.1);
-}
-.type-card h3 {
-  margin-bottom: 6px;
-  font-size: clamp(19px, 1.5vw, 23px);
-}
-.type-card p {
-  color: var(--slate);
-  font-size: 15px;
-  line-height: 1.45;
-  transition: color 0.4s;
-}
-.type-card:hover p {
+  background: var(--lime);
   color: var(--ink);
+  border: 2px solid var(--white);
+}
+.type-name {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.25;
+}
+.type-short {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--slate);
 }
 .type-go {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--lime-deep);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  transition: background 0.3s, transform 0.4s var(--ease);
 }
 .type-card:hover .type-go {
-  color: var(--ink);
+  background: var(--lime);
+  transform: translate(2px, -2px);
 }
 
 /* ---------- locations ---------- */
@@ -392,7 +297,7 @@
 .locs-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 80px);
+  gap: clamp(28px, 4vw, 56px);
   align-items: stretch;
 }
 .locs-map {
@@ -405,10 +310,7 @@
 }
 .locs-grid > div:first-child {
   display: grid;
-  gap: 18px;
-}
-.locs-lede {
-  margin-bottom: 6px;
+  gap: 12px;
 }
 .loc-list {
   list-style: none;
@@ -477,14 +379,20 @@
   color: var(--lime-deep);
 }
 
-/* ---------- how it works: one slim strip right above the locations ---------- */
-.home main > .section.steps {
-  padding: clamp(34px, 4vw, 52px) 0 clamp(38px, 4.4vw, 58px);
+/* ---------- how it works: three centred steps that open the locations section ----------
+   Same white background as the locations below, and the rail the three dots sit on
+   doubles as the divider between the two, so they read as one section. */
+.steps {
+  padding: clamp(32px, 3.6vw, 52px) 0 0;
+  background: var(--white);
+}
+.steps + .locs {
+  padding-top: clamp(28px, 3vw, 40px);
 }
 .steps-title {
-  margin: 0 0 clamp(20px, 2.4vw, 30px);
+  margin: 0 0 clamp(18px, 2vw, 26px);
   text-align: center;
-  font-size: clamp(24px, 2.5vw, 34px);
+  font-size: clamp(22px, 2.2vw, 30px);
 }
 .steps-row {
   position: relative;
@@ -492,60 +400,55 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
-  /* Room underneath for the rail and the dot each step drops onto it. */
+  /* room underneath for the rail and the dot each step drops onto it */
   padding: 0 0 30px;
   list-style: none;
 }
-.steps-rail {
+.steps-row::before {
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 5px;
   height: 2px;
-  background: var(--line-light);
-}
-.steps-line {
-  height: 100%;
-  background: var(--lime);
-  transform-origin: left;
-  box-shadow: 0 0 12px rgba(141, 198, 63, 0.6);
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(141, 198, 63, 0), var(--lime) 14%, var(--lime) 86%, rgba(141, 198, 63, 0));
 }
 .step {
   position: relative;
   display: grid;
   justify-items: center;
   align-content: start;
-  text-align: center;
-  gap: 12px;
+  gap: 10px;
   padding: 0 8px;
+  text-align: center;
 }
 .step::after {
   content: '';
   position: absolute;
   left: 50%;
   bottom: -30px;
-  z-index: 1;
   width: 12px;
   height: 12px;
   margin-left: -6px;
   border-radius: 50%;
   background: var(--lime-deep);
-  /* A ring in the section's own tone, so the rail stops short of the dot. */
-  box-shadow: 0 0 0 4px var(--paper-3);
+  /* a ring in the section's own colour, so the rail stops short of the dot */
+  box-shadow: 0 0 0 4px var(--white);
 }
 .step-ico {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--white);
-  border: 2px solid var(--lime);
+  background: var(--lime-wash);
+  border: 1.5px solid var(--lime);
   color: var(--lime-deep);
 }
 .step-title {
   margin: 0;
-  font-size: clamp(16px, 1.5vw, 21px);
+  font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.25;
 }
 .step-num {
@@ -556,7 +459,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: 22px;
 }
 
 /* ---------- why Greens: six short reasons, then the two ways forward ---------- */
@@ -602,66 +505,49 @@
   line-height: 1.45;
 }
 
-/* ---------- faq ---------- */
-.faq-teaser {
-  background: var(--white);
-}
-.faq-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(32px, 6vw, 96px);
-  align-items: start;
-}
-.faq-grid > div:first-child {
-  display: grid;
-  gap: 18px;
-  justify-items: start;
-  position: sticky;
-  top: 120px;
-}
-.faq-btn {
-  margin-top: 8px;
-}
-
 @media (max-width: 960px) {
-  .locs-grid,
-  .faq-grid {
+  .locs-grid {
     grid-template-columns: 1fr;
   }
-  .hero-bar {
-    flex-direction: column;
-    align-items: stretch;
+  /* Phones and tablets: copy first, then the mosaic as one big tile over four small. */
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .hero-switch {
-    width: 100%;
+  .hero-title {
+    font-size: clamp(44px, 10vw, 80px);
   }
-  .hero-now {
-    justify-self: start;
+  .hero-mosaic {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(96px, 22vw, 170px);
+    gap: 8px;
   }
-  .hero-shade {
-    background: linear-gradient(0deg, rgba(243, 244, 238, 0.97) 0%, rgba(243, 244, 238, 0.86) 55%, rgba(243, 244, 238, 0.74) 100%);
+  .hero-mosaic[data-tiles='5'] {
+    grid-template-rows: clamp(190px, 46vw, 360px) clamp(96px, 22vw, 170px);
+    grid-template-areas:
+      'a a a a'
+      'b c d e';
   }
-  /* A swipeable row keeps eight cards to one short band on phones and tablets.
-     It bleeds to the screen edges so the next card peeks in. */
-  .types-track {
-    display: flex;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 0 var(--gutter) 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: var(--gutter);
-    scrollbar-width: none;
+  .hero-tile {
+    border-radius: 16px;
   }
-  .type-card {
-    flex: none;
-    scroll-snap-align: start;
-    width: 250px;
+  .hero-mosaic:not([data-tiles='5']) .hero-tile:first-child {
+    grid-row: span 1;
+    min-height: clamp(190px, 46vw, 360px);
   }
-  /* A scrolling row clips anything that lifts out of it, and on touch screens a
-     hover sticks after a tap: no lift here, the card's door still slides down. */
-  .type-card:hover {
-    transform: none;
-    box-shadow: none;
+  .hero-tile:not(:first-child) .hero-tile-label {
+    padding: 24px 8px 8px;
+  }
+  .hero-tile:not(:first-child) .hero-tile-city {
+    font-size: 12px;
+  }
+  .hero-tile:not(:first-child) .hero-tile-label small {
+    display: none;
+  }
+  /* Tablets and phones: the heading sits above the cards. */
+  .types-split {
+    grid-template-columns: minmax(0, 1fr);
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -678,29 +564,48 @@
   .why-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .faq-grid > div:first-child {
-    position: static;
-  }
 }
 @media (max-width: 600px) {
   .why-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+  /* Phones: two columns of name-only cards, so all eight fit in about one screen. */
+  .types-track {
+    gap: 8px;
+  }
+  .type-card {
+    gap: 12px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .type-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .type-ico,
+  .type-short,
+  .type-go {
+    display: none;
+  }
+  .type-name {
+    font-size: 14px;
+  }
   /* The three steps stay side by side on a phone, just smaller. */
   .steps-row {
-    gap: 8px;
+    gap: 6px;
   }
   .step {
     gap: 8px;
     padding: 0 2px;
   }
   .step-ico {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
   }
   .step-title {
-    font-size: 14px;
+    font-size: 13px;
   }
   .stats div {
     padding: 16px 12px;
@@ -708,17 +613,5 @@
   }
   .locs-map {
     min-height: 320px;
-  }
-  .hero-facts {
-    display: none;
-  }
-  .hero-tab-region {
-    display: none;
-  }
-  .hero-tabs {
-    gap: 8px;
-  }
-  .hero-tab-city {
-    font-size: 12px;
   }
 }

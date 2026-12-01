@@ -153,7 +153,7 @@ never get stale cached files.
 | `/` | `front-page.php` | Facility slideshow hero with search, a slim stats band, storage types grid, locations list and map, how-it-works with "Why Greens", three FAQs. Kept to about six screens; the size picker is on `/size-guide/` only |
 | `/locations/` | `archive-location.php` | City/ZIP filter, storage-type filters, cards, sticky map. Accepts `?q=`, `?type=`, `?size=` |
 | `/locations/<slug>/` | `single-location.php` | Gallery, office vs gate hours, features, services, unit sizes, Google map, other sites |
-| `/storage-types/` | `archive-storage_type.php` | Scroll-stacking cards |
+| `/storage-types/` | `archive-storage_type.php` | Two-column grid of compact cards |
 | `/storage-types/<slug>/` | `single-storage_type.php` | Type detail with the facilities that offer it |
 | `/size-guide/`, `/faq/`, `/about/`, `/contact/` | `page-*.php` | As in the prototype; contact form posts to `admin-post.php` and emails the corporate inbox |
 | `/checkout/` | `page-checkout.php` | Cubby's checkout for the unit picked on a location page; not indexed by search engines |

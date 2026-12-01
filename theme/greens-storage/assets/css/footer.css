@@ -1,6 +1,8 @@
+/* Compact footer: a dark call-to-action band, four short link columns, and the fine
+   print in one block. Every page ends with it, so it stays tight. */
 .site-footer {
   position: relative;
-  padding-top: clamp(80px, 10vw, 140px);
+  padding-top: clamp(24px, 2.6vw, 36px);
   overflow: hidden;
   background: var(--white);
   border-top: 1px solid var(--line-light);
@@ -8,61 +10,70 @@
 .foot-cta {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 32px;
+  align-items: center;
+  gap: 16px 32px;
   flex-wrap: wrap;
-  padding-bottom: clamp(56px, 8vw, 100px);
-  border-bottom: 1px solid var(--line-light);
+  padding: clamp(20px, 2.2vw, 28px) clamp(22px, 2.8vw, 40px);
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--white);
+}
+.foot-cta h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+}
+.foot-cta .accent {
+  color: var(--lime);
 }
 .foot-cta-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .foot-cols {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 40px;
-  padding: 64px 0 40px;
+  grid-template-columns: 1.2fr 1.1fr 1.3fr 0.8fr;
+  gap: 32px;
+  padding: 36px 0 24px;
 }
 .foot-logo {
-  height: 64px;
+  height: 44px;
   width: auto;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 .foot-brand p {
   color: var(--slate);
   max-width: 34ch;
-  margin-bottom: 18px;
-  font-size: 15px;
+  margin-bottom: 12px;
+  font-size: 14px;
 }
 .foot-mail {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   font-weight: 600;
+  font-size: 14.5px;
 }
 .foot-mail svg {
   color: var(--lime-deep);
 }
 /* h3, not h4: the footer's last heading is the h2 above, so h4 skipped a level. */
 .foot-cols h3 {
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--lime-deep);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .site-footer ul {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .site-footer li a {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14.5px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -78,28 +89,38 @@
 }
 .site-footer li .foot-phone {
   color: var(--slate);
-  font-size: 14px;
+  font-size: 13.5px;
 }
-.foot-fees {
-  border-top: 1px solid var(--line-light);
-  padding-top: 24px !important;
-  gap: 4px !important;
+/* Eight storage types in two short columns instead of one long one. */
+.foot-storage ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
 }
-.foot-fees li {
-  color: var(--slate);
-  font-size: 13px;
-}
+
+/* ---------- fine print ---------- */
 .foot-legal {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--line-light);
+  font-size: 12.5px;
+  color: var(--slate);
+}
+.site-footer .foot-fees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+}
+/* The dot trails each item, so a wrapped line never starts with one. */
+.foot-fees li:not(:last-child)::after {
+  content: '·';
+  margin: 0 10px;
+}
+.foot-legal-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
   flex-wrap: wrap;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-light);
-  padding-bottom: 28px;
-  font-size: 13px;
-  color: var(--slate);
 }
 
 @media (max-width: 900px) {
@@ -113,5 +134,8 @@
 @media (max-width: 520px) {
   .foot-cols {
     grid-template-columns: 1fr;
+  }
+  .foot-cta {
+    padding: 20px;
   }
 }

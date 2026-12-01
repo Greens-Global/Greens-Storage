@@ -1,58 +1,7 @@
-// Home page: hero slideshow with parallax, the locations list/map hover sync and the
-// "how it works" progress line. Storage types are a plain CSS grid (home.css).
+// Home page: the locations list and map, kept in sync on hover.
+// The hero is a still photo mosaic (front-page.php, home.css) and needs no script.
 ;(function () {
   const GS = window.GS
-  const reduced = GS.reduced
-
-  // ---------- hero slideshow ----------
-  const hero = document.querySelector('[data-hero]')
-  if (hero) {
-    const slides = [...hero.querySelectorAll('.hero-slide')]
-    const tabs = [...hero.querySelectorAll('.hero-tab')]
-    const now = hero.querySelector('.hero-now')
-    const nowName = now?.querySelector('strong')
-    const sw = hero.querySelector('.hero-switch')
-    const ms = Number(hero.dataset.slideMs) || 6500
-    let index = 0
-    let timer = null
-    let paused = false
-
-    const schedule = () => {
-      clearTimeout(timer)
-      if (!paused && slides.length > 1) timer = setTimeout(() => go((index + 1) % slides.length), ms)
-    }
-    const go = (n) => {
-      if (n === index) return
-      slides[index].classList.remove('on')
-      slides[index].classList.add('prev')
-      slides.forEach((s, i) => i !== index && s.classList.remove('prev'))
-      slides[n].classList.add('on')
-      tabs[index]?.classList.remove('on')
-      tabs[index]?.setAttribute('aria-selected', 'false')
-      tabs[n]?.classList.add('on')
-      tabs[n]?.setAttribute('aria-selected', 'true')
-      index = n
-      if (now) {
-        now.href = slides[n].dataset.url
-        nowName.textContent = `Greens Storage ${slides[n].dataset.city}`
-        nowName.classList.remove('swap')
-        void nowName.offsetWidth
-        nowName.classList.add('swap')
-      }
-      schedule()
-    }
-    tabs.forEach((t, n) => t.addEventListener('click', () => go(n)))
-    sw?.addEventListener('mouseenter', () => ((paused = true), sw.classList.add('paused'), clearTimeout(timer)))
-    sw?.addEventListener('mouseleave', () => ((paused = false), sw.classList.remove('paused'), schedule()))
-    schedule()
-
-    if (!reduced) {
-      const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-      gsap.to('.hero-copy', { y: 160, ease: 'none', scrollTrigger: st })
-      gsap.to('.hero-copy', { opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } })
-      gsap.to('.hero-bg', { yPercent: 18, ease: 'none', scrollTrigger: st })
-    }
-  }
 
   // ---------- locations list + map ----------
   const locs = document.querySelector('[data-locs]')
@@ -94,15 +43,5 @@
     } else {
       startMap()
     }
-  }
-
-  // ---------- steps: the rail fills as you scroll past ----------
-  const steps = document.querySelector('[data-steps]')
-  if (steps && !reduced) {
-    gsap.fromTo(
-      steps.querySelector('.steps-line'),
-      { scaleX: 0 },
-      { scaleX: 1, ease: 'none', scrollTrigger: { trigger: steps, start: 'top 70%', end: 'bottom 60%', scrub: true } },
-    )
   }
 })()
