@@ -1,0 +1,57 @@
+---
+// Size guide: the interactive 3D size picker, every size side by side, and a pointer
+// to vehicle parking. A size can be asked for in the address (/size-guide/?size=10x40
+// or ?size=12x40-parking); src/scripts/size-picker.js reads it in the browser.
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createElement } from 'react'
+import Icon from '../components/Icon.jsx'
+import PageHero from '../components/PageHero.jsx'
+import PickerShowroom from '../components/sizeguide/PickerShowroom.jsx'
+import SizeTable from '../components/sizeguide/SizeTable.jsx'
+import VehicleParking from '../components/sizeguide/VehicleParking.jsx'
+import Base from '../layouts/Base.astro'
+import { sizes, unitImg } from '../lib/units.js'
+import '../styles/size-picker.css'
+
+const tips = [
+  { icon: 'sofa', title: 'List the big pieces', body: 'Beds, sofas, dressers and appliances set the footprint. Everything else fits around them.' },
+  { icon: 'box', title: 'Count your boxes', body: 'A standard medium moving box is about 1.5 ft on a side. Stack heavy ones low.' },
+  { icon: 'footprints', title: 'Leave a walkway', body: 'Plan a path down the middle so you can reach things at the back without unpacking.' },
+  { icon: 'list-checks', title: 'When in doubt, call', body: 'Our managers size units every day. A two-minute call saves a second trip.' },
+]
+
+// The picker is built in the browser, so its icons go along as SVG markup.
+const icon = (name, size) => renderToStaticMarkup(createElement(Icon, { name, size }))
+// Everything src/scripts/size-picker.js needs, printed on the picker's mount element.
+const pickerConfig = {
+  sizes,
+  compact: false,
+  locationsUrl: '/locations/',
+  sizeGuideUrl: '/size-guide/',
+  icons: {
+    truck: icon('truck', 15),
+    check: icon('check', 16),
+    arrow: icon('arrow-right', 18),
+  },
+}
+const storageUnits = sizes.filter((size) => size.kind === 'storage')
+---
+
+<Base
+  title="Size Guide"
+  description="Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size and watch it load up at true proportions."
+>
+  <PageHero
+    eyebrow="Size guide"
+    title="See it before you store it."
+    highlight={[3, 4]}
+    lede="Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size below: the door rolls up and the unit loads at true proportions."
+  />
+  <PickerShowroom config={pickerConfig} tips={tips} />
+  <SizeTable units={storageUnits} />
+  <VehicleParking image={unitImg('vehicle.png')} />
+
+  <script>
+    import '../scripts/size-picker.js'
+  </script>
+</Base>

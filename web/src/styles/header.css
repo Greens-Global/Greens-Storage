@@ -1,0 +1,86 @@
+/* The parts of the site header that utility classes cannot express cleanly. Everything
+   else about the header is styled in the markup (src/components/Header.jsx and
+   src/components/header/). Nothing here sets a property that a utility on the same
+   element also sets: these rules are not in a Tailwind layer, so they would always win. */
+
+/* ---------- the bar's lime rim ----------
+   Two backgrounds on one element: near-opaque white inside the padding box, and a
+   lime gradient that only shows through the bar's transparent 1.5px border. Near-opaque
+   instead of a backdrop blur: the header is fixed, so a blur behind it would be
+   recomputed on every scroll frame. */
+.site-header .bar {
+  --bar-fill: rgba(255, 255, 255, 0.95);
+  background:
+    linear-gradient(var(--bar-fill), var(--bar-fill)) padding-box,
+    linear-gradient(
+        100deg,
+        rgba(141, 198, 63, 0.95),
+        rgba(141, 198, 63, 0.2) 30%,
+        rgba(18, 20, 24, 0.08) 50%,
+        rgba(141, 198, 63, 0.2) 70%,
+        rgba(141, 198, 63, 0.95)
+      )
+      border-box;
+}
+/* A touch more solid once the page has scrolled (header.js adds .is-solid). */
+.site-header.is-solid .bar {
+  --bar-fill: rgba(255, 255, 255, 0.97);
+}
+
+/* ---------- lime spotlight behind the nav links ----------
+   header.js measures the hovered (or current) item and writes its position and width
+   into --glide-x, --glide-w and --glide-o on this element. */
+.nav-glide {
+  width: var(--glide-w, 0px);
+  opacity: var(--glide-o, 0);
+  transform: translate(var(--glide-x, 0px), -50%);
+  transition:
+    transform 0.5s var(--ease-brand),
+    width 0.5s var(--ease-brand),
+    opacity 0.3s;
+}
+/* Set while the spotlight is placed on page load and on resize, so it does not slide in. */
+.nav-glide.no-anim {
+  transition: none;
+}
+
+/* ---------- dropdown panels (Locations, Storage Types) ----------
+   Closed: faded out and 8px low. "visibility" waits for the fade to finish before it
+   hides the panel, and switches back at once when the panel opens. */
+.nav-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.25s var(--ease-brand),
+    transform 0.35s var(--ease-brand),
+    visibility 0s linear 0.35s;
+}
+/* Open on hover, on keyboard focus, or when the chevron button adds .open (touch). */
+.has-menu:hover .nav-menu,
+.has-menu:focus-within .nav-menu,
+.has-menu.open .nav-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.25s var(--ease-brand),
+    transform 0.35s var(--ease-brand),
+    visibility 0s;
+}
+/* Esc closes a menu even while the pointer is still over it. */
+.has-menu.closed .nav-menu {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------- ring pulsing out of the phone icon ---------- */
+@keyframes phone-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(141, 198, 63, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(141, 198, 63, 0);
+  }
+}

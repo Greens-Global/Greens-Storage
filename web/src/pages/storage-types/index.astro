@@ -1,0 +1,22 @@
+---
+// /storage-types/: every kind of storage Greens offers and where to find it.
+import PageHero from '../../components/PageHero.jsx'
+import TypeList from '../../components/types/TypeList.jsx'
+import Base from '../../layouts/Base.astro'
+import { getContent } from '../../lib/content.js'
+
+const { locations, storageTypes } = await getContent()
+---
+
+<Base
+  title="Storage Types"
+  description="Household, business or the boat that will not fit in the driveway. Every kind of storage Greens offers and where to find it."
+>
+  <PageHero
+    eyebrow="Storage types"
+    title="A door for everything you own."
+    highlight={[2, 3]}
+    lede="Household, business or the boat that will not fit in the driveway. Here is every kind of space we offer and where to find it."
+  />
+  <TypeList types={storageTypes} locations={locations} />
+</Base>

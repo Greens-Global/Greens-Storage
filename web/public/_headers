@@ -1,0 +1,11 @@
+# Read by Cloudflare Pages and Netlify. Apache and LiteSpeed hosts use .htaccess instead.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# Fingerprinted files: a changed file gets a new name, so these can be kept for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

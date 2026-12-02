@@ -1,0 +1,129 @@
+/* Motion that runs on page load or that scripts switch on by adding a class.
+   src/scripts/app.js adds .is-in to [data-reveal] and [data-split] elements as they
+   scroll into view, and .is-down to the door before leaving a page. */
+
+/* ---------- roll-up door between pages ----------
+   Lifts with CSS as soon as the page paints; app.js only drops it before leaving. */
+.door-transition {
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Short on purpose: the close delays every page change (DOOR_CLOSE_MS in app.js). */
+.js .door-transition {
+  animation: door-open 0.4s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.js .door-transition.is-down {
+  animation: door-close 0.32s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes door-open {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes door-close {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+html:not(.js) .door-transition {
+  display: none;
+}
+
+/* ---------- scroll-in reveals ---------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate(var(--x, 0px), var(--y, 28px));
+  transition: opacity 0.9s var(--ease-brand) var(--delay, 0s), transform 0.9s var(--ease-brand) var(--delay, 0s);
+}
+/* This cancels any hover transform on the same element, so put data-reveal on a
+   wrapper, not on a card that lifts on hover. */
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- headings whose words slide up out of a mask ---------- */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.word {
+  display: inline-block;
+}
+.word-mask:not(:last-child) {
+  margin-right: 0.22em;
+}
+.js [data-split] .word {
+  transform: translateY(110%);
+  transition: transform 0.9s var(--ease-brand) calc(var(--d, 0s) + var(--i, 0) * 0.06s);
+}
+.js [data-split].is-in .word {
+  transform: none;
+}
+
+/* The first screen of a page (any section marked data-hero) animates in with CSS on
+   load instead of waiting for the script. Delays are halved so the headline and
+   intro are readable within about half a second. */
+.js [data-hero] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: reveal-in 0.9s var(--ease-brand) calc(var(--delay, 0s) * 0.5) both;
+}
+.js [data-hero] [data-split] .word {
+  transform: none;
+  transition: none;
+  animation: word-up 0.9s var(--ease-brand) calc(var(--d, 0s) * 0.5 + var(--i, 0) * 0.05s) both;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0px), var(--y, 28px));
+  }
+}
+@keyframes word-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+/* ---------- interior page title photo ---------- */
+.js .page-hero-img {
+  clip-path: inset(0 0 100% 0);
+  animation: unclip-down 1.3s 0.6s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.js .page-hero-img img {
+  transform: scale(1.25);
+  animation: settle 2s 0.6s var(--ease-brand) forwards;
+}
+@keyframes unclip-down {
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+@keyframes settle {
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Used by search results and other small pop-ins. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

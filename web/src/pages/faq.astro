@@ -1,0 +1,19 @@
+---
+// /faq/: common questions, with the fees and a way to reach a person beside them.
+import FaqSection from '../components/faq/FaqSection.jsx'
+import PageHero from '../components/PageHero.jsx'
+import { fees } from '../data/brand.js'
+import { faqs } from '../data/faqs.js'
+import Base from '../layouts/Base.astro'
+import { brand } from '../lib/site.js'
+---
+
+<Base title="FAQ" description="Move-in, leases, access, payments and fees: answers to common questions about Greens Storage.">
+  <PageHero
+    eyebrow="FAQ"
+    title="Questions, answered."
+    highlight={[1]}
+    lede="Move-in, leases, access, payments and fees. If you don't see your question here, our managers are a phone call away."
+  />
+  <FaqSection faqs={faqs} fees={fees} brand={brand} />
+</Base>

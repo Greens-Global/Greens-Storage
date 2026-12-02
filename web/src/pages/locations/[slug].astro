@@ -1,0 +1,53 @@
+---
+// A storage yard's page: the intro, photos and hours; the units (live from Cubby when the
+// site has a Cubby key, static size cards otherwise); the map; and the other yards.
+// One page is built for every location in src/data/locations.js.
+import FacilityHero from '../../components/facility/FacilityHero.jsx'
+import OtherLocations from '../../components/facility/OtherLocations.jsx'
+import UnitsSection from '../../components/facility/UnitsSection.jsx'
+import WhereSection from '../../components/facility/WhereSection.jsx'
+import Base from '../../layouts/Base.astro'
+import { getContent } from '../../lib/content.js'
+import { cleanCubbyKey } from '../../lib/cubby.js'
+import { brand } from '../../lib/site.js'
+import { sizes, unitImg } from '../../lib/units.js'
+import '../../styles/cubby.css'
+import '../../styles/facility.css'
+
+export async function getStaticPaths() {
+  const { locations } = await getContent()
+  return locations.map((location) => ({ params: { slug: location.slug }, props: { location } }))
+}
+
+// Google reads these addresses the way PHP's rawurlencode wrote them on the old site:
+// encodeURIComponent, plus the five characters it leaves alone.
+const encodeForUrl = (text) => encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+
+const { location: l } = Astro.props
+const { locations, storageTypes } = await getContent()
+// With a Cubby key the units, prices and "Rent" buttons come live from Cubby.
+const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+
+const fullAddress = `${l.address}, ${l.cityLine}`
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeForUrl(fullAddress)}`
+const mapUrl = `https://maps.google.com/maps?q=${encodeForUrl(`Greens Storage ${fullAddress}`)}&z=14&output=embed`
+
+const typesHere = storageTypes.filter((type) => l.types.includes(type.slug))
+const otherLocations = locations.filter((other) => other.slug !== l.slug)
+const enclosedSizes = sizes.filter((unit) => unit.kind === 'storage')
+---
+
+<Base
+  title={`Greens Storage ${l.city}`}
+  description={`${l.headline}. ${fullAddress}. Call ${l.phone} to check availability.`}
+  cubby
+>
+  <FacilityHero location={l} fullAddress={fullAddress} directionsUrl={directionsUrl} payUrl={brand.payUrl} />
+  <UnitsSection location={l} hasCubby={hasCubby} sizes={enclosedSizes} vehicleImg={unitImg('vehicle.png')} />
+  <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} />
+  <OtherLocations locations={otherLocations} />
+
+  <script>
+    import '../../scripts/facility.js'
+  </script>
+</Base>

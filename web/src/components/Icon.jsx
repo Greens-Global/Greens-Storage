@@ -1,0 +1,83 @@
+// Line icons, by the names used in src/data (a storage type's "icon") and in the
+// components. To use another Lucide icon, import it here and add it to the list.
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BellRing,
+  Box,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  Caravan,
+  Cctv,
+  Check,
+  ChevronDown,
+  Clock,
+  CreditCard,
+  Footprints,
+  HeartHandshake,
+  KeyRound,
+  Leaf,
+  ListChecks,
+  LocateFixed,
+  Mail,
+  MapPin,
+  Menu,
+  MousePointerClick,
+  Navigation,
+  Phone,
+  Plus,
+  Ruler,
+  Search,
+  ShieldCheck,
+  Sofa,
+  Sparkles,
+  Thermometer,
+  Truck,
+  X,
+} from 'lucide-react'
+
+const ICONS = {
+  'arrow-right': ArrowRight,
+  'arrow-up-right': ArrowUpRight,
+  'bell-ring': BellRing,
+  box: Box,
+  briefcase: Briefcase,
+  'building-2': Building2,
+  'calendar-days': CalendarDays,
+  caravan: Caravan,
+  cctv: Cctv,
+  check: Check,
+  'chevron-down': ChevronDown,
+  clock: Clock,
+  'credit-card': CreditCard,
+  footprints: Footprints,
+  'heart-handshake': HeartHandshake,
+  'key-round': KeyRound,
+  leaf: Leaf,
+  'list-checks': ListChecks,
+  'locate-fixed': LocateFixed,
+  mail: Mail,
+  'map-pin': MapPin,
+  menu: Menu,
+  'mouse-pointer-click': MousePointerClick,
+  navigation: Navigation,
+  phone: Phone,
+  plus: Plus,
+  ruler: Ruler,
+  search: Search,
+  'shield-check': ShieldCheck,
+  sofa: Sofa,
+  sparkles: Sparkles,
+  thermometer: Thermometer,
+  truck: Truck,
+  x: X,
+}
+
+export const iconNames = Object.keys(ICONS)
+
+// Decorative by default (hidden from screen readers); an unknown name draws a box.
+export default function Icon({ name, size = 24, className }) {
+  const Glyph = ICONS[name] ?? Box
+  return <Glyph size={size} className={className} aria-hidden="true" />
+}
