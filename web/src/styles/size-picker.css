@@ -1,0 +1,851 @@
+/* The 3D size picker. src/scripts/size-picker.js builds everything inside the mount
+   element in the browser, so those pieces are styled here by class name: the 3D
+   scene, the door, the load, the size list and the details panel. What the page
+   itself prints (the showroom section, the picker's two-column grid, the packing
+   tips card) is styled with Tailwind utilities in src/components/sizeguide/.
+
+   The short token names (--lime, --ease, --line-light, --r ...) are aliases defined
+   in global.css. */
+
+/* ---------- inside the showroom ----------
+   The section the picker sits in (PickerShowroom.jsx) carries the sp-showroom class
+   so these rules can find it: the lit platform under the container, white size
+   buttons, and details on frosted glass. */
+
+/* lit platform the container stands on */
+.sp-showroom .crate-stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: min(620px, 92%);
+  height: 150px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: inset 0 0 0 1px rgba(74, 117, 24, 0.14);
+  pointer-events: none;
+}
+.sp-showroom .sp-chip {
+  background: var(--white);
+  box-shadow: 0 6px 18px rgba(18, 20, 24, 0.05);
+}
+.sp-showroom .sp-chip.on {
+  background: var(--lime-wash);
+}
+/* size details read as a spec sheet on frosted glass */
+.sp-showroom .sp-detail {
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 50px rgba(46, 74, 14, 0.08), 0 2px 6px rgba(18, 20, 24, 0.04);
+}
+
+/* ---------- 3D stage ---------- */
+.crate-stage {
+  --morph: 0.95s cubic-bezier(0.65, 0, 0.2, 1);
+  position: relative;
+  width: 100%;
+  height: 420px;
+  perspective: 1800px;
+  perspective-origin: 50% 35%;
+  display: grid;
+  place-items: center;
+}
+.crate-hit {
+  position: absolute;
+  inset: 18% 22%;
+  z-index: 5;
+  border-radius: 24px;
+}
+.world-wrap {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.world {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--morph);
+  margin-top: 40px;
+}
+.world * {
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  backface-visibility: visible;
+  transition: width var(--morph), height var(--morph), left var(--morph), top var(--morph),
+    transform var(--morph), background 0.6s, opacity 0.6s, border-color 0.6s;
+}
+
+/* Light galvanised-steel container: pale walls, shaded by side so it still reads
+   as 3D on a white page. Floor is a mid grey so the white furniture shows. */
+.floor {
+  background: #b8bdb1;
+  background-image: linear-gradient(rgba(18, 20, 24, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 20, 24, 0.07) 1px, transparent 1px);
+  background-size: 10px 10px;
+  box-shadow: inset 0 0 0 2px rgba(74, 117, 24, 0.35);
+}
+
+/* corrugated container walls */
+.wall {
+  background-color: #dfe2d9;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0 2px,
+    transparent 2px 5px,
+    rgba(18, 20, 24, 0.08) 5px 7px,
+    transparent 7px 10px
+  );
+  border-top: 3px solid var(--lime);
+}
+.wall.far.back {
+  background-color: #d2d6cb;
+}
+.wall.far.left {
+  background-color: #c6cbbe;
+}
+/* The doorway is cut out of the front wall; --jamb and --head come from size-picker.js. */
+.wall.near.front {
+  background-color: #e8eae2;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - var(--jamb, 6px)) 100%, calc(100% - var(--jamb, 6px)) var(--head, 10px), var(--jamb, 6px) var(--head, 10px), var(--jamb, 6px) 100%, 0 100%);
+}
+.wall.near.right {
+  background-color: #d8dcd1;
+}
+.wall.near {
+  border: 1px solid rgba(141, 198, 63, 0);
+  border-top: 3px solid var(--lime);
+}
+.wall.near.roof {
+  background-color: #eceee6;
+}
+/* Once the door is up (.is-cut, set by size-picker.js) the roof and near walls turn
+   see-through, so the whole inside shows. */
+.is-cut .wall.near {
+  background-color: rgba(141, 198, 63, 0.08);
+  background-image: repeating-linear-gradient(90deg, rgba(141, 198, 63, 0.14) 0 1px, transparent 1px 10px);
+  border-color: rgba(141, 198, 63, 0.8);
+}
+
+.is-cut .wall.near.roof {
+  background-color: transparent;
+  background-image: none;
+}
+/* The roll-up door, hanging in the doorway by its top edge. The slat
+   pattern is anchored to the bottom edge of the door, so as the door gets shorter
+   the slats ride up with it: it reads as rolling up into the header. */
+.door {
+  position: absolute;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background-color: #d5d9ce;
+  background-image: repeating-linear-gradient(0deg, rgba(18, 20, 24, 0.18) 0 1px, rgba(255, 255, 255, 0.6) 1px 2px, transparent 2px 7px);
+  border: 1px solid rgba(74, 117, 24, 0.55);
+  border-bottom: 3px solid var(--lime-deep);
+  backface-visibility: visible;
+  transition: height 1s cubic-bezier(0.65, 0, 0.2, 1), width var(--morph), left var(--morph), transform var(--morph);
+}
+.door-label {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(243, 244, 238, 0.9);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--lime-deep);
+  white-space: nowrap;
+}
+
+/* glow pouring out once open */
+.crate-beam {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 380px;
+  height: 340px;
+  margin-left: -190px;
+  background: radial-gradient(closest-side, rgba(182, 238, 92, 0.55), rgba(141, 198, 63, 0.12) 60%, transparent);
+  filter: blur(18px);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 1s 0.3s, transform 1.2s 0.3s var(--ease);
+  pointer-events: none;
+}
+.is-open .crate-beam {
+  opacity: 0.8;
+  transform: scale(1);
+}
+.crate-shadow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  height: 60px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(18, 20, 24, 0.28), transparent);
+  filter: blur(8px);
+  transition: width var(--morph);
+  pointer-events: none;
+}
+
+/* cargo */
+.cargo {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cargo-drop {
+  animation: cargo-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+/* visibility, not opacity: animating opacity flattens the 3D boxes into cards */
+/* --in (set by size-picker.js) starts each piece just outside the doorway. */
+@keyframes cargo-in {
+  from {
+    transform: translateZ(var(--in, 220px));
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  to {
+    transform: translateZ(0);
+    visibility: visible;
+  }
+}
+.cargo .face {
+  transition: none;
+}
+.kraft .c-top {
+  background: #d9ad6c linear-gradient(90deg, transparent 42%, #c49450 42% 58%, transparent 58%);
+}
+.kraft .c-front {
+  background: #b98a4b;
+}
+.kraft .c-right {
+  background: #9a7038;
+}
+/* The rest of the load (item models are in size-picker.js). Each material is three
+   shades: lit top, front, and the right side in shadow. */
+/* white file boxes, with a dark hand slot on the front */
+.white .c-top {
+  background: #f6f7f3;
+}
+.white .c-front {
+  background: #e4e6e0 radial-gradient(ellipse 24% 9% at 50% 36%, #7d828b 96%, transparent 100%);
+}
+.white .c-right {
+  background: #cbcec7;
+}
+/* plastic totes with green lids */
+.tote .c-top,
+.tote .c-front {
+  background: #a3acba;
+}
+.tote .c-right {
+  background: #848d9c;
+}
+.tote-lid .c-top {
+  background: var(--lime);
+}
+.tote-lid .c-front {
+  background: var(--lime-shade);
+}
+.tote-lid .c-right {
+  background: var(--lime-deep);
+}
+/* shelving, lamp stand, golf clubs */
+.steel .c-top {
+  background: #cdd1d6;
+}
+.steel .c-front {
+  background: #a9aeb6;
+}
+.steel .c-right {
+  background: #8b9099;
+}
+/* framed pictures: a wooden frame around a pale print */
+.frame .c-front {
+  background: #f5f0e2 linear-gradient(135deg, rgba(141, 198, 63, 0.35), rgba(120, 150, 190, 0.35));
+  box-shadow: inset 0 0 0 3px #8a5a2b;
+}
+.frame .c-top,
+.frame .c-right {
+  background: #6f4720;
+}
+/* hand truck frame, golf bag trim */
+.red .c-top {
+  background: #e8695b;
+}
+.red .c-front {
+  background: #cf3f33;
+}
+.red .c-right {
+  background: #a53026;
+}
+.rubber .c-top,
+.rubber .c-front,
+.rubber .c-right {
+  background: #2b2f36;
+}
+.bag .c-top {
+  background: #3a3f48;
+}
+.bag .c-front {
+  background: #2c3038 linear-gradient(90deg, transparent 42%, #4b5261 42% 58%, transparent 58%);
+}
+.bag .c-right {
+  background: #1f2228;
+}
+/* sofa */
+.fabric .c-top {
+  background: #9fb1a4;
+}
+.fabric .c-front {
+  background: #879a8c linear-gradient(90deg, transparent 49.4%, rgba(18, 20, 24, 0.18) 49.4% 50.6%, transparent 50.6%);
+}
+.fabric .c-right {
+  background: #6f8074;
+}
+.fabric-dark .c-top {
+  background: #8b9d90;
+}
+.fabric-dark .c-front {
+  background: #74867a;
+}
+.fabric-dark .c-right {
+  background: #5d6c62;
+}
+/* mattress, quilted */
+.mattress .c-top {
+  background: #f6f4ec;
+}
+.mattress .c-front {
+  background: #ece9de repeating-linear-gradient(90deg, transparent 0 9px, rgba(18, 20, 24, 0.07) 9px 10px);
+}
+.mattress .c-right {
+  background: #d6d2c5;
+}
+/* fridge (freezer split) and washer (door glass) */
+.fridge .c-top,
+.washer .c-top {
+  background: #f4f5f1;
+}
+.fridge .c-front {
+  background: #e3e5e8 linear-gradient(180deg, transparent 32%, #9ca2ab 32% 33.5%, transparent 33.5%);
+}
+.washer .c-front {
+  background: #e3e5e8 radial-gradient(circle at 50% 58%, #4b5563 0 24%, #aab0b9 24% 30%, transparent 31%);
+}
+.fridge .c-right,
+.washer .c-right {
+  background: #c1c5cb;
+}
+/* dresser (drawer lines), table */
+.wood .c-top {
+  background: #c2925c;
+}
+.wood .c-front {
+  background: #a87742 repeating-linear-gradient(180deg, transparent 0 30%, rgba(18, 20, 24, 0.24) 30% 33%);
+}
+.wood .c-right {
+  background: #8a5f31;
+}
+.wood-dark .c-top,
+.wood-dark .c-front {
+  background: #7d5429;
+}
+.wood-dark .c-right {
+  background: #62401d;
+}
+.shade .c-top {
+  background: #f8f1dc;
+}
+.shade .c-front {
+  background: #efe4c3;
+}
+.shade .c-right {
+  background: #d9cba1;
+}
+
+/* A dimension line along the ground: tick, line, the length, line, tick. */
+.dim {
+  position: absolute;
+  top: -10px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--lime-deep);
+  transition: transform var(--morph), width var(--morph), left var(--morph);
+}
+.dim::before,
+.dim::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  opacity: 0.75;
+}
+.dim::before {
+  border-left: 2px solid currentColor;
+}
+.dim::after {
+  border-right: 2px solid currentColor;
+}
+
+.person {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin-left: -10px;
+  transition: transform var(--morph);
+}
+.person svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--slate);
+  display: block;
+}
+.person,
+.person svg {
+  margin-top: 0;
+}
+
+/* ---------- size list ---------- */
+/* Seven options down the left: six unit sizes and vehicle parking. */
+.sp-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.sp-chip {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line-light);
+  text-align: left;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease);
+}
+.sp-chip:hover {
+  border-color: var(--lime-deep);
+  transform: translateX(3px);
+}
+.sp-chip.on {
+  background: var(--lime-wash);
+  border-color: var(--lime-deep);
+  box-shadow: inset 4px 0 0 var(--lime-deep), 0 10px 26px rgba(74, 117, 24, 0.14);
+}
+.sp-chip-img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--white);
+}
+.sp-chip-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 8px;
+}
+.sp-chip-size {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+}
+.sp-chip-tier {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime-deep);
+  font-weight: 700;
+}
+.sp-chip-line {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  color: var(--slate);
+}
+
+/* ---------- left column ---------- */
+/* The size list, then the packing tips card (PackingTips.jsx) that size-picker.js
+   moves in from the page, so the advice sits beside the unit while a size is chosen. */
+.sp-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* ---------- unit, legend and details ---------- */
+.sp-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.sp-mini-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  font-size: 13px;
+  color: var(--slate);
+}
+.sp-mini-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.swatch.kraft {
+  background: #d9ad6c;
+}
+.swatch.tall {
+  background: #d4d7dc;
+}
+/* Shares the .person class with the 3D figure; undo its absolute positioning so
+   the swatch stays next to its legend label. */
+.swatch.person {
+  position: static;
+  margin: 0;
+  background: var(--slate);
+  border-radius: 50%;
+}
+
+/* What the selected size is and what fits, side by side under the unit. */
+.sp-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 32px;
+  align-items: start;
+}
+.sp-detail-main,
+.sp-detail-side {
+  display: grid;
+  gap: 14px;
+}
+.sp-detail-head {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.sp-big {
+  font-size: clamp(30px, 2.9vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  margin-top: 6px;
+}
+.sp-big span {
+  font-family: var(--body);
+  color: var(--lime-deep);
+  margin: 0 0.04em;
+  font-weight: 400;
+}
+.sp-compare {
+  font-size: 16px;
+  color: var(--slate);
+}
+.sp-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--line-light);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line-light);
+}
+.sp-stats div {
+  padding: 10px 14px;
+  background: var(--paper);
+}
+.sp-stats dt {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.sp-stats dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-stats dd svg {
+  color: var(--lime-deep);
+}
+.sp-copy {
+  font-size: 15px;
+  color: var(--slate);
+}
+.sp-fits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+}
+.sp-fits li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.sp-fits svg {
+  color: var(--lime-deep);
+  flex: none;
+  margin-top: 4px;
+}
+.sp-cta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Written as "width < 980px" because that is what Tailwind's max-[980px]: means, and
+   these rules must switch at the same instant as the utilities on the mount
+   (SizePickerMount.jsx) and on the tips card (PackingTips.jsx). */
+@media (width < 980px) {
+  /* One column: the size buttons, the unit and its details, then the packing tips
+     (the tips card puts itself last with an order utility). */
+  .sp-side {
+    display: contents;
+  }
+  .sp-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .crate-stage {
+    height: 330px;
+  }
+  .world-wrap {
+    transform: scale(0.72);
+  }
+  .sp-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-chip {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+  }
+  .sp-chip-img {
+    width: 40px;
+    height: 40px;
+  }
+  .sp-chip-line {
+    display: none;
+  }
+  .sp-detail,
+  .sp-fits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* large screens: a bigger unit, still short enough to sit above its details */
+@media (min-width: 1400px) {
+  .crate-stage {
+    height: 470px;
+  }
+  .world-wrap {
+    transform: scale(1.5);
+  }
+}
+@media (min-width: 1800px) {
+  .crate-stage {
+    height: 540px;
+  }
+  .world-wrap {
+    transform: scale(1.75);
+  }
+}
+
+/* ---------- shared cuboids ---------- */
+/* Scoped to the scene: "block" is also a Tailwind utility used all over the page,
+   and this rule must not reach those elements. */
+.world .block {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.block .face,
+.cargo .face {
+  transition: none;
+}
+
+/* ---------- parking bay ---------- */
+/* Concrete pad rather than dark asphalt, to sit on the light page. */
+.lot {
+  background-color: #a9aea4;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1.4px),
+    radial-gradient(rgba(18, 20, 24, 0.12) 1px, transparent 1.4px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 4px;
+  box-shadow: inset 0 0 40px rgba(18, 20, 24, 0.18);
+}
+.stall-line {
+  background: #f3f4ee;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+.wheel-stop .b-top {
+  background: #e3e5ea;
+}
+.wheel-stop .b-front {
+  background: var(--lime);
+}
+.wheel-stop .b-right {
+  background: var(--lime-shade);
+}
+
+.wheel .b-top {
+  background: #2a2d33;
+}
+.wheel .b-front {
+  background: #1a1c20;
+}
+.wheel .b-right {
+  background: #111215 radial-gradient(circle, #8a8f99 0 22%, transparent 24%);
+}
+
+.rv .b-top {
+  background: #f6f7f2;
+}
+.rv .b-front {
+  background: #e9ebe4 linear-gradient(180deg, #2b3038 12% 30%, transparent 30% 62%, var(--lime) 62% 68%, transparent 68%);
+}
+.rv .b-right {
+  background: #d6d9d1
+    linear-gradient(180deg, transparent 22%, #2b3038 22% 34%, transparent 34% 62%, var(--lime) 62% 68%, var(--lime-deep) 68% 71%, transparent 71%);
+}
+
+.hull .b-top {
+  background: #cfd6df;
+}
+.hull .b-front {
+  background: #f4f6f8 linear-gradient(180deg, transparent 55%, #1f6fb2 55% 70%, transparent 70%);
+}
+.hull .b-right {
+  background: #e2e6ec linear-gradient(180deg, transparent 55%, #1f6fb2 55% 70%, transparent 70%);
+}
+.boat-cab .b-top {
+  background: #f4f6f8;
+}
+.boat-cab .b-front {
+  background: #2b3038;
+}
+.boat-cab .b-right {
+  background: #d9dde3 linear-gradient(180deg, transparent 20%, #2b3038 20% 55%, transparent 55%);
+}
+.trailer .b-top,
+.trailer .b-front,
+.trailer .b-right {
+  background: #5a5f6b;
+}
+
+.car .b-top {
+  background: var(--lime-hi);
+}
+.car .b-front {
+  background: var(--lime) linear-gradient(180deg, transparent 30%, #f3f4ee 30% 42%, transparent 42%);
+}
+.car .b-right {
+  background: var(--lime-shade);
+}
+.car-cab .b-top {
+  background: var(--lime);
+}
+.car-cab .b-front,
+.car-cab .b-right {
+  background: #2b3038 linear-gradient(180deg, transparent 0 18%, #6b7a8c 18% 88%, transparent 88%);
+}
+
+.gate-post .b-top {
+  background: #f3f4ee;
+}
+.gate-post .b-front {
+  background: #d4d7dc;
+}
+.gate-post .b-right {
+  background: #aeb3bb;
+}
+.gate-arm-pivot {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.gate-arm {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  height: 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #e2445c 0 14px, #f3f4ee 14px 28px);
+  transform-origin: right center;
+  animation: gate-lift 3.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes gate-lift {
+  0% {
+    transform: rotateZ(0deg);
+  }
+  16%,
+  72% {
+    transform: rotateZ(78deg);
+  }
+  100% {
+    transform: rotateZ(0deg);
+  }
+}
+.drive-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: drive-in 1.9s 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+@keyframes drive-in {
+  from {
+    transform: translate3d(0, 0, var(--from));
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+  }
+}
+.is-parking .crate-beam {
+  opacity: 0.35;
+}
+
+.sp-chip.parking {
+  border-style: dashed;
+}
+.sp-chip.parking.on {
+  border-style: solid;
+}

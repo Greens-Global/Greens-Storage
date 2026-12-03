@@ -1,0 +1,18 @@
+---
+// Shown for any address that does not exist (the host serves /404.html).
+import Button from '../components/Button.jsx'
+import Icon from '../components/Icon.jsx'
+import PageHero from '../components/PageHero.jsx'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Page not found">
+  <PageHero
+    eyebrow="404"
+    title="This unit is empty."
+    highlight={[3]}
+    lede="The page you were looking for isn't here. Let's get you back to somewhere useful."
+  >
+    <Button slot="actions" href="/">Back home <Icon name="arrow-right" size={18} /></Button>
+  </PageHero>
+</Base>

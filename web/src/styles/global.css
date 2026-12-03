@@ -1,0 +1,145 @@
+/* Tailwind plus the Greens Storage design tokens. Components are styled with utility
+   classes in their markup; this file only holds what utilities cannot express: the
+   tokens, element defaults and two brand textures. */
+@import 'tailwindcss';
+@import './motion.css';
+
+@theme {
+  --color-ink: #121418;
+  --color-ink-2: #1b1e24;
+  --color-ink-3: #262a32;
+  --color-slate: #5a5f6b;
+  --color-mute: #8a8f99;
+  --color-paper: #f3f4ee;
+  --color-paper-2: #e8eae1;
+  /* Grey band for alternating sections; light enough that lime-deep text on it
+     still clears 4.5:1 (4.65:1). */
+  --color-paper-3: #eceee6;
+  /* Pale lime for highlighted cards (lime-deep text on it: 4.86:1). */
+  --color-lime-wash: #eef4e3;
+  --color-lime: #8dc63f;
+  --color-lime-hi: #b6ee5c;
+  /* Green text on light backgrounds; clears 4.5:1 contrast on white and on paper. */
+  --color-lime-deep: #4a7518;
+  /* Shaded side of the 3D boxes in the size picker (decorative, not text). */
+  --color-lime-shade: #5f8f22;
+  --color-line: rgba(18, 20, 24, 0.12);
+  --color-line-dark: rgba(255, 255, 255, 0.1);
+
+  /* Inter throughout. Swap both lines to retheme the type. */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-card: 18px;
+  --radius-field: 10px;
+
+  /* Full-bleed layout: content spans the screen, gutters scale with it. */
+  --spacing-gutter: clamp(20px, 4.5vw, 104px);
+  --spacing-header: 76px;
+  --spacing-section: clamp(28px, 2.8vw, 40px);
+
+  --text-h-xl: clamp(42px, 6.4vw, 96px);
+  --text-h-lg: clamp(26px, 2.7vw, 38px);
+  --text-h-md: clamp(22px, 2.1vw, 30px);
+  --text-h-sm: clamp(19px, 1.6vw, 23px);
+  --text-lede: clamp(16px, 1.15vw, 17.5px);
+}
+
+/* Short names for the same tokens, used by the few hand-written stylesheets
+   (size picker, Cubby parts, map) and by inline styles. */
+:root {
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink-2);
+  --ink-3: var(--color-ink-3);
+  --slate: var(--color-slate);
+  --mute: var(--color-mute);
+  --paper: var(--color-paper);
+  --paper-2: var(--color-paper-2);
+  --paper-3: var(--color-paper-3);
+  --lime-wash: var(--color-lime-wash);
+  --white: #ffffff;
+  --lime: var(--color-lime);
+  --lime-hi: var(--color-lime-hi);
+  --lime-deep: var(--color-lime-deep);
+  --lime-shade: var(--color-lime-shade);
+  --line-light: var(--color-line);
+  --line-dark: var(--color-line-dark);
+  --display: var(--font-display);
+  --body: var(--font-sans);
+  --ease: var(--ease-brand);
+  --r: var(--radius-card);
+  --r-sm: var(--radius-field);
+  --gutter: var(--spacing-gutter);
+  --header-h: var(--spacing-header);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime-deep);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Faint square grid behind page titles. */
+  .grid-lines {
+    background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  /* Roll-up door slats: the brand motif, in light galvanised steel. */
+  .slats {
+    background: repeating-linear-gradient(180deg, #e9ebe3 0px, #f6f7f2 9px, #d3d7ca 11px, #e9ebe3 12px), #e9ebe3;
+  }
+  /* Black steel for the shutter animations: the page-change door and photo reveals. */
+  .slats.slats-dark {
+    background: repeating-linear-gradient(180deg, #2b3038 0px, #343a44 9px, #1f232a 11px, #2b3038 12px), #2b3038;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

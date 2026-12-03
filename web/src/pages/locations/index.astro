@@ -1,0 +1,22 @@
+---
+// Locations list: every yard as a card beside the map, with a city/ZIP filter and
+// storage-type pills. The filters run in the browser (src/scripts/locations.js), so
+// /locations/?q=temecula and ?type=rv-boat work on this one static page.
+import LocationsList from '../../components/locations/LocationsList.jsx'
+import PageHero from '../../components/PageHero.jsx'
+import Base from '../../layouts/Base.astro'
+import { getContent } from '../../lib/content.js'
+import { network } from '../../lib/site.js'
+
+const { locations, storageTypes } = await getContent()
+const everyYard = `${network.cities}. Every yard is gated, clean and managed on site.`
+---
+
+<Base title="Storage Locations" description={`Greens Storage locations in ${network.where}: ${everyYard}`}>
+  <PageHero eyebrow="Locations" title={`${network.CountWord} yards across ${network.where}.`} highlight={[1, 2, 3]} lede={everyYard} />
+  <LocationsList locations={locations} storageTypes={storageTypes} network={network} />
+
+  <script>
+    import '../../scripts/locations.js'
+  </script>
+</Base>

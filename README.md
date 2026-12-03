@@ -6,10 +6,19 @@ facilities: Escondido, Valley Center, Temecula, Murrieta and Fairfield.
 Built to replace greensstorage.com with a motion-first experience. Structure is informed by
 CubeSmart and A-1 Self Storage; content and photos come from the current greensstorage.com.
 
-**This branch is the WordPress build.** It exists because Cubby integration was confirmed to
-require a WordPress site. The original Vite + React prototype is kept intact on the
-`archive/react-prototype` branch (tag `react-prototype-v1`) in case that requirement changes;
-the WordPress theme is a faithful port of it, page for page and animation for animation.
+**Two builds of the same site live here while we move off WordPress.**
+
+- **`web/`: the new build (Astro, React, Tailwind).** Every page is rendered to plain HTML
+  at build time and can be served from any static host. It is a page-for-page conversion
+  of the WordPress theme: same design, same content, same Cubby components. Start with
+  [`web/README.md`](web/README.md). Content is edited in `web/src/data/`; there is no admin
+  screen.
+- **`theme/` and `plugin/`: the WordPress build**, documented in the rest of this file. It
+  stays until the new build has replaced it in production.
+
+Cubby confirmed (December 2026) that its components do not need WordPress: they are
+standard web components loaded by one script. The original Vite + React prototype is still
+on the `archive/react-prototype` branch (tag `react-prototype-v1`).
 
 ## Layout
 

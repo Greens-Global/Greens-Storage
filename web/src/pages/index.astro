@@ -1,0 +1,30 @@
+---
+// Home page: hero with the location search, four numbers, how renting works, the
+// locations with their map, the storage types, and why to choose Greens.
+import Hero from '../components/home/Hero.jsx'
+import HomeLocations from '../components/home/HomeLocations.jsx'
+import StatsBand from '../components/home/StatsBand.jsx'
+import Steps from '../components/home/Steps.jsx'
+import StorageTypes from '../components/home/StorageTypes.jsx'
+import WhyGreens from '../components/home/WhyGreens.jsx'
+import { highlights } from '../data/brand.js'
+import Base from '../layouts/Base.astro'
+import { getContent } from '../lib/content.js'
+import { brand, network } from '../lib/site.js'
+
+const { locations, storageTypes } = await getContent()
+const yearsInStorage = new Date().getFullYear() - brand.founded
+---
+
+<Base>
+  <Hero locations={locations} />
+  <StatsBand network={network} yearsInStorage={yearsInStorage} />
+  <Steps />
+  <HomeLocations locations={locations} network={network} />
+  <StorageTypes storageTypes={storageTypes} />
+  <WhyGreens highlights={highlights} />
+
+  <script>
+    import '../scripts/home.js'
+  </script>
+</Base>

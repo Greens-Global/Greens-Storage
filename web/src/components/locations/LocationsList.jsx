@@ -1,0 +1,49 @@
+import { reveal } from '../../lib/motion.js'
+import { wrap } from '../../lib/ui.js'
+import LocationsMap from '../LocationsMap.jsx'
+import LocationCard from './LocationCard.jsx'
+import LocationFilters from './LocationFilters.jsx'
+import SizeNote from './SizeNote.jsx'
+
+const CARD_STAGGER = 0.05
+
+// Every location as a card beside a map that follows the page down (above the cards
+// on narrower screens). All of them are in the HTML; src/scripts/locations.js hides the
+// ones a filter rules out and shows the "no match" row (data-empty) when none are left.
+// The script finds the cards by "loc-cards" and data-slug.
+export default function LocationsList({ locations, storageTypes, network }) {
+  return (
+    <section className="relative pb-section pt-[clamp(28px,3vw,44px)]" data-locations="">
+      <div className={wrap}>
+        <LocationFilters storageTypes={storageTypes} />
+        <SizeNote />
+
+        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-8 max-[1100px]:grid-cols-[1fr]">
+          <ul className="loc-cards grid gap-2.5">
+            {locations.map((l, i) => (
+              <li
+                key={l.slug}
+                data-slug={l.slug}
+                data-types={l.types.join(' ')}
+                {...reveal(Math.round(i * CARD_STAGGER * 100) / 100, { y: 40 })}
+              >
+                <LocationCard location={l} />
+              </li>
+            ))}
+            <li className="rounded-[22px] bg-white p-10 text-center text-slate" data-empty="" hidden>
+              No location matches that search.{' '}
+              <a href="/locations/" data-filter-reset="">
+                Show all {network.countWord}
+              </a>
+            </li>
+          </ul>
+          <aside className="sticky top-[100px] max-[1100px]:static max-[1100px]:-order-1 max-[1100px]:max-w-[520px]">
+            <div className="h-[min(72vh,640px)] overflow-hidden rounded-3xl border border-line">
+              <LocationsMap fit="card" />
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  )
+}

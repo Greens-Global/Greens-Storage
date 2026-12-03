@@ -1,0 +1,128 @@
+// Everything pages need about the business, worked out from the lists in src/data.
+// A location only needs the basics (city, address, phone, coordinates); everything
+// else gets a sensible default, and every count or "California" in the copy is derived
+// from the list, so adding a yard never means editing page text.
+//
+// Plain JavaScript with no Astro imports, so it runs in unit tests as it is. Photos
+// are still file names here; src/lib/content.js turns them into image addresses.
+import { brand as brandData, nav as navData } from '../data/brand.js'
+import { locations as locationData } from '../data/locations.js'
+import { storageTypes as typeData } from '../data/storageTypes.js'
+import { cubbyFacilityId } from './cubby.js'
+
+export const STATE_NAMES = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
+  CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho',
+  IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
+  ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
+  MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada',
+  NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina',
+  ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+  RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas',
+  UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia',
+  WI: 'Wisconsin', WY: 'Wyoming',
+}
+
+export const DEFAULT_OFFICE = [
+  ['Mon – Sat', '8:30 AM – 5:30 PM'],
+  ['Sunday', 'Closed'],
+]
+export const DEFAULT_ACCESS = 'Daily 6:00 AM – 10:00 PM'
+const DEFAULT_STATE = 'CA'
+const DEFAULT_HERO_RANK = 50
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+export const numberWord = (n) => NUMBER_WORDS[n] ?? String(n)
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+
+// ['a', 'b', 'c'] → "a, b and c"
+export function joinList(items) {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+}
+
+export const tel = (phone) => `tel:${phone.replace(/\D/g, '')}`
+export const locationUrl = (slug) => `/locations/${slug}/`
+export const typeUrl = (slug) => `/storage-types/${slug}/`
+
+// "Page · Greens Storage", or the full name on the home page.
+export const pageTitle = (title) => (title ? `${title} · Greens Storage` : 'Greens Storage · Self, RV & Boat Storage')
+
+// Fills in everything a location entry leaves out.
+export function normalizeLocation(raw) {
+  // "Temecula, CA 92592" → state "CA", zip "92592"
+  const [, state = DEFAULT_STATE, zip = ''] = /,\s*([A-Z]{2})\s+(\d{5})/.exec(raw.cityLine ?? '') ?? []
+  const stateName = STATE_NAMES[state] ?? state
+  return {
+    slug: raw.slug,
+    cubbyId: cubbyFacilityId(raw.slug, raw.cubbyFacility),
+    url: locationUrl(raw.slug),
+    city: raw.city,
+    state,
+    stateName,
+    region: raw.region || stateName,
+    headline: raw.headline || `Self Storage in ${raw.city}, ${state}`,
+    address: raw.address ?? '',
+    cityLine: raw.cityLine ?? '',
+    zip,
+    phone: raw.phone ?? '',
+    office: raw.office?.length ? raw.office : DEFAULT_OFFICE,
+    access: raw.access || DEFAULT_ACCESS,
+    coords: raw.coords,
+    serves: raw.serves?.length ? raw.serves : [raw.city],
+    directions: raw.directions || `Find us at ${raw.address}, ${raw.city}.`,
+    features: raw.features ?? [],
+    services: raw.services ?? [],
+    extras: raw.extras ?? [],
+    types: raw.types ?? [],
+    heroRank: raw.heroRank ?? DEFAULT_HERO_RANK,
+    photos: raw.photos ?? [],
+    hero: raw.hero ?? null,
+  }
+}
+
+// Everything the copy needs to talk about the network of sites.
+export function buildNetwork(list) {
+  const states = [...new Set(list.map((l) => l.stateName))]
+  const regions = [...new Set(list.map((l) => l.region))]
+  const count = list.length
+  const oneState = states.length <= 1
+  const first = states[0] ?? 'California'
+  return {
+    count,
+    countWord: numberWord(count),
+    CountWord: capitalize(numberWord(count)),
+    states,
+    oneState,
+    // "California" or "California and Texas"
+    where: joinList(states),
+    // "5 California locations" or "6 locations in 2 states"
+    eyebrow: oneState ? `${count} ${first} locations` : `${count} locations in ${states.length} states`,
+    statLabel: oneState ? `${first} locations` : `Locations in ${states.length} states`,
+    regions: joinList(regions),
+    cities: joinList(list.map((l) => l.city)),
+  }
+}
+
+export const brand = { ...brandData, phoneHref: tel(brandData.phone) }
+export const nav = navData
+export const locations = locationData.map(normalizeLocation)
+export const storageTypes = typeData.map((t) => ({ ...t, url: typeUrl(t.slug) }))
+export const network = buildNetwork(locations)
+
+export const findLocation = (slug, list = locations) => list.find((l) => l.slug === slug) ?? null
+export const findStorageType = (slug, list = storageTypes) => list.find((t) => t.slug === slug) ?? null
+export const locationsWithType = (slug, list = locations) => list.filter((l) => l.types.includes(slug))
+
+// Matches city, ZIP, region or a served town, like the search box does in the browser.
+export function findLocations(query, list = locations) {
+  const q = query.trim().toLowerCase()
+  if (!q) return list
+  return list.filter(
+    (l) =>
+      l.zip.startsWith(q) ||
+      l.city.toLowerCase().includes(q) ||
+      l.region.toLowerCase().includes(q) ||
+      l.serves.some((s) => s.toLowerCase().includes(q)),
+  )
+}

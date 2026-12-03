@@ -2,6 +2,7 @@
 #   lint   - ESLint, Stylelint, PHP_CodeSniffer (WordPress security rules), PHPUnit
 #   smoke  - installs WordPress with the theme and plugin, imports the starter content,
 #            and runs tests/smoke.test.mjs against it on the oldest and newest PHP we support
+#   web    - lints, builds and tests the Astro site in web/
 #   package - on main, builds the theme and plugin zips as a downloadable artifact
 name: CI
 
@@ -94,6 +95,31 @@ jobs:
         run: |
           cat server.log
           cat .wp/wp-content/debug.log 2>/dev/null || true
+
+  # The Astro + React + Tailwind site in web/: lint, build every page, then check the
+  # built pages (links, titles, Cubby tags, redirects). No Cubby key is set here, so
+  # this run covers the pages as they are without live units.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Tests
+        run: npm test
 
   package:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

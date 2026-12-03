@@ -1,0 +1,31 @@
+---
+// /storage-types/<slug>/: one page per storage type in src/data/storageTypes.js.
+import Button from '../../components/Button.jsx'
+import Icon from '../../components/Icon.jsx'
+import PageHero from '../../components/PageHero.jsx'
+import MoreTypes from '../../components/types/MoreTypes.jsx'
+import TypeDetails from '../../components/types/TypeDetails.jsx'
+import Base from '../../layouts/Base.astro'
+import { getContent } from '../../lib/content.js'
+import { locationsWithType } from '../../lib/site.js'
+
+export async function getStaticPaths() {
+  const { storageTypes } = await getContent()
+  return storageTypes.map((type) => ({ params: { slug: type.slug }, props: { type } }))
+}
+
+const { type } = Astro.props
+const { locations, storageTypes } = await getContent()
+const where = locationsWithType(type.slug, locations)
+const others = storageTypes.filter((t) => t.slug !== type.slug)
+// The last word of the name is drawn in green.
+const lastWord = type.name.split(' ').length - 1
+---
+
+<Base title={type.name} description={type.body}>
+  <PageHero eyebrow="Storage types" title={type.name} highlight={[lastWord]} lede={type.body} image={type.photo?.src}>
+    <Button slot="actions" href="/locations/">Find a location <Icon name="arrow-right" size={18} /></Button>
+  </PageHero>
+  <TypeDetails type={type} where={where} />
+  <MoreTypes types={others} />
+</Base>

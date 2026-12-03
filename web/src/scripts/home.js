@@ -1,0 +1,37 @@
+// Home page: the locations list and map, kept in sync on hover. The hero is a still
+// photo mosaic and needs no script.
+import { inView } from './app.js'
+
+// The map sits far down the page, so Leaflet (about 150 KB) is fetched only when the
+// map is this close to the screen.
+const MAP_PRELOAD_MARGIN = '800px 0px'
+const MAP_SELECTOR = '[data-locs] [data-map]'
+
+function linkListAndMap(createMap, mapEl) {
+  const rows = [...mapEl.closest('[data-locs]').querySelectorAll('.loc-row')]
+  const highlightRow = (slug) => rows.forEach((r) => r.classList.toggle('on', r.dataset.slug === slug))
+  const map = createMap(mapEl, {
+    onHover: (slug) => {
+      highlightRow(slug)
+      map.setActive(slug)
+    },
+  })
+  rows.forEach((r) => {
+    r.addEventListener('mouseenter', () => map.setActive(r.dataset.slug))
+    r.addEventListener('mouseleave', () => map.setActive(null))
+  })
+}
+
+async function startMap(mapEl) {
+  try {
+    const { createMap } = await import('./map.js')
+    linkListAndMap(createMap, mapEl)
+  } catch (err) {
+    // The list beside the map still has every location, so say so instead of leaving a grey box.
+    console.error('[Greens] Locations map failed to load:', err)
+    mapEl.classList.add('is-unavailable')
+    mapEl.textContent = 'The map could not load. Every location is listed alongside.'
+  }
+}
+
+inView(MAP_SELECTOR, MAP_PRELOAD_MARGIN, startMap)

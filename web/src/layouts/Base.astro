@@ -1,0 +1,118 @@
+---
+// The frame around every page: <head>, header, the page-change door, footer and the
+// site-wide script. Pages pass a title and description and put their sections inside.
+//
+//   title        page name; the site name is added ("FAQ · Greens Storage")
+//   description  meta description for search results
+//   noindex      keep the page out of search engines (the checkout)
+//   cubby        load Cubby's script: set on pages that print Cubby components
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createElement } from 'react'
+import Footer from '../components/Footer.jsx'
+import Header from '../components/Header.jsx'
+import Icon from '../components/Icon.jsx'
+import { fees } from '../data/brand.js'
+import { getContent } from '../lib/content.js'
+import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
+import { brand, nav, pageTitle } from '../lib/site.js'
+import '../styles/global.css'
+
+const DEFAULT_DESCRIPTION =
+  'Simple, fast and affordable self, RV and boat storage for home and business. Rent online in minutes, month to month.'
+
+const { title = '', description = DEFAULT_DESCRIPTION, noindex = false, cubby = false } = Astro.props
+const { locations, storageTypes } = await getContent()
+const cubbyKey = cubby ? cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) : ''
+const canonical = new URL(Astro.url.pathname, Astro.site).href
+const fullTitle = pageTitle(title)
+
+const icon = (name, size, className) => renderToStaticMarkup(createElement(Icon, { name, size, className }))
+// What the search box, maps and menu button need in the browser (src/scripts).
+const browserData = {
+  locationsUrl: '/locations/',
+  locations: locations.map((l) => ({
+    slug: l.slug,
+    url: l.url,
+    city: l.city,
+    region: l.region,
+    zip: l.zip,
+    serves: l.serves,
+    address: l.address,
+    cityLine: l.cityLine,
+    coords: l.coords,
+    types: l.types,
+  })),
+  icons: {
+    arrowRight: icon('arrow-right', 16, 'go'),
+    mapPin: icon('map-pin', 16),
+    menu: icon('menu', 22),
+    x: icon('x', 22),
+  },
+}
+// "<" is escaped so nothing in the data can close the script tag.
+const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</g, '\\u003c')};`
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f3f4ee" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Greens Storage" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <!-- Fonts are on Google; let the browser open the connection early. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Inter for all text. Archivo is fetched only for the 11 letters in the logo
+         (&text= makes Google serve a tiny subset). -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600&text=GREENSTORAG&display=swap" />
+    {
+      cubbyKey && (
+        <>
+          <link rel="preconnect" href="https://cdn.cubbystorage.com" />
+          <link rel="preconnect" href="https://api.cubbystorage.com" crossorigin />
+          {/* In <head> as Cubby asks; async so it never holds up the page. Cubby reads its key from this tag. */}
+          <script is:inline async src={CUBBY_SCRIPT} data-api-key={cubbyKey} />
+        </>
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2.5 focus:font-bold focus:text-ink"
+      href="#main">Skip to content</a
+    >
+
+    <Header brand={brand} nav={nav} locations={locations} storageTypes={storageTypes} currentPath={Astro.url.pathname} />
+
+    <!-- Roll-up door: lifts as each page loads and drops before leaving (src/scripts/app.js). -->
+    <div class="door-transition slats slats-dark pointer-events-none fixed inset-0 z-[90] shadow-[0_18px_40px_rgba(0,0,0,0.45)]" aria-hidden="true">
+      <span class="absolute bottom-7 left-1/2 -ml-[60px] h-2.5 w-[120px] rounded-md bg-lime shadow-[0_0_24px_rgba(141,198,63,0.6)]"></span>
+    </div>
+
+    <main id="main" class="page relative min-h-screen">
+      <slot />
+    </main>
+
+    <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} year={new Date().getFullYear()} />
+
+    <script is:inline set:html={browserDataScript} />
+    <script>
+      import '../scripts/app.js'
+    </script>
+  </body>
+</html>

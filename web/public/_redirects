@@ -1,0 +1,4 @@
+# Read by Cloudflare Pages and Netlify. Apache and LiteSpeed hosts use .htaccess instead.
+# Cubby's own links to a facility, and the old site's addresses. The query string is kept.
+/facility/greens-storage-:city  /locations/:city/  301
+/facility/greens-storage-:city/  /locations/:city/  301
