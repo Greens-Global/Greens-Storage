@@ -167,3 +167,44 @@ name an owner, a parent company or a founder, gives no founding year and says no
 about investing; the main office is the "Main office". A test fails if any of that comes
 back on a page. The legal pages keep their mailing address, under the name Greens
 Storage.
+
+## Cubby key
+
+The key is the storefront's API key from marketing.cubbystorage.com (storefront →
+Settings → API key); all five facilities share one storefront, so one key. Set it as
+`PUBLIC_CUBBY_KEY` in `.env` locally and in the host's build settings; it is never
+committed. A key that is set but malformed stops the build, and a missing key is a
+warning in the build log, because the site then builds without online rental
+(`checkCubbyKey` in `astro.config.mjs`).
+
+**The key is live.** There is no test storefront yet, so finishing a checkout on a
+development site creates a real rental and a real charge. Stop at the Pay button.
+
+`src/styles/cubby.css` gives the checkout back the 32px padding Cubby sets on its own
+element, which Tailwind's base reset would otherwise remove.
+
+## Security
+
+Static pages have no login, database or admin screen to attack. The host files set
+`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS
+(`public/_headers`, `public/.htaccess`), and keep the dev site out of search results.
+Still to do with the host: redirect the bare domain to `www`, and give the request form a
+mail endpoint that checks the honeypot field, limits field lengths and rate-limits
+senders on the server.
+
+## Open items before launch
+
+- **Request form delivery.** Until `PUBLIC_CONTACT_ENDPOINT` points at a mail endpoint,
+  messages only go out if the visitor has a mail program set up.
+- **Cubby**, open with Peter at Cubby support:
+  - a test or sandbox mode, so a full rental can be tried without a real charge;
+  - whether staging and production domains need allow-listing (`localhost` works, and
+    Stripe's live mode needs HTTPS on any real domain);
+  - opened with nothing in the cart, the checkout shows unfinished labels
+    ("paymentForm.cardInformation"); a "choose a facility" line above it points people on;
+  - before launch, one real end-to-end rental on staging, and whether the header's
+    "Find a unit" and the home search should use Cubby's `<cubby-search>`.
+- **Old pages still on a temporary redirect** (careers, refer a friend, account setup,
+  live cameras): decide whether each gets a page here.
+- **Map tiles.** The locations map uses Esri's keyless light-gray basemap. Confirm
+  licensing for production, or switch to a keyed provider (Mapbox, Stadia, MapTiler).

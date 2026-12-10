@@ -228,13 +228,24 @@ test('the sitemap lists the public pages and leaves out the checkout', { skip },
   assert.ok(exists('/robots.txt'), 'robots.txt is published')
 })
 
+// The checkout keeps itself out of search with a noindex tag; a robots.txt block would
+// stop crawlers from ever reading that tag.
+test('robots.txt lets crawlers read the checkout page’s noindex', { skip }, () => {
+  assert.doesNotMatch(read('/robots.txt'), /Disallow:\s*\/checkout/)
+})
+
+test('the footer’s year is set in the browser, not frozen at build time', { skip }, () => {
+  for (const route of MAIN_PAGES) assert.match(read(route), /© <span data-year="">\d{4}<\/span>/, route)
+})
+
 test('host files for security headers and redirects are published', { skip }, () => {
   const htaccess = fs.readFileSync(path.join(DIST, '.htaccess'), 'utf8')
   assert.match(htaccess, /X-Content-Type-Options "nosniff"/)
   assert.match(htaccess, /X-Frame-Options "SAMEORIGIN"/)
   const headers = fs.readFileSync(path.join(DIST, '_headers'), 'utf8')
   assert.match(headers, /X-Frame-Options: SAMEORIGIN/)
-  assert.match(headers, /dev\.greensstorage\.com\/\*\n\s+X-Robots-Tag: noindex/, 'the dev site stays out of search results')
+  // \r?: a Windows checkout of the repo may give the file CRLF line endings.
+  assert.match(headers, /dev\.greensstorage\.com\/\*\r?\n\s+X-Robots-Tag: noindex/, 'the dev site stays out of search results')
 })
 
 // Addresses the old site used must keep working after launch, and the storage types

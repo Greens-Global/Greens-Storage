@@ -151,6 +151,20 @@ test('parseSize reads a size id and rejects anything that is not one', () => {
   assert.equal(parseSize(null), null)
 })
 
+test('describeUnit picks the comparison by floor area, at the edges of each band', () => {
+  assert.equal(describeUnit({ w: 5, d: 7 }).compare, 'A walk-in closet') // 35 sq ft
+  assert.equal(describeUnit({ w: 6, d: 6 }).compare, 'A large shed') // 36 sq ft
+  assert.equal(describeUnit({ w: 10, d: 10 }).compare, 'Half a standard garage')
+  assert.equal(describeUnit({ w: 20, d: 30 }).compare, 'A small warehouse bay')
+  assert.equal(describeUnit({ w: 20, d: 30 }).img, '/img/units/10x30.png')
+})
+
+test('parseSize rejects sizes the old site rejected, including markup in the address', () => {
+  for (const bad of ['', 'large', '61x10', '10x10<script>', '1000x10', undefined]) {
+    assert.equal(parseSize(bad), null, String(bad))
+  }
+})
+
 test('findSize returns a listed size first and builds any other valid one', () => {
   assert.equal(sizes.length, 8)
   assert.match(findSize('5x5').copy, /walk-in closet/)

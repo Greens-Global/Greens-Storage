@@ -20,6 +20,11 @@ GS.scrollTo = (target, { offset = -HEADER_CLEARANCE_PX } = {}) => {
   window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
 }
 
+// ---------- the © year ----------
+// Pages are built once and served for months, so the footer's year is set from today's
+// date; the year printed at build time only stands in until this runs.
+document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()))
+
 // ---------- roll-up door: CSS lifts it as the page arrives (motion.css) ----------
 // Leaving a page is the browser's own: a link is followed the moment it is clicked,
 // with nothing closing first. Coming back with the back button can restore a page that
