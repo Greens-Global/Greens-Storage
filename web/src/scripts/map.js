@@ -1,11 +1,15 @@
 // Real map that frames whatever sites it is given: five in California today, or
 // California plus Texas tomorrow. Pins drop in and the map flies to fit once visible.
+// Sites far apart are split into areas (lib/nearby.js): the map frames the largest
+// area, so pins that sit close together stay apart, and a button over the map flies
+// to each other area.
 // The locations page imports this up front; the home page fetches it (and Leaflet with
 // it) only when the map is about to show, with import('./map.js').
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 // After Leaflet's stylesheet, so our pins and control styles are the later rules.
 import '../styles/locations-map.css'
+import { areaLabel, areasOf } from '../lib/nearby.js'
 import { GS } from './app.js'
 
 // Esri light-gray basemap + its label layer. Keyless for development; confirm licensing
@@ -51,12 +55,44 @@ function baseMap(el) {
   return m
 }
 
+// The row of buttons over the map, one per area not on screen ("Fairfield, Northern
+// California"). set(areas, onPick) redraws it; an empty list hides it.
+function areaButtons(m) {
+  const Bar = L.Control.extend({
+    onAdd() {
+      const div = L.DomUtil.create('div', 'gs-areas')
+      L.DomEvent.disableClickPropagation(div)
+      return div
+    },
+  })
+  const bar = new Bar({ position: 'topleft' }).addTo(m)
+  const div = bar.getContainer()
+  return {
+    set(areas, onPick) {
+      div.replaceChildren(
+        ...areas.map((a) => {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.className = 'gs-area'
+          b.textContent = areaLabel(a)
+          b.addEventListener('click', () => onPick(a))
+          return b
+        }),
+      )
+      div.hidden = !areas.length
+    },
+  }
+}
+
 // Draws the map in `el` and returns { map, setLocations(list), setActive(slug) }.
 //   locations  what to pin (default: every location)
 //   onHover    called with a slug when the pointer enters a pin, and with null when it leaves
 //   onClick    called with the location when a pin is clicked (default: go to its page)
+// setLocations(list, { focus }) frames the area of the location whose slug is `focus`,
+// or the largest area.
 export function createMap(el, { locations, onHover, onClick } = {}) {
   const m = baseMap(el)
+  const areaBar = areaButtons(m)
   let markers = {}
   let seen = false
   let active = null
@@ -107,16 +143,28 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
     waitingToBeSeen = io
   }
 
-  const setLocations = (list) => {
+  const boundsOf = (area) => L.latLngBounds(area.locations.map((l) => l.coords))
+
+  // Shows one area and offers a button for each of the others.
+  const showArea = (areas, shown, flight) => {
+    areaBar.set(
+      areas.filter((a) => a !== shown),
+      (a) => showArea(areas, a, REFIT_FLIGHT_S),
+    )
+    if (flight === null) flyInWhenSeen(boundsOf(shown))
+    else fly(boundsOf(shown), flight)
+  }
+
+  const setLocations = (list, { focus } = {}) => {
     Object.values(markers).forEach((mk) => mk.remove())
     markers = {}
-    if (!list.length) return
+    if (!list.length) return areaBar.set([])
     list.forEach(addMarker)
     setActive(active)
 
-    const bounds = L.latLngBounds(list.map((l) => l.coords))
-    if (seen) fly(bounds, REFIT_FLIGHT_S)
-    else flyInWhenSeen(bounds)
+    const areas = areasOf(list)
+    const shown = areas.find((a) => a.locations.some((l) => l.slug === focus)) ?? areas[0]
+    showArea(areas, shown, seen ? REFIT_FLIGHT_S : null)
   }
 
   setLocations(locations || GS.locations || [])

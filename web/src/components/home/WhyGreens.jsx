@@ -36,7 +36,7 @@ export default function WhyGreens({ highlights }) {
 
         <div className="mt-[22px] flex flex-wrap justify-center gap-3" {...reveal()}>
           <Button href="/locations/" magnetic>
-            Start renting <Icon name="arrow-right" size={18} />
+            Find a unit <Icon name="arrow-right" size={18} />
           </Button>
           {/* The interactive size picker lives on the size guide page only; this is the way to it. */}
           <Button href="/size-guide/" variant="ghost">

@@ -111,7 +111,7 @@ function Actions({ brand }) {
         <Icon name="credit-card" size={15} className="text-lime-deep" /> Pay bill
       </a>
       <Button href="/locations/" size="sm" className={RENT}>
-        Rent now <Icon name="arrow-right" size={16} />
+        Find a unit <Icon name="arrow-right" size={16} />
       </Button>
       {/* header.js swaps the icon for an X while the phone menu is open. */}
       <button type="button" className={MENU_BUTTON} aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">

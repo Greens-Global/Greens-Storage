@@ -8,9 +8,11 @@ import SplitHeading from './SplitHeading.jsx'
 // the left half.
 //   highlight  indexes of title words drawn in green
 //   image      photo address; with one, everything stacks on the left of the photo
+//   imageFocus which part of the photo stays in the band, as CSS object-position
+//              (default: the middle); the top of the band sits under the header
 //   compact    shorter heading, for pages where the content below is the point
 //   actions    buttons under the intro
-export default function PageHero({ eyebrow, title, highlight = [], lede, image, compact = false, actions }) {
+export default function PageHero({ eyebrow, title, highlight = [], lede, image, imageFocus, compact = false, actions }) {
   // With a photo, or the short checkout heading, every row spans the full width.
   const stacked = Boolean(image) || compact
   const row = 'col-span-full'
@@ -36,7 +38,13 @@ export default function PageHero({ eyebrow, title, highlight = [], lede, image, 
             'max-[960px]:relative max-[960px]:-order-1 max-[960px]:mx-gutter max-[960px]:mb-8 max-[960px]:h-[260px] max-[960px]:w-auto max-[960px]:rounded-card max-[960px]:after:hidden',
           )}
         >
-          <img src={image} alt="" fetchPriority="high" className="h-full w-full object-cover" />
+          <img
+            src={image}
+            alt=""
+            fetchPriority="high"
+            className="h-full w-full object-cover"
+            style={imageFocus ? { objectPosition: imageFocus } : undefined}
+          />
         </div>
       )}
       <div

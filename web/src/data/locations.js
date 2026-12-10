@@ -9,6 +9,8 @@
 //   cityLine   "City, ST 12345": the state and ZIP are read from it
 //   office     office hours as [days, hours] pairs (default: Mon – Sat 8:30 – 5:30)
 //   access     gate hours (default: daily 6 AM – 10 PM)
+//   accessExtra  a line under the gate hours, e.g. a paid add-on for longer access
+//   area       the part of the state, for the map's area buttons (default: the region)
 //   types      slugs from storageTypes.js that this yard offers
 //   heroRank   order of the photo tiles on the home page; the lowest gets the big tile
 //   photos     file names in src/assets/photos; the first is the main photo
@@ -19,15 +21,16 @@ export const locations = [
     slug: 'escondido',
     city: 'Escondido',
     region: 'San Diego County',
+    area: 'Southern California',
     headline: 'Premium RV, Boat & Self Storage in Escondido',
     address: '25260 North Centre City Parkway',
     cityLine: 'Escondido, CA 92026',
     phone: '(760) 993-5550',
     coords: [33.178, -117.098],
     serves: ['Escondido', 'San Marcos', 'Vista', 'Valley Center'],
+    accessExtra: '24-hour access is available as a paid extra.',
     directions: 'At Jesmond Dene Rd and Centre City Pkwy, with CA-78 to the east and I-15 to the west.',
     features: [
-      '24 Hour Access',
       'Online Payments',
       'Drive-Up Access',
       'Climate Control',
@@ -36,6 +39,7 @@ export const locations = [
       'Covered Parking',
       'Power Access',
       'Se Habla Español',
+      '24-Hour Access (Paid Extra)',
     ],
     services: [
       'Air compressor station',
@@ -74,6 +78,7 @@ export const locations = [
     slug: 'valley-center',
     city: 'Valley Center',
     region: 'San Diego County',
+    area: 'Southern California',
     headline: 'Storage Units & RV Storage in Valley Center',
     address: '28407 Lizard Rocks Road',
     cityLine: 'Valley Center, CA 92082',
@@ -115,6 +120,7 @@ export const locations = [
     slug: 'temecula',
     city: 'Temecula',
     region: 'Riverside County',
+    area: 'Southern California',
     headline: 'RV, Boat & Self Storage in Temecula',
     address: '47355 Rainbow Canyon Road',
     cityLine: 'Temecula, CA 92592',
@@ -148,6 +154,7 @@ export const locations = [
     slug: 'murrieta',
     city: 'Murrieta',
     region: 'Riverside County',
+    area: 'Southern California',
     headline: 'RV, Boat & Self Storage in Murrieta',
     address: '25698 Adams Avenue',
     cityLine: 'Murrieta, CA 92562',
@@ -185,6 +192,7 @@ export const locations = [
     slug: 'fairfield',
     city: 'Fairfield',
     region: 'Solano County',
+    area: 'Northern California',
     headline: 'RV, Boat & Self Storage in Fairfield',
     address: '5044 Peabody Road',
     cityLine: 'Fairfield, CA 94533',

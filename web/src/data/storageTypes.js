@@ -77,8 +77,8 @@ export const storageTypes = [
     slug: '24-hour-access',
     name: '24-Hour Access',
     icon: 'clock',
-    short: 'Round-the-clock access, upon approval.',
-    body: 'For small business owners, contractors and anyone with an unpredictable schedule, 24/7 access is available once you complete a simple approval process.',
+    short: 'Round-the-clock access as a paid extra, upon approval.',
+    body: 'For small business owners, contractors and anyone with an unpredictable schedule, 24/7 access is available as a paid extra once you complete a simple approval process.',
     points: [
       'Simple approval process',
       'Built for contractors',

@@ -38,7 +38,7 @@ export default function FacilityHero({ location: l, fullAddress, directionsUrl, 
           <div className="max-[1000px]:order-1">
             <Gallery photos={l.photos} city={l.city} />
           </div>
-          <HoursCard office={l.office} access={l.access} payUrl={payUrl} />
+          <HoursCard office={l.office} access={l.access} accessExtra={l.accessExtra} payUrl={payUrl} />
         </div>
       </div>
     </section>

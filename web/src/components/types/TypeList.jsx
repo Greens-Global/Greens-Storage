@@ -13,11 +13,14 @@ const CARD_LINK =
   'inline-flex flex-none items-center gap-1.5 text-[14.5px] font-bold text-lime-deep transition-[gap] duration-300 ease-brand ' +
   "group-hover:gap-2.5 after:absolute after:inset-0 after:content-['']"
 
-// Every yard has it: say so instead of listing all the cities.
+// Every yard has it: say so instead of listing all the cities. More than two cities
+// read "Escondido and 2 more", with every city in the hover title.
 function whereLabel(type, locations) {
   const where = locationsWithType(type.slug, locations)
-  if (where.length === locations.length) return `All ${locations.length} locations`
-  return where.map((l) => l.city).join(' · ')
+  const all = where.map((l) => l.city).join(', ')
+  if (where.length === locations.length) return { short: `All ${locations.length} locations`, all }
+  if (where.length > 2) return { short: `${where[0].city} and ${where.length - 1} more`, all }
+  return { short: where.map((l) => l.city).join(' and '), all }
 }
 
 // One storage type: photo on the left, what it is, four selling points, where to find it.
@@ -48,9 +51,9 @@ function TypeCard({ type, cities }) {
           ))}
         </ul>
         <div className="mt-auto flex items-center justify-between gap-3.5 border-t border-line pt-2.5">
-          {/* Where it is offered stays on one line; a long list of cities is cut with an ellipsis. */}
-          <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-slate">
-            <Icon name="map-pin" size={13} className="flex-none" /> <span className="truncate">{cities}</span>
+          {/* Where it is offered, kept short enough for one line; the full list is the title. */}
+          <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-slate" title={cities.all}>
+            <Icon name="map-pin" size={13} className="flex-none" /> <span className="truncate">{cities.short}</span>
           </span>
           <a href={type.url} className={CARD_LINK}>
             Learn more<span className="sr-only"> about {type.name}</span> <Icon name="arrow-right" size={16} />

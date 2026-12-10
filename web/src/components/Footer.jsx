@@ -87,10 +87,10 @@ export default function Footer({ brand, locations, storageTypes, fees, year }) {
 
         {/* Fine print in one block: the fees on a line, then the legal line. */}
         <div className="grid gap-2 border-t border-line pb-5 pt-4 text-[12.5px] text-slate">
-          {/* The dot trails each item, so a wrapped line never starts with one. */}
-          <ul className="flex flex-wrap gap-y-0.5">
+          {/* One line with dots between on wide screens; on phones each fee is its own line, no dots. */}
+          <ul className="flex flex-wrap gap-y-0.5 max-[760px]:flex-col">
             {fees.map((fee) => (
-              <li className="not-last:after:mx-2.5 not-last:after:content-['·']" key={fee}>
+              <li className="not-last:after:mx-2.5 not-last:after:content-['·'] max-[760px]:after:hidden" key={fee}>
                 {fee}
               </li>
             ))}

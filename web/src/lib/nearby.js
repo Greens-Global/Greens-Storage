@@ -1,0 +1,75 @@
+// Distance helpers for the location search and the maps. Pure functions, shared by
+// the browser scripts and the unit tests.
+//
+// A search for a place ("92025", "Oceanside") is answered from public/data/ca-places.json,
+// the map point of every California ZIP code and town (built by tools/build-places.mjs
+// from the Census Bureau's Gazetteer). Nothing is sent to an outside service.
+
+const EARTH_MILES = 3958.8
+// Locations closer than this to each other share a map area (and its button).
+const AREA_MILES = 150
+
+const toRad = (x) => (x * Math.PI) / 180
+
+// Great-circle miles between two [lat, lng] points.
+export function miles([a, b], [c, d]) {
+  const h = Math.sin(toRad(c - a) / 2) ** 2 + Math.cos(toRad(a)) * Math.cos(toRad(c)) * Math.sin(toRad(d - b) / 2) ** 2
+  return EARTH_MILES * 2 * Math.asin(Math.sqrt(h))
+}
+
+// "4 miles", "1 mile", "Under 1 mile": short enough for a list row.
+export function milesText(n) {
+  if (n < 1) return 'Under 1 mile'
+  const rounded = Math.round(n)
+  return `${rounded} ${rounded === 1 ? 'mile' : 'miles'}`
+}
+
+const plain = (text) =>
+  String(text ?? '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/,?\s*(ca|california)$/, '')
+    .trim()
+
+// The place a search names, or null: a five-digit California ZIP code, or a town's
+// full name ("oceanside", "Oceanside, CA"). A partial word is not a place yet.
+//   places  { zips: { '92025': [lat, lng] }, towns: [['Oceanside', lat, lng]] }
+export function placeFor(query, places) {
+  if (!places) return null
+  const q = plain(query)
+  if (/^\d{5}$/.test(q)) {
+    const point = places.zips?.[q]
+    return point ? { name: q, coords: point } : null
+  }
+  if (q.length < 3) return null
+  const town = places.towns?.find(([name]) => name.toLowerCase() === q)
+  return town ? { name: town[0], coords: [town[1], town[2]] } : null
+}
+
+// The locations nearest first, each with its distance from `coords` in miles.
+export function byDistance(list, coords) {
+  return list
+    .map((l) => ({ ...l, miles: miles(coords, l.coords) }))
+    .sort((a, b) => a.miles - b.miles)
+}
+
+// Groups locations that sit near each other into areas, each named by its `area`
+// field (set on the location data, e.g. "Southern California"). Largest area first;
+// equal sizes keep the order of the list.
+export function areasOf(list) {
+  const areas = []
+  for (const l of list) {
+    const home = areas.find((a) => a.locations.some((m) => miles(m.coords, l.coords) <= AREA_MILES))
+    if (home) home.locations.push(l)
+    else areas.push({ locations: [l] })
+  }
+  for (const a of areas) a.name = a.locations[0].area || a.locations[0].region || a.locations[0].city
+  return areas.sort((a, b) => b.locations.length - a.locations.length)
+}
+
+// The words on a map button that flies to an area: "Fairfield, Northern California"
+// for one location, "Southern California, 4 locations" for several.
+export function areaLabel(area) {
+  const n = area.locations.length
+  return n === 1 ? `${area.locations[0].city}, ${area.name}` : `${area.name}, ${n} locations`
+}

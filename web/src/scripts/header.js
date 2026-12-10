@@ -126,3 +126,13 @@ if (menu && menuBtn) {
     }
   })
 }
+
+// ---------- phone bar ----------
+// The Call / Find a unit bar at the bottom of a phone screen slides away while a text
+// box has focus, so it never sits on top of the keyboard.
+const phoneBar = document.querySelector('.phone-bar')
+if (phoneBar) {
+  const typing = (el) => el?.matches?.('input:not([type=button],[type=submit],[type=checkbox],[type=radio]), textarea, select')
+  document.addEventListener('focusin', (e) => phoneBar.classList.toggle('is-typing', typing(e.target)))
+  document.addEventListener('focusout', () => phoneBar.classList.remove('is-typing'))
+}
