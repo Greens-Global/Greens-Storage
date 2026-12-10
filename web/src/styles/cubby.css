@@ -21,6 +21,13 @@ cubby-checkout {
   --cubby-heading-font: var(--display);
 }
 
+/* Cubby pads its checkout form 32px inside its own element, but Tailwind's base reset
+   (padding: 0 on every element) outranks that and left the form flush against the
+   grey panel. Give the padding back. */
+cubby-checkout {
+  padding: 32px;
+}
+
 /* Unit list on location pages, as compact rows. Cubby exposes every piece of a unit
    card as a ::part (its supported styling hook), so this survives their updates.
    Features flow along two lines instead of a five-row column pair. */

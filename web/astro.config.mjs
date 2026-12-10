@@ -7,8 +7,25 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
+import { loadEnv } from 'vite'
 import { locations } from './src/data/locations.js'
-import { cubbyFacilityId } from './src/lib/cubby.js'
+import { cleanCubbyKey, cubbyFacilityId } from './src/lib/cubby.js'
+
+// The Cubby key decides whether the site can rent units online, and a build without
+// one still succeeds. So say so: a key that is set but malformed (a copy-paste slip)
+// stops the build, and a missing key is a warning in the build log.
+const checkCubbyKey = {
+  name: 'check-cubby-key',
+  hooks: {
+    'astro:config:done': ({ logger }) => {
+      const key = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), 'PUBLIC_').PUBLIC_CUBBY_KEY
+      if (key && !cleanCubbyKey(key)) {
+        throw new Error('PUBLIC_CUBBY_KEY is set but is not a Cubby storefront key. Copy it again from Cubby (Settings, API key).')
+      }
+      if (!key) logger.warn('PUBLIC_CUBBY_KEY is not set: this build has no live units and no online rental.')
+    },
+  },
+}
 
 // Cubby's own links to a facility, and the old site's addresses, are /facility/<cubby id>.
 const facilityRedirects = Object.fromEntries(
@@ -47,6 +64,7 @@ export default defineConfig({
     // The checkout is a step in renting, not a page to find in search results.
     sitemap({ filter: (page) => !page.includes('/checkout/') && !page.includes('/facility/') }),
     dropUnusedReactRuntime,
+    checkCubbyKey,
   ],
   redirects: facilityRedirects,
   // Fetch the next page as soon as a visitor hovers or touches a link, so it is usually

@@ -98,7 +98,10 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
             </nav>
           )}
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-            <span>© {year} Greens Storage. All rights reserved.</span>
+            {/* data-year: src/scripts/app.js sets it to the current year, so it never trails the build. */}
+            <span>
+              © <span data-year="">{year}</span> Greens Storage. All rights reserved.
+            </span>
             <span>Unit sizes are approximate. Inspect your unit before renting.</span>
           </div>
         </div>
