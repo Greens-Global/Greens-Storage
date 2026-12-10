@@ -1,9 +1,4 @@
-# Checks every push and pull request:
-#   lint   - ESLint, Stylelint, PHP_CodeSniffer (WordPress security rules), PHPUnit
-#   smoke  - installs WordPress with the theme and plugin, imports the starter content,
-#            and runs tests/smoke.test.mjs against it on the oldest and newest PHP we support
-#   web    - lints, builds and tests the Astro site in web/
-#   package - on main, builds the theme and plugin zips as a downloadable artifact
+# Checks every push and pull request: lints, builds and tests the Astro site in web/.
 name: CI
 
 on:
@@ -19,86 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          tools: composer
-          coverage: none
-      - run: composer install --no-interaction --no-progress
-
-      - name: JavaScript
-        run: npm run lint:js
-      # Non-blocking for now: the only findings are no-descending-specificity (selector
-      # order, no visual effect). Remove continue-on-error once .stylelintrc.json turns
-      # that rule off.
-      - name: CSS
-        run: npm run lint:css
-        continue-on-error: true
-      - name: PHP coding standards and security rules
-        run: npm run lint:php
-      - name: PHP unit tests
-        run: npm run test:unit
-
-  smoke:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php: ['8.1', '8.4']
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite, sqlite3, mbstring, openssl, curl, gd, zip
-          coverage: none
-
-      - name: Install WordPress with the theme and plugin
-        run: bash dev/setup-wp.sh
-
-      - name: Import starter content
-        run: php .wp-tools/wp-cli.phar --path=.wp greens seed
-
-      # One run with Cubby switched on, one without, so both versions of the location and
-      # checkout pages are tested. The key is a placeholder; the tests never call Cubby.
-      - name: Switch on Cubby with a placeholder key
-        if: matrix.php == '8.4'
-        run: php .wp-tools/wp-cli.phar --path=.wp theme mod set gs_cubby_key 00000000-0000-4000-8000-000000000000
-
-      - name: Start the site
-        run: |
-          php -S localhost:8080 -t .wp dev/router.php > server.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/ && exit 0; sleep 1; done
-          echo "Site did not start"; cat server.log; exit 1
-
-      - name: Smoke tests
-        run: npm run test:smoke
-
-      - name: Server log
-        if: failure()
-        run: |
-          cat server.log
-          cat .wp/wp-content/debug.log 2>/dev/null || true
-
-  # The Astro + React + Tailwind site in web/: lint, build every page, then check the
-  # built pages (links, titles, Cubby tags, redirects). No Cubby key is set here, so
-  # this run covers the pages as they are without live units.
+  # Lint, build every page, then check the built pages (links, titles, Cubby tags,
+  # redirects). No Cubby key is set here, so this run covers the pages as they are
+  # without live units.
   web:
     runs-on: ubuntu-latest
     defaults:
@@ -120,16 +38,3 @@ jobs:
         run: npm run build
       - name: Tests
         run: npm test
-
-  package:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, smoke]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: bash dev/package.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: greens-storage-${{ github.sha }}
-          path: release/*.zip
-          retention-days: 30

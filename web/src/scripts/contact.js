@@ -1,8 +1,8 @@
 // Contact form (src/components/contact/ContactForm.jsx).
 //
 // Without this script the form still works: its action is a mailto: address, so the
-// browser hands the fields to the visitor's mail app. With it, the form is checked the
-// way the old WordPress handler checked it. A required field that is not valid gets
+// browser hands the fields to the visitor's mail app. With it, the form is checked
+// before it goes anywhere. A required field that is not valid gets
 // its message under it (aria-invalid on the field, the message tied to it with
 // aria-describedby), the cursor goes to the first such field, and each message goes
 // away as its field is put right. A valid form is then either
@@ -17,8 +17,8 @@ import { lockShut } from './send-lock.js'
 
 const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_EMAIL_LENGTH = 6
-// name@host.tld, the shape WordPress's is_email() accepted: no spaces, at least one
-// dot in the host, and no part of the host starting or ending with a hyphen.
+// name@host.tld: no spaces, at least one dot in the host, and no part of the host
+// starting or ending with a hyphen.
 const EMAIL_PATTERN = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/
 
 const oneLine = (value) => value.replace(/\s+/g, ' ').trim()

@@ -175,7 +175,7 @@ Static pages have no login, database or admin screen to attack. The host files s
 (`public/_headers`, `public/.htaccess`), and keep the dev site out of search results.
 Still to do with the host: redirect the bare domain to `www`, and give the request form a
 mail endpoint that checks the honeypot field, limits field lengths and rate-limits
-senders on the server (the WordPress build did all three).
+senders on the server.
 
 ## Open items before launch
 

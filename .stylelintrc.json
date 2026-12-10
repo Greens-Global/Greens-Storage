@@ -1,4 +1,0 @@
-{
-  "extends": "stylelint-config-recommended",
-  "ignoreFiles": ["**/assets/vendor/**", "node_modules/**", ".wp/**", "vendor/**"]
-}
