@@ -28,6 +28,11 @@ than 70 KB of JavaScript on first load, 65 KB loaded later, 25 KB of CSS or 30 K
 HTML (gzipped). The heaviest page is about 30% under each limit today; raise one only on
 purpose, with the reason in the commit.
 
+**Bundle budget**, measured like Greens Nexus's: the raw size of everything the build
+ships, across the whole site. Limits: 230 KB of JavaScript in total, 170 KB for any one
+JavaScript file, 107 KB of CSS in total (12/10/2026: 198.6 KB, 147.7 KB for the map, and
+92.7 KB). The limits and a dated note for each raise live in `tests/budget.test.mjs`.
+
 **Dependabot** (`.github/dependabot.yml`) opens a pull request every Monday morning with
 package and GitHub Actions updates (minor and patch grouped, majors one at a time); CI
 checks each one before it is merged.
