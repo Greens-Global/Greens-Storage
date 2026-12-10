@@ -23,6 +23,15 @@ request: Lint, Build + Page Tests (once without a Cubby key and once with a plac
 Browser Checks, and a Dependency Audit that fails on a high or critical security problem
 in a package the site ships.
 
+**Page-weight budget.** `tests/budget.test.mjs` fails the build when a page sends more
+than 70 KB of JavaScript on first load, 65 KB loaded later, 25 KB of CSS or 30 KB of
+HTML (gzipped). The heaviest page is about 30% under each limit today; raise one only on
+purpose, with the reason in the commit.
+
+**Dependabot** (`.github/dependabot.yml`) opens a pull request every Monday morning with
+package and GitHub Actions updates (minor and patch grouped, majors one at a time); CI
+checks each one before it is merged.
+
 Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 
 ## How it fits together
