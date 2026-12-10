@@ -152,3 +152,18 @@ line to both; a test checks that every redirect leads to a page that exists.
 **The logo** is `src/components/Logo.jsx`: outlines traced from the company's logo
 artwork, drawn once in the header and reused in the footer. The same outlines are
 published as `public/img/brand/greens-storage-logo.svg` for search engines.
+
+**The fee notice.** `src/components/FeeBar.jsx` is the one line across the top of every
+page, drawn by the layout above the header. Its sentence is `feeNotice` in
+`src/data/brand.js`, and "Details" leads to the Costs questions on the FAQ page
+(`/faq/#costs`; each FAQ group's address comes from its title). It is a disclosure, so it
+has no close button. It scrolls away with the page: the header is fixed, and
+`src/scripts/header.js` keeps it just below however much of the bar is still on screen
+(`--fee-bar`). Keep it to one short sentence in small type; a test checks it is on every
+page, before the header.
+
+**Greens Storage by itself.** The site describes the storage business only. It does not
+name an owner, a parent company or a founder, gives no founding year and says nothing
+about investing; the main office is the "Main office". A test fails if any of that comes
+back on a page. The legal pages keep their mailing address, under the name Greens
+Storage.

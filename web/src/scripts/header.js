@@ -10,9 +10,23 @@ let lastY = window.scrollY
 let menuOpen = false
 let framePending = false
 
+// The fee bar (src/components/FeeBar.jsx) is part of the page and scrolls away with
+// it. The header is fixed, so it sits below however much of the bar is still on
+// screen: --fee-bar is that height, and Header.jsx adds it to the header's top.
+const feeBar = document.querySelector('.fee-bar')
+let feeShown = -1
+const placeUnderFeeBar = () => {
+  if (!feeBar) return
+  const shown = Math.max(0, Math.round(feeBar.getBoundingClientRect().bottom))
+  if (shown === feeShown) return
+  feeShown = shown
+  html.style.setProperty('--fee-bar', `${shown}px`)
+}
+
 // At most one header update per frame.
 const updateHeader = () => {
   framePending = false
+  placeUnderFeeBar()
   const y = window.scrollY
   header.classList.toggle('is-solid', y > 30)
   header.classList.toggle('is-hidden', y > 400 && y > lastY && !menuOpen)
@@ -97,6 +111,8 @@ if (links && glide) {
 if (header) {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
+  // The bar's text wraps to a second line on a narrow screen, so its height changes.
+  window.addEventListener('resize', onScroll, { passive: true })
 }
 
 // ---------- the full-screen menu (src/components/header/MobileMenu.jsx) ----------
@@ -128,6 +144,10 @@ if (menu && menuBtn) {
     html.style.scrollbarGutter = open ? 'stable' : ''
     behind.forEach((el) => (el.inert = open))
     if (open) {
+      // The links start a little below the header, wherever it is: at the top of a
+      // page the fee bar pushes the header down.
+      const pill = header.firstElementChild?.getBoundingClientRect()
+      if (pill) menu.style.setProperty('--menu-top', `${Math.round(pill.bottom + 30)}px`)
       menu.hidden = false
       requestAnimationFrame(() => menu.classList.add('is-open'))
       header.classList.remove('is-hidden')

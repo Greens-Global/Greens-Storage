@@ -21,11 +21,12 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import defaultSharePhoto from '../assets/photos/escondido.webp'
+import FeeBar from '../components/FeeBar.jsx'
 import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import PhoneBar from '../components/PhoneBar.jsx'
-import { fees } from '../data/brand.js'
+import { feeNotice, fees } from '../data/brand.js'
 import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
@@ -154,6 +155,13 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2.5 focus:font-bold focus:text-ink"
       href="#main">Skip to content</a
     >
+
+    <FeeBar notice={feeNotice} href="/faq/#costs" />
+    {/* Before the first paint: tell the fixed header how tall the bar above it is.
+        header.js keeps the figure right as the page scrolls. */}
+    <script is:inline>
+      document.documentElement.style.setProperty('--fee-bar', document.querySelector('.fee-bar').offsetHeight + 'px')
+    </script>
 
     <Header
       brand={brand}

@@ -23,7 +23,7 @@ const PANEL = cx(
 )
 // The links scroll inside the sheet when there are more than the screen holds, so the
 // rail stays on its bottom edge.
-const BODY = 'flex flex-1 flex-col justify-between overflow-y-auto px-gutter pb-6 pt-[104px]'
+const BODY = 'flex flex-1 flex-col justify-between overflow-y-auto px-gutter pb-6 pt-[var(--menu-top,104px)]'
 // The X that closes the menu is the menu button up in the header, outside this dialog.
 // A screen reader kept inside the dialog cannot reach it, so the dialog starts with a
 // close button of its own. It is out of sight until it has keyboard focus, when it

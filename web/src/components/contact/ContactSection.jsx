@@ -2,7 +2,7 @@ import { cx, section, wrap } from '../../lib/ui.js'
 import ContactForm from './ContactForm.jsx'
 import ContactSide from './ContactSide.jsx'
 
-// The form on the left, the corporate office and every location's phone on the right.
+// The form on the left, the main office and every location's phone on the right.
 //   brand      company phone and email
 //   locations  every location (city, address, phone)
 //   endpoint   address the form posts to; empty when none is configured

@@ -22,7 +22,7 @@ function StoreRow({ location }) {
 }
 
 // Who to call: each store first, since most questions are about one of them, then the
-// corporate office.
+// main office.
 export default function ContactSide({ brand, locations }) {
   return (
     <div className="grid gap-7">
@@ -36,7 +36,7 @@ export default function ContactSide({ brand, locations }) {
         </ul>
       </div>
       <div>
-        <h2 className="mb-1 text-h-sm">Corporate office</h2>
+        <h2 className="mb-1 text-h-sm">Main office</h2>
         <div className="grid justify-items-start">
           <a href={brand.phoneHref} className={LINK}>
             <Icon name="phone" size={18} className="text-lime-deep" /> {brand.phone}
