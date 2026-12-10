@@ -17,10 +17,14 @@ const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
   {/* Short heading: the form is what people came for. */}
   <PageHero
     eyebrow="Checkout"
-    title="Complete your rental."
+    title={hasCubby ? 'Complete your rental.' : 'Start your rental.'}
     highlight={[2]}
     compact
-    lede={`Pick your move-in date, sign the lease and pay online. Need a hand? Call ${brand.phone}.`}
+    lede={
+      hasCubby
+        ? `Pick your move-in date, sign the lease and pay online. Need a hand? Call ${brand.phone}.`
+        : 'Pick a yard, look at its sizes and prices, and request a space. The office confirms it with you.'
+    }
   />
   <CheckoutSection brand={brand} hasCubby={hasCubby} />
 </Base>

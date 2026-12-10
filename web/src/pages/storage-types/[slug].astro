@@ -1,12 +1,17 @@
 ---
-// /storage-types/<slug>/: one page per storage type in src/data/storageTypes.js.
+// /storage-types/<slug>/: one page per storage type in src/data/storageTypes.js. The
+// RV and boat page also carries the yard-by-yard table and the fit finder.
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import PageHero from '../../components/PageHero.jsx'
+import FitFinder, { DEFAULT_LENGTH } from '../../components/types/FitFinder.jsx'
 import MoreTypes from '../../components/types/MoreTypes.jsx'
+import RvYards from '../../components/types/RvYards.jsx'
 import TypeDetails from '../../components/types/TypeDetails.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
+import { fitAt, fitData, money, yardInventory } from '../../lib/inventory.js'
+import { breadcrumbSchema } from '../../lib/schema.js'
 import { locationsWithType } from '../../lib/site.js'
 
 export async function getStaticPaths() {
@@ -14,18 +19,60 @@ export async function getStaticPaths() {
   return storageTypes.map((type) => ({ params: { slug: type.slug }, props: { type } }))
 }
 
+const VEHICLE_TYPE = 'rv-boat'
+
 const { type } = Astro.props
 const { locations, storageTypes } = await getContent()
-const where = locationsWithType(type.slug, locations)
 const others = storageTypes.filter((t) => t.slug !== type.slug)
 // The last word of the name is drawn in green.
 const lastWord = type.name.split(' ').length - 1
+const isVehicles = type.slug === VEHICLE_TYPE
+
+// Each yard that offers the type, with the lowest price that applies to it.
+const where = locationsWithType(type.slug, locations).map((l) => {
+  const stock = yardInventory(l.slug)
+  const from = isVehicles ? stock.vehiclesFrom : stock.unitsFrom
+  return { ...l, fromLine: from == null ? '' : `From ${money(from)} a month` }
+})
+
+// For the RV and boat page: every yard that takes vehicles, with its covered rate.
+const vehicleYards = isVehicles
+  ? locationsWithType(VEHICLE_TYPE, locations)
+      .map((l) => {
+        const stock = yardInventory(l.slug)
+        const covered = stock.spaces.filter((s) => s.covered != null).map((s) => s.covered)
+        return { location: l, stock, coveredFrom: covered.length ? Math.min(...covered) : null, fit: fitAt(l.slug, DEFAULT_LENGTH) }
+      })
+      .filter((y) => y.stock.hasVehicles)
+  : []
+
+const jsonLd = breadcrumbSchema({
+  site: Astro.site,
+  trail: [['Home', '/'], ['Storage types', '/storage-types/'], [type.name, type.url]],
+})
 ---
 
-<Base title={type.name} description={type.body}>
+<Base title={type.name} description={type.body} image={type.photo} imageAlt={type.name} jsonLd={jsonLd}>
   <PageHero eyebrow="Storage types" title={type.name} highlight={[lastWord]} lede={type.body} image={type.photo?.src}>
-    <Button slot="actions" href="/locations/">Find a location <Icon name="arrow-right" size={18} /></Button>
+    {
+      isVehicles ? (
+        <Button slot="actions" href="#fit">
+          Find a space that fits <Icon name="arrow-right" size={18} />
+        </Button>
+      ) : (
+        <Button slot="actions" href="/locations/">
+          Find a location <Icon name="arrow-right" size={18} />
+        </Button>
+      )
+    }
   </PageHero>
+  {isVehicles && <FitFinder yards={vehicleYards} data={fitData(locations)} />}
+  {isVehicles && <RvYards yards={vehicleYards} />}
   <TypeDetails type={type} where={where} />
   <MoreTypes types={others} />
+
+  <!-- Only the RV and boat page has the finder; on the others this finds nothing to do. -->
+  <script>
+    import '../../scripts/fit.js'
+  </script>
 </Base>

@@ -2,3 +2,58 @@
 # Cubby's own links to a facility, and the old site's addresses. The query string is kept.
 /facility/greens-storage-:city  /locations/:city/  301
 /facility/greens-storage-:city/  /locations/:city/  301
+
+# Pages of the old site, sent to the page that answers the same question here. Each
+# address is listed with and without its closing slash.
+/about-us  /about/  301
+/about-us/  /about/  301
+/contact-us  /contact/  301
+/contact-us/  /contact/  301
+/storage-units  /locations/  301
+/storage-units/  /locations/  301
+/climate-controlled-storage  /storage-types/climate-controlled/  301
+/climate-controlled-storage/  /storage-types/climate-controlled/  301
+/drive-up-storage  /storage-types/drive-up/  301
+/drive-up-storage/  /storage-types/drive-up/  301
+/commercial-storage  /storage-types/commercial/  301
+/commercial-storage/  /storage-types/commercial/  301
+/rv---boat-storage  /storage-types/rv-boat/  301
+/rv---boat-storage/  /storage-types/rv-boat/  301
+/rv-boat-storage  /storage-types/rv-boat/  301
+/rv-boat-storage/  /storage-types/rv-boat/  301
+/vehicle-storage-guide  /storage-types/rv-boat/  301
+/vehicle-storage-guide/  /storage-types/rv-boat/  301
+/vehicle-storage-faqs  /faq/  301
+/vehicle-storage-faqs/  /faq/  301
+/self-storage-guide  /size-guide/  301
+/self-storage-guide/  /size-guide/  301
+/24-hour-access-upon-approval  /locations/escondido/  301
+/24-hour-access-upon-approval/  /locations/escondido/  301
+/alarmed-storage-units  /storage-types/  301
+/alarmed-storage-units/  /storage-types/  301
+/business-center  /storage-types/commercial/  301
+/business-center/  /storage-types/commercial/  301
+/video-surveillance  /storage-types/  301
+/video-surveillance/  /storage-types/  301
+/sitemap.xml  /sitemap-index.xml  301
+
+# Old pages with no page here yet (careers, refer a friend, account setup, live cameras).
+# Temporary (302), so the address can get its own page again once that is decided.
+/careers  /contact/  302
+/careers/  /contact/  302
+/refer-a-friend  /contact/  302
+/refer-a-friend/  /contact/  302
+/account-setup  /contact/  302
+/account-setup/  /contact/  302
+/live-cameras  /locations/  302
+/live-cameras/  /locations/  302
+
+# Storage type pages that were folded into the yard pages.
+/storage-types/alarmed-units  /storage-types/  301
+/storage-types/alarmed-units/  /storage-types/  301
+/storage-types/video-surveillance  /storage-types/  301
+/storage-types/video-surveillance/  /storage-types/  301
+/storage-types/24-hour-access  /locations/escondido/  301
+/storage-types/24-hour-access/  /locations/escondido/  301
+/storage-types/business-center  /storage-types/commercial/  301
+/storage-types/business-center/  /storage-types/commercial/  301

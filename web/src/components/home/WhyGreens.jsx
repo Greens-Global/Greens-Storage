@@ -1,23 +1,21 @@
 import { reveal } from '../../lib/motion.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 import SplitHeading from '../SplitHeading.jsx'
 
 const COLUMNS = 3
 const COLUMN_STAGGER = 0.06
 
-// Why Greens: six short reasons in a compact list, then the two ways forward. The
+// What every yard gives you: six short facts in a compact list, then the two ways forward. The
 // questions live on the FAQ page only, so the home page ends on "why us".
 //   highlights  [{ icon, title, body }]
 export default function WhyGreens({ highlights }) {
   return (
     <section className={cx(section, 'bg-paper-3')}>
       <div className={wrap}>
-        <div className="mb-7 grid gap-3">
-          <Eyebrow>Why Greens</Eyebrow>
-          <SplitHeading text="Simple, fast, and genuinely secure." className="text-h-md" highlight={[3, 4]} />
+        <div className="mb-7">
+          <SplitHeading text="What you get at every yard." className="text-h-md" highlight={[4, 5]} />
         </div>
         <ul className="grid grid-cols-3 gap-x-8 gap-y-[22px] max-[960px]:grid-cols-2 max-[600px]:grid-cols-[1fr] max-[600px]:gap-x-4 max-[600px]:gap-y-4">
           {highlights.map(({ icon, title, body }, i) => (
@@ -40,7 +38,7 @@ export default function WhyGreens({ highlights }) {
           </Button>
           {/* The interactive size picker lives on the size guide page only; this is the way to it. */}
           <Button href="/size-guide/" variant="ghost">
-            Not sure what size? Open the size guide <Icon name="arrow-right" size={18} />
+            Open the size guide <Icon name="arrow-right" size={18} />
           </Button>
         </div>
       </div>

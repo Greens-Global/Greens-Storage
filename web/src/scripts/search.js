@@ -1,34 +1,59 @@
-// Location search box (any <form data-search>): live results as you type, "Near me",
-// and jumping straight to a single match. A California ZIP code or town lists the yards
-// nearest first, with the miles to each. Without this script the form still works as a
-// plain link to /locations/?q=…. Loaded on every page by app.js.
-import { byDistance, miles, milesText, placeFor } from '../lib/nearby.js'
+// Location search box (any <form data-search>, src/components/SearchBox.jsx): live
+// results as you type, "Near me", and jumping straight to a single match. A California
+// ZIP code or town lists the yards nearest first, with the miles to each; a vehicle
+// ("rv", "boat trailer") or a unit size ("10x10") is answered with the page about it.
+// The box is a combobox: Down and Up move through the results, Enter opens the chosen
+// one, Escape puts the list away, and a hidden status line tells screen readers how
+// many were found. Without this script the form still works as a plain link to
+// /locations/?q=…. Loaded on every page by app.js.
+import { byDistance, milesText, placeFor } from '../lib/nearby.js'
 import { GS } from './gs.js'
 
 // How many yards the drop-down lists for a place (the Locations page lists them all).
 const NEAREST_SHOWN = 3
+// Further than this from every yard, "nearest" would mislead: the search says how far
+// the nearest one is instead. Shared with the Locations page.
+export const FAR_MILES = 60
+// Screen readers hear the count once typing pauses, not on every letter.
+const STATUS_DELAY_MS = 350
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+const numberWord = (n) => NUMBER_WORDS[n] ?? String(n)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-// Classes for the result rows, which are built as HTML strings below. The two icons
-// come ready-made from the page (GS.icons), so the row styles them from outside: the
-// pin at the start is green, and the arrow (class "go") slides in when the row is hovered.
+// Classes for the result rows, which are built as HTML strings below. Each row is a
+// link that is also the list option, so a screen reader meets one thing per row. The
+// link is styled from outside for its two icons, which come ready-made from the page
+// (GS.icons): the one at the start is green, and the arrow (class "go") slides in when
+// the row is hovered or is the one the arrow keys are on (aria-selected="true").
 const ROW =
-  'flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left [transition:background_0.25s] hover:bg-paper ' +
+  'flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left [transition:background_0.25s] hover:bg-paper aria-selected:bg-paper ' +
   '[&>svg:first-child]:flex-none [&>svg:first-child]:text-lime-deep ' +
-  '[&_.go]:-translate-x-1.5 [&_.go]:opacity-0 [&_.go]:[transition:all_0.3s_var(--ease-brand)] hover:[&_.go]:translate-x-0 hover:[&_.go]:opacity-100'
+  '[&_.go]:-translate-x-1.5 [&_.go]:opacity-0 [&_.go]:[transition:all_0.3s_var(--ease-brand)] hover:[&_.go]:translate-x-0 hover:[&_.go]:opacity-100 ' +
+  'aria-selected:[&_.go]:translate-x-0 aria-selected:[&_.go]:opacity-100'
 const ROW_TEXT = 'grid flex-1'
-const ROW_ADDRESS = 'text-[13px] text-slate'
-const NO_MATCH = 'none block p-3.5 text-[15px] text-slate'
-const HEADING = 'block px-3.5 pb-1 pt-2.5 text-[13px] font-semibold text-slate'
+const ROW_SUB = 'text-[13px] text-slate'
 // Turns the "Near me" icon while the browser looks up the position.
 const SPIN = 'animate-spin'
+// A bent arrow for the rows that lead to a page instead of a yard.
+const SHORTCUT_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>'
 
-const resultRow = (l, icons) =>
-  `<li><button type="button" class="${ROW}" data-url="${esc(l.url)}">${icons.mapPin || ''}` +
-  `<span class="${ROW_TEXT}"><strong>Greens Storage ${esc(l.city)}</strong><small class="${ROW_ADDRESS}">` +
-  (l.miles === undefined ? '' : `${esc(milesText(l.miles))} · `) +
-  `${esc(l.address)}, ${esc(l.cityLine)}</small></span>` +
-  `${icons.arrowRight || ''}</button></li>`
+// One row: { url, title, sub, icon }. The link is not a Tab stop: the arrow keys choose
+// a row from the text box, and a mouse or finger follows the link directly. The list
+// item around it is only there to keep the list a list, so it carries no role.
+const optionHtml = (row, id, icons) =>
+  `<li role="none">` +
+  `<a class="${ROW}" role="option" id="${id}" aria-selected="false" href="${esc(row.url)}" tabindex="-1">${row.icon}` +
+  `<span class="${ROW_TEXT}"><strong>${esc(row.title)}</strong><small class="${ROW_SUB}">${esc(row.sub)}</small></span>` +
+  `${icons.arrowRight || ''}</a></li>`
+
+const locationRow = (l, icons) => ({
+  url: l.url,
+  title: `Greens Storage ${l.city}`,
+  sub: (l.miles === undefined ? '' : `${milesText(l.miles)} · `) + `${l.address}, ${l.cityLine}`,
+  icon: icons.mapPin || '',
+})
 
 // The California ZIP codes and towns, fetched once, the first time someone searches.
 // GS.places is undefined until the file has been read, then the places, or null when
@@ -63,91 +88,204 @@ GS.findLocations = (query) => {
   )
 }
 
+// ---------- what people type that is not a place ----------
+// Whole words only, so "Irvine" is not read as "rv".
+const VEHICLE_WORDS = /\b(rvs?|motor ?homes?|campers?|trailers?|boats?|jet ?skis?|(fifth|5th) ?wheels?|toy ?haulers?|car storage|parking)\b/i
+// "10x10", "10 x 20", "5 by 10", with or without "ft" or "unit" after it.
+const SIZE_WORDS = /^(\d{1,2})\s*(?:x|×|by)\s*(\d{1,2})\s*(?:ft|feet|foot|')?(?:\s+(?:storage\s+)?unit)?$/i
+const RV_BOAT_TYPE = 'rv-boat'
+const RV_BOAT_URL = '/storage-types/rv-boat/'
+const SIZE_GUIDE_URL = '/size-guide/'
+// The longest side the size guide can draw (src/lib/units.js).
+const MAX_SIDE_FT = 60
+
+// The page that answers a search for a vehicle or a size, as a row for the list:
+// { url, title, sub, icon }, or null when the search is neither.
+function shortcutFor(query) {
+  const q = query.trim()
+  const size = SIZE_WORDS.exec(q)
+  if (size) {
+    // Sizes are named smaller side first, as the size guide names them: 10x5 is a 5x10.
+    const [w, d] = [Number(size[1]), Number(size[2])].sort((a, b) => a - b)
+    if (!w || d > MAX_SIDE_FT) return null
+    return {
+      url: `${SIZE_GUIDE_URL}?size=${w}x${d}`,
+      title: `See a ${w}×${d} in the size guide`,
+      sub: 'What fits, and how it compares with the other sizes',
+      icon: SHORTCUT_ICON,
+    }
+  }
+  if (!VEHICLE_WORDS.test(q)) return null
+  const all = GS.locations || []
+  const yards = all.filter((l) => l.types.includes(RV_BOAT_TYPE)).length
+  if (!yards) return null
+  const which = yards === 1 ? 'see the yard that has it' : `compare ${yards === all.length ? 'all ' : 'the '}${numberWord(yards)} yards`
+  return { url: RV_BOAT_URL, title: `RV and boat storage: ${which}`, sub: 'Parking for RVs, boats, trailers and cars', icon: SHORTCUT_ICON }
+}
+
+// Everything the drop-down shows for a search: the line above the rows, the rows, the
+// words when there are none, and what a screen reader is told.
+function resultsFor(query, icons) {
+  const shortcut = shortcutFor(query)
+  const { place, list } = GS.searchLocations(query)
+  const yards = (place ? list.slice(0, NEAREST_SHOWN) : list).map((l) => locationRow(l, icons))
+  const found = `${yards.length} ${yards.length === 1 ? 'yard' : 'yards'} found`
+  if (shortcut) {
+    return { heading: '', rows: [shortcut, ...yards], empty: '', status: yards.length ? `${shortcut.title}. ${found}.` : `${shortcut.title}.` }
+  }
+  if (place) {
+    const far = list.length > 0 && list[0].miles > FAR_MILES
+    const heading = far ? `Our nearest yard is ${milesText(list[0].miles)} from ${place.name}` : `Nearest to ${place.name}`
+    return { heading, rows: yards, empty: '', status: far ? `${heading}. ${found}.` : `${found}, nearest to ${place.name} first.` }
+  }
+  if (yards.length) return { heading: '', rows: yards, empty: '', status: `${found}.` }
+  return { heading: '', rows: [], empty: `No location matches “${query}”. Try a ZIP code, or press Enter to see all.`, status: `No yards found for ${query}.` }
+}
+
 document.querySelectorAll('[data-search]').forEach((form) => {
   const field = form.querySelector('.search-field')
   const input = form.querySelector('input[name=q]')
-  const list = form.querySelector('.search-results')
+  const panel = form.querySelector('.search-results')
+  const heading = panel.querySelector('[data-search-heading]')
+  const listbox = panel.querySelector('[role=listbox]')
+  const empty = panel.querySelector('[data-search-empty]')
+  const status = form.querySelector('[data-search-status]')
   const msg = form.querySelector('.search-msg')
   const near = form.querySelector('[data-near-me]')
   const icons = GS.icons || {}
   let focus = false
+  // Escape puts the list away until the text changes or Down is pressed.
+  let dismissed = false
+  // Which row the arrow keys are on; -1 is none (the cursor is just in the text box).
+  let active = -1
+  let statusTimer
   // The full placeholder ("…, e.g. Temecula or 92026") is cut off on a phone.
   if (input.dataset.shortPlaceholder && window.matchMedia('(max-width: 600px)').matches) {
     input.placeholder = input.dataset.shortPlaceholder
   }
 
+  const options = () => [...listbox.querySelectorAll('[role=option]')]
+  // Marks one row as chosen. Focus stays in the text box: aria-activedescendant on the
+  // box tells a screen reader which row that is.
+  const setActive = (index) => {
+    const all = options()
+    active = index
+    all.forEach((o, i) => o.setAttribute('aria-selected', String(i === index)))
+    if (all[index]) {
+      input.setAttribute('aria-activedescendant', all[index].id)
+      all[index].scrollIntoView({ block: 'nearest' })
+    } else {
+      input.removeAttribute('aria-activedescendant')
+    }
+  }
+  const announce = (text) => {
+    clearTimeout(statusTimer)
+    statusTimer = setTimeout(() => (status.textContent = text), STATUS_DELAY_MS)
+  }
+  const close = () => {
+    panel.hidden = true
+    input.setAttribute('aria-expanded', 'false')
+    setActive(-1)
+  }
+
   const render = () => {
     const q = input.value.trim()
     field.classList.toggle('focus', focus)
-    if (!focus || !q) return (list.hidden = true)
-    const { place, list: results } = GS.searchLocations(q)
-    if (place) {
-      list.innerHTML =
-        `<li class="${HEADING}">Nearest to ${esc(place.name)}</li>` +
-        results
-          .slice(0, NEAREST_SHOWN)
-          .map((l) => resultRow(l, icons))
-          .join('')
-    } else {
-      list.innerHTML = results.length
-        ? results.map((l) => resultRow(l, icons)).join('')
-        : `<li class="${NO_MATCH}">No location matches “${esc(q)}”. Try a ZIP code, or press Enter to see all.</li>`
+    if (!focus || !q || dismissed) {
+      if (!q) announce('')
+      return close()
     }
-    list.hidden = false
+    const found = resultsFor(q, icons)
+    heading.textContent = found.heading
+    heading.hidden = !found.heading
+    listbox.innerHTML = found.rows.map((row, i) => optionHtml(row, `${listbox.id}-${i + 1}`, icons)).join('')
+    listbox.hidden = found.rows.length === 0
+    empty.textContent = found.empty
+    empty.hidden = !found.empty
+    panel.hidden = false
+    // "Expanded" means there are rows to move through, not merely that the panel shows.
+    input.setAttribute('aria-expanded', String(found.rows.length > 0))
+    setActive(-1)
+    announce(found.status)
   }
-  input.addEventListener('input', render)
+  input.addEventListener('input', () => {
+    dismissed = false
+    render()
+  })
   input.addEventListener('focus', () => {
     focus = true
     render()
     GS.loadPlaces().then(render)
   })
-  // The list stays open while focus moves from the box to a result, so a result can be
-  // reached with Tab; it closes once focus leaves the search form altogether.
+  input.addEventListener('keydown', (e) => {
+    const count = options().length
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (panel.hidden) {
+        dismissed = false
+        render()
+        return
+      }
+      if (!count) return
+      // Down from the box lands on the first row and Up on the last; both wrap round.
+      const step = e.key === 'ArrowDown' ? 1 : -1
+      setActive(active === -1 ? (step === 1 ? 0 : count - 1) : (active + step + count) % count)
+    } else if (e.key === 'Enter' && active !== -1) {
+      e.preventDefault()
+      GS.go(options()[active].href)
+    } else if (e.key === 'Escape' && !panel.hidden) {
+      e.preventDefault()
+      dismissed = true
+      render()
+    }
+  })
+  // The list stays open while focus moves from the box to a row that was pressed with
+  // the mouse; it closes once focus leaves the search form altogether.
   form.addEventListener('focusout', (e) => {
     if (form.contains(e.relatedTarget)) return
     setTimeout(() => ((focus = false), render()), 150)
   })
-  // Enter or Space on a focused result (a click with no mouse press behind it).
-  list.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-url]')
-    if (b && e.detail === 0) GS.go(b.dataset.url)
-  })
-  list.addEventListener('mousedown', (e) => {
-    const b = e.target.closest('button[data-url]')
-    if (b) GS.go(b.dataset.url)
-  })
-  // A place goes to the list, nearest first; a name that matches one yard goes
-  // straight to it.
+  // A vehicle or a size goes to the page about it; a place goes to the list, nearest
+  // first; a name that matches one yard goes straight to it.
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     const q = input.value.trim()
+    const shortcut = shortcutFor(q)
+    if (shortcut) return GS.go(shortcut.url)
     if (q) await GS.loadPlaces()
     const { place, list: results } = q ? GS.searchLocations(q) : { place: null, list: [] }
     if (!place && results.length === 1) return GS.go(results[0].url)
     GS.go(GS.locationsUrl + (q ? '?q=' + encodeURIComponent(q) : ''))
   })
 
-  const say = (text) => {
-    msg.textContent = text
-    msg.hidden = !text
+  // The line under the box: plain words, or words around one link ({ before, link, after }).
+  const say = (text, { tone = '' } = {}) => {
+    msg.dataset.tone = tone
+    if (typeof text === 'string') return (msg.textContent = text)
+    const a = Object.assign(document.createElement('a'), { href: text.link.url, textContent: text.link.label })
+    msg.replaceChildren(text.before, a, text.after)
+  }
+  const nearLabel = near?.querySelector('span')
+  const setLocating = (on) => {
+    near.disabled = on
+    near.querySelector('svg')?.classList.toggle(SPIN, on)
+    nearLabel.textContent = on ? 'Locating…' : 'Near me'
   }
   near?.addEventListener('click', () => {
-    if (!navigator.geolocation) return say('Location is not available in this browser.')
-    near.disabled = true
-    near.querySelector('svg')?.classList.add(SPIN)
-    near.querySelector('span').textContent = 'Locating…'
+    if (!navigator.geolocation) return say('Location is not available in this browser.', { tone: 'error' })
+    setLocating(true)
     say('')
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        const here = [coords.latitude, coords.longitude]
-        const nearest = [...GS.locations].sort((a, b) => miles(here, a.coords) - miles(here, b.coords))[0]
-        GS.go(nearest.url)
+        const nearest = byDistance(GS.locations, [coords.latitude, coords.longitude])[0]
+        if (nearest.miles <= FAR_MILES) return GS.go(nearest.url)
+        // Too far to send someone there unasked: say how far, and leave the choice to them.
+        setLocating(false)
+        say({ before: 'Our nearest yard is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
       },
       () => {
-        near.disabled = false
-        near.querySelector('svg')?.classList.remove(SPIN)
-        near.querySelector('span').textContent = 'Near me'
-        say('We could not get your location. Try a city or ZIP instead.')
+        setLocating(false)
+        say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
       },
       { timeout: 8000 },
     )

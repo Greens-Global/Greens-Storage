@@ -1,0 +1,68 @@
+// The legal and policy pages, carried over word for word from the current site.
+// The wording of each lives in src/data/legal/<slug>.html; src/pages/[legal].astro
+// prints one page per entry at /<slug>/. The order here is the order of the footer.
+//
+//   title        the page's own title on the current site
+//   description  one sentence for search results (ours, not legal wording)
+//   updated      "MM/DD/YYYY", only when the page itself states a date (none does today)
+//   blurb        the line the current /legal-pages/ index prints under the page's name
+//   brochure     the current page is only an embedded document: link to it instead
+//   index        the page that lists the others
+export const legalPages = [
+  {
+    slug: 'privacy-policy',
+    title: 'Privacy Policy',
+    description: 'How Greens Storage collects, uses and shares your information, and the choices you have.',
+  },
+  {
+    slug: 'terms-of-use',
+    title: 'Terms of Use',
+    description: 'The terms for using the Greens Storage website, online reservations, rentals and payments.',
+    blurb: 'Greens Storage provides online services to you subject to the following terms and conditions.',
+  },
+  {
+    slug: 'terms-and-conditions',
+    title: 'Terms and Conditions',
+    description: 'How Greens Storage collects, protects, uses and shares information when you use our website and services.',
+  },
+  {
+    slug: 'rules-regulations',
+    title: 'Rules & Regulations',
+    description: 'The rules every Greens Storage tenant agrees to: locks, coverage, access hours, vehicles and conduct.',
+    blurb:
+      'You may have certain rights under the California Consumer Privacy Act (“CCPA”). You can make a request by submitting this form below or contacting us.',
+  },
+  {
+    slug: 'sms-terms',
+    title: 'SMS Terms',
+    description: 'When Greens Storage sends text messages, how to stop them or get help, and the terms that apply.',
+    blurb: 'If you want us to text you, we’ll text you. If you don’t want us to text you, we won’t!',
+  },
+  {
+    slug: 'tenant-protection-plan',
+    title: 'Tenant Protection Plan',
+    description: 'The Tenant Protection Plan brochure for belongings stored at Greens Storage.',
+    brochure: {
+      href: 'https://www.safelease.com/partner-brochure',
+      label: 'View the Tenant Protection Plan brochure',
+      host: 'safelease.com',
+    },
+  },
+  {
+    slug: 'accessibility-statement',
+    title: 'Accessibility Statement',
+    description: 'The Greens Storage commitment to an accessible website, and how to reach us if you run into a barrier.',
+    blurb: 'Our customers are people – not just data!',
+  },
+  {
+    slug: 'information-security-policy',
+    title: 'Information Security Policy',
+    description: 'Information security at Greens Storage, and how to reach us with questions.',
+  },
+  {
+    slug: 'legal-pages',
+    title: 'Privacy Policy & Terms of Use',
+    description: 'The Greens Storage privacy policy, terms of use, rules and other policy pages in one place.',
+    index: true,
+  },
+]

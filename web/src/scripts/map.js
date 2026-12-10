@@ -1,5 +1,6 @@
 // Real map that frames whatever sites it is given: five in California today, or
-// California plus Texas tomorrow. Pins drop in and the map flies to fit once visible.
+// California plus Texas tomorrow. It opens already framed on its pins, which drop in;
+// only a later change (a filter, an area button) flies to the new frame.
 // Sites far apart are split into areas (lib/nearby.js): the map frames the largest
 // area, so pins that sit close together stay apart, and a button over the map flies
 // to each other area.
@@ -21,12 +22,13 @@ const ATTRIBUTION = 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contr
 const MAX_ZOOM = 16
 const LABEL_ZOOM = 9 // below this, close-together sites would overlap, so labels show on hover only
 const FIT = { padding: [56, 56], maxZoom: 12 }
-// The map starts this many zoom levels out, then flies in the first time it is seen.
-const ZOOM_OUT_LEVELS = 3
-const MIN_START_ZOOM = 3
-const SEEN_THRESHOLD = 0.4 // share of the map on screen before the first flight
-const FIRST_FLIGHT_S = 1.8
 const REFIT_FLIGHT_S = 1.2
+// Every tile is a request to the map provider, so only the tiles in view are asked
+// for: none while a zoom or a drag is still moving, and one spare row around the view.
+const TILE_LOADING = { keepBuffer: 1, updateWhenZooming: false, updateWhenIdle: true }
+// A pin is a dot 18px across; its marker is this big so a finger can hit it and the
+// keyboard focus ring has something to go around. The dot stays on the exact spot.
+const PIN_HIT_PX = 44
 // Pins drop in one after another.
 const PIN_DROP_DELAY_S = 0.4
 const PIN_DROP_STAGGER_S = 0.12
@@ -44,10 +46,19 @@ function pinElement(city, index) {
 }
 
 function baseMap(el) {
-  const m = L.map(el, { zoomControl: false, scrollWheelZoom: false, worldCopyJump: true })
+  // With "reduce motion" on, zooming jumps instead of gliding and tiles do not fade in.
+  const motion = !GS.reduced
+  const m = L.map(el, {
+    zoomControl: false,
+    scrollWheelZoom: false,
+    worldCopyJump: true,
+    zoomAnimation: motion,
+    fadeAnimation: motion,
+    markerZoomAnimation: motion,
+  })
   L.control.zoom({ position: 'bottomright' }).addTo(m)
-  L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: MAX_ZOOM }).addTo(m)
-  L.tileLayer(LABELS, { maxZoom: MAX_ZOOM, pane: 'overlayPane' }).addTo(m)
+  L.tileLayer(TILES, { ...TILE_LOADING, attribution: ATTRIBUTION, maxZoom: MAX_ZOOM }).addTo(m)
+  L.tileLayer(LABELS, { ...TILE_LOADING, maxZoom: MAX_ZOOM, pane: 'overlayPane' }).addTo(m)
   // Wheel zoom only after an intentional click, so the page keeps scrolling past it.
   m.on('click', () => m.scrollWheelZoom.enable())
   m.on('mouseout', () => m.scrollWheelZoom.disable())
@@ -94,16 +105,18 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
   const m = baseMap(el)
   const areaBar = areaButtons(m)
   let markers = {}
-  let seen = false
+  let framed = false
   let active = null
-  let waitingToBeSeen = null
 
-  // flyTo leaves the zoom levels it passed through in place; on the see-through
-  // label layer they show as giant blurry place names. One reset view once the
-  // flight lands makes Leaflet drop them.
-  const fly = (bounds, duration) => {
-    m.once('moveend', () => m.setView(m.getCenter(), m.getZoom(), { reset: true }))
-    m.flyToBounds(bounds, { ...FIT, duration })
+  // Whether any of the map is on screen: a flight nobody can see would only fetch tiles.
+  let onScreen = false
+  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting)).observe(el)
+
+  // Frames the bounds. The first frame, any frame while the map is off screen, and
+  // every frame with "reduce motion" on is set in one step; the rest fly there.
+  const frame = (bounds, flightSeconds) => {
+    if (!flightSeconds || !onScreen || GS.reduced) return m.fitBounds(bounds, { ...FIT, animate: false })
+    m.flyToBounds(bounds, { ...FIT, duration: flightSeconds })
   }
 
   const setActive = (slug) => {
@@ -115,32 +128,13 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
   }
 
   const addMarker = (l, i) => {
-    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [0, 0], html: pinElement(l.city, i) })
+    // No iconAnchor: Leaflet then centres the marker on the spot, and the dot is in its middle.
+    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l.city, i) })
     const mk = L.marker(l.coords, { icon, title: `Greens Storage ${l.city}`, riseOnHover: true }).addTo(m)
     mk.on('click', () => (onClick ? onClick(l) : GS.go(l.url)))
     mk.on('mouseover', () => onHover?.(l.slug))
     mk.on('mouseout', () => onHover?.(null))
     markers[l.slug] = mk
-  }
-
-  // Start zoomed out, then fly in the first time the map scrolls into view.
-  const flyInWhenSeen = (bounds) => {
-    m.fitBounds(bounds, { ...FIT, animate: false })
-    m.setZoom(Math.max(MIN_START_ZOOM, m.getZoom() - ZOOM_OUT_LEVELS), { animate: false })
-    // The list can change before the map is seen (a filter typed above the fold):
-    // only the latest set of pins should get the flight.
-    waitingToBeSeen?.disconnect()
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        seen = true
-        fly(bounds, FIRST_FLIGHT_S)
-        io.disconnect()
-      },
-      { threshold: SEEN_THRESHOLD },
-    )
-    io.observe(el)
-    waitingToBeSeen = io
   }
 
   const boundsOf = (area) => L.latLngBounds(area.locations.map((l) => l.coords))
@@ -151,8 +145,7 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
       areas.filter((a) => a !== shown),
       (a) => showArea(areas, a, REFIT_FLIGHT_S),
     )
-    if (flight === null) flyInWhenSeen(boundsOf(shown))
-    else fly(boundsOf(shown), flight)
+    frame(boundsOf(shown), flight)
   }
 
   const setLocations = (list, { focus } = {}) => {
@@ -164,7 +157,9 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
 
     const areas = areasOf(list)
     const shown = areas.find((a) => a.locations.some((l) => l.slug === focus)) ?? areas[0]
-    showArea(areas, shown, seen ? REFIT_FLIGHT_S : null)
+    // The first set of pins is simply shown; a changed set is flown to.
+    showArea(areas, shown, framed ? REFIT_FLIGHT_S : 0)
+    framed = true
   }
 
   setLocations(locations || GS.locations || [])

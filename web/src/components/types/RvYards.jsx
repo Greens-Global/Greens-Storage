@@ -1,0 +1,56 @@
+import { money, pricesAsOf } from '../../lib/inventory.js'
+import { cx, section, wrap } from '../../lib/ui.js'
+
+const HEAD = 'border-b border-ink/70 pb-2.5 text-left text-[13px] font-bold text-slate'
+// On a phone each yard becomes a block and every figure carries its own label.
+const CELL =
+  'border-b border-line py-3.5 pr-5 align-baseline max-[760px]:flex max-[760px]:justify-between max-[760px]:gap-6 max-[760px]:border-0 max-[760px]:py-1 max-[760px]:pr-0 ' +
+  'max-[760px]:before:text-slate max-[760px]:before:content-[attr(data-label)]'
+const NONE = 'text-slate'
+
+const price = (from) => (from == null ? <span className={NONE}>None</span> : <>from {money(from)}</>)
+
+// What each yard has for vehicles, side by side: the longest vehicle it takes, and the
+// lowest monthly rate for an open space, a covered space and an enclosed garage.
+//   yards  [{ location, stock }] for the yards that take vehicles
+export default function RvYards({ yards }) {
+  return (
+    <section className={cx(section, 'bg-white')} id="yards">
+      <div className={cx(wrap, 'grid gap-5')}>
+        <div className="grid gap-2">
+          <h2 className="text-h-md">What each yard has</h2>
+          <p className="max-w-[64ch] text-slate">Lowest monthly rate for each kind of space on {pricesAsOf}. Every space is behind a coded gate.</p>
+        </div>
+        <table className="w-full border-collapse text-[15.5px] max-[760px]:block">
+          <thead className="max-[760px]:sr-only">
+            <tr>
+              <th scope="col" className={HEAD}>Yard</th>
+              <th scope="col" className={HEAD}>Longest vehicle</th>
+              <th scope="col" className={HEAD}>Open space</th>
+              <th scope="col" className={HEAD}>Covered space</th>
+              <th scope="col" className={HEAD}>Enclosed garage</th>
+              <th scope="col" className={HEAD}>Pull-through</th>
+            </tr>
+          </thead>
+          <tbody className="max-[760px]:grid max-[760px]:gap-5">
+            {yards.map(({ location: l, stock, coveredFrom }) => (
+              <tr className="max-[760px]:block max-[760px]:border-b max-[760px]:border-line max-[760px]:pb-4" key={l.slug}>
+                <th scope="row" className="border-b border-line py-3.5 pr-5 text-left align-baseline max-[760px]:block max-[760px]:border-0 max-[760px]:pb-1.5 max-[760px]:pt-0">
+                  <a href={`${l.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                    {l.city}
+                  </a>
+                  <span className="block text-[13.5px] font-normal text-slate">{l.region}</span>
+                </th>
+                <td className={CELL} data-label="Longest vehicle">{stock.longest} ft</td>
+                <td className={CELL} data-label="Open space">{price(stock.spacesFrom)}</td>
+                <td className={CELL} data-label="Covered space">{price(coveredFrom)}</td>
+                <td className={CELL} data-label="Enclosed garage">{price(stock.garagesFrom)}</td>
+                <td className={CELL} data-label="Pull-through">{stock.hasPullThrough ? 'Yes' : <span className={NONE}>No</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}

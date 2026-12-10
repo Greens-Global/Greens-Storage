@@ -134,12 +134,21 @@
   }
 }
 
+/* Reduced motion: everything lands in its final state at once. The delays go too, or
+   an element that fades in "after 0.5s" would sit invisible for that half second. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  /* The sliding answer of a <details>. Its own rule: a browser that does not know this
+     part would otherwise throw away the whole rule above. */
+  ::details-content {
     transition-duration: 0.01ms !important;
   }
 }

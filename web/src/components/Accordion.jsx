@@ -1,39 +1,42 @@
 import Icon from './Icon.jsx'
 
-// Question and answer list with one item open at a time. src/scripts/app.js toggles
-// the "on" class on an item; the group-[.on] classes below style the open state.
+// Question and answer list. Each item is a native <details>, so it opens with the
+// keyboard or a tap and works with scripts off, and the answers are in the page for
+// search engines. The items share one "name", which is how the browser keeps a single
+// item open at a time; a browser too old for that just lets several stay open.
+// The slide-open is in src/styles/motion.css (it looks for the "accordion" class); the
+// group-open classes below turn the plus into a lime cross.
 //   items  [{ question, answer }]
 //   open   index of the item that starts open (-1 for none)
-//   id     prefix for the answer ids, when a page has more than one list
+//   id     names the group and prefixes the answer ids, when a page has more than one list
+
+const ITEM = 'group border-b border-line'
+// "list-none" and the marker rule take away the browser's own disclosure triangle.
+const QUESTION =
+  'flex w-full cursor-pointer list-none items-center justify-between gap-6 py-[15px] text-left font-display ' +
+  'text-[clamp(16px,1.3vw,18px)] font-bold transition-colors duration-300 hover:text-lime-deep [&::-webkit-details-marker]:hidden'
+const PLUS =
+  'grid size-8 flex-none place-items-center rounded-full bg-paper-2 [transition:rotate_0.5s_var(--ease-brand),background-color_0.3s,color_0.3s] ' +
+  'group-open:rotate-[135deg] group-open:bg-lime group-open:text-ink'
+const ANSWER = 'max-w-[70ch] pb-[18px] pr-14 text-[15.5px] text-slate'
+
 export default function Accordion({ items, open = 0, id = 'faq' }) {
   return (
-    <div className="accordion border-t border-line" data-accordion="">
+    <div className="accordion border-t border-line">
       {items.map(({ question, answer }, i) => {
-        const on = i === open
         const answerId = `${id}-${i + 1}`
         return (
-          <div className={`acc-item group border-b border-line${on ? ' on' : ''}`} key={answerId}>
-            <button
-              type="button"
-              className="acc-q flex w-full items-center justify-between gap-6 py-[15px] text-left font-display text-[clamp(16px,1.3vw,18px)] font-bold transition-colors duration-300 hover:text-lime-deep"
-              aria-expanded={on ? 'true' : 'false'}
-              aria-controls={answerId}
-            >
+          <details className={ITEM} name={id} open={i === open} key={answerId}>
+            <summary className={QUESTION}>
               <span>{question}</span>
-              <span className="grid size-8 flex-none place-items-center rounded-full bg-paper-2 [transition:rotate_0.5s_var(--ease-brand),background-color_0.3s,color_0.3s] group-[.on]:rotate-[135deg] group-[.on]:bg-lime group-[.on]:text-ink">
+              <span className={PLUS}>
                 <Icon name="plus" size={20} />
               </span>
-            </button>
-            <div
-              className="grid grid-rows-[0fr] overflow-hidden opacity-0 [transition:grid-template-rows_0.5s_var(--ease-brand),opacity_0.5s_var(--ease-brand)] group-[.on]:grid-rows-[1fr] group-[.on]:opacity-100"
-              id={answerId}
-              inert={!on}
-            >
-              <div className="min-h-0 overflow-hidden">
-                <p className="max-w-[70ch] pb-[18px] pr-14 text-[15.5px] text-slate">{answer}</p>
-              </div>
-            </div>
-          </div>
+            </summary>
+            <p className={ANSWER} id={answerId}>
+              {answer}
+            </p>
+          </details>
         )
       })}
     </div>

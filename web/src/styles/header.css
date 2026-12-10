@@ -45,12 +45,14 @@
 }
 
 /* ---------- dropdown panels (Locations, Storage Types) ----------
+   A panel hangs from the left edge of the nav (not from the middle of its own link),
+   so it stays inside the screen at every width the nav is shown.
    Closed: faded out and 8px low. "visibility" waits for the fade to finish before it
    hides the panel, and switches back at once when the panel opens. */
 .nav-menu {
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 8px);
+  transform: translateY(8px);
   transition:
     opacity 0.25s var(--ease-brand),
     transform 0.35s var(--ease-brand),
@@ -62,7 +64,7 @@
 .has-menu.open .nav-menu {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
   transition:
     opacity 0.25s var(--ease-brand),
     transform 0.35s var(--ease-brand),

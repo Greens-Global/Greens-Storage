@@ -3,19 +3,44 @@
 // see-through, and the load moves in through the doorway. Picking a size resizes the
 // unit to real proportions and loads it again, with a 6 ft person for scale.
 //
-// The page prints the mount element: <div data-size-picker="{ sizes, icons, ... }">
-// (src/components/sizeguide/SizePickerMount.jsx). Everything inside it is built here
-// and styled by src/styles/size-picker.css.
-import { GS, gsap } from './app.js'
+// The page prints the picker's frame: <div data-size-picker="{ sizes, icons, ... }">
+// holding an empty size list, stage and details panel
+// (src/components/sizeguide/SizePickerMount.jsx). This script fills them in, and
+// src/styles/size-picker.css styles what it builds.
+//
+// Nothing here animates a width, height, left or top: a change of size is set at once
+// and the pieces glide from their old shape with a transform, which the browser can
+// do without laying the page out again on every frame.
+import { GS } from './app.js'
 import { button, chip } from '../lib/ui.js'
 import { findSize } from '../lib/units.js'
 
 const FT = 10 // px per foot before zoom
 const UNIT_H = 8 // ft, wall height
-const DOOR_ROLL_MS = 1000 // matches the .door height transition in size-picker.css
+const DOOR_ROLL_MS = 1000 // matches the .door-slab transition in size-picker.css
 const DOOR_ROLLED_PX = 5 // what is left of the door once it has rolled up
 const DOOR_HEAD_FT = 1 // wall above the doorway, where the door rolls up to
 const MAX_ITEMS = 60
+// The unit drawings in public/img/units are all this size; printing it lets the
+// browser keep their place before they load.
+const UNIT_IMG_W = 350
+const UNIT_IMG_H = 300
+// Below this width the picker is one column with the unit first. The same number is
+// in size-picker.css ("width < 980px") and in SizePickerMount.jsx.
+const ONE_COLUMN = '(width < 980px)'
+
+// The unit changing shape: the same time and curve as --morph in size-picker.css.
+const MORPH = { duration: 950, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' }
+// The details panel swapping one size for another.
+const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)' // --ease-brand in global.css
+const EASE_IN = 'cubic-bezier(0.55, 0, 1, 0.45)'
+const DETAIL_OUT = [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-24px)' }]
+const DETAIL_IN = [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }]
+const FIT_IN = [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }]
+const FITS_DELAY_MS = 250
+const FITS_STAGGER_MS = 70
+// The shadow under the unit is one fixed-size blob (.crate-shadow), stretched to fit.
+const SHADOW_BASE_PX = 400
 
 // Small sizes are zoomed in so a 5x5 still reads, but less than linearly so
 // bigger units still look bigger: relative scale stays honest.
@@ -171,6 +196,19 @@ const setFace = (f, w, h, transform) => {
   f.style.top = `${-h / 2}px`
   f.style.transform = transform
 }
+// setFace for a piece that is already on show (a wall, the floor, the doorway): the
+// new size and place apply at once, and the piece glides there from how it looked a
+// moment ago. That look is its transform right now (mid-glide included) with a
+// stretch that makes the new box cover the old one; both boxes are centred on the
+// same point, so the stretch needs no shift.
+const morphFace = (f, w, h, transform) => {
+  const oldW = parseFloat(f.style.width)
+  const oldH = parseFloat(f.style.height)
+  const moves = !GS.reduced && oldW > 0 && oldH > 0 && w > 0 && h > 0 && f.isConnected
+  const from = moves ? new DOMMatrix(getComputedStyle(f).transform).scale(oldW / w, oldH / h).toString() : null
+  setFace(f, w, h, transform)
+  if (from) f.animate([{ transform: from }, { transform }], MORPH)
+}
 const face = (cls, w, h, transform) => {
   const f = el(`face ${cls}`)
   setFace(f, w, h, transform)
@@ -264,7 +302,8 @@ function createCrate(stage, onToggle) {
       front: face('wall near front', 0, 0, ''),
       right: face('wall near right', 0, 0, ''),
       roof: face('wall near roof', 0, 0, ''),
-      door: el('door', '', '<span class="door-label">GREENS</span>'),
+      // The doorway, and in it the door that slides up out of sight.
+      door: el('door', '', '<div class="door-slab"><span class="door-label">GREENS</span></div>'),
     }
     world.replaceChildren(parts.floor, parts.back, parts.left, parts.cargo, parts.front, parts.right, parts.roof, parts.door, dimW, dimD, who)
   }
@@ -301,7 +340,7 @@ function createCrate(stage, onToggle) {
       else cutTimer = setTimeout(() => stage.classList.add('is-cut'), DOOR_ROLL_MS * 0.8)
       hit.hidden = parking
       hit.setAttribute('aria-label', open ? 'Close the unit door' : 'Open the unit door')
-      shadow.style.width = `${(W + D) * 0.9 * zoom}px`
+      shadow.style.setProperty('--stretch', String(((W + D) * 0.9 * zoom) / SHADOW_BASE_PX))
       world.style.transform = `rotateX(-26deg) rotateY(-38deg) scale3d(${zoom},${zoom},${zoom})`
 
       if (kind !== s.kind) {
@@ -311,9 +350,9 @@ function createCrate(stage, onToggle) {
 
       if (parking) {
         const floorY = H / 2
-        setFace(parts.lot, W + 4 * FT, D + 4 * FT, `rotateX(-90deg) translateZ(${floorY}px)`)
-        setFace(parts.lineL, 4, D, `translate3d(${-W / 2}px, ${floorY - 0.5}px, 0) rotateX(90deg)`)
-        setFace(parts.lineR, 4, D, `translate3d(${W / 2}px, ${floorY - 0.5}px, 0) rotateX(90deg)`)
+        morphFace(parts.lot, W + 4 * FT, D + 4 * FT, `rotateX(-90deg) translateZ(${floorY}px)`)
+        morphFace(parts.lineL, 4, D, `translate3d(${-W / 2}px, ${floorY - 0.5}px, 0) rotateX(90deg)`)
+        morphFace(parts.lineR, 4, D, `translate3d(${W / 2}px, ${floorY - 0.5}px, 0) rotateX(90deg)`)
         const stop = block('wheel-stop', W * 0.5, 0.5 * FT, 0.7 * FT, 0, floorY - 0.25 * FT, -D / 2 + 1.5 * FT)
         parts.stop.replaceWith(stop)
         parts.stop = stop
@@ -329,26 +368,22 @@ function createCrate(stage, onToggle) {
         parts.pivot.style.transform = `translate3d(${W / 2 + 1.2 * FT}px, ${floorY - 3.6 * FT}px, ${D / 2 + 2 * FT}px)`
         parts.pivot.replaceChildren(el('gate-arm', `width: ${W + 2.4 * FT}px`))
       } else {
-        setFace(parts.floor, W, D, `rotateX(-90deg) translateZ(${H / 2}px)`)
-        setFace(parts.back, W, H, `rotateY(180deg) translateZ(${D / 2}px)`)
-        setFace(parts.left, D, H, `rotateY(-90deg) translateZ(${W / 2}px)`)
-        setFace(parts.front, W, H, `translateZ(${D / 2}px)`)
-        setFace(parts.right, D, H, `rotateY(90deg) translateZ(${W / 2}px)`)
-        setFace(parts.roof, W, D, `rotateX(90deg) translateZ(${H / 2}px)`)
-        // The doorway is cut out of the front wall (size-picker.css); the roll-up door
-        // hangs in it by its top edge and rolls up into the header when the unit opens.
+        morphFace(parts.floor, W, D, `rotateX(-90deg) translateZ(${H / 2}px)`)
+        morphFace(parts.back, W, H, `rotateY(180deg) translateZ(${D / 2}px)`)
+        morphFace(parts.left, D, H, `rotateY(-90deg) translateZ(${W / 2}px)`)
+        morphFace(parts.front, W, H, `translateZ(${D / 2}px)`)
+        morphFace(parts.right, D, H, `rotateY(90deg) translateZ(${W / 2}px)`)
+        morphFace(parts.roof, W, D, `rotateX(90deg) translateZ(${H / 2}px)`)
+        // The doorway is cut out of the front wall (size-picker.css). The roll-up door
+        // fills it and, when the unit opens, slides up behind the header above it until
+        // only its bottom edge shows (--lift is how far).
         const jamb = Math.min(0.6 * FT, W * 0.12)
         const head = DOOR_HEAD_FT * FT
         parts.front.style.setProperty('--jamb', `${jamb}px`)
         parts.front.style.setProperty('--head', `${head}px`)
-        const doorW = W - jamb * 2
-        Object.assign(parts.door.style, {
-          width: `${doorW}px`,
-          height: `${open ? DOOR_ROLLED_PX : H - head}px`,
-          left: `${-doorW / 2}px`,
-          top: `${-H / 2 + head}px`,
-          transform: `translateZ(${D / 2 + 0.5}px)`,
-        })
+        const doorH = H - head
+        morphFace(parts.door, W - jamb * 2, doorH, `translate3d(0, ${head / 2}px, ${D / 2 + 0.5}px)`)
+        parts.door.style.setProperty('--lift', `${open ? doorH - DOOR_ROLLED_PX : 0}px`)
         // The load is keyed on the selected size and only exists while the door is up,
         // so it moves in again whenever the unit opens or the size changes.
         const key = open ? s.id : ''
@@ -370,10 +405,18 @@ function createCrate(stage, onToggle) {
       }
 
       // dimension lines painted on the ground along two edges, and a 6 ft person for scale
+      const resized = dimW.textContent !== `${s.w} ft` || dimD.textContent !== `${s.d} ft`
       dimW.textContent = `${s.w} ft`
       Object.assign(dimW.style, { width: `${W}px`, left: `${-W / 2}px`, transform: `translate3d(0, ${H / 2}px, ${D / 2 + 16}px) rotateX(90deg)` })
       dimD.textContent = `${s.d} ft`
       Object.assign(dimD.style, { width: `${D}px`, left: `${-D / 2}px`, transform: `translate3d(${W / 2 + 16}px, ${H / 2}px, 0) rotateX(90deg) rotateZ(-90deg)` })
+      // A line's new length applies at once, so it is out of sight while the unit
+      // changes shape and fades back in as the unit settles.
+      if (resized && !GS.reduced) {
+        const fadeBack = [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }]
+        dimW.animate(fadeBack, MORPH.duration)
+        dimD.animate(fadeBack, MORPH.duration)
+      }
       Object.assign(who.style, {
         height: `${person}px`,
         width: `${person * 0.34}px`,
@@ -397,33 +440,29 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
   let selected = asked ? asked.id : sizes[0].id
   let open = false
 
-  root.innerHTML = `
-    <div class="sp-side"><div class="sp-list" role="radiogroup" aria-label="Unit size">
-      ${sizes
-        .map(
-          (s) => `<button type="button" role="radio" aria-checked="false" class="sp-chip${s.kind === 'parking' ? ' parking' : ''}" data-id="${esc(s.id)}">
-            <img class="sp-chip-img" src="${esc(s.img)}" alt="" loading="lazy">
-            <span class="sp-chip-text">
-              <span class="sp-chip-size">${esc(s.label)}</span><span class="sp-chip-tier">${esc(s.tier)}</span>
-              <span class="sp-chip-line">${esc(s.compare)}</span>
-            </span></button>`,
-        )
-        .join('')}
-    </div></div>
-    <div class="sp-main">
-      <div class="crate-stage"></div>
-      <div class="sp-mini-legend">
-        <span><i class="swatch kraft"></i> Moving boxes</span>
-        <span><i class="swatch tall"></i> Furniture &amp; appliances</span>
-        <span><i class="swatch person"></i> 6 ft person for scale</span>
-      </div>
-      <div class="sp-panel"><div class="sp-panel-inner"></div></div>
-    </div>`
+  // The frame is already on the page; only the size buttons are printed here.
+  const list = root.querySelector('.sp-list')
+  list.innerHTML = sizes
+    .map(
+      (s) => `<button type="button" role="radio" aria-checked="false" class="sp-chip${s.kind === 'parking' ? ' parking' : ''}" data-id="${esc(s.id)}">
+        <img class="sp-chip-img" src="${esc(s.img)}" alt="" width="${UNIT_IMG_W}" height="${UNIT_IMG_H}" loading="lazy" decoding="async">
+        <span class="sp-chip-text">
+          <span class="sp-chip-size">${esc(s.label)}</span><span class="sp-chip-tier">${esc(s.tier)}</span>
+          <span class="sp-chip-line">${esc(s.compare)}</span>
+        </span></button>`,
+    )
+    .join('')
 
-  // The page can supply a packing-tips card next to the picker; it belongs under the
-  // size list, beside the unit, so the advice is in view while a size is chosen.
-  const tips = root.parentElement.querySelector('[data-sp-tips]')
-  if (tips) root.querySelector('.sp-side').append(tips)
+  // In one column the sizes sit under the unit (size-picker.css orders them there), so
+  // the list is moved after the unit in the page too and the Tab key reaches things in
+  // the order they are seen. Nothing moves on screen when it is.
+  const oneColumn = window.matchMedia(ONE_COLUMN)
+  const placeList = () => {
+    if (oneColumn.matches) root.querySelector('.sp-mini-legend').after(list)
+    else root.querySelector('.sp-side').prepend(list)
+  }
+  placeList()
+  oneColumn.addEventListener('change', placeList)
 
   const stage = root.querySelector('.crate-stage')
   const chips = [...root.querySelectorAll('.sp-chip')]
@@ -456,27 +495,49 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
     </div>`
 
   let panelKey = null
+  let leaving = null
   const renderPanel = (animate = true) => {
     const s = current()
     if (s.id === panelKey) return
     panelKey = s.id
     const html = detailHtml(s)
+    const moves = animate && !GS.reduced
     const swap = () => {
+      leaving = null
       panel.innerHTML = html
-      const node = panel.firstElementChild
-      if (!animate || GS.reduced) return
-      gsap.fromTo(node, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: GS.ease })
-      gsap.fromTo(panel.querySelectorAll('.sp-fits li'), { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease: GS.ease, stagger: 0.07, delay: 0.25 })
+      if (!moves) return
+      panel.firstElementChild.animate(DETAIL_IN, { duration: 550, easing: EASE_OUT })
+      panel.querySelectorAll('.sp-fits li').forEach((li, i) =>
+        li.animate(FIT_IN, { duration: 500, easing: EASE_OUT, delay: FITS_DELAY_MS + i * FITS_STAGGER_MS, fill: 'backwards' }),
+      )
     }
+    // A second size picked while the first is still leaving: the same exit carries on
+    // and brings in the newest details when it ends.
+    if (leaving) return (leaving.onfinish = swap)
     const old = panel.firstElementChild
-    if (old && animate && !GS.reduced) gsap.to(old, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in', onComplete: swap })
-    else swap()
+    if (!old || !moves) return swap()
+    leaving = old.animate(DETAIL_OUT, { duration: 300, easing: EASE_IN, fill: 'forwards' })
+    leaving.onfinish = swap
   }
 
-  const renderChips = () => chips.forEach((c) => {
-    c.classList.toggle('on', c.dataset.id === selected)
-    c.setAttribute('aria-checked', String(c.dataset.id === selected))
-  })
+  // On a narrow screen the sizes are one strip that scrolls sideways: bring the chosen
+  // one to the middle of it. Only the strip scrolls, never the page.
+  const showChosenChip = (smooth) => {
+    const chosen = chips.find((c) => c.dataset.id === selected)
+    if (!chosen || list.scrollWidth <= list.clientWidth) return
+    const left = chosen.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2
+    list.scrollTo({ left, behavior: smooth && !GS.reduced ? 'smooth' : 'auto' })
+  }
+
+  const renderChips = (smooth = true) => {
+    chips.forEach((c) => {
+      c.classList.toggle('on', c.dataset.id === selected)
+      c.setAttribute('aria-checked', String(c.dataset.id === selected))
+    })
+    // The key under the unit drops the boxes and furniture for a parking space.
+    root.classList.toggle('is-parking', current().kind === 'parking')
+    showChosenChip(smooth)
+  }
 
   function setOpen(v) {
     open = v
@@ -492,9 +553,11 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
     })
   })
 
-  renderChips()
+  renderChips(false)
   renderCrate()
   renderPanel(false)
+  // The panel now holds its details, so the room size-picker.css kept for them can go.
+  root.classList.add('is-ready')
 
   // Roll the door up once the unit is mostly on screen.
   const io = new IntersectionObserver(

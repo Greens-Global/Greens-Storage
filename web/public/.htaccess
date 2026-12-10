@@ -24,4 +24,31 @@ ErrorDocument 404 /404.html
   # /facility/greens-storage-<city>. The query string (?utm_...) is kept: ads and map
   # listings link to these addresses.
   RewriteRule ^facility/greens-storage-([a-z0-9-]+)/?$ /locations/$1/ [R=301,L]
+
+  # Pages of the old site, sent to the page that answers the same question here.
+  # The same list as public/_redirects.
+  RewriteRule ^about-us/?$ /about/ [R=301,L]
+  RewriteRule ^contact-us/?$ /contact/ [R=301,L]
+  RewriteRule ^storage-units/?$ /locations/ [R=301,L]
+  RewriteRule ^climate-controlled-storage/?$ /storage-types/climate-controlled/ [R=301,L]
+  RewriteRule ^drive-up-storage/?$ /storage-types/drive-up/ [R=301,L]
+  RewriteRule ^commercial-storage/?$ /storage-types/commercial/ [R=301,L]
+  RewriteRule ^rv-+boat-storage/?$ /storage-types/rv-boat/ [R=301,L]
+  RewriteRule ^vehicle-storage-guide/?$ /storage-types/rv-boat/ [R=301,L]
+  RewriteRule ^vehicle-storage-faqs/?$ /faq/ [R=301,L]
+  RewriteRule ^self-storage-guide/?$ /size-guide/ [R=301,L]
+  RewriteRule ^24-hour-access-upon-approval/?$ /locations/escondido/ [R=301,L]
+  RewriteRule ^alarmed-storage-units/?$ /storage-types/ [R=301,L]
+  RewriteRule ^business-center/?$ /storage-types/commercial/ [R=301,L]
+  RewriteRule ^video-surveillance/?$ /storage-types/ [R=301,L]
+  RewriteRule ^sitemap\.xml$ /sitemap-index.xml [R=301,L]
+
+  # Old pages with no page here yet. Temporary (302) until it is decided which come back.
+  RewriteRule ^(careers|refer-a-friend|account-setup)/?$ /contact/ [R=302,L]
+  RewriteRule ^live-cameras/?$ /locations/ [R=302,L]
+
+  # Storage type pages that were folded into the yard pages.
+  RewriteRule ^storage-types/(alarmed-units|video-surveillance)/?$ /storage-types/ [R=301,L]
+  RewriteRule ^storage-types/24-hour-access/?$ /locations/escondido/ [R=301,L]
+  RewriteRule ^storage-types/business-center/?$ /storage-types/commercial/ [R=301,L]
 </IfModule>

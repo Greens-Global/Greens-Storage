@@ -1,0 +1,332 @@
+// Unit tests for what a yard page is built from: src/lib/inventory.js (sizes and
+// prices), hours.js (open now), schema.js (what search engines read) and
+// yardQuestions.js (the questions under each yard).
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { inventory } from '../src/data/inventory.js'
+import { legalPages } from '../src/data/legal.js'
+import { formatTime, gateWeek, openingHoursSpec, parseDays, parseRange, parseTime, statusAt, statusText, weekOf } from '../src/lib/hours.js'
+import { fitAt, fitData, firstMonth, money, tagLabels, usDate, yardInventory } from '../src/lib/inventory.js'
+import { breadcrumbSchema, faqSchema, organizationSchema, yardSchema } from '../src/lib/schema.js'
+import { brand, locations } from '../src/lib/site.js'
+import { yardQuestions } from '../src/lib/yardQuestions.js'
+
+const SITE = 'https://www.greensstorage.com'
+
+// A made-up yard, so these tests do not change when the real prices do.
+const sample = {
+  yard: {
+    leads: 'parking',
+    units: [
+      { w: 5, d: 5, from: 60, tags: ['climate'] },
+      { w: 10, d: 20, from: 240, tags: ['some-drive-up'] },
+    ],
+    garages: [{ w: 14, d: 40, from: 900, tags: ['drive-up', 'power'] }],
+    spaces: [
+      { d: 20, from: 90, widths: [12], covered: null, tags: [] },
+      { d: 30, from: 140, widths: [10, 12], covered: 210, tags: ['some-pull-through'] },
+      { d: 45, from: 260, widths: [12], covered: 260, tags: [] },
+    ],
+  },
+}
+
+test('money and usDate write prices and dates the American way', () => {
+  assert.equal(money(1100), '$1,100')
+  assert.equal(money(79), '$79')
+  assert.equal(usDate('2026-12-10'), '12/10/2026')
+})
+
+test('tagLabels turns tags into words and drops any it does not know', () => {
+  assert.deepEqual(tagLabels(['climate', 'some-drive-up', 'made-up']), ['Climate controlled', 'Drive-up available'])
+  assert.deepEqual(tagLabels(), [])
+})
+
+test('yardInventory builds the rows of a price list and the lowest price of each kind', () => {
+  const stock = yardInventory('yard', sample)
+  assert.equal(stock.units[0].label, '5×5')
+  assert.equal(stock.units[0].sqft, 25)
+  assert.deepEqual(stock.units[0].tags, ['Climate controlled'])
+  assert.equal(stock.unitsFrom, 60)
+  assert.equal(stock.spacesFrom, 90)
+  assert.equal(stock.garagesFrom, 900)
+  assert.equal(stock.vehiclesFrom, 90)
+  assert.equal(stock.from, 60)
+  assert.equal(stock.longest, 45)
+  assert.equal(stock.vehicleLed, true)
+  assert.equal(stock.hasCovered, true)
+  assert.equal(stock.hasPullThrough, true)
+  assert.equal(stock.hasClimate, true)
+  assert.equal(stock.hasDriveUp, true)
+})
+
+test('a parking row reads by its length, its widths and whether it is covered', () => {
+  const [short, mid, long] = yardInventory('yard', sample).spaces
+  assert.equal(short.label, '20 ft')
+  assert.equal(short.wide, '12 ft wide')
+  assert.equal(short.covered, null)
+  assert.equal(mid.wide, '10 to 12 ft wide')
+  assert.equal(mid.covered, 210)
+  assert.equal(mid.allCovered, false)
+  assert.equal(long.allCovered, true)
+})
+
+test('a garage row is described by the vehicle it takes', () => {
+  const [garage] = yardInventory('yard', sample).garages
+  assert.equal(garage.length, 40)
+  assert.equal(garage.width, 14)
+  assert.equal(garage.holds, 'Vehicles up to about 40 ft')
+})
+
+test('a yard that is not in the data has an empty price list, not an error', () => {
+  const stock = yardInventory('nowhere', sample)
+  assert.equal(stock.from, null)
+  assert.equal(stock.hasUnits, false)
+  assert.equal(stock.hasVehicles, false)
+  assert.equal(stock.longest, 0)
+})
+
+test('firstMonth adds the one-time fee and the lower protection plan to the rent', () => {
+  assert.deepEqual(firstMonth(100), { rent: 100, admin: 25, plan: 14, total: 139 })
+})
+
+test('fitAt finds the cheapest space long enough, of each kind', () => {
+  assert.deepEqual(fitAt('yard', 18, sample), {
+    open: { length: 20, from: 90 },
+    covered: { length: 30, from: 210 },
+    garage: { length: 40, width: 14, from: 900 },
+  })
+  assert.deepEqual(fitAt('yard', 42, sample), { open: { length: 45, from: 260 }, covered: { length: 45, from: 260 }, garage: null })
+  assert.deepEqual(fitAt('yard', 60, sample), { open: null, covered: null, garage: null })
+})
+
+test('fitData hands the browser only lengths and prices, and skips yards with no parking', () => {
+  const yards = fitData(
+    [
+      { slug: 'yard', city: 'Yard', url: '/locations/yard/', phone: '(555) 555-0100' },
+      { slug: 'units-only', city: 'Units', url: '/locations/units-only/', phone: '(555) 555-0101' },
+    ],
+    { ...sample, 'units-only': { units: sample.yard.units, garages: [], spaces: [] } },
+  )
+  assert.equal(yards.length, 1)
+  assert.deepEqual(yards[0].spaces[1], [30, 140, 210])
+  assert.deepEqual(yards[0].garages[0], [40, 900, 14])
+})
+
+test('a yard leads with parking only when its data says so, or it has nothing else', () => {
+  assert.equal(yardInventory('yard', sample).vehicleLed, true)
+  assert.equal(yardInventory('yard', { yard: { ...sample.yard, leads: undefined } }).vehicleLed, false)
+  assert.equal(yardInventory('yard', { yard: { units: [], garages: [], spaces: sample.yard.spaces } }).vehicleLed, true)
+  assert.equal(yardInventory('yard', { yard: { leads: 'parking', units: sample.yard.units, garages: [], spaces: [] } }).vehicleLed, false)
+})
+
+test('the price list sorts units into Small, Medium, Large and Extra large, with garages last', () => {
+  const stock = yardInventory('yard', {
+    yard: {
+      units: [
+        { w: 10, d: 15, from: 199, tags: ['climate', 'some-drive-up'] },
+        { w: 5, d: 10, from: 119, tags: ['climate'] },
+        { w: 5, d: 5, from: 79, tags: ['climate'] },
+        { w: 10, d: 10, from: 179, tags: ['climate'] },
+        { w: 10, d: 25, from: 399, tags: ['drive-up'] },
+      ],
+      garages: [
+        { w: 15, d: 40, from: 1100, tags: ['drive-up'] },
+        { w: 15, d: 45, from: 1200, tags: ['drive-up', 'power'] },
+      ],
+      spaces: [],
+    },
+  })
+  assert.deepEqual(stock.unitGroups.map((g) => g.name), ['Small', 'Medium', 'Large', 'Extra large'])
+  const [small, medium, large, extra] = stock.unitGroups
+  assert.equal(small.id, 'units-small')
+  assert.equal(small.range, '25 to 50 sq ft')
+  assert.equal(small.from, 79)
+  assert.deepEqual(small.sizes, [
+    { key: '5x5', label: '5×5', measure: 25, from: 79 },
+    { key: '5x10', label: '5×10', measure: 50, from: 119 },
+  ])
+  assert.deepEqual(small.tags, ['Climate controlled'])
+  assert.equal(small.option, 'Small unit, 5×5 to 5×10')
+  // A feature only some sizes have reads as available.
+  assert.deepEqual(medium.tags, ['Climate controlled', 'Drive-up available'])
+  assert.equal(large.range, '250 sq ft')
+  assert.equal(large.option, 'Large unit, 10×25')
+  assert.equal(extra.id, 'units-extra-large')
+  assert.equal(extra.range, '40 to 45 ft deep')
+  assert.match(extra.holds, /garages .* up to about 45 ft/)
+  assert.deepEqual(extra.tags, ['Drive-up', 'Power available'])
+  assert.equal(extra.option, 'Enclosed garage, 15×40 to 15×45')
+  assert.equal(extra.from, 1100)
+})
+
+test('the price list sorts parking by length, with widths and covered prices for each group', () => {
+  const stock = yardInventory('yard', sample)
+  assert.deepEqual(stock.spaceGroups.map((g) => [g.name, g.range, g.from]), [
+    ['Small', '20 ft long', 90],
+    ['Medium', '30 ft long', 140],
+    ['Extra large', '45 ft long', 260],
+  ])
+  const [small, medium, extra] = stock.spaceGroups
+  assert.equal(small.holds, 'Cars, motorcycles and ATVs. Spaces 12 ft wide.')
+  assert.deepEqual(small.sizes, [{ key: 'p20', label: '20 ft', measure: 20, from: 90 }])
+  assert.match(medium.holds, /Spaces 10 to 12 ft wide\.$/)
+  assert.deepEqual(medium.tags, ['Pull-through available', 'Covered from $210'])
+  assert.deepEqual(extra.tags, ['Covered'])
+  assert.equal(extra.option, 'Extra large space, 45 ft')
+})
+
+test('no yard shows more than four groups of a kind, and every size is in exactly one', () => {
+  for (const l of locations) {
+    const stock = yardInventory(l.slug)
+    assert.ok(stock.unitGroups.length <= 4 && stock.spaceGroups.length <= 4, `${l.slug}: too many groups`)
+    const keys = (groups) => groups.flatMap((g) => g.sizes.map((s) => s.key)).sort()
+    assert.deepEqual(keys(stock.unitGroups), [...stock.units, ...stock.garages].map((r) => r.key).sort(), `${l.slug}: units`)
+    assert.deepEqual(keys(stock.spaceGroups), stock.spaces.map((r) => r.key).sort(), `${l.slug}: spaces`)
+    for (const g of [...stock.unitGroups, ...stock.spaceGroups]) {
+      assert.equal(g.from, Math.min(...g.sizes.map((s) => s.from)), `${l.slug} ${g.id}: "from" is the lowest price in the group`)
+    }
+  }
+})
+
+// Counts of units and spaces are the company's own business. Nothing in the data the
+// site is built from may carry one, because this repository and the site are public.
+test('the inventory data carries prices and sizes only, never how many units a yard has', () => {
+  const allowed = { yard: ['garages', 'leads', 'spaces', 'units'], unit: ['d', 'from', 'tags', 'w'], space: ['covered', 'd', 'from', 'tags', 'widths'] }
+  for (const [slug, yard] of Object.entries(inventory)) {
+    for (const key of Object.keys(yard)) assert.ok(allowed.yard.includes(key), `${slug}: "${key}" is not a field a yard may have`)
+    for (const u of [...yard.units, ...yard.garages]) assert.deepEqual(Object.keys(u).sort(), allowed.unit, `${slug}: a unit has an extra field`)
+    for (const s of yard.spaces) assert.deepEqual(Object.keys(s).sort(), allowed.space, `${slug}: a space has an extra field`)
+  }
+})
+
+test('every yard on the site has a price list, and every price is a whole dollar amount', () => {
+  for (const l of locations) {
+    const raw = inventory[l.slug]
+    assert.ok(raw, `${l.slug} has no entry in src/data/inventory.js`)
+    const stock = yardInventory(l.slug)
+    assert.ok(stock.from > 0, `${l.slug} has no lowest price`)
+    for (const row of [...raw.units, ...raw.garages, ...raw.spaces]) {
+      assert.ok(Number.isInteger(row.from) && row.from > 0, `${l.slug} has a price that is not a whole dollar amount`)
+      if (row.covered != null) assert.ok(row.covered >= row.from, `${l.slug}: a covered space costs less than an open one`)
+    }
+    // A yard page only claims a kind of storage it has on its price list.
+    if (l.types.includes('rv-boat')) assert.ok(stock.hasVehicles, `${l.slug} lists RV storage but has no vehicle space`)
+    if (l.types.includes('climate-controlled')) assert.ok(stock.hasClimate, `${l.slug} lists climate control but has no such unit`)
+    if (l.types.includes('drive-up')) assert.ok(stock.hasDriveUp, `${l.slug} lists drive-up units but has none`)
+  }
+})
+
+test('parseTime, parseRange and parseDays read the hours as they are written', () => {
+  assert.equal(parseTime('8:30 AM'), 510)
+  assert.equal(parseTime('12:00 AM'), 0)
+  assert.equal(parseTime('12:15 PM'), 735)
+  assert.equal(parseTime('10 PM'), 1320)
+  assert.equal(parseTime('noon'), null)
+  assert.deepEqual(parseRange('8:30 AM – 5:30 PM'), [510, 1050])
+  assert.deepEqual(parseRange('6:00 AM - 10:00 PM'), [360, 1320])
+  assert.equal(parseRange('Closed'), null)
+  assert.deepEqual(parseDays('Mon – Sat'), [1, 2, 3, 4, 5, 6])
+  assert.deepEqual(parseDays('Sunday'), [0])
+  assert.deepEqual(parseDays('Sat – Mon'), [6, 0, 1])
+  assert.deepEqual(parseDays('Daily'), [0, 1, 2, 3, 4, 5, 6])
+  assert.deepEqual(parseDays('Someday'), [])
+})
+
+test('statusAt says whether a yard is open and when that changes', () => {
+  const office = weekOf([
+    ['Mon – Sat', '8:30 AM – 5:30 PM'],
+    ['Sunday', 'Closed'],
+  ])
+  assert.deepEqual(statusAt(office, 1, 600), { open: true, until: 1050 })
+  assert.equal(statusText(statusAt(office, 1, 600)), 'Open now until 5:30 PM')
+  assert.equal(statusText(statusAt(office, 1, 400)), 'Closed now. Opens today at 8:30 AM')
+  assert.equal(statusText(statusAt(office, 5, 1100)), 'Closed now. Opens tomorrow at 8:30 AM')
+  assert.equal(statusText(statusAt(office, 6, 1100)), 'Closed now. Opens Monday at 8:30 AM')
+  assert.equal(statusText(statusAt(Array(7).fill(null), 2, 600)), 'Closed')
+  assert.equal(formatTime(0), '12:00 AM')
+})
+
+test('the gate hours of every yard can be read, so each page can say Open now', () => {
+  for (const l of locations) {
+    assert.ok(gateWeek(l.access).every(Boolean), `${l.slug}: gate hours "${l.access}" could not be read`)
+    assert.ok(weekOf(l.office).some(Boolean), `${l.slug}: office hours could not be read`)
+  }
+})
+
+test('openingHoursSpec groups days that share the same hours', () => {
+  const spec = openingHoursSpec(
+    weekOf([
+      ['Mon – Fri', '9:00 AM – 5:00 PM'],
+      ['Saturday', '9:00 AM – 1:00 PM'],
+    ]),
+  )
+  assert.equal(spec.length, 2)
+  assert.deepEqual(spec[0].dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'])
+  assert.equal(spec[0].opens, '09:00')
+  assert.equal(spec[1].closes, '13:00')
+})
+
+test('yardSchema describes a yard with its address, hours and lowest price, and no rating it does not have', () => {
+  const l = locations[0]
+  const schema = yardSchema({ site: SITE, brand, location: l, stock: yardInventory(l.slug), image: '/img/a.jpg' })
+  assert.equal(schema['@type'], 'SelfStorage')
+  assert.equal(schema.url, `${SITE}${l.url}`)
+  assert.equal(schema.address.postalCode, l.zip)
+  assert.match(schema.telephone, /^\+1\d{10}$/)
+  assert.equal(schema.image, `${SITE}/img/a.jpg`)
+  assert.match(schema.priceRange, /^From \$\d+ a month$/)
+  assert.ok(schema.openingHoursSpecification.length > 0)
+  assert.equal(schema.aggregateRating, undefined, 'no rating is published until a real one is entered')
+})
+
+test('yardSchema carries a rating only once a yard has one', () => {
+  const l = { ...locations[0], rating: { value: 4.8, count: 120 } }
+  const schema = yardSchema({ site: SITE, brand, location: l, stock: yardInventory(l.slug) })
+  assert.deepEqual(schema.aggregateRating, { '@type': 'AggregateRating', ratingValue: 4.8, reviewCount: 120 })
+})
+
+test('organization, breadcrumb and FAQ schema are built from what they are given', () => {
+  const org = organizationSchema({ site: SITE, brand, locations })
+  assert.equal(org.url, `${SITE}/`)
+  assert.match(org.telephone, /^\+1\d{10}$/)
+  const crumbs = breadcrumbSchema({ site: SITE, trail: [['Home', '/'], ['FAQ', '/faq/']] })
+  assert.deepEqual(crumbs.itemListElement[1], { '@type': 'ListItem', position: 2, name: 'FAQ', item: `${SITE}/faq/` })
+  const faq = faqSchema({ items: [{ question: 'Q?', answer: 'A.' }] })
+  assert.deepEqual(faq.mainEntity[0], { '@type': 'Question', name: 'Q?', acceptedAnswer: { '@type': 'Answer', text: 'A.' } })
+})
+
+test('yardQuestions answers from the yard’s own hours and prices', () => {
+  for (const l of locations) {
+    const stock = yardInventory(l.slug)
+    const items = yardQuestions(l, stock)
+    assert.ok(items.length >= 4, `${l.slug} has too few questions`)
+    for (const { question, answer } of items) {
+      assert.ok(question.endsWith('?'), `${l.slug}: "${question}" is not a question`)
+      assert.ok(answer.length > 20, `${l.slug}: "${question}" has no real answer`)
+      assert.doesNotMatch(answer, /undefined|null|NaN/, `${l.slug}: "${question}" has a hole in its answer`)
+    }
+    assert.ok(items[0].answer.includes(l.access.replace('Daily ', '')), `${l.slug}: the hours answer leaves out the gate hours`)
+    const cost = items.find((i) => i.question.startsWith('How much'))
+    assert.ok(cost.answer.includes(money(stock.from)), `${l.slug}: the cost answer leaves out the lowest price`)
+  }
+})
+
+test('a yard with no vehicle space says so instead of quoting a length', () => {
+  const l = locations[0]
+  const stock = yardInventory('units-only', { 'units-only': { units: sample.yard.units, garages: [], spaces: [] } })
+  const items = yardQuestions(l, stock)
+  assert.ok(items.some((i) => i.question.startsWith('Can I park')))
+  assert.ok(!items.some((i) => i.question.startsWith('How long')))
+})
+
+test('every legal page has an address, a title and a description', () => {
+  const slugs = legalPages.map((p) => p.slug)
+  assert.equal(new Set(slugs).size, slugs.length, 'no two legal pages share an address')
+  for (const p of legalPages) {
+    assert.match(p.slug, /^[a-z0-9-]+$/)
+    assert.ok(p.title && p.description.length >= 40, `${p.slug} needs a title and a description`)
+  }
+  for (const slug of ['privacy-policy', 'terms-of-use', 'rules-regulations', 'sms-terms', 'accessibility-statement']) {
+    assert.ok(slugs.includes(slug), `${slug} is missing`)
+  }
+})
