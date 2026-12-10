@@ -4,7 +4,8 @@
 #   Build + Page Tests           - builds all pages and checks the built HTML (links,
 #                                  titles, redirects, Cubby tags, wording), once without a
 #                                  Cubby key and once with a placeholder one, so both
-#                                  versions of the facility and checkout pages are tested
+#                                  versions of the facility and checkout pages are tested;
+#                                  includes the page-weight budget (tests/budget.test.mjs)
 #   Browser Checks               - every page in a real Chromium at desktop and phone
 #                                  width: no errors, no broken images, no sideways scroll,
 #                                  no accessibility problems (axe, WCAG 2.1 AA), and the
