@@ -53,9 +53,8 @@ export function facilitySchema({ site, brand, location: l, stock, image }) {
   if (gateWeek(l.access)[0]) schema.additionalProperty = { '@type': 'PropertyValue', name: 'Gate access hours', value: l.access }
   if (image) schema.image = abs(site, image)
   if (stock?.from != null) schema.priceRange = `From $${stock.from} a month`
-  if (l.rating) {
-    schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: l.rating.value, reviewCount: l.rating.count }
-  }
+  // No aggregateRating: the ratings on the page are Google's, and Google's rules for
+  // review markup do not allow a business to mark up ratings gathered on another site.
   return schema
 }
 

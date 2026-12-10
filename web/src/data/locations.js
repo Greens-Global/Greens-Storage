@@ -25,8 +25,8 @@
 //
 // Leave these out until there is something real to show; the page skips them when empty:
 //   manager    { name, role, since, photo, note }   the person who runs the facility
-//   rating     { value, count, source, url }        e.g. 4.8 from 212 Google reviews
-//   reviews    [{ name, text, date }]               short quotes, with permission
+//
+// Google ratings and quoted reviews are not entered here: they are in src/data/reviews.js.
 export const locations = [
   {
     slug: 'escondido',

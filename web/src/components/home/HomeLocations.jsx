@@ -24,6 +24,14 @@ function LocationRow({ location: l }) {
           <Icon name="phone" size={14} className={DETAIL_ICON} /> {l.phone}
         </span>
         {l.fromLine && <span className="text-[14px] font-semibold text-lime-deep">{l.fromLine}</span>}
+        {l.rating && (
+          <span className={DETAIL}>
+            <span aria-hidden="true" className={DETAIL_ICON}>
+              ★
+            </span>
+            {l.rating.value} from {l.rating.count} {l.rating.source} reviews
+          </span>
+        )}
       </span>
       <Icon
         name="arrow-right"
