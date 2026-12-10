@@ -82,6 +82,33 @@ test('every page stays within its weight budget', { skip }, async (t) => {
   }
 })
 
+// Bundle budget for the whole site, measured the way Greens Nexus measures its own
+// (frontend/scripts/check-bundle-size.mjs there): the raw size of every JavaScript
+// file the build ships, as a total and file by file, plus the total CSS. Limits sit
+// about 15% above what was measured; if one is hit by a feature that is really
+// needed, raise it here in the same pull request, with a dated line saying why, so
+// growth is a decision and not an accident.
+//
+// 12/10/2026 baseline: JavaScript 198.6 KB in 13 files (largest: the map, 147.7 KB),
+// CSS 92.7 KB in 3 files.
+const BUNDLE = { totalJs: 230 * KB, perJsFile: 170 * KB, totalCss: 107 * KB }
+
+test('the whole site stays within its bundle budget', { skip }, () => {
+  const assets = fs.readdirSync(path.join(DIST, '_astro'))
+  const sizeOf = (file) => fs.statSync(path.join(DIST, '_astro', file)).size
+  const js = assets.filter((f) => f.endsWith('.js'))
+  const css = assets.filter((f) => f.endsWith('.css'))
+  const totalJs = js.reduce((sum, f) => sum + sizeOf(f), 0)
+  const totalCss = css.reduce((sum, f) => sum + sizeOf(f), 0)
+
+  const over = js.filter((f) => sizeOf(f) > BUNDLE.perJsFile).map((f) => `${f}: ${kb(sizeOf(f))} (budget ${kb(BUNDLE.perJsFile)})`)
+  if (totalJs > BUNDLE.totalJs) over.push(`TOTAL JS: ${kb(totalJs)} (budget ${kb(BUNDLE.totalJs)})`)
+  if (totalCss > BUNDLE.totalCss) over.push(`TOTAL CSS: ${kb(totalCss)} (budget ${kb(BUNDLE.totalCss)})`)
+
+  assert.ok(js.length > 0 && css.length > 0, 'the build has JavaScript and CSS to weigh')
+  assert.deepEqual(over, [], 'over the bundle budget')
+})
+
 test('the weighing sees the scripts a page loads', { skip }, () => {
   // Guards the budget itself: if Astro changed how pages load scripts and the weighing
   // found nothing, every page would pass without being measured.
