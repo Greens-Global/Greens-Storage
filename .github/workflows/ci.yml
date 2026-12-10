@@ -1,4 +1,16 @@
-# Checks every push and pull request: lints, builds and tests the Astro site in web/.
+# Checks every pull request and every push to main. Each job is its own check on the
+# pull request, so a failure says at a glance what broke:
+#   Lint                         - ESLint over the site's code and tests
+#   Build + Page Tests           - builds all pages and checks the built HTML (links,
+#                                  titles, redirects, Cubby tags, wording), once without a
+#                                  Cubby key and once with a placeholder one, so both
+#                                  versions of the facility and checkout pages are tested
+#   Browser Checks               - every page in a real Chromium at desktop and phone
+#                                  width: no errors, no broken images, no sideways scroll,
+#                                  no accessibility problems (axe, WCAG 2.1 AA), and the
+#                                  search, map, gallery, size picker, fit finder, FAQ and
+#                                  menus each answer when used
+#   Dependency Audit             - known security problems in the packages the site ships
 name: CI
 
 on:
@@ -13,28 +25,83 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: web
+
 jobs:
-  # Lint, build every page, then check the built pages (links, titles, Cubby tags,
-  # redirects). No Cubby key is set here, so this run covers the pages as they are
-  # without live units.
-  web:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm run lint
 
-      - name: Lint
-        run: npm run lint
+  build-test:
+    name: Build + Page Tests (Cubby ${{ matrix.cubby }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cubby: [Off, On]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # A placeholder in the shape of a storefront key: the build prints Cubby's tags and
+      # script, and the tests check them. Nothing here ever calls Cubby.
       - name: Build
         run: npm run build
-      - name: Tests
+        env:
+          PUBLIC_CUBBY_KEY: ${{ matrix.cubby == 'On' && '00000000-0000-4000-8000-000000000000' || '' }}
+      - name: Page tests
         run: npm test
+
+  browser:
+    name: Browser Checks (Playwright + accessibility)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:browser
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+          retention-days: 14
+
+  audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # Fails on a high or critical problem in a package the site ships to visitors;
+      # moderate and low ones, and build-only tools, are left to routine updates.
+      - run: npm audit --omit=dev --audit-level=high
