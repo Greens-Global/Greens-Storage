@@ -46,19 +46,19 @@ const STORAGE_TIERS = [
 // Parking tiers go by length in feet.
 const PARKING_TIERS = [
   {
-    max: 20, compare: 'A standard driveway space', holds: 'Cars, motorcycles & ATVs', vehicle: 'car',
+    max: 20, tier: 'Small', compare: 'A standard driveway space', holds: 'Cars, motorcycles & ATVs', vehicle: 'car',
     fits: ['Cars & project vehicles', 'Motorcycles & ATVs', 'Jet skis on a trailer', 'Small utility trailers'],
   },
   {
-    max: 30, compare: 'A long driveway', holds: 'Boats, trailers & trucks', vehicle: 'boat',
+    max: 30, tier: 'Medium', compare: 'A long driveway', holds: 'Boats, trailers & trucks', vehicle: 'boat',
     fits: ['Boats on trailers', 'Pickup trucks & vans', 'Camper trailers', 'Utility & cargo trailers'],
   },
   {
-    max: 40, compare: 'A class C RV pad', holds: 'Class C RVs, fifth wheels & boats', vehicle: 'rv',
+    max: 40, tier: 'Large', compare: 'A class C RV pad', holds: 'Class C RVs, fifth wheels & boats', vehicle: 'rv',
     fits: ['Class C motorhomes', 'Fifth wheels', 'Travel trailers', 'Large boats on trailers'],
   },
   {
-    max: Infinity, compare: 'A full-length RV pad', holds: 'Class A RVs & long trailers', vehicle: 'rv',
+    max: Infinity, tier: 'Extra large', compare: 'A full-length RV pad', holds: 'Class A RVs & long trailers', vehicle: 'rv',
     fits: ['Class A motorhomes', 'Toy haulers', 'Long travel trailers', 'Boats with long trailers'],
   },
 ]
@@ -81,6 +81,24 @@ function closestImg(sqft) {
 }
 
 const findTier = (tiers, value) => tiers.find((t) => value <= t.max) ?? tiers.at(-1)
+
+// The four groups a price list sorts its sizes into, smallest first.
+export const SIZE_GROUPS = ['Small', 'Medium', 'Large', 'Extra large']
+
+// Which group a storage unit belongs to, by floor area: { name, max } where max is the
+// largest area (sq ft) the group takes. Anything past "Large" is "Extra large".
+export function storageGroup(sqft) {
+  const name = SIZE_GROUPS.includes(findTier(STORAGE_TIERS, sqft).tier) ? findTier(STORAGE_TIERS, sqft).tier : SIZE_GROUPS.at(-1)
+  const last = STORAGE_TIERS.filter((t) => t.tier === name).at(-1)
+  return { name, max: name === SIZE_GROUPS.at(-1) ? Infinity : last.max }
+}
+
+// Which group a parking space belongs to, by the longest vehicle it takes (feet), with
+// the kinds of vehicle that length suits.
+export function parkingGroup(length) {
+  const t = findTier(PARKING_TIERS, length)
+  return { name: t.tier, max: t.max, holds: t.holds }
+}
 
 function describeParking(raw, w, d, sqft, label) {
   const t = findTier(PARKING_TIERS, d)

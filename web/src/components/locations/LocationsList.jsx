@@ -42,7 +42,14 @@ export default function LocationsList({ locations, storageTypes, network }) {
             </li>
           </ul>
           <aside className="sticky top-[100px] max-[1100px]:static max-[1100px]:-order-1 max-[1100px]:max-w-[520px]">
-            <div className="h-[min(72vh,640px)] overflow-hidden rounded-3xl border border-line">
+            <div className="relative h-[min(72vh,640px)] overflow-hidden rounded-3xl border border-line">
+              {/* The map has a pin for every yard to tab through; this steps over it. */}
+              <a
+                href="#site-footer"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[500] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-[14px] focus:font-bold focus:text-white"
+              >
+                Skip the map
+              </a>
               <LocationsMap fit="card" />
             </div>
           </aside>

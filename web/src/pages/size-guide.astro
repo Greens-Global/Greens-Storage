@@ -1,6 +1,6 @@
 ---
-// Size guide: the interactive 3D size picker, every size side by side, and a pointer
-// to vehicle parking. A size can be asked for in the address (/size-guide/?size=10x40
+// Size guide: the interactive 3D size picker, every size side by side, and how long a
+// space each kind of vehicle needs. A size can be asked for in the address (/size-guide/?size=10x40
 // or ?size=12x40-parking); src/scripts/size-picker.js reads it in the browser.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
@@ -10,7 +10,10 @@ import PickerShowroom from '../components/sizeguide/PickerShowroom.jsx'
 import SizeTable from '../components/sizeguide/SizeTable.jsx'
 import VehicleParking from '../components/sizeguide/VehicleParking.jsx'
 import Base from '../layouts/Base.astro'
-import { sizes, unitImg } from '../lib/units.js'
+import { VEHICLES } from '../components/types/FitFinder.jsx'
+import { fitAt, yardInventory } from '../lib/inventory.js'
+import { locations } from '../lib/site.js'
+import { sizes } from '../lib/units.js'
 import '../styles/size-picker.css'
 
 const tips = [
@@ -19,6 +22,18 @@ const tips = [
   { icon: 'footprints', title: 'Leave a walkway', body: 'Plan a path down the middle so you can reach things at the back without unpacking.' },
   { icon: 'list-checks', title: 'When in doubt, call', body: 'Our managers size units every day. A two-minute call saves a second trip.' },
 ]
+
+// For each typical vehicle, the cheapest open space long enough at any yard.
+const vehicleRows = VEHICLES.map(([length, name, about]) => {
+  const best = locations
+    .map((l) => fitAt(l.slug, Number(length)).open)
+    .filter(Boolean)
+    .sort((a, b) => a.from - b.from)[0]
+  return best && { name, about, space: best.length, from: best.from }
+}).filter(Boolean)
+const stocks = locations.map((l) => ({ city: l.city, stock: yardInventory(l.slug) }))
+const coveredCities = stocks.filter(({ stock }) => stock.hasCovered).map(({ city }) => city)
+const garageCities = stocks.filter(({ stock }) => stock.hasGarages).map(({ city }) => city)
 
 // The picker is built in the browser, so its icons go along as SVG markup.
 const icon = (name, size) => renderToStaticMarkup(createElement(Icon, { name, size }))
@@ -48,7 +63,7 @@ const pickerConfig = {
   />
   <PickerShowroom config={pickerConfig} tips={tips} />
   <SizeTable units={sizes} />
-  <VehicleParking image={unitImg('vehicle.png')} />
+  <VehicleParking rows={vehicleRows} covered={coveredCities} garages={garageCities} />
 
   <script>
     import '../scripts/size-picker.js'

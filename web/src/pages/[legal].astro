@@ -1,0 +1,178 @@
+---
+// /<slug>/ for every legal and policy page in src/data/legal.js: the title band, then
+// the page's wording exactly as it stands in src/data/legal/<slug>.html.
+import PageHero from '../components/PageHero.jsx'
+import { legalPages } from '../data/legal.js'
+import Base from '../layouts/Base.astro'
+import { section, wrap } from '../lib/ui.js'
+
+// Only the legal slugs, so this never answers for /about/, /faq/ or any other page.
+export function getStaticPaths() {
+  return legalPages.map((page) => ({ params: { legal: page.slug }, props: { page } }))
+}
+
+const bodies = import.meta.glob('../data/legal/*.html', { query: '?raw', import: 'default', eager: true })
+
+const { page } = Astro.props
+const body = bodies[`../data/legal/${page.slug}.html`] ?? ''
+const others = legalPages.filter((p) => !p.index)
+---
+
+<Base title={page.title} description={page.description}>
+  <PageHero eyebrow="Legal" title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
+  <section class={section}>
+    <div class={wrap}>
+      <article class="legal-body">
+        {body && <Fragment set:html={body} />}
+        {
+          page.brochure && (
+            <p>
+              <a href={page.brochure.href} rel="noopener noreferrer">
+                {page.brochure.label}
+              </a>{' '}
+              ({page.brochure.host})
+            </p>
+          )
+        }
+        {
+          page.index && (
+            <ul class="legal-index">
+              {others.map((p) => (
+                <li>
+                  <a href={`/${p.slug}/`}>{p.title}</a>
+                  {p.blurb && <p>{p.blurb}</p>}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The wording arrives as plain HTML, so its elements are reached with :global(). */
+  .legal-body {
+    max-width: 72ch;
+    padding-block: clamp(4px, 1vw, 16px) clamp(28px, 4vw, 56px);
+    color: var(--color-ink);
+    font-size: 16.5px;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+  .legal-body :global(h2),
+  .legal-body :global(h3),
+  .legal-body :global(h4) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .legal-body :global(h2) {
+    margin-top: 2.1em;
+    margin-bottom: 0.6em;
+    font-size: clamp(20px, 1.7vw, 24px);
+  }
+  .legal-body :global(h3) {
+    margin-top: 1.7em;
+    margin-bottom: 0.5em;
+    font-size: 18px;
+  }
+  .legal-body :global(h4) {
+    margin-top: 1.5em;
+    margin-bottom: 0.4em;
+    font-size: 16.5px;
+  }
+  .legal-body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .legal-body :global(p),
+  .legal-body :global(ul),
+  .legal-body :global(ol),
+  .legal-body :global(table) {
+    margin-bottom: 1.05em;
+  }
+  .legal-body :global(ul),
+  .legal-body :global(ol) {
+    padding-left: 1.35em;
+  }
+  .legal-body :global(ul) {
+    list-style: disc;
+  }
+  .legal-body :global(ol) {
+    list-style: decimal;
+  }
+  .legal-body :global(li) {
+    margin-bottom: 0.45em;
+    padding-left: 0.2em;
+  }
+  .legal-body :global(li::marker) {
+    color: var(--color-slate);
+  }
+  .legal-body :global(li > ul),
+  .legal-body :global(li > ol) {
+    margin-top: 0.45em;
+    margin-bottom: 0;
+    list-style: circle;
+  }
+  .legal-body :global(strong) {
+    font-weight: 700;
+  }
+  .legal-body :global(a) {
+    color: var(--color-lime-deep);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .legal-body :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+  /* A table wider than a phone scrolls sideways inside itself, not the page. */
+  .legal-body :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .legal-body :global(th),
+  .legal-body :global(td) {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .legal-body :global(th) {
+    font-weight: 700;
+  }
+
+  /* /legal-pages/: the other pages, one to a row, with a hairline between rows. */
+  .legal-body .legal-index {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .legal-index li {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .legal-index li:first-child {
+    padding-top: 0;
+  }
+  .legal-index a {
+    justify-self: start;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .legal-index p {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 15.5px;
+  }
+</style>

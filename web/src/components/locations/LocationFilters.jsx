@@ -1,12 +1,13 @@
 import Icon from '../Icon.jsx'
 
 // The storage types offered as quick filters, in this order.
-const FILTER_TYPES = ['rv-boat', 'climate-controlled', 'drive-up', 'alarmed-units', 'commercial', '24-hour-access']
+const FILTER_TYPES = ['rv-boat', 'drive-up', 'climate-controlled', 'commercial']
 
 // A filter pill. src/scripts/locations.js adds "on" to the chosen one, which turns it
 // dark; hovering any pill, chosen or not, gives it a green border.
+// On a phone it is 44px tall, so a thumb lands on the right one.
 const PILL =
-  'pill group/pill inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold ' +
+  'pill group/pill inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold max-[760px]:min-h-11 ' +
   '[transition:all_0.3s_var(--ease-brand)] hover:border-lime-deep ' +
   '[&.on]:border-ink [&.on]:bg-ink [&.on]:text-white [&.on]:hover:border-lime-deep'
 
@@ -26,7 +27,8 @@ export default function LocationFilters({ storageTypes }) {
           className="min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none"
           data-filter-q=""
         />
-        <button type="button" className="inline-flex" aria-label="Clear" data-filter-clear="" hidden>
+        {/* A 44px square around the small X; the negative margin keeps the box the same width. */}
+        <button type="button" className="-mr-3.5 grid size-11 flex-none place-items-center rounded-full" aria-label="Clear" data-filter-clear="" hidden>
           <Icon name="x" size={16} className="text-slate" />
         </button>
       </label>

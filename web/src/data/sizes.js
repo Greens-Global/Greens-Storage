@@ -7,37 +7,37 @@ export const sizes = [
   {
     w: 5,
     d: 5,
-    copy: 'Compact yet powerful. Comparable to a walk-in closet and ideal for household clutter, seasonal items and small furniture.',
+    copy: 'About the size of a walk-in closet. Good for boxes, seasonal things and small furniture.',
     fits: ['Small furniture or appliances', 'Office supplies & tax files', 'Garden tools & camping gear', 'Seasonal decor & offseason clothing'],
   },
   {
     w: 5,
     d: 10,
-    copy: 'Our most versatile size. Comparable to a large shed, with room for a bedroom set and seasonal gear.',
+    copy: 'About the size of a large shed, with room for a bedroom set and seasonal gear.',
     fits: ['Bed sets, dressers & side tables', 'Lawn mowers & snowboards', 'Art & musical instruments', 'Business files & inventory'],
   },
   {
     w: 10,
     d: 10,
-    copy: 'Not too big, not too small. About half a standard garage, it easily takes the belongings of a one-bedroom home.',
+    copy: 'About half a standard garage. It takes the contents of a one-bedroom home.',
     fits: ['Sofas, tables & mattress sets', 'Electronics & instruments', 'Bicycles, skis & garden tools', 'Office furniture'],
   },
   {
     w: 10,
     d: 15,
-    copy: 'Roughly a spacious bedroom, sized for the contents of a two-bedroom home with appliances.',
+    copy: 'About the size of a large bedroom. It takes the contents of a two-bedroom home, appliances included.',
     fits: ['Large household items', 'Washers, dryers & refrigerators', 'Outdoor gear', 'Business inventory & furnishings'],
   },
   {
     w: 10,
     d: 20,
-    copy: 'Built for big transitions: between homes, staging a sale or a major renovation. Holds a three or four-bedroom house.',
+    copy: 'About the size of a one-car garage. It takes the contents of a three to four-bedroom home, for a move, a sale or a renovation.',
     fits: ['Sectionals & dining sets', 'Pianos & televisions', 'Grills, bikes & small boats', 'Major appliances'],
   },
   {
     w: 10,
     d: 30,
-    copy: 'Similar to a large garage. Room for a four or five-bedroom house and the hard-to-box things.',
+    copy: 'About the size of a large garage. It takes the contents of a four to five-bedroom home and the things that will not go in a box.',
     fits: ['Oversized furniture', 'Major appliances', 'Small boats & canoes', 'Pallets of business inventory'],
   },
   // Vehicle space: drawn as an open, gated parking bay instead of a container.

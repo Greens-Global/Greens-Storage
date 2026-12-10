@@ -3,21 +3,38 @@ import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 
 // Location search. It works as a plain form (GET /locations/?q=…); src/scripts/search.js
-// adds live results, "Near me" and jumping straight to a single match. The script finds
-// its parts by data-search, search-field, search-results, search-msg and data-near-me,
-// and adds "focus" to the field while the input has the cursor.
+// adds live results, "Near me" and jumping straight to a single match.
+//
+// With the script the text box is a combobox: the results under it are a list the
+// arrow keys move through, Enter opens the chosen one and Escape puts the list away.
+// The script finds its parts by data-search, search-field, search-results (the panel),
+// data-search-heading, the listbox inside the panel, data-search-empty,
+// data-search-status, search-msg and data-near-me, and adds "focus" to the field while
+// the input has the cursor.
 //   id  id of the input, when a page prints more than one search box
+
+const FIELD =
+  'search-field flex items-center gap-2 rounded-full border border-line bg-white py-[7px] pl-5 pr-[7px] text-ink ' +
+  'shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_0_rgba(141,198,63,0)] [transition:box-shadow_0.4s_var(--ease-brand)] ' +
+  '[&.focus]:shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_4px_rgba(141,198,63,0.55)] ' +
+  'max-[640px]:flex-wrap max-[640px]:rounded-3xl max-[640px]:py-2 max-[640px]:pl-2 max-[640px]:pr-2'
+// The placeholder is in the slate grey: anything lighter is too faint to read on white.
+const INPUT = 'h-12 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-slate'
+const NEAR_ME =
+  'near-me inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate [transition:background_0.3s] hover:bg-paper'
+const PANEL =
+  'search-results absolute inset-x-0 top-[calc(100%_+_10px)] animate-[fade-up_0.3s_var(--ease-brand)_both] rounded-[20px] bg-white p-2 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.25)]'
+const HEADING = 'px-3.5 pb-1 pt-2.5 text-[13px] font-semibold text-slate'
+const NO_MATCH = 'p-3.5 text-[15px] text-slate'
+// What "Near me" has to say. Dark ink for a plain note; the script sets data-tone to
+// "error" when something went wrong, which turns it dark red. Both read on the page.
+const MESSAGE = 'search-msg mt-2.5 text-[14px] font-medium text-ink empty:mt-0 data-[tone=error]:text-[#8a1f1f] [&_a]:font-bold [&_a]:underline'
+
 export default function SearchBox({ id = 'loc-q' }) {
+  const listId = `${id}-results`
   return (
     <form className="search relative z-10 w-full max-w-[720px]" role="search" action="/locations/" method="get" data-search="">
-      <div
-        className={
-          'search-field flex items-center gap-2 rounded-full border border-line bg-white py-[7px] pl-5 pr-[7px] text-ink ' +
-          'shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_0_rgba(141,198,63,0)] [transition:box-shadow_0.4s_var(--ease-brand)] ' +
-          '[&.focus]:shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_4px_rgba(141,198,63,0.55)] ' +
-          'max-[640px]:flex-wrap max-[640px]:rounded-3xl max-[640px]:py-2 max-[640px]:pl-2 max-[640px]:pr-2'
-        }
-      >
+      <div className={FIELD}>
         <Icon name="search" size={20} className="flex-none text-slate max-[640px]:ml-2.5" />
         <label className={srOnly} htmlFor={id}>
           City or ZIP code
@@ -28,15 +45,14 @@ export default function SearchBox({ id = 'loc-q' }) {
           placeholder="City or ZIP, e.g. Temecula or 92026"
           data-short-placeholder="City or ZIP code"
           autoComplete="off"
-          className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-[#8f949d]"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls={listId}
+          aria-autocomplete="list"
+          className={INPUT}
         />
         {/* aria-label: on phones the "Near me" text is hidden and only the icon shows. */}
-        <button
-          type="button"
-          className="near-me inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate [transition:background_0.3s] hover:bg-paper"
-          data-near-me=""
-          aria-label="Find storage near me"
-        >
+        <button type="button" className={NEAR_ME} data-near-me="" aria-label="Find storage near me">
           <Icon name="locate-fixed" size={18} />
           <span className="max-[640px]:hidden">Near me</span>
         </button>
@@ -44,12 +60,16 @@ export default function SearchBox({ id = 'loc-q' }) {
           Find storage <Icon name="arrow-right" size={18} />
         </Button>
       </div>
-      {/* The rows are built in src/scripts/search.js, with their classes. */}
-      <ul
-        className="search-results absolute inset-x-0 top-[calc(100%_+_10px)] animate-[fade-up_0.3s_var(--ease-brand)_both] rounded-[20px] bg-white p-2 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.25)]"
-        hidden
-      ></ul>
-      <p className="search-msg mt-2.5 text-[14px] text-[#ffd27a]" hidden></p>
+      {/* The panel under the box. The rows are built in src/scripts/search.js, with
+          their classes; the line above them says what they are nearest to. */}
+      <div className={PANEL} hidden>
+        <p className={HEADING} data-search-heading="" hidden></p>
+        <ul id={listId} role="listbox" aria-label="Locations"></ul>
+        <p className={NO_MATCH} data-search-empty="" hidden></p>
+      </div>
+      {/* Read out by screen readers as the results change: "3 yards found". */}
+      <p className={srOnly} role="status" data-search-status=""></p>
+      <p className={MESSAGE} role="status"></p>
     </form>
   )
 }

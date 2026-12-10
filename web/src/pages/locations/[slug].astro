@@ -1,16 +1,25 @@
 ---
-// A storage yard's page: the intro, photos and hours; the units (live from Cubby when the
-// site has a Cubby key, static size cards otherwise); the map; and the other yards.
-// One page is built for every location in src/data/locations.js.
-import FacilityHero from '../../components/facility/FacilityHero.jsx'
+// A storage yard's page, in the order people ask: is it open and where is it, what
+// sizes does it have and what do they cost, when can I get in and what is there, how do
+// I get a space, how do I find it, and the questions people ask about it. One page is
+// built for every location in src/data/locations.js; its sizes and prices come from
+// src/data/inventory.js, or live from Cubby when the site has a Cubby key.
+import HoursSection from '../../components/facility/HoursSection.jsx'
 import OtherLocations from '../../components/facility/OtherLocations.jsx'
+import RequestForm from '../../components/facility/RequestForm.jsx'
 import UnitsSection from '../../components/facility/UnitsSection.jsx'
 import WhereSection from '../../components/facility/WhereSection.jsx'
+import YardPeople from '../../components/facility/YardPeople.jsx'
+import YardQuestions from '../../components/facility/YardQuestions.jsx'
+import YardTop from '../../components/facility/YardTop.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
 import { cleanCubbyKey } from '../../lib/cubby.js'
+import { gateWeek, weekOf } from '../../lib/hours.js'
+import { money, yardInventory } from '../../lib/inventory.js'
+import { breadcrumbSchema, yardSchema } from '../../lib/schema.js'
 import { brand } from '../../lib/site.js'
-import { sizes, unitImg } from '../../lib/units.js'
+import { yardQuestions } from '../../lib/yardQuestions.js'
 import '../../styles/cubby.css'
 import '../../styles/facility.css'
 
@@ -27,28 +36,55 @@ const { location: l } = Astro.props
 const { locations, storageTypes } = await getContent()
 // With a Cubby key the units, prices and "Rent" buttons come live from Cubby.
 const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+// Where the request form posts. Unset on a preview build: the form opens the mail app.
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
 
+const stock = yardInventory(l.slug)
+const hours = { gate: gateWeek(l.access), office: weekOf(l.office) }
 const fullAddress = `${l.address}, ${l.cityLine}`
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeForUrl(fullAddress)}`
 const mapUrl = `https://maps.google.com/maps?q=${encodeForUrl(`Greens Storage ${fullAddress}`)}&z=14&output=embed`
 
 const typesHere = storageTypes.filter((type) => l.types.includes(type.slug))
-const otherLocations = locations.filter((other) => other.slug !== l.slug)
-const enclosedSizes = sizes.filter((unit) => unit.kind === 'storage')
+// The other yards, each with its lowest price under its name.
+const otherLocations = locations
+  .filter((other) => other.slug !== l.slug)
+  .map((other) => {
+    const from = yardInventory(other.slug).from
+    return { ...other, fromLine: from == null ? '' : `From ${money(from)} a month` }
+  })
+const questions = yardQuestions(l, stock)
+
+const fromText = stock.from == null ? '' : ` From ${money(stock.from)} a month.`
+const description = `${l.headline}, at ${fullAddress}.${fromText} Gate open ${l.access.replace('Daily', 'daily')}. Call ${l.phone}.`
+const site = Astro.site
+const jsonLd = [
+  yardSchema({ site, brand, location: l, stock, image: l.photos[0]?.large }),
+  breadcrumbSchema({ site, trail: [['Home', '/'], ['Locations', '/locations/'], [l.city, l.url]] }),
+]
 ---
 
 <Base
-  title={`Greens Storage ${l.city}`}
-  description={`${l.headline}. ${fullAddress}. Call ${l.phone} to check availability.`}
+  title={`${l.headline}, ${l.state}`}
+  description={description}
+  image={l.photos[0]}
+  imageAlt={`Greens Storage ${l.city}`}
+  jsonLd={jsonLd}
+  headerPhone={{ number: l.phone, label: `${l.city} office` }}
   cubby
-  phoneBar={{ phone: l.phone, action: { label: 'Directions', href: directionsUrl, icon: 'navigation', external: true } }}
+  phoneBar={{ phone: l.phone, action: { label: 'Sizes and prices', href: '#units', icon: 'arrow-right' } }}
 >
-  <FacilityHero location={l} fullAddress={fullAddress} directionsUrl={directionsUrl} payUrl={brand.payUrl} />
-  <UnitsSection location={l} hasCubby={hasCubby} sizes={enclosedSizes} vehicleImg={unitImg('vehicle.png')} />
-  <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} />
+  <YardTop location={l} stock={stock} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
+  <UnitsSection location={l} stock={stock} hasCubby={hasCubby} />
+  <HoursSection location={l} payUrl={brand.payUrl} />
+  <RequestForm location={l} stock={stock} brand={brand} endpoint={endpoint} />
+  <YardPeople location={l} />
+  <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} directionsUrl={directionsUrl} />
+  <YardQuestions city={l.city} items={questions} />
   <OtherLocations locations={otherLocations} />
 
   <script>
     import '../../scripts/facility.js'
+    import '../../scripts/yard.js'
   </script>
 </Base>

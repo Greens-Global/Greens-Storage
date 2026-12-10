@@ -1,6 +1,6 @@
 // Header behaviour: solid after a short scroll, hides while scrolling down, shows
 // reading progress, the lime spotlight under the nav links, dropdown panels and the
-// phone menu. Loaded on every page by app.js.
+// full-screen menu. Loaded on every page by app.js.
 import { GS } from './gs.js'
 const html = document.documentElement
 const header = document.querySelector('.site-header')
@@ -103,28 +103,74 @@ if (header) {
   window.addEventListener('scroll', onScroll, { passive: true })
 }
 
-// ---------- phone menu ----------
+// ---------- the full-screen menu (src/components/header/MobileMenu.jsx) ----------
+// A dialog: opening it moves focus into it and makes the page behind it inert, Tab
+// stays inside it, Escape closes it, and closing hands focus back to the menu button.
+// A link inside it is followed like any other link.
 // A little longer than the menu's 0.6s closing animation.
 const MENU_CLOSE_MS = 650
+// From this width up the header shows everything itself and the menu button is gone
+// (max-[1280px] on the button in Header.jsx).
+const MENU_GONE_FROM_PX = 1280
 if (menu && menuBtn) {
   const icons = GS.icons || {}
-  menuBtn.addEventListener('click', () => {
-    menuOpen = !menuOpen
-    menuBtn.setAttribute('aria-expanded', String(menuOpen))
-    menuBtn.innerHTML = menuOpen ? icons.x || '×' : icons.menu || '☰'
-    html.style.overflow = menuOpen ? 'hidden' : ''
-    if (menuOpen) {
+  // Everything behind the menu. The header is left alone: it holds the menu button,
+  // which is the X that closes the menu.
+  const behind = document.querySelectorAll('body > a[href="#main"], #main, .site-footer, .phone-bar')
+  const stops = () => [...menu.querySelectorAll('a[href], button:not([disabled])')]
+
+  // instant: skip the closing animation. returnFocus: put focus back on the menu button.
+  const setMenu = (open, { instant = false, returnFocus = true } = {}) => {
+    if (open === menuOpen) return
+    menuOpen = open
+    menuBtn.setAttribute('aria-expanded', String(open))
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu')
+    menuBtn.innerHTML = open ? icons.x || '×' : icons.menu || '☰'
+    // The page behind stops scrolling; the gutter keeps its scrollbar's width so
+    // nothing shifts sideways on a computer.
+    html.style.overflow = open ? 'hidden' : ''
+    html.style.scrollbarGutter = open ? 'stable' : ''
+    behind.forEach((el) => (el.inert = open))
+    if (open) {
       menu.hidden = false
       requestAnimationFrame(() => menu.classList.add('is-open'))
       header.classList.remove('is-hidden')
-    } else {
-      menu.classList.remove('is-open')
-      // Hidden once the closing animation is over, unless it was reopened meanwhile.
-      setTimeout(() => {
-        if (!menuOpen) menu.hidden = true
-      }, MENU_CLOSE_MS)
+      menu.focus({ preventScroll: true })
+      return
     }
+    menu.classList.remove('is-open')
+    if (returnFocus) menuBtn.focus({ preventScroll: true })
+    // Hidden once the closing animation is over, unless it was reopened meanwhile.
+    const hide = () => {
+      if (!menuOpen) menu.hidden = true
+    }
+    instant ? hide() : setTimeout(hide, MENU_CLOSE_MS)
+  }
+
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen))
+  menu.querySelector('[data-menu-close]')?.addEventListener('click', () => setMenu(false))
+  document.addEventListener('keydown', (e) => {
+    if (!menuOpen) return
+    if (e.key === 'Escape') return setMenu(false)
+    if (e.key !== 'Tab') return
+    // Tab goes round inside the menu: past the last link comes the first, and back.
+    const all = stops()
+    const first = all[0]
+    const last = all.at(-1)
+    const at = document.activeElement
+    const inside = menu.contains(at) && at !== menu
+    const leaving = e.shiftKey ? !inside || at === first : !inside || at === last
+    if (!leaving) return
+    e.preventDefault()
+    const next = e.shiftKey ? last : first
+    next?.focus()
   })
+  // The window grew past the widths that have a menu button: nothing could close it.
+  window.matchMedia(`(min-width: ${MENU_GONE_FROM_PX}px)`).addEventListener('change', (e) => {
+    if (e.matches) setMenu(false, { instant: true, returnFocus: false })
+  })
+  // Back to a page that was left through the menu: it is restored with the menu shut.
+  window.addEventListener('pageshow', (e) => e.persisted && setMenu(false, { instant: true, returnFocus: false }))
 }
 
 // ---------- phone bar ----------

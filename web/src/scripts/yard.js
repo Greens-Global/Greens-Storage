@@ -1,0 +1,216 @@
+// A yard's page (src/pages/locations/[slug].astro). Four small jobs, each of which the
+// page works without:
+//   - "Gate open now until 10:00 PM" in place of the plain hours line
+//   - the size a visitor came for (?size=10x10, or a "Request" button) is marked in the
+//     price list, in the group that has it, and that group is picked in the request form
+//   - the request form is checked and sent, or handed to the mail app
+//   - the Google map loads only when asked for
+import { formatTime, statusAt } from '../lib/hours.js'
+import { GS } from './app.js'
+
+const YARD_TIME_ZONE = 'America/Los_Angeles'
+const HTTP_TOO_MANY_REQUESTS = 429
+const MIN_PHONE_DIGITS = 7
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+// The day and time at the yard right now, whatever the visitor's own clock says.
+function yardNow() {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: YARD_TIME_ZONE, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
+  const part = (type) => parts.find((p) => p.type === type)?.value
+  return { day: WEEKDAYS.indexOf(part('weekday')), minutes: Number(part('hour')) * 60 + Number(part('minute')) }
+}
+
+const opensWhen = (status) => `${status.inDays === 0 ? 'today' : status.inDays === 1 ? 'tomorrow' : DAY_NAMES[status.day]} at ${formatTime(status.opens)}`
+
+function showOpenNow(line) {
+  const { day, minutes } = yardNow()
+  if (day < 0) return
+  const gate = statusAt(JSON.parse(line.dataset.gate), day, minutes)
+  const office = statusAt(JSON.parse(line.dataset.office), day, minutes)
+  const gateText = gate.open ? `Gate open now until ${formatTime(gate.until)}` : gate.opens == null ? '' : `Gate closed now, opens ${opensWhen(gate)}`
+  const officeText = office.open ? `office open until ${formatTime(office.until)}` : office.opens == null ? '' : `office opens ${opensWhen(office)}`
+  if (!gateText) return
+  line.textContent = officeText ? `${gateText}, ${officeText}` : gateText
+  line.classList.add('font-semibold')
+}
+
+// The exact size a visitor arrived looking for, when this yard has it: { group, label }.
+// It goes into the request so the office knows which size in the group was meant.
+let exactSize = null
+
+// Marks one group of the price list and picks it in the form.
+function wantGroup(id, { item = null, scroll = false } = {}) {
+  const select = document.getElementById('request-size')
+  if (select && [...select.options].some((o) => o.value === id)) select.value = id
+  document.querySelectorAll('.price-row.is-wanted, [data-size-key].is-wanted').forEach((el) => el.classList.remove('is-wanted'))
+  const row = document.querySelector(`.price-row[data-group="${CSS.escape(id)}"]`)
+  exactSize = item && row ? { group: id, label: item.querySelector('strong').textContent } : null
+  if (!row) return
+  row.classList.add('is-wanted')
+  item?.classList.add('is-wanted')
+  if (scroll) GS.scrollTo(row)
+}
+
+// "10x10" or "12x40-parking" → which kind of space, how it is measured (floor area for
+// a unit, length for a space) and the key a size in the price list carries.
+function readSize(id) {
+  const m = /^(\d{1,3})x(\d{1,3})(-parking)?$/.exec(id)
+  if (!m) return null
+  const [short, long] = [Number(m[1]), Number(m[2])].sort((a, b) => a - b)
+  return m[3] ? { kind: 'space', measure: long, key: `p${long}` } : { kind: 'unit', measure: short * long, key: `${short}x${long}` }
+}
+
+// Finds the group for a size from the address (?size=10x10). The yard's own size when
+// it has it; otherwise the smallest size here that is at least as big, or the yard's
+// largest group when nothing is. A yard with no space of that kind marks nothing.
+function wantSize(id, options) {
+  const size = readSize(id)
+  if (!size) return
+  const items = [...document.querySelectorAll(`.price-row[data-kind="${size.kind}"] [data-size-key]`)]
+  if (items.length === 0) return
+  const exact = items.find((el) => el.dataset.sizeKey === size.key)
+  const byMeasure = (a, b) => Number(a.dataset.measure) - Number(b.dataset.measure)
+  const near = exact ?? items.filter((el) => Number(el.dataset.measure) >= size.measure).sort(byMeasure)[0] ?? items.at(-1)
+  wantGroup(near.closest('.price-row').dataset.group, { ...options, item: exact ?? null })
+}
+
+const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim()
+
+function readRequest(form) {
+  const data = new FormData(form)
+  const select = form.elements.size
+  return {
+    name: oneLine(data.get('name')).replace(/[<>",;]/g, ''),
+    phone: oneLine(data.get('phone')),
+    email: oneLine(data.get('email')),
+    size: select.value ? oneLine(select.selectedOptions[0].textContent) : 'Not sure yet',
+    looked: exactSize && exactSize.group === select.value ? exactSize.label : '',
+    date: oneLine(data.get('date')),
+    note: String(data.get('note') ?? '').replace(/\r\n?/g, '\n').trim(),
+  }
+}
+
+// Which fields are wrong, by name. Empty when the request can be sent.
+function problems(fields, max) {
+  const bad = []
+  if (!fields.name || fields.name.length > max.name) bad.push('name')
+  if (fields.phone.replace(/\D/g, '').length < MIN_PHONE_DIGITS || fields.phone.length > max.phone) bad.push('phone')
+  if (!EMAIL_PATTERN.test(fields.email) || fields.email.length > max.email) bad.push('email')
+  return bad
+}
+
+// Shows each problem under its own field and moves to the first one.
+function markProblems(form, bad) {
+  for (const name of ['name', 'phone', 'email']) {
+    const wrong = bad.includes(name)
+    form.elements[name].setAttribute('aria-invalid', String(wrong))
+    form.querySelector(`[data-error-for="${name}"]`).hidden = !wrong
+  }
+  if (bad.length) form.elements[bad[0]].focus()
+}
+
+// "2026-12-24" → "12/24/2026"
+const usDate = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(5, 7)}/${iso.slice(8)}/${iso.slice(0, 4)}` : iso)
+
+// The request as the message the office reads.
+function requestMessage(fields, city) {
+  return [
+    `Space request for Greens Storage ${city}`,
+    `Wants: ${fields.size}`,
+    fields.looked ? `Size looked at: ${fields.looked}` : '',
+    `Move-in date: ${fields.date ? usDate(fields.date) : 'Not given'}`,
+    `Phone: ${fields.phone}`,
+    fields.note ? `\n${fields.note}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function show(card, kind) {
+  const status = card.querySelector('[data-request-status]')
+  status.replaceChildren(card.querySelector(`template[data-request-message="${kind}"]`).content.cloneNode(true))
+  GS.scrollTo(card)
+  return status
+}
+
+async function post(endpoint, body) {
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (response.status === HTTP_TOO_MANY_REQUESTS) return 'busy'
+    return response.ok ? 'sent' : 'failed'
+  } catch {
+    return 'failed'
+  }
+}
+
+// Checks the form, then posts it (the same JSON the contact form sends) or opens the
+// mail app. One send at a time.
+async function sendRequest(form, card) {
+  if (form.getAttribute('aria-busy') === 'true') return
+  const sent = () => {
+    form.hidden = true
+    show(card, 'sent').querySelector('[data-request-focus]')?.focus({ preventScroll: true })
+  }
+  // Bots fill the hidden field; pretend it worked.
+  if (form.elements.gs_hp.value) return sent()
+
+  const fields = readRequest(form)
+  const bad = problems(fields, JSON.parse(form.dataset.maxLengths))
+  markProblems(form, bad)
+  if (bad.length) return
+
+  const { endpoint, email, subject, city } = form.dataset
+  const message = requestMessage(fields, city)
+  if (!endpoint) {
+    const body = [`Name: ${fields.name}`, `Email: ${fields.email}`, '', message].join('\n').replace(/\n/g, '\r\n')
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${subject} · ${city}`)}&body=${encodeURIComponent(body)}`
+    return show(card, 'mail')
+  }
+
+  form.setAttribute('aria-busy', 'true')
+  const result = await post(endpoint, { name: fields.name, email: fields.email, phone: fields.phone, location: city, message })
+  form.removeAttribute('aria-busy')
+  return result === 'sent' ? sent() : show(card, result)
+}
+
+// Swaps the placeholder for Google's map.
+function loadMap(frame) {
+  const map = document.createElement('iframe')
+  map.title = frame.dataset.mapTitle
+  map.src = frame.dataset.mapSrc
+  map.referrerPolicy = 'no-referrer-when-downgrade'
+  map.className = 'absolute inset-0 block h-full w-full border-0'
+  frame.replaceChildren(map)
+  map.focus()
+}
+
+const openLine = document.querySelector('[data-open-now]')
+if (openLine) showOpenNow(openLine)
+
+const wanted = new URLSearchParams(window.location.search).get('size')
+if (wanted) wantSize(wanted, { scroll: !window.location.hash })
+
+document.addEventListener('click', (event) => {
+  const ask = event.target.closest('[data-request-group]')
+  if (ask) wantGroup(ask.dataset.requestGroup)
+  const mapButton = event.target.closest('[data-map-load]')
+  if (mapButton) loadMap(mapButton.closest('[data-map-frame]'))
+})
+
+const form = document.querySelector('.request-form')
+const card = form?.closest('[data-request-card]')
+if (form && card) {
+  // No past dates: the earliest move-in is today, at the yard.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: YARD_TIME_ZONE }).format(new Date())
+  form.elements.date.min = today
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    sendRequest(form, card).catch(() => show(card, 'failed'))
+  })
+}

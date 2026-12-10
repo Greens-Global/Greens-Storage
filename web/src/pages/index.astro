@@ -1,26 +1,46 @@
 ---
-// Home page: hero with the location search, four numbers, how renting works, the
-// locations with their map, the storage types, and why to choose Greens.
+// Home page: hero with the location search, the two things people come for (storage or
+// vehicle parking) with what each costs, how renting works, the locations with their
+// map, the storage types, and what every yard gives you.
+import Doors from '../components/home/Doors.jsx'
 import Hero from '../components/home/Hero.jsx'
 import HomeLocations from '../components/home/HomeLocations.jsx'
-import StatsBand from '../components/home/StatsBand.jsx'
 import Steps from '../components/home/Steps.jsx'
 import StorageTypes from '../components/home/StorageTypes.jsx'
 import WhyGreens from '../components/home/WhyGreens.jsx'
 import { highlights } from '../data/brand.js'
 import Base from '../layouts/Base.astro'
 import { getContent } from '../lib/content.js'
+import { cleanCubbyKey } from '../lib/cubby.js'
+import { money, yardInventory } from '../lib/inventory.js'
+import { organizationSchema } from '../lib/schema.js'
 import { brand, network } from '../lib/site.js'
 
 const { locations, storageTypes } = await getContent()
-const yearsInStorage = new Date().getFullYear() - brand.founded
+// With a Cubby key, renting happens online and the steps say so.
+const online = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+
+// Each yard with its lowest monthly rate, and what the two "doors" quote.
+const stocks = locations.map((l) => ({ location: l, stock: yardInventory(l.slug) }))
+const rows = stocks.map(({ location, stock }) => ({ ...location, fromLine: stock.from == null ? '' : `From ${money(stock.from)} a month` }))
+const lowest = (values) => Math.min(...values.filter((v) => v != null))
+const withUnits = stocks.filter(({ stock }) => stock.hasUnits)
+const withVehicles = stocks.filter(({ stock }) => stock.hasVehicles)
+const things = { from: lowest(withUnits.map(({ stock }) => stock.unitsFrom)), yards: withUnits.length }
+const vehicles = {
+  from: lowest(withVehicles.map(({ stock }) => stock.vehiclesFrom)),
+  yards: withVehicles.length,
+  longest: Math.max(...withVehicles.map(({ stock }) => stock.longest)),
+}
+
+const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
 ---
 
-<Base>
+<Base jsonLd={jsonLd}>
   <Hero locations={locations} />
-  <StatsBand network={network} yearsInStorage={yearsInStorage} />
-  <Steps />
-  <HomeLocations locations={locations} network={network} />
+  <Doors things={things} vehicles={vehicles} />
+  <Steps online={online} />
+  <HomeLocations locations={rows} network={network} />
   <StorageTypes storageTypes={storageTypes} />
   <WhyGreens highlights={highlights} />
 

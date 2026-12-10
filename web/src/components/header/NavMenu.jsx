@@ -7,8 +7,11 @@ import Icon from '../Icon.jsx'
 // src/styles/header.css (hover, keyboard focus, or the chevron button), which is why
 // the panel keeps the "nav-menu" class.
 
+// The panel is placed against the nav (the nearest positioned parent; the nav item
+// itself is not one) and starts at the nav's left edge. Centered under its own link it
+// ran off the side of the screen on laptops; the nav always has room for it to the right.
 const PANEL = cx(
-  'nav-menu absolute left-1/2 top-[calc(100%_+_18px)] z-[5] grid gap-3.5 rounded-[22px] border border-line bg-white p-[18px]',
+  'nav-menu absolute left-0 top-[calc(100%_+_18px)] z-[5] grid gap-3.5 rounded-[22px] border border-line bg-white p-[18px]',
   'shadow-[0_30px_70px_rgba(18,20,24,0.16),0_4px_12px_rgba(18,20,24,0.06)]',
   // Lime rim along the top edge.
   "before:absolute before:inset-x-[22px] before:-top-px before:h-[3px] before:rounded-b-[3px] before:bg-[linear-gradient(90deg,var(--color-lime),var(--color-lime-hi))] before:content-['']",
@@ -109,7 +112,7 @@ function LocationsPanel({ url, locations }) {
           <LocationRow location={l} key={l.slug} />
         ))}
       </ul>
-      <MenuFoot icon="key-round" note="Gate access 6 AM – 10 PM, every day" href="/contact/" linkText="Not sure which yard? Ask us" />
+      <MenuFoot icon="key-round" note="Gate access 6:00 AM to 10:00 PM, every day" href="/contact/" linkText="Not sure which yard? Ask us" />
     </>
   )
 }

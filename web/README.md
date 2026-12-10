@@ -13,7 +13,8 @@ Run these from `web/`.
 | `npm run dev` | Local site at http://localhost:4321 with live reload |
 | `npm run build` | Build the site into `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Unit tests for the content helpers |
+| `npm test` | Unit tests for the content helpers, and checks of the built pages in `dist/` |
+| `npm run check` | Lint, build and test in one go. Run it before pushing |
 | `npm run lint` | ESLint |
 
 Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
@@ -22,15 +23,15 @@ Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 
 | Folder | Holds |
 | --- | --- |
-| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details. Edit these to change what the site says. |
+| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details, each yard's sizes and prices (`inventory.js`) and the legal pages (`legal.js`, `legal/`). Edit these to change what the site says. |
 | `src/assets/photos/` | Photos, named in the data files. Astro resizes them at build time. |
-| `src/lib/` | Helpers that work the content into what pages need (`site.js`, `units.js`), image handling (`content.js`), Cubby settings (`cubby.js`), shared class strings (`ui.js`). |
+| `src/lib/` | Helpers that work the content into what pages need (`site.js`, `units.js`, `inventory.js` for price lists, `hours.js` for "Open now", `schema.js` for what search engines read, `yardQuestions.js`), image handling (`content.js`), Cubby settings (`cubby.js`), shared class strings (`ui.js`). |
 | `src/components/` | React components. They are templates: they run at build time and ship no JavaScript. |
 | `src/layouts/Base.astro` | The frame around every page: head tags, header, footer, site-wide script. |
 | `src/pages/` | One file per page; the folder structure is the address structure. |
-| `src/scripts/` | The JavaScript that does run in the browser: menus, animations, map, size picker. |
+| `src/scripts/` | The JavaScript that does run in the browser: menus, search, map, size picker, the request form and the RV fit finder. Plain JavaScript, no animation library. |
 | `src/styles/` | The Tailwind theme (`global.css`) and the few hand-written stylesheets. |
-| `public/` | Files served as they are (favicon, unit illustrations). |
+| `public/` | Files served as they are (favicon, logo, unit illustrations), plus the host files: `_redirects` and `_headers` for Cloudflare Pages, `.htaccess` for Apache. |
 
 ## Conventions
 
@@ -72,3 +73,34 @@ page carries `data-hero=""` so it animates on load without waiting for the scrip
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with
 the key from `PUBLIC_CUBBY_KEY`. Each facility page is its own page load, which is how
 Cubby expects its components to be used.
+
+**Prices.** Until the Cubby key is set, each yard page shows a price list from
+`src/data/inventory.js`: the sizes a yard has and the standard monthly rate for each,
+with the date they were read. It holds no availability, so the page says a size is one
+the yard has, not that one is free today. To refresh it, read the sizes and rates again
+and change the date at the top of the file. With `PUBLIC_CUBBY_KEY` set, Cubby's live
+list takes the place of the static one.
+The page sorts a yard's sizes into Small, Medium, Large and Extra large
+(`src/lib/inventory.js`, by floor area for units and by length for parking; enclosed
+garages are always Extra large), so a yard never shows more than four rows of units and
+four of parking. The file holds sizes and prices only. It must never say how many units
+or spaces a yard has: this repository and the site are public, and a test fails if a
+count is added.
+
+**The request form.** "Request a space" on a yard page and the contact form post JSON to
+`PUBLIC_CONTACT_ENDPOINT`. Until that is set, they open the visitor's own mail program
+with the message filled in, addressed to the company inbox.
+
+**Facts about a yard live in one place.** Hours, amenities and the lines under the
+heading are in `src/data/locations.js`. The questions under each yard, the hours a
+search engine reads and "Open now" are all worked out from that entry, so they cannot
+disagree with the page. Leave `manager`, `rating` and `reviews` empty until there is
+something real to put in them: the page shows nothing for an empty one.
+
+**Old addresses.** `public/_redirects` (and the same list in `public/.htaccess`) sends
+the old site's addresses to their new pages. When a page is removed or renamed, add a
+line to both; a test checks that every redirect leads to a page that exists.
+
+**The logo** is `src/components/Logo.jsx`: outlines traced from the company's logo
+artwork, drawn once in the header and reused in the footer. The same outlines are
+published as `public/img/brand/greens-storage-logo.svg` for search engines.

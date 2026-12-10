@@ -3,11 +3,16 @@ import { cx, wrap } from '../lib/ui.js'
 import Eyebrow from './Eyebrow.jsx'
 import SplitHeading from './SplitHeading.jsx'
 
+// The photo fills the right 46% of the band, and the full width (less the gutters) once
+// the band stacks at 960px.
+const PHOTO_SIZES = '(max-width: 960px) 92vw, 46vw'
+
 // Title band at the top of interior pages: the title on the left with the intro line
 // beside it on the right, so the band uses the full width instead of stacking down
 // the left half.
 //   highlight  indexes of title words drawn in green
-//   image      photo address; with one, everything stacks on the left of the photo
+//   image      a photo from src/lib/content.js ({ large, srcset, largeWidth, largeHeight }),
+//              or just an address; with one, everything stacks on the left of the photo
 //   imageFocus which part of the photo stays in the band, as CSS object-position
 //              (default: the middle); the top of the band sits under the header
 //   compact    shorter heading, for pages where the content below is the point
@@ -17,6 +22,8 @@ export default function PageHero({ eyebrow, title, highlight = [], lede, image, 
   const stacked = Boolean(image) || compact
   const row = 'col-span-full'
   const beside = image ? 'max-w-[min(700px,60%)] max-[960px]:max-w-none' : ''
+  // A bare address has one size; a photo object brings the smaller copies with it.
+  const photo = typeof image === 'string' ? { large: image } : image
   return (
     <section
       data-hero=""
@@ -39,7 +46,11 @@ export default function PageHero({ eyebrow, title, highlight = [], lede, image, 
           )}
         >
           <img
-            src={image}
+            src={photo.large}
+            sizes={photo.srcset ? PHOTO_SIZES : undefined}
+            srcSet={photo.srcset}
+            width={photo.largeWidth}
+            height={photo.largeHeight}
             alt=""
             fetchPriority="high"
             className="h-full w-full object-cover"

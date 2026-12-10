@@ -11,7 +11,7 @@ function FaqHelp({ brand }) {
   return (
     <div className={cx(panelLime, 'grid justify-items-start gap-3 rounded-[22px] px-6 py-[22px]')} {...reveal()}>
       <h2 className="text-h-sm">Still unsure?</h2>
-      <p className="text-slate">Talk to a storage expert. We&apos;ll help you pick a size and a location.</p>
+      <p className="text-slate">Call us. We&apos;ll help you pick a size and a location.</p>
       <Button href={brand.phoneHref}>
         <Icon name="phone" size={18} /> {brand.phone}
       </Button>
@@ -26,10 +26,10 @@ function FaqHelp({ brand }) {
 function FaqFees({ fees }) {
   return (
     <div className="grid gap-3.5 rounded-3xl border border-line bg-white p-6" {...reveal(FEES_DELAY)}>
-      <h3 className="text-[18px]">Good to know before move-in</h3>
+      <h2 className="text-[18px]">Good to know before move-in</h2>
       <ul className="grid gap-3">
         {fees.map((fee) => (
-          <li className="flex items-start gap-2.5 text-[13px] text-slate" key={fee}>
+          <li className="flex items-start gap-2.5 text-[14px] text-slate" key={fee}>
             {fee}
           </li>
         ))}
@@ -42,14 +42,22 @@ function FaqFees({ fees }) {
 }
 
 // The questions on the left; on the right a column that stays in view while they scroll.
-//   faqs   [{ question, answer }]
+//   groups [{ title, items: [{ question, answer }] }]
 //   fees   the short list of fees and rules (src/data/brand.js)
 //   brand  company phone and email
-export default function FaqSection({ faqs, fees, brand }) {
+export default function FaqSection({ groups, fees, brand }) {
   return (
     <section className={section}>
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-start gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
-        <Accordion items={faqs} />
+        <div className="grid gap-9">
+          {groups.map((group, i) => (
+            <div key={group.title}>
+              <h2 className="pb-3 text-h-sm">{group.title}</h2>
+              {/* Only the first answer of the page starts open. */}
+              <Accordion items={group.items} open={i === 0 ? 0 : -1} id={`faq-${i + 1}`} />
+            </div>
+          ))}
+        </div>
         <aside className="sticky top-[100px] grid gap-3.5 max-[960px]:static">
           <FaqHelp brand={brand} />
           <FaqFees fees={fees} />

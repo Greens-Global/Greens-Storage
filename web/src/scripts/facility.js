@@ -25,6 +25,12 @@ function showPhoto(photos, thumbs, chosen) {
 document.querySelectorAll('[data-gallery]').forEach((gallery) => {
   const photos = [...gallery.querySelectorAll('.gallery-main img')]
   const thumbs = [...gallery.querySelectorAll('.gallery-thumbs button')]
+  const strip = gallery.querySelector('.gallery-thumbs')
+  // The photos not on show are fetched only once the visitor reaches for the
+  // thumbnails, so they are ready by the time one is clicked.
+  const fetchTheRest = () => photos.forEach((photo) => (photo.loading = 'eager'))
+  strip?.addEventListener('pointerenter', fetchTheRest, { once: true })
+  strip?.addEventListener('focusin', fetchTheRest, { once: true })
   let tidyUp
   thumbs.forEach((thumb, i) =>
     thumb.addEventListener('click', () => {

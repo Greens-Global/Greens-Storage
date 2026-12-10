@@ -1,6 +1,5 @@
 import { reveal } from '../../lib/motion.js'
 import { cx, wrap } from '../../lib/ui.js'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 import LocationsMap from '../LocationsMap.jsx'
 import SplitHeading from '../SplitHeading.jsx'
@@ -29,6 +28,7 @@ function LocationRow({ location: l }) {
         <span className={DETAIL}>
           <Icon name="phone" size={14} className={DETAIL_ICON} /> {l.phone}
         </span>
+        {l.fromLine && <span className="text-[14px] font-semibold text-lime-deep">{l.fromLine}</span>}
       </span>
       <Icon
         name="arrow-right"
@@ -39,15 +39,14 @@ function LocationRow({ location: l }) {
   )
 }
 
-// Every location as a list on the left and on a map on the right; hovering one
-// highlights the other. It follows the three steps directly, so its top padding is
+// Every location as a list on the left, each with its lowest monthly rate (fromLine),
+// and on a map on the right; hovering one highlights the other. It follows the three steps directly, so its top padding is
 // set here instead of using the standard section spacing.
 export default function HomeLocations({ locations, network }) {
   return (
     <section className="relative bg-white pb-section pt-[clamp(28px,3vw,40px)]" data-locs="">
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
         <div className="grid gap-3">
-          <Eyebrow>Our locations</Eyebrow>
           <SplitHeading text={`${network.CountWord} yards. One standard.`} className="text-h-lg" highlight={[3, 4]} />
           <ul className="border-t border-line">
             {locations.map((l, i) => (
@@ -57,7 +56,14 @@ export default function HomeLocations({ locations, network }) {
             ))}
           </ul>
         </div>
-        <div className="flex min-h-[420px] max-[600px]:min-h-[320px]">
+        <div className="relative flex min-h-[420px] max-[600px]:min-h-[320px]">
+          {/* The map has a pin for every yard to tab through; this steps over it. */}
+          <a
+            href="#storage-types"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[500] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-[14px] focus:font-bold focus:text-white"
+          >
+            Skip the map
+          </a>
           <LocationsMap fit="flex" />
         </div>
       </div>

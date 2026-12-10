@@ -1,12 +1,11 @@
 import { reveal } from '../../lib/motion.js'
 import { cx, lede, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 import SplitHeading from '../SplitHeading.jsx'
 
 // A compact card: photo, name and one line. On phones only the photo and the name
-// show, in two columns, so all eight fit in about one screen.
+// show, in two columns.
 const CARD =
   'group/card grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-card border border-line bg-white py-2.5 pl-2.5 pr-3.5 ' +
   '[transition:translate_0.4s_var(--ease-brand),box-shadow_0.4s_var(--ease-brand),border-color_0.3s] ' +
@@ -18,7 +17,7 @@ function TypeCard({ type: t }) {
     <a href={t.url} className={CARD}>
       {/* The type's own photo, with its icon as a small badge on the corner. */}
       <div className="relative size-16 rounded-[14px] bg-lime-wash max-[600px]:size-11 max-[600px]:rounded-[10px]">
-        {t.photo && <img className="h-full w-full rounded-[inherit] object-cover" src={t.photo.thumb} alt="" loading="lazy" />}
+        {t.photo && <img className="h-full w-full rounded-[inherit] object-cover" src={t.photo.thumb} alt="" width="64" height="64" loading="lazy" />}
         <span className="absolute bottom-[-7px] right-[-7px] grid size-7 place-items-center rounded-full border-2 border-white bg-lime text-ink max-[600px]:hidden">
           <Icon name={t.icon} size={14} />
         </span>
@@ -42,14 +41,13 @@ function TypeCard({ type: t }) {
 // on tablets and phones the heading sits above the cards.
 export default function StorageTypes({ storageTypes }) {
   return (
-    <section className={cx(section, 'bg-paper')}>
+    <section className={cx(section, 'bg-paper')} id="storage-types">
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] items-center gap-[clamp(28px,4vw,64px)] max-[960px]:grid-cols-[minmax(0,1fr)]')}>
         <div className="grid justify-items-start gap-4">
-          <Eyebrow>Storage types</Eyebrow>
           <SplitHeading text="Whatever you're storing, there's a door for it." className="text-h-lg" highlight={[5, 6, 7]} />
           <div {...reveal(0.1)}>
             <p className={lede}>
-              Indoor and drive-up units, vehicle parking and business space, with the access and security options to match.
+              Vehicle parking, drive-up units, climate-controlled units and space for a business. Each page shows which yards have it and what it costs.
             </p>
           </div>
           <Button href="/storage-types/" variant="dark">

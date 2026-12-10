@@ -1,5 +1,4 @@
 import { cx, section, wrap } from '../../lib/ui.js'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 
 // Icon and name on the first line, the one-line description under both.
@@ -13,7 +12,7 @@ export default function MoreTypes({ types }) {
   return (
     <section className={cx(section, 'bg-white')}>
       <div className={wrap}>
-        <Eyebrow>Explore more</Eyebrow>
+        <h2 className="text-h-sm">Other kinds of storage</h2>
         <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
           {types.map((type) => (
             <a href={type.url} className={CARD} key={type.slug}>

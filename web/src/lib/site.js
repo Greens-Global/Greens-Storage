@@ -41,7 +41,13 @@ export function joinList(items) {
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 }
 
-export const tel = (phone) => `tel:${phone.replace(/\D/g, '')}`
+// "(760) 993-5550" → "tel:+17609935550". The country code makes the link work for a
+// caller who is roaming or dialing from outside the US.
+export function tel(phone) {
+  const digits = String(phone).replace(/\D/g, '')
+  if (digits.length === 10) return `tel:+1${digits}`
+  return digits.length === 11 && digits.startsWith('1') ? `tel:+${digits}` : `tel:${digits}`
+}
 export const locationUrl = (slug) => `/locations/${slug}/`
 export const typeUrl = (slug) => `/storage-types/${slug}/`
 
@@ -73,9 +79,17 @@ export function normalizeLocation(raw) {
     coords: raw.coords,
     serves: raw.serves?.length ? raw.serves : [raw.city],
     directions: raw.directions || `Find us at ${raw.address}, ${raw.city}.`,
-    features: raw.features ?? [],
-    services: raw.services ?? [],
-    extras: raw.extras ?? [],
+    intro: raw.intro ?? '',
+    note: raw.note ?? '',
+    amenities: {
+      access: raw.amenities?.access ?? [],
+      security: raw.amenities?.security ?? [],
+      vehicles: raw.amenities?.vehicles ?? [],
+      services: raw.amenities?.services ?? [],
+    },
+    manager: raw.manager ?? null,
+    rating: raw.rating ?? null,
+    reviews: raw.reviews ?? [],
     types: raw.types ?? [],
     heroRank: raw.heroRank ?? DEFAULT_HERO_RANK,
     photos: raw.photos ?? [],

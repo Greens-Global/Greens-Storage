@@ -4,10 +4,11 @@
 // (/locations/?q=temecula&type=rv-boat&size=10x10) are read and applied here.
 import { milesText } from '../lib/nearby.js'
 import { findSize } from '../lib/units.js'
-import { GS, ScrollTrigger } from './app.js'
+import { GS } from './app.js'
 import { createMap } from './map.js'
+import { FAR_MILES } from './search.js'
 
-// Arriving from a search: wait for the page-change door to lift before scrolling.
+// Arriving from a search: wait for the door to lift off the new page before scrolling.
 const RESULTS_SCROLL_DELAY_MS = 450
 // Further down than this, the visitor has already scrolled; leave the page where it is.
 const AT_TOP_PX = 50
@@ -24,13 +25,18 @@ function addressWith(q, type, drop) {
   return url
 }
 
+// The picture of the chosen size in the note (src/components/locations/SizeNote.jsx).
+const SIZE_PICTURE = 'w-[72px] flex-none rounded-xl bg-white p-1'
+
 // Shows the note for someone who picked a size in the size guide, and returns its
 // dismiss link (null when the address names no size we know).
-function showSizeNote(root, sizeId) {
+function showSizeNote(root, size) {
   const note = root.querySelector('[data-size-note]')
-  const size = findSize(sizeId)
   if (!note || !size) return null
-  note.querySelector('[data-size-img]').src = size.img
+  // The picture is made here, not printed empty in the page: an image with no address
+  // is not valid HTML.
+  const picture = Object.assign(new Image(), { src: size.img, alt: '', className: SIZE_PICTURE })
+  note.querySelector('[data-size-pic]').replaceChildren(picture)
   note.querySelector('[data-size-label]').textContent = size.kind === 'parking' ? `${size.label} parking space` : size.label
   note.hidden = false
   // Pressing Enter in the filter box reloads the page; this carries the size along.
@@ -39,13 +45,33 @@ function showSizeNote(root, sizeId) {
   return note.querySelector('[data-size-dismiss]')
 }
 
+// The chosen size goes along to whichever yard is opened: /locations/temecula/?size=10x10.
+function carrySize(cards, size) {
+  cards.forEach((card) =>
+    card.querySelectorAll('a[href^="/locations/"]').forEach((link) => {
+      const url = new URL(link.href)
+      url.searchParams.set('size', size.id)
+      link.href = url.pathname + url.search
+    }),
+  )
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 // The line above the cards: what the search did, or nothing.
-function searchNote({ place, unmatched, query, count }) {
-  if (place) return `Nearest to <strong>${esc(place.name)}</strong> first.`
-  if (unmatched) return `No location matches “${esc(query)}”. Showing all ${count}. Try a ZIP code or a town.`
-  return ''
+//   list      the yards on show, after the storage type filter
+//   typeName  the chosen storage type as its pill names it, or ''
+function searchNote({ place, unmatched, query, list, typeName }) {
+  // Nothing to list: the "no match" row says so in place of the cards, and offers all of them.
+  if (!list.length) return ''
+  if (place) {
+    // From far away "nearest first" would mislead, so say how far the nearest one is.
+    if (list[0].miles > FAR_MILES) return `Our nearest yard is ${esc(milesText(list[0].miles))} from <strong>${esc(place.name)}</strong>.`
+    return `Nearest to <strong>${esc(place.name)}</strong> first.`
+  }
+  if (!unmatched) return ''
+  const showing = list.length === 1 ? 'the one yard' : `all ${list.length}`
+  return `No location matches “${esc(query)}”. Showing ${showing}${typeName ? ` with ${esc(typeName)}` : ''}. Try a ZIP code or a town.`
 }
 
 // Shows the cards on the list (nearest first after a place search, with their miles),
@@ -66,7 +92,8 @@ function showResults({ cards, empty, clear, pills, input, note }, result, type) 
       milesEl.textContent = result.place && l ? milesText(l.miles) : ''
     }
   })
-  const words = searchNote({ ...result, query: input.value.trim(), count: list.length })
+  const typeName = pills.find((p) => p.dataset.filterType === type)?.textContent.trim() ?? ''
+  const words = searchNote({ ...result, query: input.value.trim(), typeName })
   if (note) {
     note.innerHTML = words
     note.hidden = !words
@@ -126,8 +153,10 @@ function init(root) {
   const params = new URLSearchParams(location.search)
   input.value = params.get('q') ?? ''
   let type = toSlug(params.get('type'))
-  const dismissSize = showSizeNote(root, params.get('size'))
+  const size = findSize(params.get('size'))
+  const dismissSize = showSizeNote(root, size)
   if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
+  if (size) carrySize(els.cards, size)
 
   // What to list: a place gives every location nearest first; a name gives its
   // matches, or every location (with a note) when nothing matches. Then the type.
@@ -153,8 +182,6 @@ function init(root) {
     map?.setLocations(result.list, { focus: result.place ? result.list[0]?.slug : null })
     history.replaceState(null, '', addressWith(input.value, type))
     if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
-    // The page just changed height; anything pinned or measured needs to re-check.
-    ScrollTrigger.refresh()
   }
   const clearFilters = ({ keepType }) => {
     input.value = ''

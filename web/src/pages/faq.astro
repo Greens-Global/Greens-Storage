@@ -3,17 +3,24 @@
 import FaqSection from '../components/faq/FaqSection.jsx'
 import PageHero from '../components/PageHero.jsx'
 import { fees } from '../data/brand.js'
-import { faqs } from '../data/faqs.js'
+import { faqGroups, faqs } from '../data/faqs.js'
 import Base from '../layouts/Base.astro'
+import { breadcrumbSchema, faqSchema } from '../lib/schema.js'
 import { brand } from '../lib/site.js'
+
+const jsonLd = [faqSchema({ items: faqs }), breadcrumbSchema({ site: Astro.site, trail: [['Home', '/'], ['FAQ', '/faq/']] })]
 ---
 
-<Base title="FAQ" description="Move-in, leases, access, payments and fees: answers to common questions about Greens Storage.">
+<Base
+  title="FAQ"
+  description="Renting, gate and office hours, costs and what you can store: answers to common questions about Greens Storage."
+  jsonLd={jsonLd}
+>
   <PageHero
     eyebrow="FAQ"
     title="Questions, answered."
     highlight={[1]}
-    lede="Move-in, leases, access, payments and fees. If you don't see your question here, our managers are a phone call away."
+    lede="Renting, hours, costs and what you can store. If your question is not here, call us."
   />
-  <FaqSection faqs={faqs} fees={fees} brand={brand} />
+  <FaqSection groups={faqGroups} fees={fees} brand={brand} />
 </Base>

@@ -2,7 +2,10 @@
 //
 // Without this script the form still works: its action is a mailto: address, so the
 // browser hands the fields to the visitor's mail app. With it, the form is checked the
-// way the old WordPress handler checked it and then either
+// way the old WordPress handler checked it. A required field that is not valid gets
+// its message under it (aria-invalid on the field, the message tied to it with
+// aria-describedby), the cursor goes to the first such field, and each message goes
+// away as its field is put right. A valid form is then either
 //   - posted as JSON to the mail endpoint named in data-endpoint (PUBLIC_CONTACT_ENDPOINT):
 //     { name, email, phone, location, message }. Any 2xx answer means sent, 429 means
 //     too many messages, anything else means it was not sent; or
@@ -35,11 +38,33 @@ function readFields(form) {
   }
 }
 
-// Name, a real-looking email and a message are required, and nothing may be over its limit.
-function isValid(fields, maxLengths) {
-  const withinLimits = Object.entries(maxLengths).every(([key, max]) => lengthOf(fields[key] ?? '') <= max)
-  const emailOk = fields.email.length >= MIN_EMAIL_LENGTH && EMAIL_PATTERN.test(fields.email)
-  return withinLimits && emailOk && Boolean(fields.name) && Boolean(fields.message)
+// The required fields, in the order they are on the form, each with its test: a name,
+// a real-looking email and a message.
+const CHECKS = {
+  name: (fields) => Boolean(fields.name),
+  email: (fields) => fields.email.length >= MIN_EMAIL_LENGTH && EMAIL_PATTERN.test(fields.email),
+  message: (fields) => Boolean(fields.message),
+}
+
+// Nothing may be over its limit.
+const withinLimits = (fields, maxLengths) => Object.entries(maxLengths).every(([key, max]) => lengthOf(fields[key] ?? '') <= max)
+
+// Marks one field as wrong, with its message under it, or clears both.
+function markField(form, name, invalid) {
+  const control = form.elements[name]
+  const error = form.querySelector(`[data-error-for="${name}"]`)
+  if (invalid) control.setAttribute('aria-invalid', 'true')
+  else control.removeAttribute('aria-invalid')
+  if (!error) return
+  error.textContent = invalid ? error.dataset.message : ''
+  error.hidden = !invalid
+}
+
+// Checks every required field, marks each, and returns the names of those that are wrong.
+function checkFields(form, fields) {
+  const wrong = Object.keys(CHECKS).filter((name) => !CHECKS[name](fields))
+  Object.keys(CHECKS).forEach((name) => markField(form, name, wrong.includes(name)))
+  return wrong
 }
 
 // The email the old site sent: "Website enquiry · Temecula", then the details and the message.
@@ -98,7 +123,13 @@ async function submit(form, card, maxLengths) {
   if (form.elements.gs_hp.value) return showSent(card, form)
 
   const fields = readFields(form)
-  if (!isValid(fields, maxLengths)) return show(card, 'failed')
+  const wrong = checkFields(form, fields)
+  if (wrong.length) {
+    // The messages under the fields say what to fix; an older notice above the form goes.
+    card.querySelector('[data-contact-status]').replaceChildren()
+    return form.elements[wrong[0]].focus()
+  }
+  if (!withinLimits(fields, maxLengths)) return show(card, 'failed')
 
   const { endpoint, email, subject } = form.dataset
   if (!endpoint) {
@@ -148,6 +179,13 @@ if (form && card) {
   // Read before taking over the form: if the limits are missing, the form keeps its
   // plain mailto: action instead of a submit button that does nothing.
   const maxLengths = JSON.parse(form.dataset.maxLengths)
+  // The messages under the fields take the place of the browser's own pop-up bubbles.
+  form.noValidate = true
+  // A field marked as wrong is checked again as it is typed in, and cleared once it is right.
+  form.addEventListener('input', ({ target }) => {
+    const name = target.name
+    if (CHECKS[name] && target.getAttribute('aria-invalid') === 'true' && CHECKS[name](readFields(form))) markField(form, name, false)
+  })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     // Whatever goes wrong, the visitor is told it was not sent and how to reach us.

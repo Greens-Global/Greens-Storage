@@ -1,19 +1,20 @@
 /* Motion that runs on page load or that scripts switch on by adding a class.
    src/scripts/app.js adds .is-in to [data-reveal] and [data-split] elements as they
-   scroll into view, and .is-down to the door before leaving a page. */
+   scroll into view. */
 
-/* ---------- roll-up door between pages ----------
-   Lifts with CSS as soon as the page paints; app.js only drops it before leaving. */
+/* ---------- roll-up door on arrival ----------
+   Lifts with CSS as soon as the page paints. Nothing closes before leaving: a link is
+   followed the moment it is clicked. */
 .door-transition {
   transform: scaleY(0);
   transform-origin: top;
 }
-/* Short on purpose: the close delays every page change (DOOR_CLOSE_MS in app.js). */
 .js .door-transition {
   animation: door-open 0.4s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-.js .door-transition.is-down {
-  animation: door-close 0.32s cubic-bezier(0.7, 0, 0.2, 1) both;
+/* A page restored by the back button never shows the door (app.js adds .is-up). */
+.js .door-transition.is-up {
+  animation: none;
 }
 @keyframes door-open {
   from {
@@ -21,14 +22,6 @@
   }
   to {
     transform: scaleY(0);
-  }
-}
-@keyframes door-close {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
   }
 }
 html:not(.js) .door-transition {
@@ -125,5 +118,38 @@ html:not(.js) .door-transition {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- magnetic buttons ----------
+   app.js writes where the button should sit ("translate") while the mouse is over it.
+   It glides toward the cursor, and springs back past its place and settles on leaving. */
+.magnetic {
+  transition: translate 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.magnetic.is-pulled {
+  transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- question and answer list (src/components/Accordion.jsx) ----------
+   Each item is a <details>, so it opens and closes without any script. Where the
+   browser can animate to a height it does not know in advance, the answer slides open;
+   elsewhere it simply appears. */
+@supports (interpolate-size: allow-keywords) {
+  .accordion details {
+    interpolate-size: allow-keywords;
+  }
+  .accordion details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.5s var(--ease-brand),
+      opacity 0.5s var(--ease-brand),
+      content-visibility 0.5s allow-discrete;
+  }
+  .accordion details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 }

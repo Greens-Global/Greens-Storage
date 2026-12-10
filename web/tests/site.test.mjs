@@ -32,8 +32,9 @@ test('numberWord spells small numbers and leaves large ones as digits', () => {
   assert.equal(numberWord(13), '13')
 })
 
-test('tel keeps only the digits of a phone number', () => {
-  assert.equal(tel('(760) 993-5550'), 'tel:7609935550')
+test('tel writes a phone link a phone can dial from anywhere', () => {
+  assert.equal(tel('(760) 993-5550'), 'tel:+17609935550')
+  assert.equal(tel('1 (760) 993-5550'), 'tel:+17609935550')
 })
 
 test('pageTitle adds the site name, and the home page gets the full name', () => {
@@ -154,7 +155,7 @@ test('parseSize reads a size id and rejects anything that is not one', () => {
 
 test('findSize returns a listed size first and builds any other valid one', () => {
   assert.equal(sizes.length, 7)
-  assert.match(findSize('5x5').copy, /^Compact yet powerful/)
+  assert.match(findSize('5x5').copy, /walk-in closet/)
   assert.equal(findSize('8x8').id, '8x8')
   assert.equal(findSize('nope'), null)
 })

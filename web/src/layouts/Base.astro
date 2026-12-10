@@ -4,37 +4,76 @@
 //
 //   title        page name; the site name is added ("FAQ · Greens Storage")
 //   description  meta description for search results
+//   image        picture shown when the page is shared (og:image): a path such as
+//                "/img/x.jpg", a full URL, or a photo from src/lib/content.js
+//                (default: the Escondido office)
+//   imageAlt     what that picture shows (default: the page title)
+//   jsonLd       structured data for search engines: one schema.org object or a list
 //   noindex      keep the page out of search engines (the checkout)
 //   cubby        load Cubby's script: set on pages that print Cubby components
 //   phoneBar     what the bar at the bottom of a phone screen offers:
 //                { phone, action: { label, href, icon, external } }
 //                (default: the main number and Find a unit)
+//   headerPhone  { number, label } for the header to show instead of the main number
+//                (a location page shows that yard's own line)
+import { getImage } from 'astro:assets'
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
+import defaultSharePhoto from '../assets/photos/escondido.webp'
 import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import PhoneBar from '../components/PhoneBar.jsx'
 import { fees } from '../data/brand.js'
+import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
 import { brand, nav, pageTitle } from '../lib/site.js'
+import '../styles/fonts.css'
 import '../styles/global.css'
 
 const DEFAULT_DESCRIPTION =
-  'Simple, fast and affordable self, RV and boat storage for home and business. Rent online in minutes, month to month.'
+  'Self storage and RV, boat and trailer parking at five California yards. Month to month, with your own gate code, 6 AM to 10 PM every day.'
+
+// The size social networks crop a shared picture to.
+const SHARE_WIDTH = 1200
+const SHARE_HEIGHT = 630
+const DEFAULT_SHARE_ALT = 'The Greens Storage office in Escondido, California'
 
 const {
   title = '',
   description = DEFAULT_DESCRIPTION,
+  image,
+  imageAlt,
+  jsonLd,
+  headerPhone,
   noindex = false,
   cubby = false,
   phoneBar = { phone: brand.phone, action: { label: 'Find a unit', href: '/locations/', icon: 'arrow-right' } },
 } = Astro.props
 const { locations, storageTypes } = await getContent()
+// The footer's legal links: every policy page except the one that only lists the others.
+const legalLinks = legalPages.filter((page) => !page.index)
+// On a page that is not about one yard, "Call" on a phone offers every yard's number.
+const callYards = phoneBar.phone === brand.phone ? locations.map((l) => ({ slug: l.slug, city: l.city, phone: l.phone })) : undefined
 const cubbyKey = cubby ? cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) : ''
 const canonical = new URL(Astro.url.pathname, Astro.site).href
 const fullTitle = pageTitle(title)
+
+// The picture for link previews, as a full address. A page's own picture is used as
+// given; the default is cut to the preview shape and saved as JPEG, which every
+// network reads.
+const ownImage = typeof image === 'string' ? image : image?.large
+const defaultShare = ownImage
+  ? null
+  : await getImage({ src: defaultSharePhoto, width: SHARE_WIDTH, height: SHARE_HEIGHT, fit: 'cover', format: 'jpeg' })
+const shareImage = new URL(ownImage ?? defaultShare.src, Astro.site).href
+const shareAlt = imageAlt ?? (ownImage ? fullTitle : DEFAULT_SHARE_ALT)
+
+// Each structured-data object becomes its own script. "<" is escaped so nothing in
+// the data can close the script tag.
+const jsonLdScripts = [jsonLd].flat().filter(Boolean).map((data) => JSON.stringify(data).replace(/</g, '\\u003c'))
 
 const icon = (name, size, className) => renderToStaticMarkup(createElement(Icon, { name, size, className }))
 // What the search box, maps and menu button need in the browser (src/scripts).
@@ -77,19 +116,27 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
     <meta name="theme-color" content="#f3f4ee" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    <!-- The .ico is for browsers and tools that only look for one; the rest take the SVG. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Greens Storage" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <!-- Fonts are on Google; let the browser open the connection early. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Inter for all text. Archivo is fetched only for the 11 letters in the logo
-         (&text= makes Google serve a tiny subset). -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600&text=GREENSTORAG&display=swap" />
+    <meta property="og:image" content={shareImage} />
+    {defaultShare && <meta property="og:image:width" content={String(SHARE_WIDTH)} />}
+    {defaultShare && <meta property="og:image:height" content={String(SHARE_HEIGHT)} />}
+    <meta property="og:image:alt" content={shareAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <!-- Inter is served from this site (src/styles/fonts.css). Fetching it alongside the
+         stylesheet, not after it, has the text in its real font sooner. -->
+    <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
+    {jsonLdScripts.map((data) => <script is:inline type="application/ld+json" set:html={data} />)}
     {
       cubbyKey && (
         <>
@@ -108,7 +155,14 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       href="#main">Skip to content</a
     >
 
-    <Header brand={brand} nav={nav} locations={locations} storageTypes={storageTypes} currentPath={Astro.url.pathname} />
+    <Header
+      brand={brand}
+      nav={nav}
+      locations={locations}
+      storageTypes={storageTypes}
+      currentPath={Astro.url.pathname}
+      phone={headerPhone}
+    />
 
     <!-- Roll-up door: lifts as each page loads and drops before leaving (src/scripts/app.js). -->
     <div class="door-transition slats slats-dark pointer-events-none fixed inset-0 z-[90] shadow-[0_18px_40px_rgba(0,0,0,0.45)]" aria-hidden="true">
@@ -119,8 +173,8 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       <slot />
     </main>
 
-    <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} year={new Date().getFullYear()} />
-    <PhoneBar phone={phoneBar.phone} action={phoneBar.action} />
+    <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} legal={legalLinks} year={new Date().getFullYear()} />
+    <PhoneBar phone={phoneBar.phone} action={phoneBar.action} yards={callYards} />
 
     <script is:inline set:html={browserDataScript} />
     <script>

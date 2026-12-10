@@ -1,0 +1,135 @@
+import { money } from '../../lib/inventory.js'
+import { reveal, wordRange } from '../../lib/motion.js'
+import { tel } from '../../lib/site.js'
+import { cx, lede, wrap } from '../../lib/ui.js'
+import Button from '../Button.jsx'
+import Icon from '../Icon.jsx'
+import SplitHeading from '../SplitHeading.jsx'
+import Gallery from './Gallery.jsx'
+
+// The city starts at the third word of "Greens Storage <City>".
+const CITY_WORD_INDEX = 2
+
+const FACT = 'flex items-start gap-2.5 text-[15.5px]'
+const FACT_ICON = 'mt-[3px] flex-none text-lime-deep'
+
+// "Storage units from $79 a month. Vehicle parking from $159." Only what the yard has.
+function priceLine(stock) {
+  const parts = []
+  if (stock.unitsFrom != null) parts.push(`Storage units from ${money(stock.unitsFrom)} a month`)
+  if (stock.vehiclesFrom != null) {
+    const what = stock.hasSpaces ? 'Vehicle parking' : 'Enclosed RV garages'
+    parts.push(`${what} from ${money(stock.vehiclesFrom)}${parts.length ? '' : ' a month'}`)
+  }
+  return parts.length ? `${parts.join('. ')}.` : ''
+}
+
+// Top of a yard's page: where you are, the yard's name, one sentence on what is here,
+// then the three facts people come for (is it open, where is it, what does it cost) and
+// the three things they do next (see prices, call, get directions). Photos on the right.
+//   stock          the yard's sizes and prices (src/lib/inventory.js)
+//   hours          { gate, office }: each a seven-day week from src/lib/hours.js
+//   fullAddress    street, city, state and ZIP on one line
+//   directionsUrl  Google Maps directions to the yard
+export default function YardTop({ location: l, stock, hours, fullAddress, directionsUrl }) {
+  const cityWords = l.city.split(' ').length
+  const prices = priceLine(stock)
+  return (
+    <section
+      data-hero=""
+      className="relative overflow-hidden bg-white pb-[clamp(28px,3vw,44px)] pt-[calc(var(--spacing-header)_+_clamp(28px,3.5vw,48px))]"
+    >
+      <div
+        className="grid-lines absolute inset-0 [mask-image:radial-gradient(ellipse_at_20%_30%,#000,transparent_70%)]"
+        aria-hidden="true"
+      ></div>
+      <div
+        className={cx(
+          wrap,
+          'relative grid grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] items-start gap-x-[clamp(28px,4vw,56px)] gap-y-7',
+          'max-[1000px]:grid-cols-1',
+        )}
+      >
+        <div className="grid min-w-0 content-start justify-items-start gap-3">
+          <nav aria-label="Breadcrumb" {...reveal(0.5, { x: -16, y: 0 })}>
+            <ol className="flex items-center text-[14px] font-semibold text-slate">
+              <li>
+                <a href="/locations/" className="hover:text-ink">
+                  Locations
+                </a>
+              </li>
+              <li className="before:mx-2.5 before:text-mute before:content-['/']">
+                <a href={l.url} aria-current="page" className="text-ink">
+                  {l.city}
+                </a>
+              </li>
+            </ol>
+          </nav>
+          <SplitHeading
+            as="h1"
+            text={`Greens Storage ${l.city}`}
+            className="text-[clamp(30px,3.4vw,48px)]"
+            highlight={wordRange(CITY_WORD_INDEX, cityWords)}
+            delay={0.5}
+          />
+          <p className="-mt-1 text-[15px] font-semibold text-lime-deep" {...reveal(0.7)}>
+            {l.headline}
+          </p>
+          {l.intro && (
+            <div {...reveal(0.8)}>
+              <p className={lede}>{l.intro}</p>
+            </div>
+          )}
+          {l.rating && (
+            <p className="text-[15px] font-semibold" {...reveal(0.85)}>
+              <a href={l.rating.url} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                {l.rating.value} out of 5 from {l.rating.count} {l.rating.source} reviews
+              </a>
+            </p>
+          )}
+          <ul className="mt-1 grid gap-2" {...reveal(0.9)}>
+            {/* src/scripts/yard.js rewrites this line to "Gate open now until 10:00 PM". */}
+            <li className={FACT}>
+              <Icon name="clock" size={18} className={FACT_ICON} />
+              <span>
+                <span data-open-now="" data-gate={JSON.stringify(hours.gate)} data-office={JSON.stringify(hours.office)}>
+                  Gate open {l.access.replace('Daily', 'daily')}
+                </span>
+                {' · '}
+                <a href="#hours" className="font-semibold text-lime-deep underline-offset-4 hover:underline">
+                  All hours
+                </a>
+              </span>
+            </li>
+            <li className={FACT}>
+              <Icon name="map-pin" size={18} className={FACT_ICON} />
+              <a href={directionsUrl} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+                {fullAddress}
+              </a>
+            </li>
+            {prices && (
+              <li className={FACT}>
+                <Icon name="credit-card" size={18} className={FACT_ICON} />
+                <span>{prices}</span>
+              </li>
+            )}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-3" {...reveal(1.05)}>
+            <Button href="#units" magnetic>
+              See sizes and prices <Icon name="arrow-right" size={18} />
+            </Button>
+            <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`}>
+              <Icon name="phone" size={18} /> {l.phone}
+            </Button>
+            <Button href={directionsUrl} variant="ghost" target="_blank" rel="noreferrer">
+              <Icon name="navigation" size={18} /> Directions
+            </Button>
+          </div>
+        </div>
+        <div className="min-w-0">
+          <Gallery photos={l.photos} city={l.city} />
+        </div>
+      </div>
+    </section>
+  )
+}
