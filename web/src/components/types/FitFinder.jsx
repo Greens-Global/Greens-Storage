@@ -1,4 +1,4 @@
-import { money } from '../../lib/inventory.js'
+import { answerFor, lanePart, summaryFor } from '../../lib/fit.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 
 // Typical overall lengths, as a starting point for someone who has not measured yet.
@@ -14,31 +14,32 @@ export const DEFAULT_LENGTH = 30
 const MIN_LENGTH = 8
 const MAX_LENGTH = 60
 
-const LABEL = 'text-[14px] font-bold'
+const LABEL = 'text-[15px] font-semibold'
 const CONTROL =
   'w-full rounded-[14px] border border-line bg-white px-3.5 py-[11px] text-[16px] outline-none ' +
-  '[transition:border-color_0.3s,box-shadow_0.3s] focus:border-lime-deep focus:shadow-[0_0_0_4px_rgba(141,198,63,0.25)]'
+  '[transition:border-color_0.15s,box-shadow_0.15s] focus:border-lime-deep focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]'
 
-// One yard's answer, as the page prints it before the script takes over. The script
-// (src/scripts/fit.js) writes the same sentences for any other length.
-export function fitSentence(fit) {
-  const parts = []
-  if (fit.open) parts.push(`A ${fit.open.length} ft open space, from ${money(fit.open.from)} a month.`)
-  if (fit.covered) parts.push(`Covered, from ${money(fit.covered.from)}.`)
-  if (fit.garage) parts.push(`An enclosed ${fit.garage.width}×${fit.garage.length} garage, from ${money(fit.garage.from)}.`)
-  return parts.join(' ')
-}
+// One facility's lane, drawn to scale: the outline is the space, the bar inside it is
+// the vehicle. A facility with nothing long enough shows its longest space, grayed, with
+// the vehicle running past the end of it. "group/fit" lets the two parts read
+// data-fits on the row; src/scripts/fit.js sets that and the two widths.
+const ROW = 'group/fit grid grid-cols-[minmax(110px,0.4fr)_minmax(0,1.6fr)] gap-x-6 gap-y-1 border-b border-line py-3.5 max-[560px]:grid-cols-1'
+const LANE = 'relative mb-1.5 h-7'
+const SPACE =
+  'absolute inset-y-0 left-0 rounded-[5px] border-[1.5px] border-lime-shade transition-[width] duration-[250ms] ' +
+  'group-data-[fits=false]/fit:border-dashed group-data-[fits=false]/fit:border-mute'
+const VEHICLE =
+  'absolute inset-y-[5px] left-[3px] rounded-[4px_11px_11px_4px] bg-lime transition-[width] duration-[250ms] group-data-[fits=false]/fit:bg-mute'
 
-// "Find a space that fits": choose a kind of vehicle or type its length, and every yard
-// answers with the shortest space that takes it and what it costs. Works out of the
-// yards' own price lists, by rule: nothing is guessed.
-//   yards    [{ location, fit }]  each yard's answer for the default length
-//   data     the same price lists in the small shape the script reads
-export default function FitFinder({ yards, data }) {
+// "Find a space that fits": choose a kind of vehicle or type its length, and every
+// facility answers with its closest fit, drawn to scale, and what it costs. Works out
+// of the facilities' own price lists, by rule (src/lib/fit.js): nothing is guessed.
+//   facilities  the price lists in the small shape fitData() makes: { slug, city, url, spaces, garages }
+export default function FitFinder({ facilities }) {
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="fit">
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-[clamp(28px,5vw,80px)] gap-y-7 max-[900px]:grid-cols-1')}>
-        <form className="grid content-start gap-4" data-fit="" data-yards={JSON.stringify(data)} data-min={MIN_LENGTH} data-max={MAX_LENGTH}>
+        <form className="grid content-start gap-4" data-fit="" data-facilities={JSON.stringify(facilities)} data-min={MIN_LENGTH} data-max={MAX_LENGTH}>
           <h2 className="text-h-md">Find a space that fits</h2>
           <p className="text-slate">Measure bumper to hitch, with the tongue, ladder and spare tire. If you are between two lengths, take the longer space.</p>
           <div className="grid gap-1.5">
@@ -69,23 +70,37 @@ export default function FitFinder({ yards, data }) {
           </div>
         </form>
         <div className="grid content-start gap-3">
-          <h3 className="text-h-sm" data-fit-title="" aria-live="polite">
-            Spaces for a {DEFAULT_LENGTH} ft vehicle
-          </h3>
+          <div className="grid gap-1" aria-live="polite">
+            <h3 className="text-h-sm" data-fit-title="">
+              Spaces for a {DEFAULT_LENGTH} ft vehicle
+            </h3>
+            <p data-fit-summary="">{summaryFor(facilities, DEFAULT_LENGTH)}</p>
+          </div>
           <ul className="border-t border-ink/70" data-fit-results="">
-            {yards.map(({ location: l, fit }) => {
-              const answer = fitSentence(fit)
+            {facilities.map((facility) => {
+              const answer = answerFor(facility, DEFAULT_LENGTH)
               return (
-                <li className="grid grid-cols-[minmax(110px,0.4fr)_minmax(0,1.6fr)] gap-x-6 gap-y-0.5 border-b border-line py-3.5 max-[560px]:grid-cols-1" key={l.slug}>
-                  <a href={`${l.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
-                    {l.city}
+                <li className={ROW} data-slug={facility.slug} data-fits={String(answer.fits)} key={facility.slug}>
+                  <a href={`${facility.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                    {facility.city}
                   </a>
-                  <p className={answer ? '' : 'text-slate'}>{answer || 'Nothing this long here.'}</p>
+                  <div>
+                    <div className={LANE} aria-hidden="true">
+                      <span className={SPACE} data-fit-space="" style={{ width: lanePart(answer.space) }}></span>
+                      <span className={VEHICLE} data-fit-vehicle="" style={{ width: `calc(${lanePart(DEFAULT_LENGTH)} - 6px)` }}></span>
+                    </div>
+                    <p className="group-data-[fits=false]/fit:text-slate" data-fit-text="">
+                      {answer.text}
+                    </p>
+                  </div>
                 </li>
               )
             })}
           </ul>
-          <p className="text-[14px] text-slate">Standard monthly rates. The yard confirms what is open and the price for your move-in date.</p>
+          <p className="text-[14px] text-slate">
+            Drawn to scale: the green bar is your vehicle and the outline is the space. Standard monthly rates; the facility confirms what is open
+            and the price for your move-in date.
+          </p>
         </div>
       </div>
     </section>

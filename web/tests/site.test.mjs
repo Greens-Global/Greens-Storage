@@ -73,7 +73,6 @@ test('buildNetwork describes a single-state network by its state', () => {
   assert.equal(n.count, locations.length)
   assert.equal(n.oneState, true)
   assert.equal(n.where, 'California')
-  assert.equal(n.eyebrow, `${locations.length} California locations`)
   assert.equal(n.CountWord, 'Five')
 })
 
@@ -81,8 +80,7 @@ test('buildNetwork counts states once a second state is added', () => {
   const n = buildNetwork([...locations, normalizeLocation(minimal)])
   assert.equal(n.oneState, false)
   assert.equal(n.where, 'California and Texas')
-  assert.equal(n.eyebrow, '6 locations in 2 states')
-  assert.equal(n.statLabel, 'Locations in 2 states')
+  assert.equal(n.count, locations.length + 1)
 })
 
 test('findLocations matches city, ZIP prefix, region and served towns', () => {
@@ -103,14 +101,14 @@ test('every storage type a location lists exists, and every photo is named', () 
   }
 })
 
-test('locationsWithType returns only yards that offer the type', () => {
+test('locationsWithType returns only facilities that offer the type', () => {
   for (const l of locationsWithType('rv-boat')) assert.ok(l.types.includes('rv-boat'))
   assert.deepEqual(locationsWithType('no-such-type'), [])
 })
 
 test('cubbyFacilityId uses the slug unless a valid override is given', () => {
   assert.equal(cubbyFacilityId('escondido'), 'greens-storage-escondido')
-  assert.equal(cubbyFacilityId('escondido', 'north-yard'), 'north-yard')
+  assert.equal(cubbyFacilityId('escondido', 'north-facility'), 'north-facility')
   assert.equal(cubbyFacilityId('escondido', 'Not Valid!'), 'greens-storage-escondido')
 })
 
@@ -154,7 +152,7 @@ test('parseSize reads a size id and rejects anything that is not one', () => {
 })
 
 test('findSize returns a listed size first and builds any other valid one', () => {
-  assert.equal(sizes.length, 7)
+  assert.equal(sizes.length, 8)
   assert.match(findSize('5x5').copy, /walk-in closet/)
   assert.equal(findSize('8x8').id, '8x8')
   assert.equal(findSize('nope'), null)

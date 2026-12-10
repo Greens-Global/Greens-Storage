@@ -1,6 +1,5 @@
 import { cx, panelLime } from '../../lib/ui.js'
 import Button from '../Button.jsx'
-import Icon from '../Icon.jsx'
 
 const NOTICE = 'mb-5 rounded-field px-4 py-3 text-[15px] [&_a]:underline'
 // Pale red box with dark red text, for a message that was not sent.
@@ -10,15 +9,12 @@ const INFO = cx(NOTICE, panelLime)
 // Replaces the form once the message has gone.
 function SentPanel({ brand }) {
   return (
-    <div className="grid justify-items-start gap-4 py-6">
-      <span className="grid size-16 place-items-center rounded-full bg-lime">
-        <Icon name="check" size={28} />
-      </span>
+    <div className="grid justify-items-start gap-3 py-2">
       {/* The script moves focus here, because the button that had it is hidden with the form. */}
       <h2 className="text-h-sm outline-none" tabIndex={-1} data-contact-focus="">
-        Thanks, we got your message
+        Message sent
       </h2>
-      <p className="text-slate">Someone from the team will get back to you soon. In a hurry? Call {brand.phone}.</p>
+      <p className="text-slate">We will reply during office hours. In a hurry? Call {brand.phone}.</p>
       <Button href="/contact/" variant="dark">
         Back to the form
       </Button>

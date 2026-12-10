@@ -17,9 +17,7 @@ const jsonLd = [faqSchema({ items: faqs }), breadcrumbSchema({ site: Astro.site,
   jsonLd={jsonLd}
 >
   <PageHero
-    eyebrow="FAQ"
-    title="Questions, answered."
-    highlight={[1]}
+    title="Frequently asked questions"
     lede="Renting, hours, costs and what you can store. If your question is not here, call us."
   />
   <FaqSection groups={faqGroups} fees={fees} brand={brand} />

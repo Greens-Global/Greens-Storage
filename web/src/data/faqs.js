@@ -1,5 +1,5 @@
 // Questions and answers for the FAQ page, grouped under four headings in display order.
-// Keep every answer true of every yard, or say which yard it is about: hours and fees
+// Keep every answer true of every facility, or say which facility it is about: hours and fees
 // here must match src/data/locations.js and src/data/brand.js.
 export const faqGroups = [
   {
@@ -7,7 +7,7 @@ export const faqGroups = [
     items: [
       {
         question: 'How do I rent a space?',
-        answer: 'Pick a yard and look at its sizes and prices. Send a request from the yard’s page or call its office: the office confirms what is open and the price for your move-in date.',
+        answer: 'Pick a facility and look at its sizes and prices. Send a request from the facility’s page or call its office: the office confirms what is open and the price for your move-in date.',
       },
       {
         question: 'When can I move in?',
@@ -19,7 +19,7 @@ export const faqGroups = [
       },
       {
         question: 'Do I need to sign a long-term lease?',
-        answer: 'No. Leases are month to month. We also offer 6-month and one-year terms.',
+        answer: 'No. Leases are month-to-month. We also offer 6-month and one-year terms.',
       },
       {
         question: 'How much notice do I need to give before moving out?',
@@ -36,7 +36,7 @@ export const faqGroups = [
     items: [
       {
         question: 'When can I get to my unit or vehicle?',
-        answer: 'Your own gate code works from 6 AM to 10 PM, every day of the year, at every yard. In Escondido, 24-hour access is available as a paid extra.',
+        answer: 'Your own gate code works from 6 AM to 10 PM, every day of the year, at every facility. In Escondido, 24-hour access is available as a paid extra.',
       },
       {
         question: 'Does someone need to be in the office to let me through the gate?',
@@ -53,7 +53,7 @@ export const faqGroups = [
     items: [
       {
         question: 'Where are the prices?',
-        answer: 'On each yard’s page: every size the yard has, with its standard monthly rate. The office confirms the price for your move-in date.',
+        answer: 'On each facility’s page: every size the facility has, with its standard monthly rate. The office confirms the price for your move-in date.',
       },
       {
         question: 'Are there one-time fees?',
@@ -74,11 +74,11 @@ export const faqGroups = [
     items: [
       {
         question: 'How do I know what size I need?',
-        answer: 'Use our interactive size guide, or call any location and our team will help you pick.',
+        answer: 'Use our interactive size guide, or call any facility and the office will help you pick.',
       },
       {
         question: 'Can I store an RV, boat or trailer?',
-        answer: 'Yes. Between them our yards have open parking, covered spaces, pull-through spaces and enclosed garages, for vehicles up to about 50 feet. The RV and boat storage page shows what each yard has and what it costs.',
+        answer: 'Yes. Between them our facilities have open parking, covered spaces, pull-through spaces and enclosed garages, for vehicles up to about 50 feet. The RV and boat storage page shows what each facility has and what it costs.',
       },
       {
         question: 'Is there anything I can’t store?',

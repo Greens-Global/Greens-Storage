@@ -1,25 +1,21 @@
-// Header behaviour: solid after a short scroll, hides while scrolling down, shows
-// reading progress, the lime spotlight under the nav links, dropdown panels and the
-// full-screen menu. Loaded on every page by app.js.
+// Header behaviour: solid after a short scroll, hides while scrolling down, the
+// highlight under the nav links, dropdown panels and the full-screen menu. Loaded on
+// every page by app.js.
 import { GS } from './gs.js'
 const html = document.documentElement
 const header = document.querySelector('.site-header')
 const menu = document.getElementById('mobile-menu')
 const menuBtn = document.querySelector('.menu-btn')
-const progress = header?.querySelector('.bar-progress')
 let lastY = window.scrollY
 let menuOpen = false
 let framePending = false
 
-// At most one header update per frame, and the progress value goes on the thin line
-// itself, so a scroll restyles one element instead of the whole header.
+// At most one header update per frame.
 const updateHeader = () => {
   framePending = false
   const y = window.scrollY
   header.classList.toggle('is-solid', y > 30)
   header.classList.toggle('is-hidden', y > 400 && y > lastY && !menuOpen)
-  const max = document.documentElement.scrollHeight - window.innerHeight
-  progress?.style.setProperty('--progress', max > 0 ? Math.min(1, y / max).toFixed(4) : '0')
   lastY = y
 }
 const onScroll = () => {
@@ -28,7 +24,7 @@ const onScroll = () => {
   requestAnimationFrame(updateHeader)
 }
 
-// ---------- header nav: a lime spotlight glides to the hovered link ----------
+// ---------- header nav: a pale highlight moves to the hovered link ----------
 const links = header?.querySelector('.links')
 const glide = links?.querySelector('.nav-glide')
 if (links && glide) {
@@ -107,8 +103,8 @@ if (header) {
 // A dialog: opening it moves focus into it and makes the page behind it inert, Tab
 // stays inside it, Escape closes it, and closing hands focus back to the menu button.
 // A link inside it is followed like any other link.
-// A little longer than the menu's 0.6s closing animation.
-const MENU_CLOSE_MS = 650
+// A little longer than the menu's 0.28s closing animation.
+const MENU_CLOSE_MS = 320
 // From this width up the header shows everything itself and the menu button is gone
 // (max-[1280px] on the button in Header.jsx).
 const MENU_GONE_FROM_PX = 1280

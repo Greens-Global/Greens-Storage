@@ -3,12 +3,12 @@ import { button, cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
 import Icon from '../Icon.jsx'
 
-// Where the yard is: the address, how to find it and the towns it serves on the left; a
+// Where the facility is: the address, how to find it and the towns it serves on the left; a
 // map on the right. The map is Google's, so it is only fetched when the visitor asks for
-// it (src/scripts/yard.js): until then the page makes no request to Google.
-//   types          the storage types this yard offers
+// it (src/scripts/facility-page.js): until then the page makes no request to Google.
+//   types          the storage types this facility offers
 //   mapUrl         address of the embedded Google map
-//   directionsUrl  Google Maps directions to the yard
+//   directionsUrl  Google Maps directions to the facility
 export default function WhereSection({ location: l, fullAddress, types, mapUrl, directionsUrl }) {
   return (
     <section className={cx(section, 'bg-white')} id="map">
@@ -38,8 +38,7 @@ export default function WhereSection({ location: l, fullAddress, types, mapUrl, 
             </p>
           )}
         </div>
-        <div className="relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-paper-2" data-map-frame="" data-map-src={mapUrl} data-map-title={`Map of Greens Storage ${l.city}`}>
-          <div className="grid-lines absolute inset-0 opacity-60" aria-hidden="true"></div>
+        <div className="relative min-h-[300px] overflow-hidden rounded-card border border-line bg-paper-2" data-map-frame="" data-map-src={mapUrl} data-map-title={`Map of Greens Storage ${l.city}`}>
           <div className="relative grid h-full min-h-[300px] place-content-center justify-items-center gap-3 p-6 text-center">
             <Icon name="map-pin" size={28} className="text-lime-deep" />
             <p className="max-w-[30ch] font-semibold">{fullAddress}</p>

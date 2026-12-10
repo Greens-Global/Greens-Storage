@@ -1,17 +1,14 @@
-import { reveal } from '../../lib/motion.js'
-import { cx, panelLime, section, wrap } from '../../lib/ui.js'
+import { cx, section, wrap } from '../../lib/ui.js'
 import Accordion from '../Accordion.jsx'
 import Button from '../Button.jsx'
 import Icon from '../Icon.jsx'
 
-const FEES_DELAY = 0.1
-
-// Highlighted card: the phone and email for anyone whose question is not in the list.
+// The phone and email for anyone whose question is not in the list.
 function FaqHelp({ brand }) {
   return (
-    <div className={cx(panelLime, 'grid justify-items-start gap-3 rounded-[22px] px-6 py-[22px]')} {...reveal()}>
-      <h2 className="text-h-sm">Still unsure?</h2>
-      <p className="text-slate">Call us. We&apos;ll help you pick a size and a location.</p>
+    <div className="grid justify-items-start gap-3">
+      <h2 className="text-h-sm">Question not here?</h2>
+      <p className="text-slate">Call us and we will help you pick a size and a facility.</p>
       <Button href={brand.phoneHref}>
         <Icon name="phone" size={18} /> {brand.phone}
       </Button>
@@ -25,11 +22,11 @@ function FaqHelp({ brand }) {
 // The fees and rules every renter should know, and the way to the size guide.
 function FaqFees({ fees }) {
   return (
-    <div className="grid gap-3.5 rounded-3xl border border-line bg-white p-6" {...reveal(FEES_DELAY)}>
-      <h2 className="text-[18px]">Good to know before move-in</h2>
+    <div className="grid gap-3.5 border-t border-line pt-6">
+      <h2 className="text-h-sm">Fees and rules</h2>
       <ul className="grid gap-3">
         {fees.map((fee) => (
-          <li className="flex items-start gap-2.5 text-[14px] text-slate" key={fee}>
+          <li className="text-[15px] text-slate" key={fee}>
             {fee}
           </li>
         ))}
@@ -58,7 +55,7 @@ export default function FaqSection({ groups, fees, brand }) {
             </div>
           ))}
         </div>
-        <aside className="sticky top-[100px] grid gap-3.5 max-[960px]:static">
+        <aside className="sticky top-[100px] grid gap-6 max-[960px]:static">
           <FaqHelp brand={brand} />
           <FaqFees fees={fees} />
         </aside>

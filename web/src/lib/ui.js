@@ -5,20 +5,19 @@
 // Joins class names, skipping anything falsy: cx('a', on && 'b').
 export const cx = (...parts) => parts.filter(Boolean).join(' ')
 
-// Pill button. A second fill slides up from below on hover and any icon nudges right.
-// Shape, colour and size are separate strings so no two classes ever set the same
-// property: with Tailwind the later class in the attribute does not win, so a
-// "ghost" class added after a "lime" one would not reliably override it.
+// Pill button. It lightens on hover, goes down a pixel when pressed, and an arrow in
+// it nudges forward. Shape, colour and size are separate strings so no two classes ever
+// set the same property: with Tailwind the later class in the attribute does not win,
+// so a "ghost" class added after a "lime" one would not reliably override it.
 const BTN_SHAPE =
-  'btn relative isolate inline-flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full ' +
-  'font-display font-bold tracking-[0.01em] transition-transform duration-[400ms] ease-brand ' +
-  "after:absolute after:inset-0 after:-z-10 after:translate-y-[101%] after:transition-transform after:duration-[450ms] after:ease-brand after:content-[''] " +
-  'hover:after:translate-y-0 active:scale-[0.97] [&_svg]:transition-transform [&_svg]:duration-[450ms] [&_svg]:ease-brand hover:[&_svg]:translate-x-1'
+  'btn inline-flex items-center gap-2.5 whitespace-nowrap rounded-full font-display font-bold tracking-[0.01em] ' +
+  'transition-[background-color,translate] duration-150 active:translate-y-px ' +
+  '[&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:translate-x-0.5'
 const BTN_COLORS = {
-  lime: 'bg-lime text-ink after:bg-lime-hi',
+  lime: 'bg-lime text-ink hover:bg-lime-hi',
   // Outline in the colour of the text around it.
-  ghost: 'bg-transparent text-current shadow-[inset_0_0_0_1.5px_currentColor] after:bg-current after:opacity-[0.08]',
-  dark: 'bg-ink text-white after:bg-ink-3',
+  ghost: 'bg-transparent text-current shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-ink/[0.06]',
+  dark: 'bg-ink text-white hover:bg-ink-3',
 }
 const BTN_SIZES = {
   md: 'h-[54px] px-[26px] text-[15px]',
@@ -31,10 +30,6 @@ export const button = ({ variant = 'lime', size = 'md' } = {}) => cx(BTN_SHAPE, 
 // Font sizes here are bracket values (text-[12px], not text-xs) on purpose: Tailwind’s
 // named sizes also set a line-height, which would change the height of the element.
 
-// Small uppercase label with a short rule in front of it.
-export const eyebrow =
-  "inline-flex items-center gap-2.5 font-display text-[12px] font-bold uppercase tracking-[0.18em] text-lime-deep before:h-0.5 before:w-[22px] before:bg-current before:content-['']"
-
 // Page gutters and the standard vertical rhythm of a section.
 export const wrap = 'w-full px-gutter'
 export const section = 'relative py-section'
@@ -46,7 +41,6 @@ export const hMd = 'text-h-md'
 export const hSm = 'text-h-sm'
 export const lede = 'max-w-[56ch] text-lede text-slate'
 
-export const chip = 'inline-flex h-[34px] items-center gap-2 rounded-full bg-lime/[0.14] px-3.5 text-[14px] font-semibold text-lime-deep'
 export const card = 'rounded-card border border-line bg-white'
 // Highlighted card on any background.
 export const panelLime = 'border border-lime-deep/[0.18] bg-lime-wash'

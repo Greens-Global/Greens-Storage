@@ -1,30 +1,30 @@
-// The storage yards, in the order they are listed on the site.
+// The storage facilities, in the order they are listed on the site.
 //
-// To add a yard, copy an entry and change it. Only slug, city, cityLine, address,
+// To add a facility, copy an entry and change it. Only slug, city, cityLine, address,
 // phone and coords are required; everything else has a sensible default
 // (src/lib/site.js), and every count or "California" in the page copy is worked out
 // from this list. Sizes and prices are in inventory.js, under the same slug.
 //
 //   slug       last part of the page address: /locations/<slug>/
 //   cityLine   "City, ST 12345": the state and ZIP are read from it
-//   headline   what the yard is, for the page title and search results
-//   intro      one sentence on what is here, under the yard's name
+//   headline   what the facility is, for the page title and search results
+//   intro      one sentence on what is here, under the facility's name
 //   directions how to find it. Only what can be checked on a map
-//   note       a short extra line, e.g. the name the yard used to trade under
+//   note       a short extra line, e.g. the name the facility used to trade under
 //   office     office hours as [days, hours] pairs (default: Mon – Sat 8:30 – 5:30)
 //   access     gate hours (default: daily 6 AM – 10 PM)
 //   accessExtra  a line under the gate hours, e.g. a paid add-on for longer access
 //   area       the part of the state, for the map's area buttons (default: the region)
-//   amenities  what the yard has, in four groups: access, security, vehicles, services.
-//              Use the same words for the same thing at every yard
-//   types      slugs from storageTypes.js that this yard offers
+//   amenities  what the facility has, in four groups: access, security, vehicles, services.
+//              Use the same words for the same thing at every facility
+//   types      slugs from storageTypes.js that this facility offers
 //   heroRank   order of the photo tiles on the home page; the lowest gets the big tile
 //   photos     file names in src/assets/photos; the first is the main photo
 //   hero       photo for the home page tile, when it should differ from the first photo
 //   cubbyFacility  only if Cubby's ID is not "greens-storage-<slug>"
 //
 // Leave these out until there is something real to show; the page skips them when empty:
-//   manager    { name, role, since, photo, note }   the person who runs the yard
+//   manager    { name, role, since, photo, note }   the person who runs the facility
 //   rating     { value, count, source, url }        e.g. 4.8 from 212 Google reviews
 //   reviews    [{ name, text, date }]               short quotes, with permission
 export const locations = [
@@ -34,7 +34,7 @@ export const locations = [
     region: 'San Diego County',
     area: 'Southern California',
     headline: 'Self Storage, RV and Boat Storage in Escondido',
-    intro: 'Climate-controlled units from closet size up, drive-up units, enclosed RV garages and parking for rigs up to 50 feet.',
+    intro: 'Climate-controlled units from closet size up, drive-up units, enclosed RV garages and parking for vehicles up to 50 feet.',
     address: '25260 North Centre City Parkway',
     cityLine: 'Escondido, CA 92026',
     phone: '(760) 993-5550',
@@ -110,7 +110,7 @@ export const locations = [
     coords: [33.468, -117.125],
     serves: ['Temecula', 'Murrieta'],
     directions: 'On Rainbow Canyon Road in Temecula.',
-    note: 'Our first yard, open since 2001.',
+    note: 'Our first facility, open since 2001.',
     amenities: {
       access: ['Your own gate code', 'Drive-up units', 'Online payments', 'Se habla español'],
       security: ['Gated entry', '24-hour video surveillance', 'On-site manager'],
@@ -128,7 +128,7 @@ export const locations = [
     region: 'Riverside County',
     area: 'Southern California',
     headline: 'RV, Boat and Vehicle Storage in Murrieta',
-    intro: 'A paved vehicle yard: spaces from 20 to 50 feet, with pull-through spaces for longer rigs.',
+    intro: 'A paved vehicle facility: spaces from 20 to 50 feet, with pull-through spaces for longer vehicles.',
     address: '25698 Adams Avenue',
     cityLine: 'Murrieta, CA 92562',
     phone: '(951) 698-8577',

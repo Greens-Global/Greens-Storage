@@ -13,7 +13,7 @@ const have = (cities, what) => (cities.length ? `${joinList(cities)} ${cities.le
 // Closing band of the size guide, for vehicles: how long each kind usually is, the
 // space to ask for and what it costs, then the way to the page that finds one.
 //   rows     [{ name, about, space, from }]  a typical vehicle and the lowest rate for
-//            a space that takes it, at any yard
+//            a space that takes it, at any facility
 //   covered  cities with covered spaces
 //   garages  cities with enclosed garages
 export default function VehicleParking({ rows, covered, garages }) {

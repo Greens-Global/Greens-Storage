@@ -1,39 +1,26 @@
-import { reveal } from '../../lib/motion.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
 import Icon from '../Icon.jsx'
-import SplitHeading from '../SplitHeading.jsx'
 
-const COLUMNS = 3
-const COLUMN_STAGGER = 0.06
-
-// What every yard gives you: six short facts in a compact list, then the two ways forward. The
-// questions live on the FAQ page only, so the home page ends on "why us".
-//   highlights  [{ icon, title, body }]
+// What every facility gives you: six short facts as a plain list, then the two ways
+// forward. The questions live on the FAQ page only, so the home page ends here.
+//   highlights  [{ title, body }]
 export default function WhyGreens({ highlights }) {
   return (
     <section className={cx(section, 'bg-paper-3')}>
       <div className={wrap}>
-        <div className="mb-7">
-          <SplitHeading text="What you get at every yard." className="text-h-md" highlight={[4, 5]} />
-        </div>
-        <ul className="grid grid-cols-3 gap-x-8 gap-y-[22px] max-[960px]:grid-cols-2 max-[600px]:grid-cols-[1fr] max-[600px]:gap-x-4 max-[600px]:gap-y-4">
-          {highlights.map(({ icon, title, body }, i) => (
-            // Each row of three comes in left to right.
-            <li className="flex items-start gap-3.5" key={title} {...reveal(Math.round((i % COLUMNS) * COLUMN_STAGGER * 100) / 100)}>
-              <span className="grid size-[42px] flex-none place-items-center rounded-xl border border-line bg-white text-lime-deep">
-                <Icon name={icon} size={20} />
-              </span>
-              <div>
-                <h3 className="mb-0.5 font-display text-[18px] font-extrabold">{title}</h3>
-                <p className="text-[15px] leading-[1.45] text-slate">{body}</p>
-              </div>
-            </li>
+        <h2 className="mb-4 text-h-md">At every facility</h2>
+        <dl className="grid grid-cols-3 gap-x-[clamp(20px,3vw,48px)] border-t border-ink/15 max-[960px]:grid-cols-2 max-[600px]:grid-cols-1">
+          {highlights.map(({ title, body }) => (
+            <div className="border-b border-ink/15 py-3.5" key={title}>
+              <dt className="font-display text-[17px] font-bold tracking-[-0.01em]">{title}</dt>
+              <dd className="mt-0.5 text-[15px] leading-[1.45] text-slate">{body}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
 
-        <div className="mt-[22px] flex flex-wrap justify-center gap-3" {...reveal()}>
-          <Button href="/locations/" magnetic>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button href="/locations/">
             Find a unit <Icon name="arrow-right" size={18} />
           </Button>
           {/* The interactive size picker lives on the size guide page only; this is the way to it. */}

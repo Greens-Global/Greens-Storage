@@ -1,7 +1,7 @@
 // Everything pages need about the business, worked out from the lists in src/data.
 // A location only needs the basics (city, address, phone, coordinates); everything
 // else gets a sensible default, and every count or "California" in the copy is derived
-// from the list, so adding a yard never means editing page text.
+// from the list, so adding a facility never means editing page text.
 //
 // Plain JavaScript with no Astro imports, so it runs in unit tests as it is. Photos
 // are still file names here; src/lib/content.js turns them into image addresses.
@@ -103,7 +103,6 @@ export function buildNetwork(list) {
   const regions = [...new Set(list.map((l) => l.region))]
   const count = list.length
   const oneState = states.length <= 1
-  const first = states[0] ?? 'California'
   return {
     count,
     countWord: numberWord(count),
@@ -112,9 +111,6 @@ export function buildNetwork(list) {
     oneState,
     // "California" or "California and Texas"
     where: joinList(states),
-    // "5 California locations" or "6 locations in 2 states"
-    eyebrow: oneState ? `${count} ${first} locations` : `${count} locations in ${states.length} states`,
-    statLabel: oneState ? `${first} locations` : `Locations in ${states.length} states`,
     regions: joinList(regions),
     cities: joinList(list.map((l) => l.city)),
   }

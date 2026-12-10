@@ -1,6 +1,6 @@
-// Reads the hours a yard is written with ("Mon – Sat", "8:30 AM – 5:30 PM") into numbers,
+// Reads the hours a facility is written with ("Mon – Sat", "8:30 AM – 5:30 PM") into numbers,
 // so a page can say "Open now" and search engines get the hours in their own format.
-// Plain JavaScript, unit-tested. All times are the yard's local time.
+// Plain JavaScript, unit-tested. All times are the facility's local time.
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dayIndex = (name) => DAYS.findIndex((d) => d.toLowerCase().startsWith(name.trim().toLowerCase().slice(0, 3)))
@@ -60,7 +60,7 @@ export function formatTime(minutes) {
 export const isoTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 
 // Whether a week is open at a moment, and when that changes. `day` is 0 for Sunday and
-// `minutes` is minutes after midnight, both in the yard's own time zone.
+// `minutes` is minutes after midnight, both in the facility's own time zone.
 //   → { open: true, until: 1320 }                       open now, closes 10:00 PM
 //   → { open: false, opens: 510, inDays: 1, day: 1 }    closed, opens Monday 8:30 AM
 export function statusAt(week, day, minutes) {

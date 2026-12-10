@@ -1,29 +1,13 @@
-/* Location page gallery: the two animations, which utility classes cannot describe.
-   Everything else about the gallery is styled in src/components/facility/Gallery.jsx. */
+/* A facility's page: the one bit of motion that utility classes cannot describe.
+   Everything else is styled in the components under src/components/facility/. */
 
-/* The steel door covers the first photo and rolls up shortly after the page loads. */
-.js .gallery-door {
-  transform: scaleY(1);
-  animation: door-lift 1.3s 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-}
-@keyframes door-lift {
-  to {
-    transform: scaleY(0);
-  }
-}
-
-/* src/scripts/facility.js marks the chosen photo "on": it wipes in from the top over
-   the one before it. The timing matches REVEAL_MS in that script. */
+/* src/scripts/facility.js marks the chosen photo "on": it fades in over the one
+   before it. The timing matches FADE_MS in that script. */
 .gallery-main img.on {
-  animation: photo-in 0.9s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: photo-in 0.25s ease-out both;
 }
 @keyframes photo-in {
   from {
-    clip-path: inset(0 0 100% 0);
-    transform: scale(1.15);
-  }
-  to {
-    clip-path: inset(0 0 0% 0);
-    transform: scale(1);
+    opacity: 0;
   }
 }

@@ -16,37 +16,31 @@ export const fees = [
   'All self-storage customers must provide a management-approved lock prior to move-in.',
 ]
 
-// The six things every yard gives you, on the home page. Each is true of every yard,
-// or says which yard it is about.
+// The six things every facility gives you, on the home page. Each is true of every facility,
+// or says which facility it is about.
 export const highlights = [
   {
-    icon: 'ruler',
-    title: 'Sizes that fit',
+    title: 'A range of sizes',
     body: 'From a 5×5 closet to a 12×50 garage, and vehicle spaces from 15 to 50 feet.',
   },
   {
-    icon: 'key-round',
     title: 'Your own gate code',
     body: 'It works 6 AM to 10 PM, every day of the year.',
   },
   {
-    icon: 'credit-card',
     title: 'Prices on the page',
-    body: 'Every yard lists its sizes and monthly rates. One $25 fee to start.',
+    body: 'Every facility lists its sizes and monthly rates. One $25 fee to start.',
   },
   {
-    icon: 'truck',
     title: 'Drive-up and climate control',
     body: 'Ground-level doors you can park at, and climate-controlled units in Escondido.',
   },
   {
-    icon: 'shield-check',
     title: 'Gated and on camera',
-    body: 'A coded gate and video surveillance at every yard.',
+    body: 'A coded gate and video surveillance at every facility.',
   },
   {
-    icon: 'calendar-days',
-    title: 'Month to month',
+    title: 'Month-to-month',
     body: 'No long-term lease. 6 and 12-month terms if you want one.',
   },
 ]

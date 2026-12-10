@@ -1,5 +1,5 @@
-// Home page: the locations list and map, kept in sync on hover. The hero is a still
-// photo mosaic and needs no script.
+// Home page: the list of facilities and the map answer each other. Pointing at a row,
+// or tabbing to it, lights its pin; pointing at a pin marks its row.
 import { inView } from './app.js'
 
 // The map sits far down the page, so Leaflet (about 150 KB) is fetched only when the
@@ -19,6 +19,8 @@ function linkListAndMap(createMap, mapEl) {
   rows.forEach((r) => {
     r.addEventListener('mouseenter', () => map.setActive(r.dataset.slug))
     r.addEventListener('mouseleave', () => map.setActive(null))
+    r.addEventListener('focusin', () => map.setActive(r.dataset.slug))
+    r.addEventListener('focusout', () => map.setActive(null))
   })
 }
 
@@ -30,7 +32,7 @@ async function startMap(mapEl) {
     // The list beside the map still has every location, so say so instead of leaving a grey box.
     console.error('[Greens] Locations map failed to load:', err)
     mapEl.classList.add('is-unavailable')
-    mapEl.textContent = 'The map could not load. Every location is listed alongside.'
+    mapEl.textContent = 'The map could not load. Every facility is listed alongside.'
   }
 }
 

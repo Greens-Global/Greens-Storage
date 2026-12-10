@@ -1,13 +1,8 @@
 import { firstMonth, money, pricesAsOf } from '../../lib/inventory.js'
-import { wordRange } from '../../lib/motion.js'
 import { tel } from '../../lib/site.js'
 import { button, cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
-import SplitHeading from '../SplitHeading.jsx'
 import PriceList from './PriceList.jsx'
-
-// The city starts at the fourth word of "Sizes and prices in <City>."
-const CITY_WORD_INDEX = 4
 
 const LIVE_INTRO =
   'Live prices and availability. Pick a size and rent or reserve it online in a few minutes, or call the office and our team will help you choose.'
@@ -20,10 +15,10 @@ function LiveUnits({ cubbyId, phone }) {
     <div className="cubby-box relative min-h-[320px]">
       <cubby-facility facility={cubbyId} layout="list"></cubby-facility>
       <div className="cubby-fallback">
-        <p>Live prices are taking longer than usual to load. Request a space below, or call the office and we&apos;ll get right back to you.</p>
+        <p>Live prices are taking longer than usual to load. Check availability below, or call the office and we&apos;ll get right back to you.</p>
         <p className="flex flex-wrap gap-3 pt-2">
           <a href="#request" className={button({ size: 'sm' })}>
-            Request a space
+            Check availability
           </a>
           <a href={tel(phone)} className={button({ variant: 'ghost', size: 'sm' })}>
             <Icon name="phone" size={16} /> {phone}
@@ -34,8 +29,8 @@ function LiveUnits({ cubbyId, phone }) {
   )
 }
 
-// The two kinds of space a yard can have, each sorted into Small, Medium, Large and
-// Extra large, in the order this yard should show them: a yard that is mainly parking
+// The two kinds of space a facility can have, each sorted into Small, Medium, Large and
+// Extra large, in the order this facility should show them: a facility that is mainly parking
 // leads with parking.
 function lists(stock) {
   const units = {
@@ -62,14 +57,17 @@ function lists(stock) {
   return stock.vehicleLed ? [spaces, units] : [units, spaces]
 }
 
-// What a new customer pays in the first month, worked from this yard's lowest price.
+// "A 5×5" but "An 8×10": eight, eleven and eighteen start with a vowel sound.
+const article = (label) => (/^(8|11\D|18\D)/.test(label) ? 'An' : 'A')
+
+// What a new customer pays in the first month, worked from this facility's lowest price.
 function StartCost({ stock }) {
   const unit = stock.units[0]
   const space = stock.spaces[0] ?? stock.garages[0]
   const example = unit
-    ? `A ${unit.label} unit at ${money(unit.from)} comes to ${money(firstMonth(unit.from).total)} to start, with the $${firstMonth(unit.from).plan} plan.`
+    ? `${article(unit.label)} ${unit.label} unit at ${money(unit.from)} comes to ${money(firstMonth(unit.from).total)} to start, with the $${firstMonth(unit.from).plan} plan.`
     : space
-      ? `A ${space.label} space at ${money(space.from)} comes to ${money(space.from + firstMonth(space.from).admin)} to start, plus coverage.`
+      ? `${article(space.label)} ${space.label} space at ${money(space.from)} comes to ${money(space.from + firstMonth(space.from).admin)} to start, plus coverage.`
       : ''
   return (
     <div className="grid max-w-[78ch] gap-2 text-[15px] text-slate">
@@ -81,26 +79,47 @@ function StartCost({ stock }) {
         {example}
       </p>
       <p>
-        Prices are our standard monthly rates on {pricesAsOf} and can change. A size on this list is a size this yard has, not a promise that one
+        Prices are our standard monthly rates on {pricesAsOf} and can change. A size on this list is a size this facility has, not a promise that one
         is open today: the office confirms what is open and the price for your move-in date.
       </p>
     </div>
   )
 }
 
-// The sizes at this yard. With a Cubby key they come live from Cubby, with prices,
-// availability and online rental. Without one the page lists the yard's sizes in four
+// A facility with parking only: say so where the unit list would be, and name the
+// nearest facility that has units.
+//   nearest  { city, url, miles } or null
+function NoUnits({ city, nearest }) {
+  return (
+    <p className="max-w-[70ch] text-[15.5px]">
+      There are no storage units in {city}.
+      {nearest && (
+        <>
+          {' '}
+          The nearest are in{' '}
+          <a href={`${nearest.url}#units`} className="font-semibold text-lime-deep underline-offset-4 hover:underline">
+            {nearest.city}
+          </a>
+          , {nearest.miles} away.
+        </>
+      )}
+    </p>
+  )
+}
+
+// The sizes at this facility. With a Cubby key they come live from Cubby, with prices,
+// availability and online rental. Without one the page lists the facility's sizes in four
 // groups with their standard rates, and each group leads to the request form.
-//   stock     the yard's sizes and prices (src/lib/inventory.js)
-//   hasCubby  whether a Cubby key is set (decided by the page)
-export default function UnitsSection({ location: l, stock, hasCubby }) {
-  const cityWords = l.city.split(' ').length
+//   stock         the facility's sizes and prices (src/lib/inventory.js)
+//   hasCubby      whether a Cubby key is set (decided by the page)
+//   nearestUnits  the nearest facility with storage units, for one that has none
+export default function UnitsSection({ location: l, stock, hasCubby, nearestUnits }) {
   const shown = lists(stock).filter((list) => list.groups.length > 0)
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="units">
       <div className={cx(wrap, 'grid gap-8')}>
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <SplitHeading text={`Sizes and prices in ${l.city}.`} className="text-h-lg" highlight={wordRange(CITY_WORD_INDEX, cityWords)} />
+          <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
           {hasCubby ? (
             <p className="max-w-[46ch] text-slate">{LIVE_INTRO}</p>
           ) : (
@@ -119,9 +138,15 @@ export default function UnitsSection({ location: l, stock, hasCubby }) {
           <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
         ) : (
           <>
+            {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
+            <p className="max-w-[78ch] text-[15.5px]">
+              Standard monthly rates, with a one-time $25 administration fee when you move in. Checking availability costs nothing and commits you to
+              nothing.
+            </p>
             {shown.map((g) => (
               <PriceList {...g} city={l.city} key={g.id} />
             ))}
+            {stock.unitGroups.length === 0 && <NoUnits city={l.city} nearest={nearestUnits} />}
             <StartCost stock={stock} />
           </>
         )}

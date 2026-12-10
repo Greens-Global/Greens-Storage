@@ -1,7 +1,9 @@
 // The interactive size guide: a list of sizes beside a CSS-3D storage unit. When it
-// scrolls into view the roll-up door at the front lifts, the roof and near walls turn
+// comes into view the roll-up door at the front lifts, the roof and near walls turn
 // see-through, and the load moves in through the doorway. Picking a size resizes the
-// unit to real proportions and loads it again, with a 6 ft person for scale.
+// unit to real proportions and loads it again, with a 6 ft person for scale and the
+// width and depth drawn out along the ground like a tape measure. From the door
+// starting to lift to the last box landing takes under a second.
 //
 // The page prints the picker's frame: <div data-size-picker="{ sizes, icons, ... }">
 // holding an empty size list, stage and details panel
@@ -12,12 +14,14 @@
 // and the pieces glide from their old shape with a transform, which the browser can
 // do without laying the page out again on every frame.
 import { GS } from './app.js'
-import { button, chip } from '../lib/ui.js'
+import { button } from '../lib/ui.js'
 import { findSize } from '../lib/units.js'
 
 const FT = 10 // px per foot before zoom
 const UNIT_H = 8 // ft, wall height
-const DOOR_ROLL_MS = 1000 // matches the .door-slab transition in size-picker.css
+const DOOR_ROLL_MS = 450 // matches the .door-slab transition in size-picker.css
+// The load starts coming in once the door is a little over halfway up.
+const LOAD_WAIT_S = 0.25
 const DOOR_ROLLED_PX = 5 // what is left of the door once it has rolled up
 const DOOR_HEAD_FT = 1 // wall above the doorway, where the door rolls up to
 const MAX_ITEMS = 60
@@ -30,15 +34,19 @@ const UNIT_IMG_H = 300
 const ONE_COLUMN = '(width < 980px)'
 
 // The unit changing shape: the same time and curve as --morph in size-picker.css.
-const MORPH = { duration: 950, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' }
+const MORPH = { duration: 450, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' }
+// A dimension line being drawn out from its near end once the unit has its new shape.
+const TAPE_OUT = [
+  { clipPath: 'inset(0 100% 0 0)' },
+  { clipPath: 'inset(0 100% 0 0)', offset: 0.45 },
+  { clipPath: 'inset(0 0 0 0)' },
+]
+const TAPE_MS = 800
 // The details panel swapping one size for another.
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)' // --ease-brand in global.css
 const EASE_IN = 'cubic-bezier(0.55, 0, 1, 0.45)'
-const DETAIL_OUT = [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-24px)' }]
-const DETAIL_IN = [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }]
-const FIT_IN = [{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }]
-const FITS_DELAY_MS = 250
-const FITS_STAGGER_MS = 70
+const DETAIL_OUT = [{ opacity: 1 }, { opacity: 0 }]
+const DETAIL_IN = [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }]
 // The shadow under the unit is one fixed-size blob (.crate-shadow), stretched to fit.
 const SHADOW_BASE_PX = 400
 
@@ -166,7 +174,7 @@ function layoutItems(s) {
           x: (-s.w / 2 + x + it.w / 2) * FT,
           z: (-s.d / 2 + z + it.d / 2) * FT,
           rot: /^(boxes|totes)/.test(it.name) ? (rand(seed, 13) - 0.5) * 7 : 0,
-          delay: 0.2 + Math.min(row * 0.16 + col * 0.07, 2.4),
+          delay: Math.min(row * 0.05 + col * 0.02, 0.35),
         })
         x += it.w + ITEM_GAP
         depth = Math.max(depth, it.d)
@@ -272,7 +280,6 @@ function vehicle(s) {
 function createCrate(stage, onToggle) {
   const H = UNIT_H * FT
   const person = 6 * FT
-  const beam = el('crate-beam')
   const shadow = el('crate-shadow')
   const hit = document.createElement('button')
   hit.className = 'crate-hit'
@@ -281,7 +288,7 @@ function createCrate(stage, onToggle) {
   const worldWrap = el('world-wrap')
   const world = el('world')
   worldWrap.append(world)
-  stage.append(beam, shadow, hit, worldWrap)
+  stage.append(shadow, hit, worldWrap)
 
   // Parts shared by both kinds, kept so their sizes morph between selections.
   const dimW = el('dim')
@@ -392,7 +399,7 @@ function createCrate(stage, onToggle) {
           parts.cargo.dataset.id = key
           parts.cargo.replaceChildren()
           if (open) {
-            const wait = opening ? DOOR_ROLL_MS / 1000 : 0
+            const wait = opening ? LOAD_WAIT_S : 0
             layoutItems(s).forEach((item) => {
               const c = el('cargo', `transform: translate3d(${item.x}px, ${H / 2}px, ${item.z}px) rotateY(${item.rot}deg)`)
               const drop = el('cargo-drop', `animation-delay: ${item.delay + wait}s`)
@@ -411,11 +418,10 @@ function createCrate(stage, onToggle) {
       dimD.textContent = `${s.d} ft`
       Object.assign(dimD.style, { width: `${D}px`, left: `${-D / 2}px`, transform: `translate3d(${W / 2 + 16}px, ${H / 2}px, 0) rotateX(90deg) rotateZ(-90deg)` })
       // A line's new length applies at once, so it is out of sight while the unit
-      // changes shape and fades back in as the unit settles.
+      // changes shape, then pulled out along the ground as the unit settles.
       if (resized && !GS.reduced) {
-        const fadeBack = [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }]
-        dimW.animate(fadeBack, MORPH.duration)
-        dimD.animate(fadeBack, MORPH.duration)
+        dimW.animate(TAPE_OUT, { duration: TAPE_MS, easing: 'ease-out' })
+        dimD.animate(TAPE_OUT, { duration: TAPE_MS, easing: 'ease-out' })
       }
       Object.assign(who.style, {
         height: `${person}px`,
@@ -476,7 +482,7 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
     <div class="sp-detail">
       <div class="sp-detail-main">
         <div class="sp-detail-head">
-          <span class="${chip}">${s.kind === 'parking' ? 'Vehicle parking' : esc(s.tier) + ' unit'}</span>
+          <span class="sp-kind">${s.kind === 'parking' ? 'Vehicle parking' : esc(s.tier) + ' unit'}</span>
           <h3 class="sp-big">${s.w}<span>×</span>${s.d}</h3>
           <p class="sp-compare">${esc(s.compare)}</p>
         </div>
@@ -506,17 +512,14 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
       leaving = null
       panel.innerHTML = html
       if (!moves) return
-      panel.firstElementChild.animate(DETAIL_IN, { duration: 550, easing: EASE_OUT })
-      panel.querySelectorAll('.sp-fits li').forEach((li, i) =>
-        li.animate(FIT_IN, { duration: 500, easing: EASE_OUT, delay: FITS_DELAY_MS + i * FITS_STAGGER_MS, fill: 'backwards' }),
-      )
+      panel.firstElementChild.animate(DETAIL_IN, { duration: 220, easing: EASE_OUT })
     }
     // A second size picked while the first is still leaving: the same exit carries on
     // and brings in the newest details when it ends.
     if (leaving) return (leaving.onfinish = swap)
     const old = panel.firstElementChild
     if (!old || !moves) return swap()
-    leaving = old.animate(DETAIL_OUT, { duration: 300, easing: EASE_IN, fill: 'forwards' })
+    leaving = old.animate(DETAIL_OUT, { duration: 120, easing: EASE_IN, fill: 'forwards' })
     leaving.onfinish = swap
   }
 
@@ -564,7 +567,7 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
     ([entry]) => {
       if (!entry.isIntersecting) return
       io.disconnect()
-      setTimeout(() => setOpen(true), 450)
+      setTimeout(() => setOpen(true), 150)
     },
     { threshold: 0.35 },
   )

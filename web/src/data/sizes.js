@@ -40,6 +40,14 @@ export const sizes = [
     copy: 'About the size of a large garage. It takes the contents of a four to five-bedroom home and the things that will not go in a box.',
     fits: ['Oversized furniture', 'Major appliances', 'Small boats & canoes', 'Pallets of business inventory'],
   },
+  {
+    w: 12,
+    d: 35,
+    compare: 'A long enclosed garage',
+    holds: 'A large home, business stock or a vehicle',
+    copy: 'An enclosed garage with a roll-up door, 35 ft deep. It takes the contents of a large house or a business, or a vehicle. Ask the office for the door height before bringing a tall one.',
+    fits: ['A whole house of furniture', 'Cars, boats & trailers', 'Contractor tools & materials', 'Pallets of business stock'],
+  },
   // Vehicle space: drawn as an open, gated parking bay instead of a container.
   { w: 12, d: 40, parking: true },
 ]

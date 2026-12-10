@@ -1,11 +1,11 @@
 import { cx, section, wrap } from '../../lib/ui.js'
 import Accordion from '../Accordion.jsx'
 
-// The questions people ask about one yard, answered from that yard's own data
-// (src/lib/yardQuestions.js). All closed to begin with: it is a place to look
+// The questions people ask about one facility, answered from that facility's own data
+// (src/lib/facilityQuestions.js). All closed to begin with: it is a place to look
 // something up, not something to read top to bottom.
 //   items  [{ question, answer }]
-export default function YardQuestions({ city, items }) {
+export default function FacilityQuestions({ city, items }) {
   if (items.length === 0) return null
   return (
     <section className={section} id="questions">
@@ -20,7 +20,7 @@ export default function YardQuestions({ city, items }) {
             .
           </p>
         </div>
-        <Accordion items={items} open={-1} id="yard-faq" />
+        <Accordion items={items} open={-1} id="facility-faq" />
       </div>
     </section>
   )

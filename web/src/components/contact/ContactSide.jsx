@@ -1,59 +1,51 @@
-import { reveal } from '../../lib/motion.js'
 import { tel } from '../../lib/site.js'
-import { cx, panelLime } from '../../lib/ui.js'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 
-// Each row follows the one above it by this much. Kept in milliseconds so the delay
-// printed in the markup stays a round number (3 x 0.05 is not exactly 0.15).
-const STAGGER_MS = 50
-const MS_PER_SECOND = 1000
-const CORPORATE_LINK = 'inline-flex items-center gap-2.5 text-[18px] font-semibold'
-// Small rounded phone button; it keeps its width so a long address wraps instead.
-const PILL =
-  'inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-3.5 py-[7px] ' +
-  'text-[14px] font-semibold transition-all duration-300 ease-brand hover:border-lime-deep'
+const LINK = 'inline-flex min-h-11 items-center gap-2.5 text-[17px] font-semibold hover:text-lime-deep'
+const PHONE = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-[15.5px] font-semibold hover:text-lime-deep'
 
-// Highlighted card with the head office phone and email.
-function CorporateOffice({ brand }) {
+// One facility: city and address, with its phone number to tap.
+function StoreRow({ location }) {
   return (
-    <div className={cx(panelLime, 'grid gap-3 rounded-[20px] px-[22px] py-5')} {...reveal()}>
-      <Eyebrow>Corporate office</Eyebrow>
-      <a href={brand.phoneHref} className={CORPORATE_LINK}>
-        <Icon name="phone" size={18} className="text-lime-deep" /> {brand.phone}
-      </a>
-      <a href={`mailto:${brand.email}`} className={CORPORATE_LINK}>
-        <Icon name="mail" size={18} className="text-lime-deep" /> {brand.email}
-      </a>
-    </div>
-  )
-}
-
-// One location: city and address, with its phone number to tap.
-function LocationRow({ location, index }) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white py-3 pl-[18px] pr-3.5" {...reveal((index * STAGGER_MS) / MS_PER_SECOND)}>
+    <li className="flex items-center justify-between gap-3 border-t border-line py-2.5">
       <div className="grid min-w-0">
-        <strong className="font-display text-[18px]">{location.city}</strong>
-        <span className="inline-flex items-center gap-1 text-[13px] text-slate">
-          <Icon name="map-pin" size={13} /> {`${location.address}, ${location.cityLine}`}
-        </span>
+        <a href={location.url} className="font-display text-[17px] font-bold hover:text-lime-deep">
+          {location.city}
+        </a>
+        <span className="text-[13.5px] text-slate">{`${location.address}, ${location.cityLine}`}</span>
       </div>
-      <a href={tel(location.phone)} className={PILL}>
-        <Icon name="phone" size={14} /> {location.phone}
+      <a href={tel(location.phone)} className={PHONE} aria-label={`Call the ${location.city} store at ${location.phone}`}>
+        <Icon name="phone" size={15} className="text-lime-deep" /> {location.phone}
       </a>
-    </div>
+    </li>
   )
 }
 
-// Who to call: the corporate office first, then each location.
+// Who to call: each store first, since most questions are about one of them, then the
+// corporate office.
 export default function ContactSide({ brand, locations }) {
   return (
-    <div className="grid gap-2.5">
-      <CorporateOffice brand={brand} />
-      {locations.map((location, index) => (
-        <LocationRow location={location} index={index} key={location.slug} />
-      ))}
+    <div className="grid gap-7">
+      <div>
+        <h2 className="mb-1 text-h-sm">Call a store</h2>
+        <p className="mb-3 text-[15px] text-slate">The store&apos;s own office answers during office hours.</p>
+        <ul className="border-b border-line">
+          {locations.map((location) => (
+            <StoreRow location={location} key={location.slug} />
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 className="mb-1 text-h-sm">Corporate office</h2>
+        <div className="grid justify-items-start">
+          <a href={brand.phoneHref} className={LINK}>
+            <Icon name="phone" size={18} className="text-lime-deep" /> {brand.phone}
+          </a>
+          <a href={`mailto:${brand.email}`} className={LINK}>
+            <Icon name="mail" size={18} className="text-lime-deep" /> {brand.email}
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

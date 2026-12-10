@@ -34,10 +34,12 @@ import {
   Sparkles,
   Thermometer,
   Truck,
+  UserRound,
   X,
 } from 'lucide-react'
 
 const ICONS = {
+  'user-round': UserRound,
   'arrow-right': ArrowRight,
   'arrow-up-right': ArrowUpRight,
   'bell-ring': BellRing,

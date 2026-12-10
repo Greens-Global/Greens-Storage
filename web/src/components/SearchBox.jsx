@@ -15,15 +15,15 @@ import Icon from './Icon.jsx'
 
 const FIELD =
   'search-field flex items-center gap-2 rounded-full border border-line bg-white py-[7px] pl-5 pr-[7px] text-ink ' +
-  'shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_0_rgba(141,198,63,0)] [transition:box-shadow_0.4s_var(--ease-brand)] ' +
-  '[&.focus]:shadow-[0_16px_44px_rgba(18,20,24,0.12),0_0_0_4px_rgba(141,198,63,0.55)] ' +
-  'max-[640px]:flex-wrap max-[640px]:rounded-3xl max-[640px]:py-2 max-[640px]:pl-2 max-[640px]:pr-2'
+  'shadow-[0_6px_20px_rgba(18,20,24,0.08)] [transition:box-shadow_0.15s,border-color_0.15s] ' +
+  '[&.focus]:border-lime-deep [&.focus]:shadow-[0_0_0_4px_rgba(144,201,0,0.28)] ' +
+  'max-[640px]:flex-wrap max-[640px]:rounded-[26px] max-[640px]:py-2 max-[640px]:pl-2 max-[640px]:pr-2'
 // The placeholder is in the slate grey: anything lighter is too faint to read on white.
 const INPUT = 'h-12 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-slate'
 const NEAR_ME =
-  'near-me inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate [transition:background_0.3s] hover:bg-paper'
+  'near-me inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate [transition:background_0.15s] hover:bg-paper'
 const PANEL =
-  'search-results absolute inset-x-0 top-[calc(100%_+_10px)] animate-[fade-up_0.3s_var(--ease-brand)_both] rounded-[20px] bg-white p-2 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.25)]'
+  'search-results absolute inset-x-0 top-[calc(100%_+_10px)] rounded-card border border-line bg-white p-2 text-ink shadow-[0_18px_44px_rgba(18,20,24,0.16)]'
 const HEADING = 'px-3.5 pb-1 pt-2.5 text-[13px] font-semibold text-slate'
 const NO_MATCH = 'p-3.5 text-[15px] text-slate'
 // What "Near me" has to say. Dark ink for a plain note; the script sets data-tone to
@@ -67,7 +67,7 @@ export default function SearchBox({ id = 'loc-q' }) {
         <ul id={listId} role="listbox" aria-label="Locations"></ul>
         <p className={NO_MATCH} data-search-empty="" hidden></p>
       </div>
-      {/* Read out by screen readers as the results change: "3 yards found". */}
+      {/* Read out by screen readers as the results change: "3 facilities found". */}
       <p className={srOnly} role="status" data-search-status=""></p>
       <p className={MESSAGE} role="status"></p>
     </form>

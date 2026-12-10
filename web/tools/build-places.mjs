@@ -1,5 +1,5 @@
 // Builds public/data/ca-places.json: the map point of every California ZIP code and
-// town, so the location search can rank the yards by distance with no outside
+// town, so the location search can rank the facilities by distance with no outside
 // service. The source is the US Census Bureau's Gazetteer (public domain):
 //   https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
 // Download the national ZCTA and Places files, unzip them, then run from web/:

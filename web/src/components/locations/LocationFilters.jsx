@@ -8,7 +8,7 @@ const FILTER_TYPES = ['rv-boat', 'drive-up', 'climate-controlled', 'commercial']
 // On a phone it is 44px tall, so a thumb lands on the right one.
 const PILL =
   'pill group/pill inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold max-[760px]:min-h-11 ' +
-  '[transition:all_0.3s_var(--ease-brand)] hover:border-lime-deep ' +
+  '[transition:border-color_0.15s,background-color_0.15s] hover:border-lime-deep ' +
   '[&.on]:border-ink [&.on]:bg-ink [&.on]:text-white [&.on]:hover:border-lime-deep'
 
 // The tools above the list: a city or ZIP box and one pill per storage type.
@@ -18,7 +18,7 @@ export default function LocationFilters({ storageTypes }) {
   const types = FILTER_TYPES.map((slug) => storageTypes.find((t) => t.slug === slug)).filter(Boolean)
   return (
     <form className="mb-5 grid gap-3" method="get" action="/locations/">
-      <label className="flex h-12 max-w-[460px] items-center gap-2.5 rounded-full border border-line bg-white px-[18px] [transition:box-shadow_0.3s] focus-within:shadow-[0_0_0_4px_rgba(141,198,63,0.4)]">
+      <label className="flex h-12 max-w-[460px] items-center gap-2.5 rounded-full border border-line bg-white px-[18px] [transition:box-shadow_0.15s] focus-within:border-lime-deep focus-within:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]">
         <Icon name="search" size={18} className="text-slate" />
         <input
           name="q"

@@ -15,7 +15,7 @@
 //                { phone, action: { label, href, icon, external } }
 //                (default: the main number and Find a unit)
 //   headerPhone  { number, label } for the header to show instead of the main number
-//                (a location page shows that yard's own line)
+//                (a location page shows that facility's own line)
 import { getImage } from 'astro:assets'
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -34,7 +34,7 @@ import '../styles/fonts.css'
 import '../styles/global.css'
 
 const DEFAULT_DESCRIPTION =
-  'Self storage and RV, boat and trailer parking at five California yards. Month to month, with your own gate code, 6 AM to 10 PM every day.'
+  'Self storage and RV, boat and trailer parking at five California facilities. Month-to-month, with your own gate code, 6 AM to 10 PM every day.'
 
 // The size social networks crop a shared picture to.
 const SHARE_WIDTH = 1200
@@ -55,8 +55,8 @@ const {
 const { locations, storageTypes } = await getContent()
 // The footer's legal links: every policy page except the one that only lists the others.
 const legalLinks = legalPages.filter((page) => !page.index)
-// On a page that is not about one yard, "Call" on a phone offers every yard's number.
-const callYards = phoneBar.phone === brand.phone ? locations.map((l) => ({ slug: l.slug, city: l.city, phone: l.phone })) : undefined
+// On a page that is not about one facility, "Call" on a phone offers every facility's number.
+const callFacilities = phoneBar.phone === brand.phone ? locations.map((l) => ({ slug: l.slug, city: l.city, phone: l.phone })) : undefined
 const cubbyKey = cubby ? cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) : ''
 const canonical = new URL(Astro.url.pathname, Astro.site).href
 const fullTitle = pageTitle(title)
@@ -164,9 +164,10 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       phone={headerPhone}
     />
 
-    <!-- Roll-up door: lifts as each page loads and drops before leaving (src/scripts/app.js). -->
-    <div class="door-transition slats slats-dark pointer-events-none fixed inset-0 z-[90] shadow-[0_18px_40px_rgba(0,0,0,0.45)]" aria-hidden="true">
-      <span class="absolute bottom-7 left-1/2 -ml-[60px] h-2.5 w-[120px] rounded-md bg-lime shadow-[0_0_24px_rgba(141,198,63,0.6)]"></span>
+    <!-- Roll-up door in the logo's green, with its gray handle: it lifts once as each page
+         opens (src/styles/motion.css). -->
+    <div class="door-transition door-slats pointer-events-none fixed inset-0 z-[90] shadow-[0_14px_30px_rgba(0,0,0,0.3)]" aria-hidden="true">
+      <span class="absolute bottom-7 left-1/2 -ml-[60px] h-2.5 w-[120px] rounded-md bg-logo-gray"></span>
     </div>
 
     <main id="main" class="page relative min-h-screen">
@@ -174,7 +175,7 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
     </main>
 
     <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} legal={legalLinks} year={new Date().getFullYear()} />
-    <PhoneBar phone={phoneBar.phone} action={phoneBar.action} yards={callYards} />
+    <PhoneBar phone={phoneBar.phone} action={phoneBar.action} facilities={callFacilities} />
 
     <script is:inline set:html={browserDataScript} />
     <script>

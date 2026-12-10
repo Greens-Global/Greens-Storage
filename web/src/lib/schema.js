@@ -1,5 +1,5 @@
 // Structured data (schema.org, as JSON-LD) that tells search engines what each page is:
-// the company, a yard with its address and hours, the trail of pages above this one,
+// the company, a facility with its address and hours, the trail of pages above this one,
 // and questions with their answers. Built from the same data as the visible page, so
 // the two cannot disagree. Plain JavaScript, unit-tested.
 import { gateWeek, openingHoursSpec, weekOf } from './hours.js'
@@ -23,13 +23,13 @@ export function organizationSchema({ site, brand, locations }) {
   }
 }
 
-// One yard. The office hours are the opening hours; the gate hours go in as a second,
+// One facility. The office hours are the opening hours; the gate hours go in as a second,
 // named set, since a customer with a code can come and go outside office hours.
-export function yardSchema({ site, brand, location: l, stock, image }) {
+export function facilitySchema({ site, brand, location: l, stock, image }) {
   const schema = {
     '@context': CONTEXT,
     '@type': 'SelfStorage',
-    '@id': `${abs(site, l.url)}#yard`,
+    '@id': `${abs(site, l.url)}#facility`,
     name: `${brand.name} ${l.city}`,
     description: l.intro || l.headline,
     url: abs(site, l.url),

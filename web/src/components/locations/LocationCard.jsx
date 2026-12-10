@@ -1,19 +1,18 @@
-import { money, yardInventory } from '../../lib/inventory.js'
+import { money, facilityInventory } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import Icon from '../Icon.jsx'
 
-// The whole card clicks through to the location (the "View location" link stretches
-// over it); the phone link sits above that. The card lifts on hover, which is why the
-// scroll-in reveal is on the <li> around it and not on the card.
+// The whole card clicks through to the facility (the "Sizes and prices" link stretches
+// over it); the phone link sits above that. Hovering the card, or its pin on the map
+// (src/scripts/locations.js adds "on"), darkens its border.
 const CARD =
-  'group/card relative grid grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-card border border-line bg-white ' +
-  '[transition:translate_0.5s_var(--ease-brand),box-shadow_0.5s_var(--ease-brand),border-color_0.3s] ' +
-  'hover:-translate-y-0.5 hover:border-lime-deep/35 hover:shadow-[0_14px_32px_rgba(18,20,24,0.1)] ' +
+  'loc-card group/card relative grid grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-card border border-line bg-white ' +
+  'transition-colors duration-150 hover:border-ink/40 ' +
   'max-[640px]:grid-cols-[96px_minmax(0,1fr)]'
 const META_ITEM = 'inline-flex items-center gap-1.5'
 const META_ICON = 'flex-none text-lime-deep'
 
-// "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the yard has
+// "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
 // and its lowest monthly rates, from its own price list.
 function offerLine(stock) {
   const parts = []
@@ -22,15 +21,15 @@ function offerLine(stock) {
   return parts.join(' · ')
 }
 
-// A location as one slim row: photo, name and county, address and gate hours on a
+// A facility as one slim row: photo, name and county, address and gate hours on a
 // line, then what it has and what it costs, with the link. Five rows fit beside the map.
 export default function LocationCard({ location: l }) {
-  const offer = offerLine(yardInventory(l.slug))
+  const offer = offerLine(facilityInventory(l.slug))
   return (
     <div className={CARD}>
       <div className="relative overflow-hidden bg-paper-2">
         <img
-          className="absolute inset-0 h-full w-full object-cover [transition:scale_1.2s_var(--ease-brand)] group-hover/card:scale-[1.08]"
+          className="absolute inset-0 h-full w-full object-cover"
           src={l.photos[0].thumb}
           alt=""
           width="132"
@@ -67,7 +66,7 @@ export default function LocationCard({ location: l }) {
             className="inline-flex items-center gap-1.5 text-[14px] font-bold text-lime-deep after:absolute after:inset-0 after:content-['']"
           >
             Sizes and prices<span className="sr-only"> in {l.city}</span>
-            <Icon name="arrow-right" size={15} className="[transition:translate_0.4s_var(--ease-brand)] group-hover/card:translate-x-[5px]" />
+            <Icon name="arrow-right" size={15} />
           </a>
         </div>
       </div>

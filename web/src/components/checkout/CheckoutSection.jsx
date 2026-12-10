@@ -20,7 +20,7 @@ function LiveCheckout({ brand }) {
       <p className="mb-5 text-slate">
         Haven&apos;t picked a unit yet?{' '}
         <a href="/locations/" className="font-bold text-lime-deep underline">
-          Choose a location
+          Choose a facility
         </a>{' '}
         and press Rent on the size you want.
       </p>
@@ -39,11 +39,11 @@ function LiveCheckout({ brand }) {
 function PhoneCheckout({ brand }) {
   return (
     <div className="grid content-start justify-items-start gap-3">
-      <p className={lede}>Renting is set up with the yard&apos;s office for now. Request a space from a yard&apos;s page, or call us and we&apos;ll set it up over the phone.</p>
+      <p className={lede}>Renting is set up with the facility&apos;s office for now. Request a space from a facility&apos;s page, or call us and we&apos;ll set it up over the phone.</p>
       <div className="flex flex-wrap gap-3">
         <PhoneButton brand={brand} />
         <Button href="/locations/" variant="ghost">
-          Find a location <Icon name="arrow-right" size={18} />
+          Find a storage facility <Icon name="arrow-right" size={18} />
         </Button>
       </div>
     </div>

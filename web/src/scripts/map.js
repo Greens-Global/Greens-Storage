@@ -1,6 +1,6 @@
 // Real map that frames whatever sites it is given: five in California today, or
-// California plus Texas tomorrow. It opens already framed on its pins, which drop in;
-// only a later change (a filter, an area button) flies to the new frame.
+// California plus Texas tomorrow. It opens already framed on its pins; only a later
+// change (a filter, an area button) flies to the new frame.
 // Sites far apart are split into areas (lib/nearby.js): the map frames the largest
 // area, so pins that sit close together stay apart, and a button over the map flies
 // to each other area.
@@ -29,18 +29,14 @@ const TILE_LOADING = { keepBuffer: 1, updateWhenZooming: false, updateWhenIdle: 
 // A pin is a dot 18px across; its marker is this big so a finger can hit it and the
 // keyboard focus ring has something to go around. The dot stays on the exact spot.
 const PIN_HIT_PX = 44
-// Pins drop in one after another.
-const PIN_DROP_DELAY_S = 0.4
-const PIN_DROP_STAGGER_S = 0.12
 const ACTIVE_PIN_Z = 1000
 
-// A pin: a dot, a pulse behind it and the city name (styled in locations-map.css).
-// The name is set as text, so nothing in the data is ever read as markup.
-function pinElement(city, index) {
+// A pin: a dot and the city name (styled in locations-map.css). The name is set as
+// text, so nothing in the data is ever read as markup.
+function pinElement(city) {
   const pin = document.createElement('div')
   pin.className = 'gs-pin'
-  pin.style.animationDelay = `${PIN_DROP_DELAY_S + index * PIN_DROP_STAGGER_S}s`
-  pin.innerHTML = '<span class="gs-pin-pulse"></span><span class="gs-pin-dot"></span><span class="gs-pin-label"></span>'
+  pin.innerHTML = '<span class="gs-pin-dot"></span><span class="gs-pin-label"></span>'
   pin.lastElementChild.textContent = city
   return pin
 }
@@ -127,9 +123,9 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
     })
   }
 
-  const addMarker = (l, i) => {
+  const addMarker = (l) => {
     // No iconAnchor: Leaflet then centres the marker on the spot, and the dot is in its middle.
-    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l.city, i) })
+    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l.city) })
     const mk = L.marker(l.coords, { icon, title: `Greens Storage ${l.city}`, riseOnHover: true }).addTo(m)
     mk.on('click', () => (onClick ? onClick(l) : GS.go(l.url)))
     mk.on('mouseover', () => onHover?.(l.slug))
@@ -152,7 +148,7 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
     Object.values(markers).forEach((mk) => mk.remove())
     markers = {}
     if (!list.length) return areaBar.set([])
-    list.forEach(addMarker)
+    list.forEach((l) => addMarker(l))
     setActive(active)
 
     const areas = areasOf(list)
