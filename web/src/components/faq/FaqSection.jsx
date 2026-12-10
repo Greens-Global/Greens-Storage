@@ -38,6 +38,10 @@ function FaqFees({ fees }) {
   )
 }
 
+// A group's place on the page, from its title: "Costs" is #costs. The fee notice at the
+// top of every page links to that one (src/layouts/Base.astro).
+const anchor = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 // The questions on the left; on the right a column that stays in view while they scroll.
 //   groups [{ title, items: [{ question, answer }] }]
 //   fees   the short list of fees and rules (src/data/brand.js)
@@ -48,7 +52,7 @@ export default function FaqSection({ groups, fees, brand }) {
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-start gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
         <div className="grid gap-9">
           {groups.map((group, i) => (
-            <div key={group.title}>
+            <div key={group.title} id={anchor(group.title)} className="scroll-mt-[calc(var(--spacing-header)_+_24px)]">
               <h2 className="pb-3 text-h-sm">{group.title}</h2>
               {/* Only the first answer of the page starts open. */}
               <Accordion items={group.items} open={i === 0 ? 0 : -1} id={`faq-${i + 1}`} />

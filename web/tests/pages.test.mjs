@@ -379,3 +379,35 @@ test('the home page says how the facilities are rated on Google and quotes three
   assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
   assert.ok(!JSON.stringify(jsonLd(html)).includes('aggregateRating'))
 })
+
+test('every page opens with the fee notice, above the header, with a link to the cost questions', { skip }, () => {
+  const faq = read('/faq/')
+  assert.match(faq, /<div id="costs"[^>]*>\s*<h2[^>]*>Costs</, 'the FAQ page has the section the notice links to')
+  for (const route of allPages()) {
+    const html = read(route).replace(/<!-- -->/g, '')
+    assert.equal(count(html, /<aside[^>]*class="fee-bar\b/g), 1, `${route} has one fee bar`)
+    const bar = html.match(/<aside[^>]*\bfee-bar\b[\s\S]*?<\/aside>/)?.[0] ?? ''
+    assert.match(bar, /One-time \$25 administration fee at move-in\. Lock and coverage fees may apply\./, `${route} states the fees`)
+    assert.match(bar, /<a href="\/faq\/#costs"[^>]*>\s*Details\s*<\/a>/, `${route} links to the details`)
+    assert.doesNotMatch(bar, /<button/, `${route}: the notice cannot be closed`)
+    assert.ok(html.indexOf('fee-bar') < html.search(/class="[^"]*\bsite-header\b/), `${route}: the notice comes before the header`)
+  }
+})
+
+// Greens Storage is presented by itself: no owner, parent company, founder, founding
+// year or investing. The address in the legal pages stays, because notices need one.
+test('no page names a parent company, an owner, a founding year or investing', { skip }, () => {
+  for (const route of allPages()) {
+    const text = read(route)
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    assert.doesNotMatch(text, /greens\s*global/i, `${route} names the parent company`)
+    assert.doesNotMatch(text, /kadakia/i, `${route} names a person`)
+    assert.doesNotMatch(text, /\b(1955|family[- ]owned|since 2001|in 2001)\b/i, `${route} gives the company's history`)
+    // The legal pages are the company's legal text, word for word: they are checked for
+    // the names above only.
+    if (LEGAL_PAGES.includes(route)) continue
+    assert.doesNotMatch(text, /corporate office/i, `${route} says "corporate office"`)
+    assert.doesNotMatch(text, /\binvest(ing|ors?|ment)\b/i, `${route} talks about investing`)
+  }
+})
