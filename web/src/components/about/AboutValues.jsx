@@ -35,7 +35,7 @@ function InvestNote({ email }) {
     <div className="mt-4 flex flex-wrap items-center justify-between gap-5 rounded-[22px] bg-paper-2 px-[22px] py-4" {...reveal()}>
       <p>
         For information related to investing, please reach out to our corporate office at{' '}
-        <a href={`mailto:${email}`} className="font-bold text-lime-deep">
+        <a href={`mailto:${email}`} className="font-bold text-ink underline decoration-lime-deep decoration-2 underline-offset-[3px]">
           {email}
         </a>
         .

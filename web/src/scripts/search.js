@@ -1,13 +1,12 @@
 // Location search box (any <form data-search>): live results as you type, "Near me",
-// and jumping straight to a single match. Without this script the form still works
-// as a plain link to /locations/?q=…. Loaded on every page by app.js.
+// and jumping straight to a single match. A California ZIP code or town lists the yards
+// nearest first, with the miles to each. Without this script the form still works as a
+// plain link to /locations/?q=…. Loaded on every page by app.js.
+import { byDistance, miles, milesText, placeFor } from '../lib/nearby.js'
 import { GS } from './gs.js'
 
-const miles = ([a, b], [c, d]) => {
-  const r = (x) => (x * Math.PI) / 180
-  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2
-  return 3958.8 * 2 * Math.asin(Math.sqrt(h))
-}
+// How many yards the drop-down lists for a place (the Locations page lists them all).
+const NEAREST_SHOWN = 3
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 // Classes for the result rows, which are built as HTML strings below. The two icons
@@ -20,15 +19,37 @@ const ROW =
 const ROW_TEXT = 'grid flex-1'
 const ROW_ADDRESS = 'text-[13px] text-slate'
 const NO_MATCH = 'none block p-3.5 text-[15px] text-slate'
+const HEADING = 'block px-3.5 pb-1 pt-2.5 text-[13px] font-semibold text-slate'
 // Turns the "Near me" icon while the browser looks up the position.
 const SPIN = 'animate-spin'
 
 const resultRow = (l, icons) =>
   `<li><button type="button" class="${ROW}" data-url="${esc(l.url)}">${icons.mapPin || ''}` +
-  `<span class="${ROW_TEXT}"><strong>Greens Storage ${esc(l.city)}</strong><small class="${ROW_ADDRESS}">${esc(l.address)}, ${esc(l.cityLine)}</small></span>` +
+  `<span class="${ROW_TEXT}"><strong>Greens Storage ${esc(l.city)}</strong><small class="${ROW_ADDRESS}">` +
+  (l.miles === undefined ? '' : `${esc(milesText(l.miles))} · `) +
+  `${esc(l.address)}, ${esc(l.cityLine)}</small></span>` +
   `${icons.arrowRight || ''}</button></li>`
 
-// Matches city, ZIP, region or a served town; shared with the locations page filter.
+// The California ZIP codes and towns, fetched once, the first time someone searches.
+// GS.places is undefined until the file has been read, then the places, or null when
+// it cannot be read: the search then matches names only.
+let placesLoad = null
+GS.loadPlaces = () =>
+  (placesLoad ||= fetch('/data/ca-places.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((places) => (GS.places = places)))
+
+// What a search finds: { place, list }. A ZIP code or town (once the places are loaded)
+// gives every location, nearest first, each with its `miles`; anything else is matched
+// by name and `place` is null. Shared with the locations page filter.
+GS.searchLocations = (query) => {
+  const place = placeFor(query, GS.places)
+  if (place) return { place, list: byDistance(GS.locations || [], place.coords) }
+  return { place: null, list: GS.findLocations(query) }
+}
+
+// Matches city, ZIP, region or a served town.
 GS.findLocations = (query) => {
   const q = query.trim().toLowerCase()
   const all = GS.locations || []
@@ -50,19 +71,36 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   const near = form.querySelector('[data-near-me]')
   const icons = GS.icons || {}
   let focus = false
+  // The full placeholder ("…, e.g. Temecula or 92026") is cut off on a phone.
+  if (input.dataset.shortPlaceholder && window.matchMedia('(max-width: 600px)').matches) {
+    input.placeholder = input.dataset.shortPlaceholder
+  }
 
   const render = () => {
     const q = input.value.trim()
     field.classList.toggle('focus', focus)
     if (!focus || !q) return (list.hidden = true)
-    const results = GS.findLocations(q)
-    list.innerHTML = results.length
-      ? results.map((l) => resultRow(l, icons)).join('')
-      : `<li class="${NO_MATCH}">No location matches “${esc(q)}”. Press Enter to see all.</li>`
+    const { place, list: results } = GS.searchLocations(q)
+    if (place) {
+      list.innerHTML =
+        `<li class="${HEADING}">Nearest to ${esc(place.name)}</li>` +
+        results
+          .slice(0, NEAREST_SHOWN)
+          .map((l) => resultRow(l, icons))
+          .join('')
+    } else {
+      list.innerHTML = results.length
+        ? results.map((l) => resultRow(l, icons)).join('')
+        : `<li class="${NO_MATCH}">No location matches “${esc(q)}”. Try a ZIP code, or press Enter to see all.</li>`
+    }
     list.hidden = false
   }
   input.addEventListener('input', render)
-  input.addEventListener('focus', () => ((focus = true), render()))
+  input.addEventListener('focus', () => {
+    focus = true
+    render()
+    GS.loadPlaces().then(render)
+  })
   // The list stays open while focus moves from the box to a result, so a result can be
   // reached with Tab; it closes once focus leaves the search form altogether.
   form.addEventListener('focusout', (e) => {
@@ -78,11 +116,14 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     const b = e.target.closest('button[data-url]')
     if (b) GS.go(b.dataset.url)
   })
-  form.addEventListener('submit', (e) => {
+  // A place goes to the list, nearest first; a name that matches one yard goes
+  // straight to it.
+  form.addEventListener('submit', async (e) => {
     e.preventDefault()
     const q = input.value.trim()
-    const results = q ? GS.findLocations(q) : []
-    if (results.length === 1) return GS.go(results[0].url)
+    if (q) await GS.loadPlaces()
+    const { place, list: results } = q ? GS.searchLocations(q) : { place: null, list: [] }
+    if (!place && results.length === 1) return GS.go(results[0].url)
     GS.go(GS.locationsUrl + (q ? '?q=' + encodeURIComponent(q) : ''))
   })
 

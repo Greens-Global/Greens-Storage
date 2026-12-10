@@ -2,6 +2,7 @@
 // keep the address in sync, and keep the map showing only what is listed. The page
 // is the same static file for everyone, so the filters in the address
 // (/locations/?q=temecula&type=rv-boat&size=10x10) are read and applied here.
+import { milesText } from '../lib/nearby.js'
 import { findSize } from '../lib/units.js'
 import { GS, ScrollTrigger } from './app.js'
 import { createMap } from './map.js'
@@ -38,11 +39,38 @@ function showSizeNote(root, sizeId) {
   return note.querySelector('[data-size-dismiss]')
 }
 
-// Shows the cards on the list, the "no match" row when there are none, the clear
-// button when there is text to clear, and which pill is on.
-function showResults({ cards, empty, clear, pills, input }, list, type) {
-  const listed = new Set(list.map((l) => l.slug))
-  cards.forEach((c) => (c.hidden = !listed.has(c.dataset.slug)))
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+// The line above the cards: what the search did, or nothing.
+function searchNote({ place, unmatched, query, count }) {
+  if (place) return `Nearest to <strong>${esc(place.name)}</strong> first.`
+  if (unmatched) return `No location matches “${esc(query)}”. Showing all ${count}. Try a ZIP code or a town.`
+  return ''
+}
+
+// Shows the cards on the list (nearest first after a place search, with their miles),
+// the note above them, the "no match" row when a type leaves none, the clear button
+// when there is text to clear, and which pill is on.
+function showResults({ cards, empty, clear, pills, input, note }, result, type) {
+  const { list } = result
+  const order = new Map(list.map((l, i) => [l.slug, i]))
+  cards.forEach((c) => {
+    const i = order.get(c.dataset.slug)
+    c.hidden = i === undefined
+    // The list is a grid, so order moves a card without touching the HTML.
+    c.style.order = result.place && i !== undefined ? String(i) : ''
+    const milesEl = c.querySelector('[data-miles]')
+    const l = list[i]
+    if (milesEl) {
+      milesEl.hidden = !(result.place && l)
+      milesEl.textContent = result.place && l ? milesText(l.miles) : ''
+    }
+  })
+  const words = searchNote({ ...result, query: input.value.trim(), count: list.length })
+  if (note) {
+    note.innerHTML = words
+    note.hidden = !words
+  }
   empty.hidden = list.length > 0
   clear.hidden = !input.value
   pills.forEach((p) => {
@@ -92,6 +120,7 @@ function init(root) {
     pills: [...root.querySelectorAll('[data-filter-type]')],
     cards: [...root.querySelectorAll('.loc-cards > li[data-slug]')],
     empty: root.querySelector('[data-empty]'),
+    note: root.querySelector('[data-search-note]'),
   }
   const { input } = els
   const params = new URLSearchParams(location.search)
@@ -100,15 +129,28 @@ function init(root) {
   const dismissSize = showSizeNote(root, params.get('size'))
   if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
 
-  const visible = () => GS.findLocations(input.value).filter((l) => !type || l.types.includes(type))
-  showResults(els, visible(), type)
-  const map = linkCardsAndMap(els.cards, root.querySelector('[data-map]'), visible())
+  // What to list: a place gives every location nearest first; a name gives its
+  // matches, or every location (with a note) when nothing matches. Then the type.
+  const ofType = (list) => list.filter((l) => !type || l.types.includes(type))
+  const visible = () => {
+    const query = input.value.trim()
+    const { place, list } = GS.searchLocations(query)
+    // Until the places have been read, an unknown word may still be a town: show every
+    // location without the "no match" note rather than flash it.
+    const unmatched = Boolean(query) && !place && list.length === 0
+    if (unmatched && GS.places === undefined) return { place, unmatched: false, list: ofType(GS.locations) }
+    return { place, unmatched, list: ofType(unmatched ? GS.locations : list) }
+  }
+  const first = visible()
+  showResults(els, first, type)
+  const map = linkCardsAndMap(els.cards, root.querySelector('[data-map]'), first.list)
 
   // Runs after every change to the text or the chosen type.
   const apply = () => {
-    const list = visible()
-    showResults(els, list, type)
-    map?.setLocations(list)
+    const result = visible()
+    showResults(els, result, type)
+    // After a place search the map frames the nearest yard's area.
+    map?.setLocations(result.list, { focus: result.place ? result.list[0]?.slug : null })
     history.replaceState(null, '', addressWith(input.value, type))
     if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
     // The page just changed height; anything pinned or measured needs to re-check.
@@ -120,6 +162,8 @@ function init(root) {
     apply()
   }
   input.addEventListener('input', apply)
+  // The ZIP codes and towns arrive after the page: re-run the search they can answer.
+  GS.loadPlaces?.().then(() => input.value.trim() && apply())
   els.clear.addEventListener('click', () => {
     clearFilters({ keepType: true })
     input.focus()

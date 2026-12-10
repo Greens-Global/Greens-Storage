@@ -10,11 +10,11 @@ import SplitHeading from '../SplitHeading.jsx'
 export default function VehicleParking({ image }) {
   return (
     <section className={cx(section, 'bg-white')}>
-      <div className={cx(wrap, 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
+      <div className={cx(wrap, 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
         <div className="grid place-items-center rounded-3xl bg-paper p-4" {...reveal()}>
-          <img src={image} alt="Vehicle parking illustration" loading="lazy" />
+          <img src={image} alt="Vehicle parking illustration" loading="lazy" className="max-h-[200px] w-auto" />
         </div>
-        <div className="grid content-start justify-items-start gap-3">
+        <div className="grid content-center justify-items-start gap-3">
           <Eyebrow>Vehicle parking</Eyebrow>
           <SplitHeading text="Got a boat, RV or project car?" className="text-h-lg" highlight={[3, 4]} />
           <p className="text-slate">

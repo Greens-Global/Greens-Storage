@@ -6,11 +6,15 @@
 //   description  meta description for search results
 //   noindex      keep the page out of search engines (the checkout)
 //   cubby        load Cubby's script: set on pages that print Cubby components
+//   phoneBar     what the bar at the bottom of a phone screen offers:
+//                { phone, action: { label, href, icon, external } }
+//                (default: the main number and Find a unit)
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
+import PhoneBar from '../components/PhoneBar.jsx'
 import { fees } from '../data/brand.js'
 import { getContent } from '../lib/content.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
@@ -20,7 +24,13 @@ import '../styles/global.css'
 const DEFAULT_DESCRIPTION =
   'Simple, fast and affordable self, RV and boat storage for home and business. Rent online in minutes, month to month.'
 
-const { title = '', description = DEFAULT_DESCRIPTION, noindex = false, cubby = false } = Astro.props
+const {
+  title = '',
+  description = DEFAULT_DESCRIPTION,
+  noindex = false,
+  cubby = false,
+  phoneBar = { phone: brand.phone, action: { label: 'Find a unit', href: '/locations/', icon: 'arrow-right' } },
+} = Astro.props
 const { locations, storageTypes } = await getContent()
 const cubbyKey = cubby ? cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) : ''
 const canonical = new URL(Astro.url.pathname, Astro.site).href
@@ -35,6 +45,7 @@ const browserData = {
     url: l.url,
     city: l.city,
     region: l.region,
+    area: l.area,
     zip: l.zip,
     serves: l.serves,
     address: l.address,
@@ -109,6 +120,7 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
     </main>
 
     <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} year={new Date().getFullYear()} />
+    <PhoneBar phone={phoneBar.phone} action={phoneBar.action} />
 
     <script is:inline set:html={browserDataScript} />
     <script>

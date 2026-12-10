@@ -9,7 +9,7 @@ import HeroMosaic from './HeroMosaic.jsx'
 // copy, so the headline starts at the top.
 export default function Hero({ locations }) {
   return (
-    <section data-hero="" className="relative bg-paper pb-[clamp(28px,3vw,40px)] pt-[calc(var(--spacing-header)_+_30px)]">
+    <section data-hero="" className="relative z-20 bg-paper pb-[clamp(28px,3vw,40px)] pt-[calc(var(--spacing-header)_+_30px)]">
       <div
         className={cx(
           wrap,

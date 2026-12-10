@@ -41,6 +41,7 @@ const enclosedSizes = sizes.filter((unit) => unit.kind === 'storage')
   title={`Greens Storage ${l.city}`}
   description={`${l.headline}. ${fullAddress}. Call ${l.phone} to check availability.`}
   cubby
+  phoneBar={{ phone: l.phone, action: { label: 'Directions', href: directionsUrl, icon: 'navigation', external: true } }}
 >
   <FacilityHero location={l} fullAddress={fullAddress} directionsUrl={directionsUrl} payUrl={brand.payUrl} />
   <UnitsSection location={l} hasCubby={hasCubby} sizes={enclosedSizes} vehicleImg={unitImg('vehicle.png')} />

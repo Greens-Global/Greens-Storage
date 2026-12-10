@@ -17,9 +17,9 @@ const HIDDEN_ON_PHONE = 'max-[560px]:hidden'
 // keeps the printed delay a clean number such as 0.15.
 const ROWS_PER_SECOND = 20
 
-// Every storage size side by side: illustration, footprint, what it feels like, what
-// it holds and what to move it with.
-//   units  storage sizes from src/lib/units.js (no parking spaces)
+// Every size side by side: illustration, footprint, what it feels like, what it holds
+// and what to move it with. A parking space gives its length instead of cubic feet.
+//   units  sizes from src/lib/units.js, storage units and parking spaces
 export default function SizeTable({ units }) {
   return (
     <section className={section}>
@@ -47,7 +47,7 @@ export default function SizeTable({ units }) {
               <span role="cell">
                 <img
                   src={unit.img}
-                  alt={`${unit.id} unit illustration`}
+                  alt={unit.kind === 'parking' ? `${unit.label} parking space illustration` : `${unit.id} unit illustration`}
                   loading="lazy"
                   className="block h-12 w-[62px] object-contain [transition:transform_0.6s_var(--ease-brand)] group-hover:[transform:scale(1.12)_rotate(-2deg)] max-[960px]:h-11 max-[960px]:w-14"
                 />
@@ -55,7 +55,9 @@ export default function SizeTable({ units }) {
               <span role="cell" className="grid">
                 <strong className="font-display text-[21px] font-extrabold leading-[1.1]">{unit.label}</strong>
                 <small className="mt-px text-[12.5px] text-slate">
-                  {unit.sqft} sq ft · ~{unit.cuft.toLocaleString('en-US')} cu ft
+                  {unit.kind === 'parking'
+                    ? `${unit.sqft} sq ft · up to ~${unit.d} ft long`
+                    : `${unit.sqft} sq ft · ~${unit.cuft.toLocaleString('en-US')} cu ft`}
                 </small>
               </span>
               <span role="cell" className={HIDDEN_ON_PHONE}>
@@ -65,7 +67,7 @@ export default function SizeTable({ units }) {
                 {unit.holds}
               </span>
               <span role="cell" className={HIDDEN_ON_TABLET}>
-                {unit.truck}
+                {unit.kind === 'parking' ? 'Drive it in' : unit.truck}
               </span>
             </div>
           ))}

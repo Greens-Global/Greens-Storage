@@ -31,6 +31,8 @@ export default function LocationCard({ location: l }) {
         <div className="flex items-center gap-2.5 max-[640px]:flex-wrap max-[640px]:gap-x-2.5 max-[640px]:gap-y-1.5">
           <h2 className="text-[20px] leading-[1.15]">{l.city}</h2>
           <span className="whitespace-nowrap rounded-full bg-lime-wash px-[9px] py-[3px] text-[11.5px] font-bold text-lime-deep">{l.region}</span>
+          {/* Filled in by src/scripts/locations.js after a ZIP code or town search. */}
+          <span className="whitespace-nowrap text-[13.5px] font-semibold text-lime-deep" data-miles="" hidden></span>
           <a
             href={tel(l.phone)}
             className="relative z-[1] ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[13.5px] font-semibold text-white max-[640px]:ml-0"

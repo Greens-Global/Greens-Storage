@@ -9,14 +9,18 @@ const CARD_STAGGER = 0.05
 
 // Every location as a card beside a map that follows the page down (above the cards
 // on narrower screens). All of them are in the HTML; src/scripts/locations.js hides the
-// ones a filter rules out and shows the "no match" row (data-empty) when none are left.
-// The script finds the cards by "loc-cards" and data-slug.
+// ones a filter rules out, puts them nearest first for a ZIP code or town, and shows the
+// "no match" row (data-empty) when a storage type leaves none. The script finds the
+// cards by "loc-cards" and data-slug.
 export default function LocationsList({ locations, storageTypes, network }) {
   return (
     <section className="relative pb-section pt-[clamp(28px,3vw,44px)]" data-locations="">
       <div className={wrap}>
         <LocationFilters storageTypes={storageTypes} />
         <SizeNote />
+        {/* What a search did: "Nearest to Oceanside first" or "No location matches ...".
+            Written by src/scripts/locations.js. */}
+        <p className="mb-4 text-[15px] text-slate [&_strong]:text-ink" data-search-note="" aria-live="polite" hidden></p>
 
         <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] items-start gap-8 max-[1100px]:grid-cols-[1fr]">
           <ul className="loc-cards grid gap-2.5">
@@ -31,7 +35,7 @@ export default function LocationsList({ locations, storageTypes, network }) {
               </li>
             ))}
             <li className="rounded-[22px] bg-white p-10 text-center text-slate" data-empty="" hidden>
-              No location matches that search.{' '}
+              No location matches that search and storage type.{' '}
               <a href="/locations/" data-filter-reset="">
                 Show all {network.countWord}
               </a>

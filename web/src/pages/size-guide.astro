@@ -34,7 +34,6 @@ const pickerConfig = {
     arrow: icon('arrow-right', 18),
   },
 }
-const storageUnits = sizes.filter((size) => size.kind === 'storage')
 ---
 
 <Base
@@ -48,7 +47,7 @@ const storageUnits = sizes.filter((size) => size.kind === 'storage')
     lede="Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size below: the door rolls up and the unit loads at true proportions."
   />
   <PickerShowroom config={pickerConfig} tips={tips} />
-  <SizeTable units={storageUnits} />
+  <SizeTable units={sizes} />
   <VehicleParking image={unitImg('vehicle.png')} />
 
   <script>

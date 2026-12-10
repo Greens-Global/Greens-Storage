@@ -1,0 +1,50 @@
+// Unit tests for the distance helpers in src/lib/nearby.js and the place table they read.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { areaLabel, areasOf, byDistance, miles, milesText, placeFor } from '../src/lib/nearby.js'
+import { locations } from '../src/lib/site.js'
+
+const places = JSON.parse(readFileSync(new URL('../public/data/ca-places.json', import.meta.url), 'utf8'))
+
+test('miles: San Diego to Los Angeles is about 112 miles', () => {
+  const d = miles([32.7157, -117.1611], [34.0522, -118.2437])
+  assert.ok(d > 105 && d < 120, String(d))
+  assert.equal(miles([33, -117], [33, -117]), 0)
+})
+
+test('milesText: short words for a list row', () => {
+  assert.equal(milesText(0.4), 'Under 1 mile')
+  assert.equal(milesText(1.2), '1 mile')
+  assert.equal(milesText(7.6), '8 miles')
+})
+
+test('placeFor: a California ZIP code or a whole town name', () => {
+  assert.equal(placeFor('92025', places)?.name, '92025')
+  assert.equal(placeFor('Oceanside', places)?.name, 'Oceanside')
+  assert.equal(placeFor('oceanside, ca', places)?.name, 'Oceanside')
+  assert.equal(placeFor('Ocean', places), null, 'a partial word is not a place')
+  assert.equal(placeFor('10001', places), null, 'a ZIP outside California')
+  assert.equal(placeFor('92025', null), null, 'before the table has loaded')
+})
+
+test('byDistance: nearest first, each with its miles', () => {
+  const list = byDistance(locations, placeFor('92025', places).coords)
+  assert.equal(list[0].slug, 'escondido')
+  assert.equal(list.at(-1).slug, 'fairfield')
+  assert.ok(list.every((l, i) => i === 0 || list[i - 1].miles <= l.miles))
+})
+
+test('areasOf / areaLabel: the map groups nearby locations', () => {
+  const areas = areasOf(locations)
+  assert.equal(areas[0].name, 'Southern California')
+  assert.equal(areaLabel(areas[0]), `Southern California, ${areas[0].locations.length} locations`)
+  const north = areas.find((a) => a.locations.some((l) => l.slug === 'fairfield'))
+  assert.equal(areaLabel(north), 'Fairfield, Northern California')
+})
+
+test('the place table covers California ZIP codes and towns', () => {
+  assert.ok(Object.keys(places.zips).length > 1500)
+  assert.ok(places.towns.length > 1000)
+  assert.ok(Object.keys(places.zips).every((z) => z >= '90000' && z <= '96199'))
+})

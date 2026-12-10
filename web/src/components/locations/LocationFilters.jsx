@@ -21,8 +21,8 @@ export default function LocationFilters({ storageTypes }) {
         <Icon name="search" size={18} className="text-slate" />
         <input
           name="q"
-          placeholder="Filter by city or ZIP"
-          aria-label="Filter by city or ZIP"
+          placeholder="City or ZIP code"
+          aria-label="City or ZIP code"
           className="min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none"
           data-filter-q=""
         />

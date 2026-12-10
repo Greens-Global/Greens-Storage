@@ -26,6 +26,7 @@ export default function SearchBox({ id = 'loc-q' }) {
           id={id}
           name="q"
           placeholder="City or ZIP, e.g. Temecula or 92026"
+          data-short-placeholder="City or ZIP code"
           autoComplete="off"
           className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-[#8f949d]"
         />
