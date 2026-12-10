@@ -1,43 +1,61 @@
-// Location page gallery: a thumbnail swaps the main photo, which wipes in over the one
-// before it. Markup: src/components/facility/Gallery.jsx.
+// Location page gallery: a thumbnail, an arrow or a swipe changes the main photo, which
+// fades in over the one before it. Markup: src/components/facility/Gallery.jsx.
 
 // Length of the photo-in animation in src/styles/facility.css.
-const REVEAL_MS = 900
-
-// Shows the chosen photo and returns the timer that tidies up once it has wiped in.
-function showPhoto(photos, thumbs, chosen) {
-  photos.forEach((photo, i) => {
-    photo.classList.toggle('on', i === chosen)
-    // Whatever was on show stays underneath, dimmed, until the new photo has wiped in.
-    photo.classList.toggle('was', photo.hidden === false && i !== chosen)
-    photo.hidden = i !== chosen && !photo.classList.contains('was')
-  })
-  thumbs.forEach((thumb, i) => thumb.classList.toggle('on', i === chosen))
-  return setTimeout(() => {
-    photos.forEach((photo, i) => {
-      if (i === chosen) return
-      photo.hidden = true
-      photo.classList.remove('was')
-    })
-  }, REVEAL_MS)
-}
+const FADE_MS = 250
+// A drag shorter than this, or more up-and-down than sideways, is not a swipe.
+const SWIPE_MIN_PX = 40
 
 document.querySelectorAll('[data-gallery]').forEach((gallery) => {
-  const photos = [...gallery.querySelectorAll('.gallery-main img')]
+  const frame = gallery.querySelector('.gallery-main')
+  const photos = [...frame.querySelectorAll('img')]
   const thumbs = [...gallery.querySelectorAll('.gallery-thumbs button')]
-  const strip = gallery.querySelector('.gallery-thumbs')
-  // The photos not on show are fetched only once the visitor reaches for the
-  // thumbnails, so they are ready by the time one is clicked.
-  const fetchTheRest = () => photos.forEach((photo) => (photo.loading = 'eager'))
-  strip?.addEventListener('pointerenter', fetchTheRest, { once: true })
-  strip?.addEventListener('focusin', fetchTheRest, { once: true })
+  const count = gallery.querySelector('[data-gallery-count]')
+  if (photos.length < 2) return
+  let current = 0
   let tidyUp
-  thumbs.forEach((thumb, i) =>
-    thumb.addEventListener('click', () => {
-      // A second click before the first photo has settled would otherwise let the
-      // earlier timer hide the photo now on show, leaving the frame empty.
-      clearTimeout(tidyUp)
-      tidyUp = showPhoto(photos, thumbs, i)
-    }),
+
+  // The photos not on show are fetched only once the visitor reaches for the gallery,
+  // so they are ready by the time one is asked for.
+  const fetchTheRest = () => photos.forEach((photo) => (photo.loading = 'eager'))
+  gallery.addEventListener('pointerenter', fetchTheRest, { once: true })
+  gallery.addEventListener('focusin', fetchTheRest, { once: true })
+
+  const show = (chosen) => {
+    const next = (chosen + photos.length) % photos.length
+    if (next === current) return
+    const before = current
+    current = next
+    // A second change before the first has settled would otherwise let the earlier
+    // timer hide the photo now on show, leaving the frame empty.
+    clearTimeout(tidyUp)
+    photos.forEach((photo, i) => {
+      photo.classList.toggle('on', i === current)
+      // The photo being replaced stays underneath until the new one has faded in.
+      photo.hidden = i !== current && i !== before
+    })
+    thumbs.forEach((thumb, i) => thumb.classList.toggle('on', i === current))
+    thumbs[current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (count) count.textContent = `Photo ${current + 1} of ${photos.length}`
+    tidyUp = setTimeout(() => photos.forEach((photo, i) => (photo.hidden = i !== current)), FADE_MS)
+  }
+
+  thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i)))
+  gallery.querySelectorAll('[data-gallery-step]').forEach((button) =>
+    button.addEventListener('click', () => show(current + Number(button.dataset.galleryStep))),
   )
+
+  // A sideways swipe on the photo: left for the next one, right for the one before.
+  let start = null
+  frame.addEventListener('pointerdown', (e) => {
+    start = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }
+  })
+  frame.addEventListener('pointerup', (e) => {
+    if (!start) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    start = null
+    if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1))
+  })
+  frame.addEventListener('pointercancel', () => (start = null))
 })

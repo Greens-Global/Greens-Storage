@@ -10,13 +10,13 @@ const DOOR =
   'max-[760px]:last:border-t max-[760px]:last:border-line'
 const TITLE =
   "inline-flex items-center gap-3 font-display text-[clamp(24px,2.6vw,36px)] font-extrabold leading-[1.05] tracking-[-0.03em] after:absolute after:inset-0 after:content-['']"
-const ARROW = 'flex-none text-lime-deep [transition:translate_0.4s_var(--ease-brand)] group-hover:translate-x-1.5'
+const ARROW = 'flex-none text-lime-deep [transition:translate_0.2s_var(--ease-brand)] group-hover:translate-x-1'
 
 // The two reasons people come, side by side under the hero: things to store, or a
-// vehicle to park. Each says what it costs and how many yards have it, from the yards'
+// vehicle to park. Each says what it costs and how many facilities have it, from the facilities'
 // own price lists, and goes straight to where that is answered.
-//   things    { from, yards }           storage units: lowest monthly rate, yards that have them
-//   vehicles  { from, yards, longest }  vehicle spaces
+//   things    { from, facilities }           storage units: lowest monthly rate, facilities that have them
+//   vehicles  { from, facilities, longest }  vehicle spaces
 export default function Doors({ things, vehicles }) {
   return (
     <div className="border-b border-line bg-white">
@@ -28,7 +28,7 @@ export default function Doors({ things, vehicles }) {
             </a>
           </h2>
           <p className="text-slate">
-            Storage units from <strong className="text-ink">{money(things.from)} a month</strong>, at {things.yards} yards. Sizes from a
+            Storage units from <strong className="text-ink">{money(things.from)} a month</strong>, at {things.facilities} facilities. Sizes from a
             walk-in closet to an enclosed garage.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default function Doors({ things, vehicles }) {
             </a>
           </h2>
           <p className="text-slate">
-            Vehicle spaces from <strong className="text-ink">{money(vehicles.from)} a month</strong>, at {vehicles.yards} yards. Open, covered
+            Vehicle spaces from <strong className="text-ink">{money(vehicles.from)} a month</strong>, at {vehicles.facilities} facilities. Open, covered
             and enclosed, for vehicles up to {vehicles.longest} feet.
           </p>
         </div>

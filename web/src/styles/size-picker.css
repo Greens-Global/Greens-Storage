@@ -14,42 +14,23 @@
 
 /* ---------- inside the showroom ----------
    The section the picker sits in (PickerShowroom.jsx) carries the sp-showroom class
-   so these rules can find it: the lit platform under the container, white size
-   buttons, and details on frosted glass. */
-
-/* lit platform the container stands on */
-.sp-showroom .crate-stage::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 64%;
-  width: min(620px, 92%);
-  height: 150px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 100%);
-  box-shadow: inset 0 0 0 1px rgba(74, 117, 24, 0.14);
-  pointer-events: none;
-}
+   so these rules can find it: white size buttons and a white details card. */
 .sp-showroom .sp-chip {
   background: var(--white);
-  box-shadow: 0 6px 18px rgba(18, 20, 24, 0.05);
 }
 .sp-showroom .sp-chip.on {
   background: var(--lime-wash);
 }
-/* size details read as a spec sheet on frosted glass */
 .sp-showroom .sp-detail {
   padding: clamp(18px, 2vw, 26px);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 20px 50px rgba(46, 74, 14, 0.08), 0 2px 6px rgba(18, 20, 24, 0.04);
+  border-radius: var(--r);
+  background: var(--white);
+  border: 1px solid var(--line-light);
 }
 
 /* ---------- 3D stage ---------- */
 .crate-stage {
-  --morph: 0.95s cubic-bezier(0.65, 0, 0.2, 1);
+  --morph: 0.45s cubic-bezier(0.65, 0, 0.2, 1);
   position: relative;
   width: 100%;
   height: 420px;
@@ -87,7 +68,7 @@
 .face {
   position: absolute;
   backface-visibility: visible;
-  transition: background 0.6s, opacity 0.6s, border-color 0.6s;
+  transition: background 0.25s, opacity 0.25s, border-color 0.25s;
 }
 
 /* Light galvanised-steel container: pale walls, shaded by side so it still reads
@@ -128,7 +109,7 @@
   background-color: #d8dcd1;
 }
 .wall.near {
-  border: 1px solid rgba(141, 198, 63, 0);
+  border: 1px solid rgba(144, 201, 0, 0);
   border-top: 3px solid var(--lime);
 }
 .wall.near.roof {
@@ -137,9 +118,9 @@
 /* Once the door is up (.is-cut, set by size-picker.js) the roof and near walls turn
    see-through, so the whole inside shows. */
 .is-cut .wall.near {
-  background-color: rgba(141, 198, 63, 0.08);
-  background-image: repeating-linear-gradient(90deg, rgba(141, 198, 63, 0.14) 0 1px, transparent 1px 10px);
-  border-color: rgba(141, 198, 63, 0.8);
+  background-color: rgba(144, 201, 0, 0.08);
+  background-image: repeating-linear-gradient(90deg, rgba(144, 201, 0, 0.14) 0 1px, transparent 1px 10px);
+  border-color: rgba(144, 201, 0, 0.8);
 }
 
 .is-cut .wall.near.roof {
@@ -148,7 +129,7 @@
 }
 /* The roll-up door. ".door" is the doorway: a fixed frame that hides whatever leaves
    it. ".door-slab" is the door itself, which slides up out of the frame when the unit
-   opens (size-picker.js sets --lift), so the slats and the lime bottom edge ride up
+   opens (size-picker.js sets --lift), so the slats and the gray bottom edge ride up
    into the header. The time matches DOOR_ROLL_MS in the script. */
 .door {
   position: absolute;
@@ -160,44 +141,27 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background-color: #d5d9ce;
-  background-image: repeating-linear-gradient(0deg, rgba(18, 20, 24, 0.18) 0 1px, rgba(255, 255, 255, 0.6) 1px 2px, transparent 2px 7px);
-  border: 1px solid rgba(74, 117, 24, 0.55);
-  border-bottom: 3px solid var(--lime-deep);
+  /* The same green slats as the door that lifts when a page opens (.door-slats in
+     global.css), at this door's scale, with the logo's gray along the bottom. */
+  background-color: var(--lime);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, rgba(255, 255, 255, 0.28) 1px 2px, transparent 2px 7px);
+  border: 1px solid var(--lime-shade);
+  border-bottom: 3px solid var(--logo-gray);
   transform: translateY(calc(var(--lift, 0px) * -1));
-  transition: transform 1s cubic-bezier(0.65, 0, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.2, 1);
 }
 .door-label {
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(243, 244, 238, 0.9);
+  background: var(--white);
   font-family: var(--display);
   font-weight: 800;
   font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--lime-deep);
+  letter-spacing: 0.08em;
+  color: var(--ink);
   white-space: nowrap;
 }
 
-/* glow pouring out once open */
-.crate-beam {
-  position: absolute;
-  left: 50%;
-  top: 6%;
-  width: 380px;
-  height: 340px;
-  margin-left: -190px;
-  background: radial-gradient(closest-side, rgba(182, 238, 92, 0.55), rgba(141, 198, 63, 0.12) 60%, transparent);
-  filter: blur(18px);
-  opacity: 0;
-  transform: scale(0.5);
-  transition: opacity 1s 0.3s, transform 1.2s 0.3s var(--ease);
-  pointer-events: none;
-}
-.is-open .crate-beam {
-  opacity: 0.8;
-  transform: scale(1);
-}
 /* One fixed-size shadow, stretched to the unit's footprint (--stretch, set by
    size-picker.js) instead of being given a new width. */
 .crate-shadow {
@@ -220,7 +184,7 @@
   top: 0;
 }
 .cargo-drop {
-  animation: cargo-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: cargo-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 /* visibility, not opacity: animating opacity flattens the 3D boxes into cards */
 /* --in (set by size-picker.js) starts each piece just outside the doorway. */
@@ -290,7 +254,7 @@
 }
 /* framed pictures: a wooden frame around a pale print */
 .frame .c-front {
-  background: #f5f0e2 linear-gradient(135deg, rgba(141, 198, 63, 0.35), rgba(120, 150, 190, 0.35));
+  background: #f5f0e2 linear-gradient(135deg, rgba(144, 201, 0, 0.35), rgba(120, 150, 190, 0.35));
   box-shadow: inset 0 0 0 3px #8a5a2b;
 }
 .frame .c-top,
@@ -405,7 +369,8 @@
   font-weight: 800;
   font-size: 13px;
   color: var(--lime-deep);
-  /* Its length changes at once; the script fades it out and back in around the change. */
+  /* Its length changes at once; the script then draws it out from one end, like a tape
+     measure being pulled along the wall. */
   transition: transform var(--morph);
 }
 .dim::before,
@@ -466,18 +431,17 @@
   background: var(--paper);
   border: 1px solid var(--line-light);
   text-align: left;
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease);
+  transition: background 0.15s, border-color 0.15s;
 }
 .sp-chip:hover {
   border-color: var(--lime-deep);
-  transform: translateX(3px);
 }
 /* The chosen size: a lime fill inside a green outline two pixels thick (the border
    plus an inner ring of the same green). */
 .sp-chip.on {
   background: var(--lime-wash);
   border-color: var(--lime-deep);
-  box-shadow: inset 0 0 0 1px var(--lime-deep), 0 10px 26px rgba(74, 117, 24, 0.14);
+  box-shadow: inset 0 0 0 1px var(--lime-deep);
 }
 .sp-chip-img {
   width: 46px;
@@ -501,9 +465,7 @@
   font-size: 18px;
 }
 .sp-chip-tier {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--lime-deep);
   font-weight: 700;
 }
@@ -596,6 +558,11 @@ html:not(.js) .sp-main {
   gap: 4px;
   justify-items: start;
 }
+.sp-kind {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--lime-deep);
+}
 .sp-big {
   font-size: clamp(30px, 2.9vw, 42px);
   font-weight: 800;
@@ -628,9 +595,7 @@ html:not(.js) .sp-main {
   background: var(--paper);
 }
 .sp-stats dt {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--slate);
 }
 .sp-stats dd {
@@ -927,14 +892,14 @@ html:not(.js) .sp-main {
   border-radius: 4px;
   background: repeating-linear-gradient(90deg, #e2445c 0 14px, #f3f4ee 14px 28px);
   transform-origin: right center;
-  animation: gate-lift 3.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: gate-lift 0.95s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes gate-lift {
   0% {
     transform: rotateZ(0deg);
   }
-  16%,
-  72% {
+  22%,
+  74% {
     transform: rotateZ(78deg);
   }
   100% {
@@ -945,7 +910,7 @@ html:not(.js) .sp-main {
   position: absolute;
   left: 0;
   top: 0;
-  animation: drive-in 1.9s 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: drive-in 0.5s 0.15s cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
 @keyframes drive-in {
   from {
@@ -960,10 +925,6 @@ html:not(.js) .sp-main {
     visibility: visible;
   }
 }
-.is-parking .crate-beam {
-  opacity: 0.35;
-}
-
 .sp-chip.parking {
   border-style: dashed;
 }

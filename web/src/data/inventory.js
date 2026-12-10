@@ -1,15 +1,15 @@
-// What each yard actually has: its unit sizes and vehicle spaces, with the lowest street
+// What each facility actually has: its unit sizes and vehicle spaces, with the lowest street
 // rate for each. A snapshot read from Cubby on the date below, used for "from $79 a
 // month" on the pages until the site shows Cubby's live prices (PUBLIC_CUBBY_KEY). To
 // refresh it, read the sizes and street rates again and change the date.
 //
-// No availability is kept here: a size on this list is a size the yard has, not a
+// No availability is kept here: a size on this list is a size the facility has, not a
 // promise that one is free today. One-off sizes (a single odd unit) are left out.
 //
 //   units    enclosed storage units      u(width, depth, from, ...tags)
 //   garages  large drive-up units that take an RV, boat or work truck
 //   spaces   vehicle parking, by length  p(length, from, { widths, covered, tags })
-//   leads    'parking' at a yard that is mainly vehicle parking, so its page shows
+//   leads    'parking' at a facility that is mainly vehicle parking, so its page shows
 //            parking first. Left out, the page shows storage units first.
 //
 // Tags on a unit:
@@ -19,7 +19,7 @@
 //   power           power in the unit
 //   pull-through    a door at both ends
 // On a space: `covered` is the lowest rate for a covered space of that length, when the
-// yard has them; tags are pull-through (every space) or some-pull-through.
+// facility has them; tags are pull-through (every space) or some-pull-through.
 export const asOf = '2026-12-10'
 
 const u = (w, d, from, ...tags) => ({ w, d, from, tags })

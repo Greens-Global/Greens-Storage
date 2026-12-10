@@ -1,5 +1,5 @@
-// Reads src/data/inventory.js (each yard's sizes and street rates) into what the pages
-// show: a yard's price list sorted into Small, Medium, Large and Extra large, its lowest
+// Reads src/data/inventory.js (each facility's sizes and street rates) into what the pages
+// show: a facility's price list sorted into Small, Medium, Large and Extra large, its lowest
 // price, the longest vehicle it takes, and the space that fits a vehicle of a given
 // length. Plain JavaScript, unit-tested.
 import { asOf, inventory as inventoryData } from '../data/inventory.js'
@@ -37,7 +37,7 @@ export const tagLabels = (tags = []) => tags.map((t) => TAG_LABELS[t]).filter(Bo
 const EMPTY = { units: [], garages: [], spaces: [] }
 const lowest = (rows) => (rows.length ? Math.min(...rows.map((r) => r.from)) : null)
 
-// One size a yard has. "key" is how the page finds it again (src/scripts/yard.js), and
+// One size a facility has. "key" is how the page finds it again (src/scripts/facility-page.js), and
 // "measure" is what it is sorted and matched by: floor area for a unit, length for a space.
 
 // A storage unit or garage.
@@ -62,7 +62,7 @@ function garageRow(u) {
   return { ...row, garage: true, length: Math.max(u.w, u.d), width: Math.min(u.w, u.d), holds: `Vehicles up to about ${Math.max(u.w, u.d)} ft` }
 }
 
-// A parking space as a row: sold by length, in whichever widths the yard has.
+// A parking space as a row: sold by length, in whichever widths the facility has.
 function spaceRow(s) {
   const widths = [...s.widths].sort((a, b) => a - b)
   const wide = widths.length > 1 ? `${widths[0]} to ${widths.at(-1)} ft wide` : `${widths[0]} ft wide`
@@ -85,7 +85,7 @@ function spaceRow(s) {
 }
 
 // ---- The price list, in four groups ------------------------------------------------
-// A yard can have twenty sizes. The page shows them as Small, Medium, Large and Extra
+// A facility can have twenty sizes. The page shows them as Small, Medium, Large and Extra
 // large, each with the sizes inside it and the lowest price of the group.
 
 // What a group of storage units holds, in a sentence.
@@ -120,7 +120,7 @@ function sortIntoGroups(rows, nameOf) {
 
 const sizesOf = (list) => list.map((r) => ({ key: r.key, label: r.label, measure: r.measure, from: r.from }))
 
-// Storage units by floor area. Enclosed garages are the largest units a yard has, so
+// Storage units by floor area. Enclosed garages are the largest units a facility has, so
 // they always sit in "Extra large".
 function unitGroups(units, garages) {
   const nameOf = (r) => (r.garage ? SIZE_GROUPS.at(-1) : storageGroup(r.sqft).name)
@@ -167,8 +167,8 @@ function spaceGroups(spaces) {
   })
 }
 
-// Everything a page needs about one yard's inventory.
-export function yardInventory(slug, data = inventoryData) {
+// Everything a page needs about one facility's inventory.
+export function facilityInventory(slug, data = inventoryData) {
   const raw = data[slug] ?? EMPTY
   const units = raw.units.map(unitRow)
   const garages = raw.garages.map(garageRow)
@@ -185,7 +185,7 @@ export function yardInventory(slug, data = inventoryData) {
     hasGarages: garages.length > 0,
     hasSpaces: spaces.length > 0,
     hasVehicles: vehicleRows.length > 0,
-    // A yard that is mainly parking shows parking first; so does one with nothing else.
+    // A facility that is mainly parking shows parking first; so does one with nothing else.
     vehicleLed: spaces.length > 0 && (raw.leads === 'parking' || units.length + garages.length === 0),
     unitsFrom: lowest(units),
     garagesFrom: lowest(garages),
@@ -205,17 +205,20 @@ export function firstMonth(rent) {
   return { rent, admin: ADMIN_FEE, plan: PROTECTION_PLANS[0], total: rent + ADMIN_FEE + PROTECTION_PLANS[0] }
 }
 
-// The cheapest way to park a vehicle of this length at one yard: an open space, a
-// covered one and an enclosed garage, each null when the yard has none long enough.
+// The closest fit for a vehicle of this length at one facility: the shortest open space
+// that takes it, the shortest covered one and the shortest enclosed garage (the lowest
+// rate where two are the same length), each null when the facility has none long
+// enough. src/lib/fit.js applies the same rule in the browser.
 export function fitAt(slug, length, data = inventoryData) {
   const raw = data[slug] ?? EMPTY
-  const cheapest = (rows, price) =>
+  const lengthOf = (r) => Math.max(r.d, r.w ?? 0)
+  const closest = (rows, price) =>
     rows
-      .filter((r) => Math.max(r.d, r.w ?? 0) >= length && price(r) != null)
-      .sort((a, b) => price(a) - price(b) || a.d - b.d)[0] ?? null
-  const open = cheapest(raw.spaces, (s) => s.from)
-  const covered = cheapest(raw.spaces, (s) => s.covered)
-  const garage = cheapest(raw.garages, (g) => g.from)
+      .filter((r) => lengthOf(r) >= length && price(r) != null)
+      .sort((a, b) => lengthOf(a) - lengthOf(b) || price(a) - price(b))[0] ?? null
+  const open = closest(raw.spaces, (s) => s.from)
+  const covered = closest(raw.spaces, (s) => s.covered)
+  const garage = closest(raw.garages, (g) => g.from)
   return {
     open: open && { length: open.d, from: open.from },
     covered: covered && { length: covered.d, from: covered.covered },

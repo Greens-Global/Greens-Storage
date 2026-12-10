@@ -1,6 +1,5 @@
-import { reveal } from '../../lib/motion.js'
 import Button from '../Button.jsx'
-import Icon from '../Icon.jsx'
+import SendLock from '../SendLock.jsx'
 import ContactMessages from './ContactMessages.jsx'
 
 // Longest value each field may hold. Printed on the form so src/scripts/contact.js
@@ -9,13 +8,13 @@ const MAX_LENGTH = { name: 100, email: 254, phone: 40, location: 100, message: 5
 const SUBJECT = 'Website enquiry'
 
 const FIELD = 'grid w-full gap-2'
-const LABEL = 'text-[13px] font-bold uppercase tracking-[0.06em] text-slate'
+const LABEL = 'text-[15px] font-semibold text-ink'
 // Inputs, the select and the text box share one look; the lime ring replaces the
 // browser's focus outline. A field the script has marked aria-invalid gets a red border.
 const CONTROL =
   'w-full resize-y rounded-[14px] border border-line bg-paper px-3.5 py-[11px] text-[16px] outline-none ' +
-  '[transition:border-color_0.3s,box-shadow_0.3s,background-color_0.3s] ' +
-  'focus:border-lime-deep focus:bg-white focus:shadow-[0_0_0_4px_rgba(141,198,63,0.25)] ' +
+  '[transition:border-color_0.15s,box-shadow_0.15s,background-color_0.15s] ' +
+  'focus:border-lime-deep focus:bg-white focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)] ' +
   'aria-invalid:border-[#b42318] aria-invalid:focus:border-[#b42318] aria-invalid:focus:shadow-[0_0_0_4px_rgba(180,35,24,0.18)]'
 // What is wrong with a field, in dark red under it.
 const ERROR = 'text-[13.5px] font-semibold text-[#8a1f1f]'
@@ -62,16 +61,16 @@ function Fields({ cities }) {
         <Field label="Name" name="name" error={ERRORS.name}>
           <input required name="name" autoComplete="name" maxLength={MAX_LENGTH.name} className={CONTROL} {...checked('name')} />
         </Field>
-        <Field label="Phone" name="phone">
+        <Field label="Phone (optional)" name="phone">
           <input name="phone" type="tel" autoComplete="tel" maxLength={MAX_LENGTH.phone} className={CONTROL} id={controlId('phone')} />
         </Field>
       </div>
       <Field label="Email" name="email" error={ERRORS.email}>
         <input required name="email" type="email" autoComplete="email" maxLength={MAX_LENGTH.email} className={CONTROL} {...checked('email')} />
       </Field>
-      <Field label="Location" name="location">
+      <Field label="Facility" name="location">
         <select name="location" className={CONTROL} id={controlId('location')}>
-          <option value="">Any location</option>
+          <option value="">Any facility</option>
           {cities.map((city) => (
             <option value={city} key={city}>
               {city}
@@ -91,11 +90,11 @@ function Fields({ cities }) {
 // region above the form. If that script does not load, the browser does the checking
 // and the form still works: its action hands the fields to the visitor's own mail app.
 //   brand     company phone and email
-//   cities    location names for the "Location" list
+//   cities    city names for the "Facility" list
 //   endpoint  address the script posts to; empty means "open the mail app instead"
 export default function ContactForm({ brand, cities, endpoint }) {
   return (
-    <div className="rounded-[28px] border border-line bg-white p-[clamp(20px,2.4vw,30px)]" data-contact-card="" {...reveal()}>
+    <div data-contact-card="">
       <div data-contact-status="" role="status" aria-live="polite"></div>
       <form
         method="post"
@@ -108,8 +107,8 @@ export default function ContactForm({ brand, cities, endpoint }) {
         data-max-lengths={JSON.stringify(MAX_LENGTH)}
       >
         <Fields cities={cities} />
-        <Button type="submit">
-          Send message <Icon name="arrow-right" size={18} />
+        <Button type="submit" data-send="">
+          <SendLock /> <span data-send-label="">Send message</span>
         </Button>
       </form>
       <ContactMessages brand={brand} />

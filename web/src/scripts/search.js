@@ -1,6 +1,6 @@
 // Location search box (any <form data-search>, src/components/SearchBox.jsx): live
 // results as you type, "Near me", and jumping straight to a single match. A California
-// ZIP code or town lists the yards nearest first, with the miles to each; a vehicle
+// ZIP code or town lists the facilities nearest first, with the miles to each; a vehicle
 // ("rv", "boat trailer") or a unit size ("10x10") is answered with the page about it.
 // The box is a combobox: Down and Up move through the results, Enter opens the chosen
 // one, Escape puts the list away, and a hidden status line tells screen readers how
@@ -9,9 +9,9 @@
 import { byDistance, milesText, placeFor } from '../lib/nearby.js'
 import { GS } from './gs.js'
 
-// How many yards the drop-down lists for a place (the Locations page lists them all).
+// How many facilities the drop-down lists for a place (the Locations page lists them all).
 const NEAREST_SHOWN = 3
-// Further than this from every yard, "nearest" would mislead: the search says how far
+// Further than this from every facility, "nearest" would mislead: the search says how far
 // the nearest one is instead. Shared with the Locations page.
 export const FAR_MILES = 60
 // Screen readers hear the count once typing pauses, not on every letter.
@@ -34,7 +34,7 @@ const ROW_TEXT = 'grid flex-1'
 const ROW_SUB = 'text-[13px] text-slate'
 // Turns the "Near me" icon while the browser looks up the position.
 const SPIN = 'animate-spin'
-// A bent arrow for the rows that lead to a page instead of a yard.
+// A bent arrow for the rows that lead to a page instead of a facility.
 const SHORTCUT_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>'
@@ -117,9 +117,9 @@ function shortcutFor(query) {
   }
   if (!VEHICLE_WORDS.test(q)) return null
   const all = GS.locations || []
-  const yards = all.filter((l) => l.types.includes(RV_BOAT_TYPE)).length
-  if (!yards) return null
-  const which = yards === 1 ? 'see the yard that has it' : `compare ${yards === all.length ? 'all ' : 'the '}${numberWord(yards)} yards`
+  const facilities = all.filter((l) => l.types.includes(RV_BOAT_TYPE)).length
+  if (!facilities) return null
+  const which = facilities === 1 ? 'see the facility that has it' : `compare ${facilities === all.length ? 'all ' : 'the '}${numberWord(facilities)} facilities`
   return { url: RV_BOAT_URL, title: `RV and boat storage: ${which}`, sub: 'Parking for RVs, boats, trailers and cars', icon: SHORTCUT_ICON }
 }
 
@@ -128,18 +128,18 @@ function shortcutFor(query) {
 function resultsFor(query, icons) {
   const shortcut = shortcutFor(query)
   const { place, list } = GS.searchLocations(query)
-  const yards = (place ? list.slice(0, NEAREST_SHOWN) : list).map((l) => locationRow(l, icons))
-  const found = `${yards.length} ${yards.length === 1 ? 'yard' : 'yards'} found`
+  const facilities = (place ? list.slice(0, NEAREST_SHOWN) : list).map((l) => locationRow(l, icons))
+  const found = `${facilities.length} ${facilities.length === 1 ? 'facility' : 'facilities'} found`
   if (shortcut) {
-    return { heading: '', rows: [shortcut, ...yards], empty: '', status: yards.length ? `${shortcut.title}. ${found}.` : `${shortcut.title}.` }
+    return { heading: '', rows: [shortcut, ...facilities], empty: '', status: facilities.length ? `${shortcut.title}. ${found}.` : `${shortcut.title}.` }
   }
   if (place) {
     const far = list.length > 0 && list[0].miles > FAR_MILES
-    const heading = far ? `Our nearest yard is ${milesText(list[0].miles)} from ${place.name}` : `Nearest to ${place.name}`
-    return { heading, rows: yards, empty: '', status: far ? `${heading}. ${found}.` : `${found}, nearest to ${place.name} first.` }
+    const heading = far ? `Our nearest facility is ${milesText(list[0].miles)} from ${place.name}` : `Nearest to ${place.name}`
+    return { heading, rows: facilities, empty: '', status: far ? `${heading}. ${found}.` : `${found}, nearest to ${place.name} first.` }
   }
-  if (yards.length) return { heading: '', rows: yards, empty: '', status: `${found}.` }
-  return { heading: '', rows: [], empty: `No location matches “${query}”. Try a ZIP code, or press Enter to see all.`, status: `No yards found for ${query}.` }
+  if (facilities.length) return { heading: '', rows: facilities, empty: '', status: `${found}.` }
+  return { heading: '', rows: [], empty: `No location matches “${query}”. Try a ZIP code, or press Enter to see all.`, status: `No facilities found for ${query}.` }
 }
 
 document.querySelectorAll('[data-search]').forEach((form) => {
@@ -246,7 +246,7 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     setTimeout(() => ((focus = false), render()), 150)
   })
   // A vehicle or a size goes to the page about it; a place goes to the list, nearest
-  // first; a name that matches one yard goes straight to it.
+  // first; a name that matches one facility goes straight to it.
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     const q = input.value.trim()
@@ -281,7 +281,7 @@ document.querySelectorAll('[data-search]').forEach((form) => {
         if (nearest.miles <= FAR_MILES) return GS.go(nearest.url)
         // Too far to send someone there unasked: say how far, and leave the choice to them.
         setLocating(false)
-        say({ before: 'Our nearest yard is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
+        say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
       },
       () => {
         setLocating(false)

@@ -11,13 +11,11 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
 
 <Base
   title="Contact"
-  description="Ask a question, get advice on sizes, or give us feedback. Call the location nearest you or send a message."
+  description="Ask a question, get advice on sizes, or give us feedback. Call the facility nearest you or send a message."
 >
   <PageHero
-    eyebrow="Contact"
-    title="Talk to a storage expert."
-    highlight={[3, 4]}
-    lede="Ask a question, get advice on sizes, or give us feedback. Fill out the form or call the location nearest you."
+    title="Contact us"
+    lede="Ask a question or get help picking a size. Send the form, or call the facility nearest you."
   />
   <ContactSection brand={brand} locations={locations} endpoint={endpoint} />
   <script>

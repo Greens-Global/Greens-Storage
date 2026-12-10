@@ -3,11 +3,11 @@ import { button, cx } from '../../lib/ui.js'
 
 // One row is one group of sizes: Small, Medium, Large or Extra large. It says what the
 // group holds, lists the sizes inside it with the price of each, gives the lowest price
-// and a way to ask for one. Four columns on a wide screen, the same widths in every row
+// and a way to ask whether one is open. Four columns on a wide screen, the same widths in every row
 // so the rows line up. On a phone the name and the price share the first line and the
 // rest runs under them.
-// "is-wanted" (src/scripts/yard.js) marks the group a visitor came looking for, and the
-// exact size inside it when the yard has that size.
+// "is-wanted" (src/scripts/facility-page.js) marks the group a visitor came looking for, and the
+// exact size inside it when the facility has that size.
 const ROW =
   'price-row grid grid-cols-[clamp(170px,19vw,250px)_minmax(0,1fr)_9.5rem_auto] items-start gap-x-8 gap-y-2 border-b border-line py-5 ' +
   'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-baseline max-[760px]:gap-x-4 max-[760px]:py-4 ' +
@@ -31,7 +31,7 @@ function Price({ from }) {
   )
 }
 
-// One kind of space at a yard ("Storage units" or "RV, boat and vehicle parking"), as
+// One kind of space at a facility ("Storage units" or "RV, boat and vehicle parking"), as
 // up to four rows.
 //   id      for the link from the top of the section
 //   title   the heading
@@ -69,9 +69,9 @@ export default function PriceList({ id, title, note, groups, city, aside }) {
               href="#request"
               className={ASK}
               data-request-group={group.id}
-              aria-label={`Request a ${group.name.toLowerCase()} ${group.kind === 'space' ? 'space' : 'unit'} in ${city}`}
+              aria-label={`Check availability of a ${group.name.toLowerCase()} ${group.kind === 'space' ? 'space' : 'unit'} in ${city}`}
             >
-              Request
+              Check availability
             </a>
           </li>
         ))}

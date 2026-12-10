@@ -1,11 +1,15 @@
 import { cx } from '../../lib/ui.js'
+import Icon from '../Icon.jsx'
 
-// "on" is the photo on show and "was" the one it replaces, which stays dimmed underneath
-// until the new one has wiped in (src/scripts/facility.js, src/styles/facility.css).
-const PHOTO = 'absolute inset-0 h-full w-full object-cover [&.on]:z-[1] [&.was]:opacity-60'
+// "on" is the photo on show; the one it replaces stays underneath until the new one has
+// faded in (src/scripts/facility.js, src/styles/facility.css).
+const PHOTO = 'absolute inset-0 h-full w-full object-cover [&.on]:z-[1]'
 const THUMB =
-  'h-[52px] w-[78px] flex-none overflow-hidden rounded-xl opacity-50 outline-2 outline-transparent ' +
-  '[transition:opacity_0.3s,outline-color_0.3s] hover:opacity-100 [&.on]:opacity-100 [&.on]:outline-lime-deep'
+  'h-[52px] w-[78px] flex-none overflow-hidden rounded-[10px] opacity-55 outline-2 outline-transparent ' +
+  '[transition:opacity_0.2s,outline-color_0.2s] hover:opacity-100 [&.on]:opacity-100 [&.on]:outline-lime-deep'
+// Previous and next, on the photo's left and right edges: 44px, so a thumb hits them.
+const STEP =
+  'absolute top-1/2 z-[2] -mt-[22px] grid size-11 place-items-center rounded-full bg-white/90 text-ink transition-colors duration-150 hover:bg-white'
 
 // The main frame is the right-hand column of the page (about 42% of the screen), and
 // the full width less the gutters once the page stacks at 1000px.
@@ -14,14 +18,16 @@ const MAIN_SIZES = '(max-width: 1000px) 92vw, 42vw'
 const THUMB_WIDTH = 78
 const THUMB_HEIGHT = 52
 
-// Photos of a yard: one large frame and, with more than one photo, a row of thumbnails
-// that swap it. The class names and data-gallery are what src/scripts/facility.js looks for.
+// Photos of a facility: one large frame and, with more than one photo, arrows on it, a
+// count ("Photo 2 of 5") and a row of thumbnails. A swipe on the photo steps through
+// them too. The class names and data attributes are what src/scripts/facility.js looks for.
 //   photos  from src/lib/content.js: [{ large, thumb, srcset, largeWidth, largeHeight }]
 //   city    for the photos' alt text
 export default function Gallery({ photos, city }) {
+  const several = photos.length > 1
   return (
     <div className="gallery grid gap-3" data-gallery="">
-      <div className="gallery-main relative aspect-video overflow-hidden rounded-3xl border-8 border-paper-2 bg-paper-2 shadow-[0_24px_60px_rgba(18,20,24,0.12)]">
+      <div className="gallery-main relative aspect-video touch-pan-y overflow-hidden rounded-card bg-paper-2">
         {photos.map((photo, i) => {
           const first = i === 0
           return (
@@ -37,28 +43,42 @@ export default function Gallery({ photos, city }) {
               fetchPriority={first ? 'high' : undefined}
               loading={first ? undefined : 'lazy'}
               decoding={first ? undefined : 'async'}
+              draggable={false}
               key={photo.large}
             />
           )
         })}
-        {/* Steel door that rolls up off the first photo as the page loads. */}
-        <div className="gallery-door slats slats-dark absolute inset-0 z-[2] origin-top" aria-hidden="true"></div>
-      </div>
-      {photos.length > 1 && (
-        <div className="gallery-thumbs flex gap-2.5 overflow-x-auto [scrollbar-width:none]">
-          {photos.map((photo, i) => (
-            <button type="button" className={cx(THUMB, i === 0 && 'on')} aria-label={`Show photo ${i + 1}`} key={photo.thumb}>
-              <img
-                src={photo.thumb}
-                width={THUMB_WIDTH}
-                height={THUMB_HEIGHT}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
+        {several && (
+          <>
+            <button type="button" className={cx(STEP, 'left-2.5')} data-gallery-step="-1" aria-label="Previous photo">
+              <Icon name="arrow-right" size={18} className="rotate-180" />
             </button>
-          ))}
+            <button type="button" className={cx(STEP, 'right-2.5')} data-gallery-step="1" aria-label="Next photo">
+              <Icon name="arrow-right" size={18} />
+            </button>
+          </>
+        )}
+      </div>
+      {several && (
+        <div className="flex items-center gap-4">
+          <div className="gallery-thumbs flex min-w-0 flex-1 gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:none]">
+            {photos.map((photo, i) => (
+              <button type="button" className={cx(THUMB, i === 0 && 'on')} aria-label={`Show photo ${i + 1}`} key={photo.thumb}>
+                <img
+                  src={photo.thumb}
+                  width={THUMB_WIDTH}
+                  height={THUMB_HEIGHT}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+          <p className="flex-none text-[14px] tabular-nums text-slate" data-gallery-count="" aria-live="polite">
+            Photo 1 of {photos.length}
+          </p>
         </div>
       )}
     </div>

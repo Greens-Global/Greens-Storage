@@ -1,9 +1,9 @@
 import { cx, section, wrap } from '../../lib/ui.js'
 
-// The person who runs the yard and what customers say about it. Shown only when the
-// yard's entry in src/data/locations.js has a manager, a rating or reviews: nothing is
+// The person who runs the facility and what customers say about it. Shown only when the
+// facility's entry in src/data/locations.js has a manager, a rating or reviews: nothing is
 // invented to fill the space.
-export default function YardPeople({ location: l }) {
+export default function FacilityPeople({ location: l }) {
   const { manager, rating, reviews } = l
   if (!manager && !rating && reviews.length === 0) return null
   return (

@@ -9,7 +9,7 @@ const GROUPS = [
   ['services', 'Also here'],
 ]
 
-// Hours on the left, what the yard has on the right. Office hours and gate hours are
+// Hours on the left, what the facility has on the right. Office hours and gate hours are
 // kept apart, because they are different things: the office is when someone is there to
 // help, the gate is when your code works.
 //   payUrl  the online bill-pay site
@@ -59,8 +59,8 @@ export default function HoursSection({ location: l, payUrl }) {
               ))}
             </div>
           ) : (
-            // A new yard with only the basics: point people to the office instead of an empty list.
-            <p className="text-slate">Call the office at {l.phone} for what is on site at this yard.</p>
+            // A new facility with only the basics: point people to the office instead of an empty list.
+            <p className="text-slate">Call the office at {l.phone} for what is on site at this facility.</p>
           )}
         </div>
       </div>

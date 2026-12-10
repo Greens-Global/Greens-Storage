@@ -23,9 +23,9 @@ Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 
 | Folder | Holds |
 | --- | --- |
-| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details, each yard's sizes and prices (`inventory.js`) and the legal pages (`legal.js`, `legal/`). Edit these to change what the site says. |
+| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details, each facility's sizes and prices (`inventory.js`) and the legal pages (`legal.js`, `legal/`). Edit these to change what the site says. |
 | `src/assets/photos/` | Photos, named in the data files. Astro resizes them at build time. |
-| `src/lib/` | Helpers that work the content into what pages need (`site.js`, `units.js`, `inventory.js` for price lists, `hours.js` for "Open now", `schema.js` for what search engines read, `yardQuestions.js`), image handling (`content.js`), Cubby settings (`cubby.js`), shared class strings (`ui.js`). |
+| `src/lib/` | Helpers that work the content into what pages need (`site.js`, `units.js`, `inventory.js` for price lists, `hours.js` for "Open now", `schema.js` for what search engines read, `facilityQuestions.js`, `fit.js` for the RV fit finder), image handling (`content.js`), Cubby settings (`cubby.js`), shared class strings (`ui.js`). |
 | `src/components/` | React components. They are templates: they run at build time and ship no JavaScript. |
 | `src/layouts/Base.astro` | The frame around every page: head tags, header, footer, site-wide script. |
 | `src/pages/` | One file per page; the folder structure is the address structure. |
@@ -37,7 +37,9 @@ Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 
 **React is used as a template language.** Components have no state, hooks or event
 handlers, and pages never give them a `client:` directive, so no React is sent to
-the browser. Behaviour lives in small scripts in `src/scripts/` that find elements by a
+the browser. The build also deletes the React runtime file Astro would otherwise leave
+in the output (`dropUnusedReactRuntime` in `astro.config.mjs`), but only while no built
+page refers to it. Behaviour lives in small scripts in `src/scripts/` that find elements by a
 class or `data-` attribute. Add a `client:` directive only for a component that truly
 needs React in the browser.
 
@@ -65,37 +67,70 @@ them on the element even though the styling is in utilities. A state a script to
 is styled with a variant on the same element (`[&.is-open]:opacity-100`) or on a child
 of a `group` (`group-[.on]:rotate-[135deg]`).
 
-**Motion.** `{...reveal(delay)}` from `src/lib/motion.js` fades an element up as it
-scrolls into view; `<SplitHeading>` slides a heading's words up. The first section of a
-page carries `data-hero=""` so it animates on load without waiting for the script.
+**Wording.** A location is a "storage facility" or "facility" in sentences and headings
+and a "store" in short labels ("Call a store"). It is never a "yard", in copy or in a
+file, class or variable name. Vehicles are "vehicles", not "rigs". "Month-to-month" is
+always hyphenated. "Locations" stays as the menu word and the address `/locations/`.
+Headings say what the section is in plain words; no label in capitals sits over them.
+Tests in `tests/pages.test.mjs` fail the build if "yard" or an unhyphenated "month to
+month" appears on any built page.
+
+**One green.** The logo's green is `--color-lime` (`#90c900`), with the logo's gray as
+`--color-logo-gray`. Buttons, the page-change door and every highlight use that green,
+always with dark text on it; `text-lime-deep` is the green for words on a light
+background. Do not add a second green.
+
+**Motion.** The rules: the visitor causes it, it plays once, a control answers in about
+a quarter of a second, the page-change door takes just under half a second, text is never
+hidden waiting for an animation, and with reduced motion the page shows the end state.
+Nothing fades in on scroll and nothing loops. What moves:
+- the page-change door (`Base.astro`, `src/styles/motion.css`): one per page, green slats
+  (`.door-slats`) with a gray handle;
+- the phone menu (`header/MobileMenu.jsx`), a white sheet that pulls down like a door;
+- the padlock on a send button (`SendLock.jsx`, `src/scripts/send-lock.js`), which shuts
+  only when a message has really gone;
+- the size picker (`src/scripts/size-picker.js`): the door rolls up and the width and
+  depth lines draw out like a tape measure, all inside about a second;
+- the fit finder on the RV and boat page (`types/FitFinder.jsx`, `src/scripts/fit.js`),
+  drawn to scale from `src/lib/fit.js`;
+- the list and the map lighting each other up on Locations and the home page;
+- photos on a facility page, which step with the arrows or a swipe and show a count.
+
+**The account link.** On screens where "Pay bill" is not in the header, a person icon to
+the left of the menu button opens the same payment site (`brand.payUrl`). It is a plain
+link with the name "My account" and needs no script.
 
 **Cubby.** Live units, prices and the checkout come from Cubby's web components.
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with
 the key from `PUBLIC_CUBBY_KEY`. Each facility page is its own page load, which is how
 Cubby expects its components to be used.
 
-**Prices.** Until the Cubby key is set, each yard page shows a price list from
-`src/data/inventory.js`: the sizes a yard has and the standard monthly rate for each,
+**Prices.** Until the Cubby key is set, each facility page shows a price list from
+`src/data/inventory.js`: the sizes a facility has and the standard monthly rate for each,
 with the date they were read. It holds no availability, so the page says a size is one
-the yard has, not that one is free today. To refresh it, read the sizes and rates again
+the facility has, not that one is free today. To refresh it, read the sizes and rates again
 and change the date at the top of the file. With `PUBLIC_CUBBY_KEY` set, Cubby's live
 list takes the place of the static one.
-The page sorts a yard's sizes into Small, Medium, Large and Extra large
+The page sorts a facility's sizes into Small, Medium, Large and Extra large
 (`src/lib/inventory.js`, by floor area for units and by length for parking; enclosed
-garages are always Extra large), so a yard never shows more than four rows of units and
+garages are always Extra large), so a facility never shows more than four rows of units and
 four of parking. The file holds sizes and prices only. It must never say how many units
-or spaces a yard has: this repository and the site are public, and a test fails if a
+or spaces a facility has: this repository and the site are public, and a test fails if a
 count is added.
 
-**The request form.** "Request a space" on a yard page and the contact form post JSON to
+**The request form.** "Check availability" on a facility page and the contact form post JSON to
 `PUBLIC_CONTACT_ENDPOINT`. Until that is set, they open the visitor's own mail program
-with the message filled in, addressed to the company inbox.
+with the message filled in, addressed to the company inbox. The facility form asks what
+the visitor wants (rent a space, tour the facility, ask a question) and the answer goes
+at the top of the message.
 
-**Facts about a yard live in one place.** Hours, amenities and the lines under the
-heading are in `src/data/locations.js`. The questions under each yard, the hours a
+**Facts about a facility live in one place.** Hours, amenities and the lines under the
+heading are in `src/data/locations.js`. The questions under each facility, the hours a
 search engine reads and "Open now" are all worked out from that entry, so they cannot
 disagree with the page. Leave `manager`, `rating` and `reviews` empty until there is
-something real to put in them: the page shows nothing for an empty one.
+something real to put in them: the page shows nothing for an empty one. A facility with
+no storage units says so under its price list and names the nearest facility that has
+them, worked out from the same data.
 
 **Old addresses.** `public/_redirects` (and the same list in `public/.htaccess`) sends
 the old site's addresses to their new pages. When a page is removed or renamed, add a

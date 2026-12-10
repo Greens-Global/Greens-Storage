@@ -1,6 +1,6 @@
 /* Tailwind plus the Greens Storage design tokens. Components are styled with utility
    classes in their markup; this file only holds what utilities cannot express: the
-   tokens, element defaults and two brand textures. */
+   tokens, element defaults and the door's slats. */
 @import 'tailwindcss';
 @import './motion.css';
 
@@ -15,14 +15,19 @@
   /* Grey band for alternating sections; light enough that lime-deep text on it
      still clears 4.5:1 (4.65:1). */
   --color-paper-3: #eceee6;
-  /* Pale lime for highlighted cards (lime-deep text on it: 4.86:1). */
-  --color-lime-wash: #eef4e3;
-  --color-lime: #8dc63f;
-  --color-lime-hi: #b6ee5c;
+  /* Pale green for highlighted rows (lime-deep text on it: 4.9:1). */
+  --color-lime-wash: #f0f6df;
+  /* The logo's green (src/components/Logo.jsx). Buttons, the roll-up door and anything
+     else in the brand green use this one value, with dark text on it: white on it is
+     too faint to read. */
+  --color-lime: #90c900;
+  --color-lime-hi: #a5dc1a;
   /* Green text on light backgrounds; clears 4.5:1 contrast on white and on paper. */
-  --color-lime-deep: #4a7518;
-  /* Shaded side of the 3D boxes in the size picker (decorative, not text). */
-  --color-lime-shade: #5f8f22;
+  --color-lime-deep: #4d7400;
+  /* Shaded side of the 3D boxes in the size picker, and the dark line of a door slat. */
+  --color-lime-shade: #74a200;
+  /* The logo's gray: the handle on the roll-up door. */
+  --color-logo-gray: #575964;
   --color-line: rgba(18, 20, 24, 0.12);
   --color-line-dark: rgba(255, 255, 255, 0.1);
 
@@ -63,6 +68,7 @@
   --lime-hi: var(--color-lime-hi);
   --lime-deep: var(--color-lime-deep);
   --lime-shade: var(--color-lime-shade);
+  --logo-gray: var(--color-logo-gray);
   --line-light: var(--color-line);
   --line-dark: var(--color-line-dark);
   --display: var(--font-display);
@@ -118,19 +124,12 @@
 }
 
 @layer components {
-  /* Faint square grid behind page titles. */
-  .grid-lines {
-    background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-  /* Roll-up door slats: the brand motif, in light galvanised steel. */
-  .slats {
-    background: repeating-linear-gradient(180deg, #e9ebe3 0px, #f6f7f2 9px, #d3d7ca 11px, #e9ebe3 12px), #e9ebe3;
-  }
-  /* Black steel for the shutter animations: the page-change door and photo reveals. */
-  .slats.slats-dark {
-    background: repeating-linear-gradient(180deg, #2b3038 0px, #343a44 9px, #1f232a 11px, #2b3038 12px), #2b3038;
+  /* Roll-up door slats in the logo's green: the page-change door and the rail of the
+     phone menu. A lighter line at the top of each slat and a darker one at its foot. */
+  .door-slats {
+    background:
+      repeating-linear-gradient(180deg, var(--color-lime) 0px, var(--color-lime-hi) 9px, var(--color-lime-shade) 11px, var(--color-lime) 12px),
+      var(--color-lime);
   }
 }
 

@@ -13,6 +13,7 @@
 // The result is shown by copying one of the <template data-contact-message> blocks
 // into the live region above the form, so screen readers announce it.
 import { GS } from './app.js'
+import { lockShut } from './send-lock.js'
 
 const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_EMAIL_LENGTH = 6
@@ -109,8 +110,9 @@ function show(card, kind) {
   return status
 }
 
-// The thank-you panel takes the place of the form.
-function showSent(card, form) {
+// The padlock on the button shuts, then the thank-you panel takes the place of the form.
+async function showSent(card, form) {
+  await lockShut(form)
   form.hidden = true
   show(card, 'sent').querySelector('[data-contact-focus]')?.focus({ preventScroll: true })
 }

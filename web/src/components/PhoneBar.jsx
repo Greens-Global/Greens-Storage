@@ -6,23 +6,23 @@ import Icon from './Icon.jsx'
 const HALF = 'inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-bold whitespace-nowrap'
 const CALL = cx(HALF, 'border border-ink text-ink')
 
-// "Call" on a page that is not about one yard: it opens a short list of the yards, each
+// "Call" on a page that is not about one facility: it opens a short list of the stores, each
 // with its own number, instead of ringing the head office. A <details>, so it opens
 // with a tap or the keyboard and needs no script; the list sits just above the bar.
-function CallList({ yards, phone }) {
+function CallList({ facilities, phone }) {
   return (
     <details className="group relative flex-1">
       <summary className={cx(CALL, 'w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden')}>
         <Icon name="phone" size={17} /> Call
       </summary>
-      <div className="absolute bottom-[calc(100%_+_14px)] left-0 w-[calc(100vw_-_24px)] rounded-[22px] border border-line bg-white p-2 shadow-[0_-12px_40px_rgba(18,20,24,0.18)]">
-        <p className="px-3 pb-1 pt-2 text-[13px] font-bold text-slate">Call a yard</p>
+      <div className="absolute bottom-[calc(100%_+_14px)] left-0 w-[calc(100vw_-_24px)] rounded-card border border-line bg-white p-2 shadow-[0_-12px_40px_rgba(18,20,24,0.18)]">
+        <p className="px-3 pb-1 pt-2 text-[13.5px] font-bold text-slate">Call a store</p>
         <ul>
-          {yards.map((yard) => (
-            <li key={yard.slug}>
-              <a href={tel(yard.phone)} className="flex min-h-12 items-center justify-between gap-4 rounded-[14px] px-3 active:bg-paper">
-                <strong className="font-display text-[16px]">{yard.city}</strong>
-                <span className="text-[15px] text-slate">{yard.phone}</span>
+          {facilities.map((facility) => (
+            <li key={facility.slug}>
+              <a href={tel(facility.phone)} className="flex min-h-12 items-center justify-between gap-4 rounded-[14px] px-3 active:bg-paper">
+                <strong className="font-display text-[16px]">{facility.city}</strong>
+                <span className="text-[15px] text-slate">{facility.phone}</span>
               </a>
             </li>
           ))}
@@ -45,9 +45,9 @@ function CallList({ yards, phone }) {
 // up) to slide it away.
 //   phone   the number to call, as shown
 //   action  { label, href, icon, external }
-//   yards   [{ slug, city, phone }]: when given, Call opens this list. Leave it out on
-//           a yard's own page, where Call rings that yard
-export default function PhoneBar({ phone, action, yards }) {
+//   facilities   [{ slug, city, phone }]: when given, Call opens this list. Leave it out on
+//           a facility's own page, where Call rings that facility
+export default function PhoneBar({ phone, action, facilities }) {
   return (
     <>
       <div
@@ -59,8 +59,8 @@ export default function PhoneBar({ phone, action, yards }) {
         role="region"
         aria-label="Call or find a unit"
       >
-        {yards?.length ? (
-          <CallList yards={yards} phone={phone} />
+        {facilities?.length ? (
+          <CallList facilities={facilities} phone={phone} />
         ) : (
           <a href={tel(phone)} className={CALL}>
             <Icon name="phone" size={17} /> Call

@@ -19,7 +19,7 @@ const others = legalPages.filter((p) => !p.index)
 ---
 
 <Base title={page.title} description={page.description}>
-  <PageHero eyebrow="Legal" title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
+  <PageHero title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
   <section class={section}>
     <div class={wrap}>
       <article class="legal-body">

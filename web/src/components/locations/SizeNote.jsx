@@ -1,4 +1,3 @@
-import { reveal } from '../../lib/motion.js'
 import { cx, panelLime } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 
@@ -13,12 +12,11 @@ export default function SizeNote() {
       className={cx(panelLime, 'mb-7 flex items-center gap-[18px] rounded-card px-[18px] py-3.5 text-ink')}
       data-size-note=""
       hidden
-      {...reveal(0, { y: -10 })}
     >
       <span className="contents" data-size-pic=""></span>
       <p className="flex-1 text-slate">
-        Looking for a <strong className="text-lime-deep" data-size-label=""></strong>? Availability varies by location and changes
-        daily, so call the facility to check and hold one.
+        Looking for a <strong className="text-lime-deep" data-size-label=""></strong>? What is open changes every day,
+        so check availability with the facility you want.
       </p>
       {/* A 44px square around the small X, so it is easy to tap. */}
       <a href="/locations/" className="-mr-2 grid size-11 flex-none place-items-center rounded-full" aria-label="Dismiss" data-size-dismiss="">

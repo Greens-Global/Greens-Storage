@@ -1,42 +1,50 @@
-// A yard's page (src/pages/locations/[slug].astro). Four small jobs, each of which the
+// A facility's page (src/pages/locations/[slug].astro). Four small jobs, each of which the
 // page works without:
-//   - "Gate open now until 10:00 PM" in place of the plain hours line
-//   - the size a visitor came for (?size=10x10, or a "Request" button) is marked in the
+//   - today's hours ("Open now until 5:30 PM") in place of the standing office and gate hours
+//   - the size a visitor came for (?size=10x10, or a "Check availability" button) is marked in the
 //     price list, in the group that has it, and that group is picked in the request form
 //   - the request form is checked and sent, or handed to the mail app
 //   - the Google map loads only when asked for
 import { formatTime, statusAt } from '../lib/hours.js'
 import { GS } from './app.js'
+import { lockShut } from './send-lock.js'
 
-const YARD_TIME_ZONE = 'America/Los_Angeles'
+const FACILITY_TIME_ZONE = 'America/Los_Angeles'
 const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_PHONE_DIGITS = 7
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-// The day and time at the yard right now, whatever the visitor's own clock says.
-function yardNow() {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: YARD_TIME_ZONE, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
+// The day and time at the facility right now, whatever the visitor's own clock says.
+function facilityNow() {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: FACILITY_TIME_ZONE, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
   const part = (type) => parts.find((p) => p.type === type)?.value
   return { day: WEEKDAYS.indexOf(part('weekday')), minutes: Number(part('hour')) * 60 + Number(part('minute')) }
 }
 
 const opensWhen = (status) => `${status.inDays === 0 ? 'today' : status.inDays === 1 ? 'tomorrow' : DAY_NAMES[status.day]} at ${formatTime(status.opens)}`
 
-function showOpenNow(line) {
-  const { day, minutes } = yardNow()
+// "Open now until 5:30 PM", "Closed now, opens tomorrow at 8:30 AM", or nothing for a
+// week with no hours at all.
+const nowText = (status) => (status.open ? `Open now until ${formatTime(status.until)}` : status.opens == null ? '' : `Closed now, opens ${opensWhen(status)}`)
+
+// Rewrites the office and gate lines at the top of the page for this moment.
+function showOpenNow(box) {
+  const { day, minutes } = facilityNow()
   if (day < 0) return
-  const gate = statusAt(JSON.parse(line.dataset.gate), day, minutes)
-  const office = statusAt(JSON.parse(line.dataset.office), day, minutes)
-  const gateText = gate.open ? `Gate open now until ${formatTime(gate.until)}` : gate.opens == null ? '' : `Gate closed now, opens ${opensWhen(gate)}`
-  const officeText = office.open ? `office open until ${formatTime(office.until)}` : office.opens == null ? '' : `office opens ${opensWhen(office)}`
-  if (!gateText) return
-  line.textContent = officeText ? `${gateText}, ${officeText}` : gateText
-  line.classList.add('font-semibold')
+  let shown = 0
+  for (const name of ['office', 'gate']) {
+    const line = box.querySelector(`[data-hours-line="${name}"]`)
+    const text = nowText(statusAt(JSON.parse(box.dataset[name]), day, minutes))
+    if (!line || !text) continue
+    line.textContent = text
+    shown++
+  }
+  if (shown) box.querySelector('[data-hours-title]').textContent = 'Today’s hours'
 }
 
-// The exact size a visitor arrived looking for, when this yard has it: { group, label }.
+// The exact size a visitor arrived looking for, when this facility has it: { group, label }.
 // It goes into the request so the office knows which size in the group was meant.
 let exactSize = null
 
@@ -62,9 +70,9 @@ function readSize(id) {
   return m[3] ? { kind: 'space', measure: long, key: `p${long}` } : { kind: 'unit', measure: short * long, key: `${short}x${long}` }
 }
 
-// Finds the group for a size from the address (?size=10x10). The yard's own size when
-// it has it; otherwise the smallest size here that is at least as big, or the yard's
-// largest group when nothing is. A yard with no space of that kind marks nothing.
+// Finds the group for a size from the address (?size=10x10). The facility's own size when
+// it has it; otherwise the smallest size here that is at least as big, or the facility's
+// largest group when nothing is. A facility with no space of that kind marks nothing.
 function wantSize(id, options) {
   const size = readSize(id)
   if (!size) return
@@ -85,6 +93,7 @@ function readRequest(form) {
     name: oneLine(data.get('name')).replace(/[<>",;]/g, ''),
     phone: oneLine(data.get('phone')),
     email: oneLine(data.get('email')),
+    want: oneLine(data.get('want')),
     size: select.value ? oneLine(select.selectedOptions[0].textContent) : 'Not sure yet',
     looked: exactSize && exactSize.group === select.value ? exactSize.label : '',
     date: oneLine(data.get('date')),
@@ -118,6 +127,7 @@ const usDate = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(5, 7)}/$
 function requestMessage(fields, city) {
   return [
     `Space request for Greens Storage ${city}`,
+    fields.want ? `Request: ${fields.want}` : '',
     `Wants: ${fields.size}`,
     fields.looked ? `Size looked at: ${fields.looked}` : '',
     `Move-in date: ${fields.date ? usDate(fields.date) : 'Not given'}`,
@@ -153,7 +163,10 @@ async function post(endpoint, body) {
 // mail app. One send at a time.
 async function sendRequest(form, card) {
   if (form.getAttribute('aria-busy') === 'true') return
-  const sent = () => {
+  // The padlock on the button snaps shut and the button says "Sent"; a moment later the
+  // form gives way to the confirmation.
+  const sent = async () => {
+    await lockShut(form)
     form.hidden = true
     show(card, 'sent').querySelector('[data-request-focus]')?.focus({ preventScroll: true })
   }
@@ -190,8 +203,8 @@ function loadMap(frame) {
   map.focus()
 }
 
-const openLine = document.querySelector('[data-open-now]')
-if (openLine) showOpenNow(openLine)
+const hoursBox = document.querySelector('[data-open-now]')
+if (hoursBox) showOpenNow(hoursBox)
 
 const wanted = new URLSearchParams(window.location.search).get('size')
 if (wanted) wantSize(wanted, { scroll: !window.location.hash })
@@ -206,8 +219,8 @@ document.addEventListener('click', (event) => {
 const form = document.querySelector('.request-form')
 const card = form?.closest('[data-request-card]')
 if (form && card) {
-  // No past dates: the earliest move-in is today, at the yard.
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: YARD_TIME_ZONE }).format(new Date())
+  // No past dates: the earliest move-in is today, at the facility.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: FACILITY_TIME_ZONE }).format(new Date())
   form.elements.date.min = today
   form.addEventListener('submit', (event) => {
     event.preventDefault()

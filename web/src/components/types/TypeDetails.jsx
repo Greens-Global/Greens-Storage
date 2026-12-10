@@ -1,11 +1,6 @@
-import { reveal } from '../../lib/motion.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 
-// Kept in milliseconds so the delay printed in the markup stays a round number
-// however many locations there are (14 x 0.06 is not exactly 0.84).
-const LOCATION_STAGGER_MS = 60
-const MS_PER_SECOND = 1000
 // Address and price each keep to one line; a long street name is cut with an ellipsis.
 const WHERE_LINE = 'truncate text-[13.5px] text-slate'
 
@@ -14,7 +9,7 @@ function WhereRow({ location }) {
   return (
     <a
       href={`${location.url}#units`}
-      className="flex items-center gap-4 rounded-card border border-line bg-white py-[7px] pl-[7px] pr-4 transition-[translate,box-shadow] duration-[400ms] ease-brand hover:translate-x-1.5 hover:shadow-[0_16px_40px_rgba(18,20,24,0.1)]"
+      className="flex items-center gap-4 rounded-card border border-line bg-white py-[7px] pl-[7px] pr-4 transition-colors duration-150 hover:border-ink/40 hover:bg-paper"
     >
       <img className="h-[52px] w-[72px] rounded-xl object-cover" src={location.photos[0].thumb} alt="" width="72" height="52" loading="lazy" />
       <div className="grid min-w-0 flex-1">
@@ -47,15 +42,14 @@ export default function TypeDetails({ type, where }) {
           </ul>
         </div>
         <div className="grid gap-3">
-          <h2 className="text-h-sm">Where to find it</h2>
+          <h2 className="text-h-sm">Facilities that have it</h2>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-2">
-            {/* The reveal is on the <li> because the row inside it slides on hover. */}
-            {where.map((location, n) => (
-              <li key={location.slug} {...reveal((n * LOCATION_STAGGER_MS) / MS_PER_SECOND)}>
+            {where.map((location) => (
+              <li key={location.slug}>
                 <WhereRow location={location} />
               </li>
             ))}
-            {where.length === 0 && <li className="text-slate">Call any location to ask about this option.</li>}
+            {where.length === 0 && <li className="text-slate">Call any facility to ask about this option.</li>}
           </ul>
         </div>
       </div>

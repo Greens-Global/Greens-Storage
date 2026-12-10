@@ -1,7 +1,7 @@
 ---
-// Home page: hero with the location search, the two things people come for (storage or
+// Home page: the location search and a photo, the two things people come for (storage or
 // vehicle parking) with what each costs, how renting works, the locations with their
-// map, the storage types, and what every yard gives you.
+// map, the storage types, and what every facility gives you.
 import Doors from '../components/home/Doors.jsx'
 import Hero from '../components/home/Hero.jsx'
 import HomeLocations from '../components/home/HomeLocations.jsx'
@@ -12,7 +12,7 @@ import { highlights } from '../data/brand.js'
 import Base from '../layouts/Base.astro'
 import { getContent } from '../lib/content.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
-import { money, yardInventory } from '../lib/inventory.js'
+import { money, facilityInventory } from '../lib/inventory.js'
 import { organizationSchema } from '../lib/schema.js'
 import { brand, network } from '../lib/site.js'
 
@@ -20,16 +20,16 @@ const { locations, storageTypes } = await getContent()
 // With a Cubby key, renting happens online and the steps say so.
 const online = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
 
-// Each yard with its lowest monthly rate, and what the two "doors" quote.
-const stocks = locations.map((l) => ({ location: l, stock: yardInventory(l.slug) }))
+// Each facility with its lowest monthly rate, and what the two "doors" quote.
+const stocks = locations.map((l) => ({ location: l, stock: facilityInventory(l.slug) }))
 const rows = stocks.map(({ location, stock }) => ({ ...location, fromLine: stock.from == null ? '' : `From ${money(stock.from)} a month` }))
 const lowest = (values) => Math.min(...values.filter((v) => v != null))
 const withUnits = stocks.filter(({ stock }) => stock.hasUnits)
 const withVehicles = stocks.filter(({ stock }) => stock.hasVehicles)
-const things = { from: lowest(withUnits.map(({ stock }) => stock.unitsFrom)), yards: withUnits.length }
+const things = { from: lowest(withUnits.map(({ stock }) => stock.unitsFrom)), facilities: withUnits.length }
 const vehicles = {
   from: lowest(withVehicles.map(({ stock }) => stock.vehiclesFrom)),
-  yards: withVehicles.length,
+  facilities: withVehicles.length,
   longest: Math.max(...withVehicles.map(({ stock }) => stock.longest)),
 }
 
@@ -37,10 +37,10 @@ const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
 ---
 
 <Base jsonLd={jsonLd}>
-  <Hero locations={locations} />
+  <Hero locations={locations} network={network} />
   <Doors things={things} vehicles={vehicles} />
   <Steps online={online} />
-  <HomeLocations locations={rows} network={network} />
+  <HomeLocations locations={rows} />
   <StorageTypes storageTypes={storageTypes} />
   <WhyGreens highlights={highlights} />
 

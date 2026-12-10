@@ -1,5 +1,5 @@
 ---
-// Size guide: the interactive 3D size picker, every size side by side, and how long a
+// Size guide: the interactive 3D size picker, every size in its group, and how long a
 // space each kind of vehicle needs. A size can be asked for in the address (/size-guide/?size=10x40
 // or ?size=12x40-parking); src/scripts/size-picker.js reads it in the browser.
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -11,27 +11,28 @@ import SizeTable from '../components/sizeguide/SizeTable.jsx'
 import VehicleParking from '../components/sizeguide/VehicleParking.jsx'
 import Base from '../layouts/Base.astro'
 import { VEHICLES } from '../components/types/FitFinder.jsx'
-import { fitAt, yardInventory } from '../lib/inventory.js'
+import { fitAt, facilityInventory } from '../lib/inventory.js'
 import { locations } from '../lib/site.js'
 import { sizes } from '../lib/units.js'
 import '../styles/size-picker.css'
 
 const tips = [
-  { icon: 'sofa', title: 'List the big pieces', body: 'Beds, sofas, dressers and appliances set the footprint. Everything else fits around them.' },
-  { icon: 'box', title: 'Count your boxes', body: 'A standard medium moving box is about 1.5 ft on a side. Stack heavy ones low.' },
-  { icon: 'footprints', title: 'Leave a walkway', body: 'Plan a path down the middle so you can reach things at the back without unpacking.' },
-  { icon: 'list-checks', title: 'When in doubt, call', body: 'Our managers size units every day. A two-minute call saves a second trip.' },
+  { title: 'List the big pieces', body: 'Beds, sofas, dressers and appliances set the footprint. Everything else fits around them.' },
+  { title: 'Count your boxes', body: 'A standard medium moving box is about 1.5 ft on a side. Stack heavy ones low.' },
+  { title: 'Leave a walkway', body: 'Plan a path down the middle so you can reach things at the back without unpacking.' },
+  { title: 'Not sure? Call the store', body: 'The office sizes units every day, and a short call can save a second trip.' },
 ]
 
-// For each typical vehicle, the cheapest open space long enough at any yard.
+// For each typical vehicle, the closest fit at any facility: the shortest open space
+// that takes it, at the lowest rate for that length.
 const vehicleRows = VEHICLES.map(([length, name, about]) => {
   const best = locations
     .map((l) => fitAt(l.slug, Number(length)).open)
     .filter(Boolean)
-    .sort((a, b) => a.from - b.from)[0]
+    .sort((a, b) => a.length - b.length || a.from - b.from)[0]
   return best && { name, about, space: best.length, from: best.from }
 }).filter(Boolean)
-const stocks = locations.map((l) => ({ city: l.city, stock: yardInventory(l.slug) }))
+const stocks = locations.map((l) => ({ city: l.city, stock: facilityInventory(l.slug) }))
 const coveredCities = stocks.filter(({ stock }) => stock.hasCovered).map(({ city }) => city)
 const garageCities = stocks.filter(({ stock }) => stock.hasGarages).map(({ city }) => city)
 
@@ -53,13 +54,11 @@ const pickerConfig = {
 
 <Base
   title="Size Guide"
-  description="Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size and watch it load up at true proportions."
+  description="Storage units from a 25 sq ft closet to an enclosed garage. Pick a size to see what fits in it, drawn to scale."
 >
   <PageHero
-    eyebrow="Size guide"
-    title="See it before you store it."
-    highlight={[3, 4]}
-    lede="Our units range from a 25 sq ft closet to a 300+ sq ft garage. Pick a size below: the door rolls up and the unit loads at true proportions."
+    title="What size do I need?"
+    lede="Units run from a 25 sq ft closet to a garage of more than 300 sq ft. Pick a size to see what fits in it."
   />
   <PickerShowroom config={pickerConfig} tips={tips} />
   <SizeTable units={sizes} />

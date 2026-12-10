@@ -1,18 +1,20 @@
 ---
 // /storage-types/<slug>/: one page per storage type in src/data/storageTypes.js. The
-// RV and boat page also carries the yard-by-yard table and the fit finder.
+// RV and boat page also carries the facility-by-facility table and the fit finder.
 import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import PageHero from '../../components/PageHero.jsx'
-import FitFinder, { DEFAULT_LENGTH } from '../../components/types/FitFinder.jsx'
+import FitFinder from '../../components/types/FitFinder.jsx'
 import MoreTypes from '../../components/types/MoreTypes.jsx'
-import RvYards from '../../components/types/RvYards.jsx'
+import RvFacilities from '../../components/types/RvFacilities.jsx'
+import RvLengths from '../../components/types/RvLengths.jsx'
 import TypeDetails from '../../components/types/TypeDetails.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
-import { fitAt, fitData, money, yardInventory } from '../../lib/inventory.js'
+import { fitData, money, facilityInventory } from '../../lib/inventory.js'
 import { breadcrumbSchema } from '../../lib/schema.js'
 import { locationsWithType } from '../../lib/site.js'
+import { SIZE_GROUPS, parkingGroup } from '../../lib/units.js'
 
 export async function getStaticPaths() {
   const { storageTypes } = await getContent()
@@ -24,27 +26,44 @@ const VEHICLE_TYPE = 'rv-boat'
 const { type } = Astro.props
 const { locations, storageTypes } = await getContent()
 const others = storageTypes.filter((t) => t.slug !== type.slug)
-// The last word of the name is drawn in green.
-const lastWord = type.name.split(' ').length - 1
 const isVehicles = type.slug === VEHICLE_TYPE
 
-// Each yard that offers the type, with the lowest price that applies to it.
+// Each facility that offers the type, with the lowest price that applies to it.
 const where = locationsWithType(type.slug, locations).map((l) => {
-  const stock = yardInventory(l.slug)
+  const stock = facilityInventory(l.slug)
   const from = isVehicles ? stock.vehiclesFrom : stock.unitsFrom
   return { ...l, fromLine: from == null ? '' : `From ${money(from)} a month` }
 })
 
-// For the RV and boat page: every yard that takes vehicles, with its covered rate.
-const vehicleYards = isVehicles
+// For the RV and boat page: every facility that takes vehicles, with its covered rate.
+const vehicleFacilities = isVehicles
   ? locationsWithType(VEHICLE_TYPE, locations)
       .map((l) => {
-        const stock = yardInventory(l.slug)
+        const stock = facilityInventory(l.slug)
         const covered = stock.spaces.filter((s) => s.covered != null).map((s) => s.covered)
-        return { location: l, stock, coveredFrom: covered.length ? Math.min(...covered) : null, fit: fitAt(l.slug, DEFAULT_LENGTH) }
+        return { location: l, stock, coveredFrom: covered.length ? Math.min(...covered) : null }
       })
       .filter((y) => y.stock.hasVehicles)
   : []
+
+// Vehicle spaces by length across those facilities: "15 to 20 ft", what it suits, the
+// lowest rate and where.
+const vehicleLengths = SIZE_GROUPS.map((name) => {
+  const having = vehicleFacilities
+    .map(({ location, stock }) => ({ city: location.city, group: stock.spaceGroups.find((g) => g.name === name) }))
+    .filter((entry) => entry.group)
+  if (having.length === 0) return null
+  const feet = having.flatMap(({ group }) => group.sizes.map((size) => size.measure))
+  const shortest = Math.min(...feet)
+  const longest = Math.max(...feet)
+  return {
+    name: `${name} space`,
+    range: shortest === longest ? `${shortest} ft` : `${shortest} to ${longest} ft`,
+    bestFor: parkingGroup(shortest).holds.replace(' & ', ' and '),
+    from: Math.min(...having.map(({ group }) => group.from)),
+    cities: having.map(({ city }) => city),
+  }
+}).filter(Boolean)
 
 const jsonLd = breadcrumbSchema({
   site: Astro.site,
@@ -53,7 +72,7 @@ const jsonLd = breadcrumbSchema({
 ---
 
 <Base title={type.name} description={type.body} image={type.photo} imageAlt={type.name} jsonLd={jsonLd}>
-  <PageHero eyebrow="Storage types" title={type.name} highlight={[lastWord]} lede={type.body} image={type.photo?.src}>
+  <PageHero title={type.name} lede={type.body} image={type.photo?.src}>
     {
       isVehicles ? (
         <Button slot="actions" href="#fit">
@@ -61,13 +80,14 @@ const jsonLd = breadcrumbSchema({
         </Button>
       ) : (
         <Button slot="actions" href="/locations/">
-          Find a location <Icon name="arrow-right" size={18} />
+          Find a storage facility <Icon name="arrow-right" size={18} />
         </Button>
       )
     }
   </PageHero>
-  {isVehicles && <FitFinder yards={vehicleYards} data={fitData(locations)} />}
-  {isVehicles && <RvYards yards={vehicleYards} />}
+  {isVehicles && <FitFinder facilities={fitData(locations)} />}
+  {isVehicles && <RvLengths lengths={vehicleLengths} />}
+  {isVehicles && <RvFacilities facilities={vehicleFacilities} />}
   <TypeDetails type={type} where={where} />
   <MoreTypes types={others} />
 

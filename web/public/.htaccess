@@ -47,7 +47,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^(careers|refer-a-friend|account-setup)/?$ /contact/ [R=302,L]
   RewriteRule ^live-cameras/?$ /locations/ [R=302,L]
 
-  # Storage type pages that were folded into the yard pages.
+  # Storage type pages that were folded into the facility pages.
   RewriteRule ^storage-types/(alarmed-units|video-surveillance)/?$ /storage-types/ [R=301,L]
   RewriteRule ^storage-types/24-hour-access/?$ /locations/escondido/ [R=301,L]
   RewriteRule ^storage-types/business-center/?$ /storage-types/commercial/ [R=301,L]

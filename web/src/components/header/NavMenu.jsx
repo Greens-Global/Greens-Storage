@@ -1,8 +1,7 @@
 import { cx } from '../../lib/ui.js'
-import Eyebrow from '../Eyebrow.jsx'
 import Icon from '../Icon.jsx'
 
-// Dropdown panel under a header nav item: Locations lists every yard with a photo,
+// Dropdown panel under a header nav item: Locations lists every facility with a photo,
 // Storage Types lists every type with its icon. Opening and closing is in
 // src/styles/header.css (hover, keyboard focus, or the chevron button), which is why
 // the panel keeps the "nav-menu" class.
@@ -12,9 +11,7 @@ import Icon from '../Icon.jsx'
 // ran off the side of the screen on laptops; the nav always has room for it to the right.
 const PANEL = cx(
   'nav-menu absolute left-0 top-[calc(100%_+_18px)] z-[5] grid gap-3.5 rounded-[22px] border border-line bg-white p-[18px]',
-  'shadow-[0_30px_70px_rgba(18,20,24,0.16),0_4px_12px_rgba(18,20,24,0.06)]',
-  // Lime rim along the top edge.
-  "before:absolute before:inset-x-[22px] before:-top-px before:h-[3px] before:rounded-b-[3px] before:bg-[linear-gradient(90deg,var(--color-lime),var(--color-lime-hi))] before:content-['']",
+  'shadow-[0_18px_44px_rgba(18,20,24,0.14)]',
   // Invisible bridge over the gap above the panel, so the pointer can travel from the
   // link down to the panel without it closing.
   "after:absolute after:inset-x-0 after:-top-[22px] after:h-[22px] after:content-['']",
@@ -22,12 +19,12 @@ const PANEL = cx(
 const PANEL_WIDTHS = { locations: 'w-[640px]', types: 'w-[680px]' }
 
 const HEAD_LINK = 'group/all inline-flex items-center gap-1.5 text-[14px] font-semibold text-lime-deep'
-const HEAD_ARROW = 'transition-transform duration-300 ease-brand group-hover/all:translate-x-[3px]'
+const HEAD_ARROW = 'transition-transform duration-150 group-hover/all:translate-x-0.5'
 // Plain 1fr columns (grid-cols-2 would be minmax(0, 1fr)), so a column can still grow
 // to fit a long word.
 const GRID = 'grid grid-cols-[1fr_1fr] gap-1'
 const ROW =
-  'group/row flex gap-3 rounded-[14px] p-2.5 transition-colors duration-[250ms] hover:bg-lime-wash focus-visible:bg-lime-wash'
+  'group/row flex gap-3 rounded-[14px] p-2.5 transition-colors duration-150 hover:bg-paper focus-visible:bg-paper'
 const ROW_TEXT = 'grid min-w-0 gap-px leading-[1.3]'
 const ROW_TITLE = 'text-[15px] font-semibold text-ink'
 // Up to two lines, so addresses and descriptions read in full.
@@ -43,7 +40,7 @@ export const hasNavMenu = (kind) => Object.hasOwn(PANEL_WIDTHS, kind ?? '')
 function MenuHead({ label, href, linkText }) {
   return (
     <div className="flex items-center justify-between gap-4 px-1.5 pt-1">
-      <Eyebrow>{label}</Eyebrow>
+      <strong className="text-[15px] text-ink">{label}</strong>
       <a href={href} className={HEAD_LINK}>
         {linkText} <Icon name="arrow-right" size={15} className={HEAD_ARROW} />
       </a>
@@ -91,9 +88,7 @@ function TypeRow({ type }) {
     <li>
       {/* Top-aligned: the description can run to two lines beside the icon. */}
       <a href={type.url} className={cx(ROW, 'items-start')}>
-        <span className="grid size-11 flex-none place-items-center rounded-xl bg-lime-wash text-lime-deep transition-colors duration-[250ms] group-hover/row:bg-lime group-hover/row:text-ink">
-          <Icon name={type.icon} size={20} />
-        </span>
+        <Icon name={type.icon} size={20} className="mt-0.5 flex-none text-lime-deep" />
         <span className={ROW_TEXT}>
           <strong className={ROW_TITLE}>{type.name}</strong>
           <small className={ROW_SUB}>{type.short}</small>
@@ -106,13 +101,13 @@ function TypeRow({ type }) {
 function LocationsPanel({ url, locations }) {
   return (
     <>
-      <MenuHead label={`${locations.length} California locations`} href={url} linkText="View all on the map" />
+      <MenuHead label="Storage facilities" href={url} linkText="View all on the map" />
       <ul className={GRID}>
         {locations.map((l) => (
           <LocationRow location={l} key={l.slug} />
         ))}
       </ul>
-      <MenuFoot icon="key-round" note="Gate access 6:00 AM to 10:00 PM, every day" href="/contact/" linkText="Not sure which yard? Ask us" />
+      <MenuFoot icon="key-round" note="Gate access 6:00 AM to 10:00 PM, every day" href="/contact/" linkText="Not sure which store? Ask us" />
     </>
   )
 }
@@ -120,7 +115,7 @@ function LocationsPanel({ url, locations }) {
 function TypesPanel({ url, storageTypes }) {
   return (
     <>
-      <MenuHead label="Storage types" href={url} linkText="Compare all types" />
+      <MenuHead label="Kinds of storage" href={url} linkText="Compare them all" />
       <ul className={GRID}>
         {storageTypes.map((t) => (
           <TypeRow type={t} key={t.slug} />

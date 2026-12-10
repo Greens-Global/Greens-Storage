@@ -1,6 +1,6 @@
 ---
 // Shown for any address that does not exist (the host serves /404.html). Besides the
-// way home it gives the three quickest ways on: the location search, every yard with
+// way home it gives the three quickest ways on: the location search, every facility with
 // its phone number, and the main number. Kept out of search engines.
 import Button from '../components/Button.jsx'
 import Icon from '../components/Icon.jsx'
@@ -10,21 +10,19 @@ import Base from '../layouts/Base.astro'
 import { brand, locations, network, tel } from '../lib/site.js'
 import { cx, hSm, section, wrap } from '../lib/ui.js'
 
-// One yard: its name and address lead to its page, and its phone number is beside them.
-const YARD = 'flex items-center justify-between gap-3 rounded-2xl border border-line bg-white py-2.5 pl-[18px] pr-3'
-const YARD_LINK = 'grid min-w-0 py-1 hover:text-lime-deep'
+// One facility: its name and address lead to its page, and its phone number is beside them.
+const FACILITY = 'flex items-center justify-between gap-3 rounded-2xl border border-line bg-white py-2.5 pl-[18px] pr-3'
+const FACILITY_LINK = 'grid min-w-0 py-1 hover:text-lime-deep'
 // 44px tall, so the number is easy to tap on a phone.
-const YARD_PHONE =
+const FACILITY_PHONE =
   'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-3.5 ' +
   'text-[14px] font-semibold transition-colors duration-300 hover:border-lime-deep'
 ---
 
 <Base title="Page not found" noindex>
   <PageHero
-    eyebrow="404"
-    title="This unit is empty."
-    highlight={[3]}
-    lede="The page you were looking for isn't here. Search for a yard near you, pick one below, or give us a call."
+    title="Page not found"
+    lede="That page is not here. Search for a storage facility near you, pick one below, or call us."
   >
     <Button slot="actions" href="/">Back home <Icon name="arrow-right" size={18} /></Button>
   </PageHero>
@@ -37,16 +35,16 @@ const YARD_PHONE =
       </div>
 
       <div class="grid gap-3.5">
-        <h2 class={hSm}>Our {network.countWord} yards</h2>
+        <h2 class={hSm}>Our {network.countWord} facilities</h2>
         <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-2.5">
           {
             locations.map((l) => (
-              <li class={YARD}>
-                <a href={l.url} class={YARD_LINK}>
+              <li class={FACILITY}>
+                <a href={l.url} class={FACILITY_LINK}>
                   <strong class="font-display text-[18px]">{l.city}</strong>
                   <span class="text-[13px] text-slate">{`${l.address}, ${l.cityLine}`}</span>
                 </a>
-                <a href={tel(l.phone)} class={YARD_PHONE} aria-label={`Call the ${l.city} yard, ${l.phone}`}>
+                <a href={tel(l.phone)} class={FACILITY_PHONE} aria-label={`Call the ${l.city} facility, ${l.phone}`}>
                   <Icon name="phone" size={14} />
                   {l.phone}
                 </a>
@@ -57,7 +55,7 @@ const YARD_PHONE =
       </div>
 
       <p class="text-slate">
-        Not sure which yard you need? Call us at{' '}
+        Not sure which facility you need? Call us at{' '}
         <a href={brand.phoneHref} class="font-bold text-ink underline hover:text-lime-deep">{brand.phone}</a> and we will point you to
         the right one.
       </p>

@@ -5,7 +5,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { legalPages } from '../src/data/legal.js'
-import { money, yardInventory } from '../src/lib/inventory.js'
+import { money, facilityInventory } from '../src/lib/inventory.js'
 import { locations, storageTypes } from '../src/lib/site.js'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
@@ -54,7 +54,7 @@ test('every location has a page named after its city', { skip }, async (t) => {
     await t.test(l.slug, () => {
       const html = read(l.url)
       assert.ok(html.includes(`<title>${l.headline}, ${l.state} · Greens Storage</title>`), 'the title says what and where')
-      assert.match(html, new RegExp(`<h1[^>]*aria-label="Greens Storage ${l.city}"`), 'the heading names the yard')
+      assert.match(html, new RegExp(`<h1[^>]*>Greens Storage (?:<!-- -->)?${l.city}</h1>`), 'the heading names the facility')
       assert.ok(html.includes(l.address), 'shows the address')
       assert.ok(html.includes(l.phone), 'shows the phone number')
       assert.match(html, /At this facility/)
@@ -62,20 +62,20 @@ test('every location has a page named after its city', { skip }, async (t) => {
   }
 })
 
-// What a visitor comes to a yard page for: what it has, what it costs, when it is open
+// What a visitor comes to a facility page for: what it has, what it costs, when it is open
 // and a way to ask for a space, all on the one page.
 test('every location page lists its prices, its hours and a way to request a space', { skip }, async (t) => {
   for (const l of locations) {
     await t.test(l.slug, () => {
       const html = read(l.url)
-      const stock = yardInventory(l.slug)
+      const stock = facilityInventory(l.slug)
       const usesCubby = /<cubby-facility/.test(html)
       if (!usesCubby) {
         const groups = [...stock.unitGroups, ...stock.spaceGroups]
         assert.equal(count(html, /class="[^"]*\bprice-row\b/g), groups.length, 'one row for every group of sizes')
         assert.ok(groups.length <= 8, 'never more than four groups of units and four of parking')
         const sizes = stock.units.length + stock.garages.length + stock.spaces.length
-        assert.equal(count(html, /data-size-key="/g), sizes, 'every size the yard has is still on the page')
+        assert.equal(count(html, /data-size-key="/g), sizes, 'every size the facility has is still on the page')
         for (const g of groups) assert.ok(html.includes(`value="${g.id}"`), `the request form offers ${g.id}`)
         assert.ok(html.includes(`${money(stock.from)}`), 'shows the lowest price')
       }
@@ -89,10 +89,10 @@ test('every location page lists its prices, its hours and a way to request a spa
       }
       assert.doesNotMatch(html, /<iframe/, 'the Google map loads only when asked for')
       assert.match(html, /data-map-load/)
-      const yard = jsonLd(html).find((x) => x['@type'] === 'SelfStorage')
-      assert.ok(yard, 'describes the yard to search engines')
-      assert.equal(yard.address.streetAddress, l.address)
-      assert.equal(yard.aggregateRating, undefined, 'no rating until a real one is entered')
+      const facility = jsonLd(html).find((x) => x['@type'] === 'SelfStorage')
+      assert.ok(facility, 'describes the facility to search engines')
+      assert.equal(facility.address.streetAddress, l.address)
+      assert.equal(facility.aggregateRating, undefined, 'no rating until a real one is entered')
       assert.ok(jsonLd(html).some((x) => x['@type'] === 'BreadcrumbList'))
     })
   }
@@ -156,14 +156,19 @@ test('every internal link and local file on every page exists', { skip }, () => 
   assert.deepEqual([...missing], [])
 })
 
-test('the RV and boat page has the fit finder and a table of every yard that parks vehicles', { skip }, () => {
+test('the RV and boat page has the fit finder and a table of every facility that parks vehicles', { skip }, () => {
   const html = read('/storage-types/rv-boat/')
   assert.match(html, /<form[^>]*data-fit/)
   assert.match(html, /<input[^>]*name="feet"/)
   assert.match(html, /data-fit-results/)
-  for (const l of locations.filter((x) => yardInventory(x.slug).hasVehicles)) {
+  const parking = locations.filter((x) => facilityInventory(x.slug).hasVehicles)
+  for (const l of parking) {
     assert.ok(html.includes(`href="${l.url}`), `lists ${l.city}`)
   }
+  assert.equal(count(html, /data-fit-space=/g), parking.length, 'every facility has its lane, drawn to scale')
+  assert.match(html, /data-fit-summary[^>]*>[^<]+ft space/, 'the closest fit is named before the script runs')
+  assert.match(html, /Spaces by length/)
+  assert.match(html, /Best for/)
 })
 
 test('the legal pages carried over from the old site are built and linked from the footer', { skip }, async (t) => {
@@ -244,9 +249,8 @@ test('old addresses redirect to pages that exist', { skip }, () => {
 
 test('home page keeps every block of its layout, in order', { skip }, () => {
   const html = read('/')
-  const tiles = /<ul[^>]*data-tiles[^>]*>([\s\S]*?)<\/ul>/.exec(html)
-  assert.ok(tiles, 'has the photo mosaic')
-  assert.equal(count(tiles[1], /<li/g), Math.min(locations.length, 5), 'one tile per location, five at most')
+  assert.match(html, /<h1[^>]*>Self storage and RV parking near you<\/h1>/, 'the heading says what and where')
+  assert.ok(html.indexOf('</h1>') < html.indexOf('data-search'), 'the search sits under the heading')
   assert.equal(count(/<ol[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1], /<li/g), 3, 'three steps')
   assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'steps come before the locations')
   assert.equal(count(html, /class="[^"]*\bloc-row\b/g), locations.length, 'one row per location')
@@ -254,4 +258,92 @@ test('home page keeps every block of its layout, in order', { skip }, () => {
   assert.doesNotMatch(html, /acc-item/, 'the FAQ list lives on the FAQ page only')
   assert.match(html, /href="\/faq\/"/)
   assert.match(html, /<form[^>]*data-search/)
+})
+
+// ---- Revision 3: wording, the one green door, and what was taken off the pages ----
+
+// Every HTML page in dist/, wherever it is.
+const everyHtmlFile = () =>
+  fs
+    .readdirSync(DIST, { recursive: true })
+    .filter((file) => String(file).endsWith('.html'))
+    .map((file) => path.join(DIST, String(file)))
+
+test('no page calls a storage facility a "yard"', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /yard/i, `${path.relative(DIST, file)} says "yard": we say storage facility, or store`)
+  }
+  for (const f of fs.readdirSync(path.join(DIST, '_astro')).filter((name) => /\.(js|css)$/.test(name))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'), /\byards?\b/i, `${f} says "yard"`)
+  }
+})
+
+test('"month-to-month" is always hyphenated', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /month to month/i, `${path.relative(DIST, file)} writes it without the hyphens`)
+  }
+  assert.match(read('/'), /[Mm]onth-to-month/)
+})
+
+test('every page has the account link in the header, with a name a screen reader can say', { skip }, () => {
+  for (const route of allPages()) {
+    const link = /<a[^>]*class="[^"]*\baccount-link\b[^>]*>/.exec(read(route))
+    assert.ok(link, `${route} has the account link`)
+    assert.match(link[0], /aria-label="My account/, `${route}: the icon has an accessible name`)
+    assert.match(link[0], /href="https:\/\//, `${route}: it leads to the account site`)
+  }
+})
+
+test('one green door opens each page, and nothing on a page moves by itself', { skip }, () => {
+  for (const route of allPages()) {
+    const html = read(route)
+    assert.equal(count(html, /class="[^"]*\bdoor-transition\b/g), 1, `${route} has one door`)
+    assert.match(html, /class="[^"]*\bdoor-transition door-slats\b/, `${route}: the door is the green one`)
+    assert.doesNotMatch(html, /data-reveal|data-split|data-count|data-magnetic/, `${route} still has a scroll or hover effect`)
+  }
+  for (const f of fs.readdirSync(path.join(DIST, '_astro')).filter((name) => /\.(js|css)$/.test(name))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'), /gs-pin-pulse|phone-ring/, `${f} still has a looping effect`)
+  }
+})
+
+test('the React runtime no page uses is not published', { skip }, () => {
+  const runtimes = fs.readdirSync(path.join(DIST, '_astro')).filter((name) => /^client\.[\w-]+\.js$/.test(name))
+  assert.deepEqual(runtimes, [])
+})
+
+test('a facility page says today’s hours near the top, the fee once above the prices, and offers three kinds of request', { skip }, async (t) => {
+  for (const l of locations) {
+    await t.test(l.slug, () => {
+      const html = read(l.url)
+      const hours = html.indexOf('data-open-now')
+      assert.ok(hours > 0 && hours < html.indexOf('id="units"'), 'the hours come before the price list')
+      assert.match(html, /data-hours-line="office"/)
+      assert.match(html, /data-hours-line="gate"/)
+      assert.equal(count(html, /<input[^>]*name="want"/g), 3, 'rent, tour or ask')
+      assert.match(html, /No payment, no obligation\./)
+      if (!/<cubby-facility/.test(html)) {
+        assert.equal(count(html, /one-time \$25 administration fee when you move in/g), 1, 'the fee is stated once above the lists')
+        assert.match(html, /Check availability/)
+      }
+    })
+  }
+})
+
+test('a facility with no storage units points to the nearest one that has them', { skip }, () => {
+  const without = locations.filter((l) => facilityInventory(l.slug).unitGroups.length === 0)
+  const withUnits = locations.filter((l) => facilityInventory(l.slug).unitGroups.length > 0)
+  for (const l of without) {
+    const html = read(l.url)
+    if (/<cubby-facility/.test(html)) continue
+    const note = /There are no storage units in [^<]*<a href="([^"#]+)#units"/.exec(html.replace(/<!-- -->/g, ''))
+    assert.ok(note, `${l.city} says it has no storage units and where the nearest are`)
+    assert.ok(withUnits.some((other) => other.url === note[1]), `${l.city} points to a facility that has units`)
+  }
+})
+
+test('the size guide lists its sizes in the same groups as the price lists', { skip }, () => {
+  const html = read('/size-guide/')
+  for (const group of ['Small units', 'Medium units', 'Large units', 'Extra large units', 'Vehicle parking']) {
+    assert.ok(html.includes(`>${group}</span>`), `has the ${group} group`)
+  }
 })

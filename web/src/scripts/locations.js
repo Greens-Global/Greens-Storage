@@ -45,7 +45,7 @@ function showSizeNote(root, size) {
   return note.querySelector('[data-size-dismiss]')
 }
 
-// The chosen size goes along to whichever yard is opened: /locations/temecula/?size=10x10.
+// The chosen size goes along to whichever facility is opened: /locations/temecula/?size=10x10.
 function carrySize(cards, size) {
   cards.forEach((card) =>
     card.querySelectorAll('a[href^="/locations/"]').forEach((link) => {
@@ -59,19 +59,19 @@ function carrySize(cards, size) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 // The line above the cards: what the search did, or nothing.
-//   list      the yards on show, after the storage type filter
+//   list      the facilities on show, after the storage type filter
 //   typeName  the chosen storage type as its pill names it, or ''
 function searchNote({ place, unmatched, query, list, typeName }) {
   // Nothing to list: the "no match" row says so in place of the cards, and offers all of them.
   if (!list.length) return ''
   if (place) {
     // From far away "nearest first" would mislead, so say how far the nearest one is.
-    if (list[0].miles > FAR_MILES) return `Our nearest yard is ${esc(milesText(list[0].miles))} from <strong>${esc(place.name)}</strong>.`
+    if (list[0].miles > FAR_MILES) return `Our nearest facility is ${esc(milesText(list[0].miles))} from <strong>${esc(place.name)}</strong>.`
     return `Nearest to <strong>${esc(place.name)}</strong> first.`
   }
   if (!unmatched) return ''
-  const showing = list.length === 1 ? 'the one yard' : `all ${list.length}`
-  return `No location matches “${esc(query)}”. Showing ${showing}${typeName ? ` with ${esc(typeName)}` : ''}. Try a ZIP code or a town.`
+  const showing = list.length === 1 ? 'the one facility' : `all ${list.length}`
+  return `No facility matches “${esc(query)}”. Showing ${showing}${typeName ? ` with ${esc(typeName)}` : ''}. Try a ZIP code or a town.`
 }
 
 // Shows the cards on the list (nearest first after a place search, with their miles),
@@ -123,7 +123,8 @@ function bindPills(pills, onPick) {
   })
 }
 
-// Hovering a card lights its pin; hovering a pin marks its card and lights the pin.
+// The list and the map answer each other: pointing at a card, or tabbing into it, lights
+// its pin, and pointing at a pin marks its card.
 function linkCardsAndMap(cards, mapEl, locations) {
   if (!mapEl) return null
   const map = createMap(mapEl, {
@@ -136,6 +137,8 @@ function linkCardsAndMap(cards, mapEl, locations) {
   cards.forEach((c) => {
     c.addEventListener('mouseenter', () => map.setActive(c.dataset.slug))
     c.addEventListener('mouseleave', () => map.setActive(null))
+    c.addEventListener('focusin', () => map.setActive(c.dataset.slug))
+    c.addEventListener('focusout', () => map.setActive(null))
   })
   return map
 }
@@ -178,7 +181,7 @@ function init(root) {
   const apply = () => {
     const result = visible()
     showResults(els, result, type)
-    // After a place search the map frames the nearest yard's area.
+    // After a place search the map frames the nearest facility's area.
     map?.setLocations(result.list, { focus: result.place ? result.list[0]?.slug : null })
     history.replaceState(null, '', addressWith(input.value, type))
     if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')

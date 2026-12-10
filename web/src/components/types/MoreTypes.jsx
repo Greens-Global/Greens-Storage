@@ -1,24 +1,19 @@
 import { cx, section, wrap } from '../../lib/ui.js'
-import Icon from '../Icon.jsx'
 
-// Icon and name on the first line, the one-line description under both.
-const CARD =
-  'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-0.5 rounded-2xl border border-line px-4 py-3.5 ' +
-  '[transition:border-color_0.3s,background-color_0.3s,translate_0.4s_var(--ease-brand)] ' +
-  'hover:-translate-y-[3px] hover:border-lime-deep hover:bg-paper'
+// The name, then the one-line description under it.
+const CARD = 'grid gap-0.5 border-t border-line py-3 pr-4 hover:[&_strong]:text-lime-deep'
 
-// The other storage types as one row of small cards, at the foot of a type page.
+// The other storage types as a row of plain links, at the foot of a type page.
 export default function MoreTypes({ types }) {
   return (
     <section className={cx(section, 'bg-white')}>
       <div className={wrap}>
         <h2 className="text-h-sm">Other kinds of storage</h2>
-        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5">
+        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6">
           {types.map((type) => (
             <a href={type.url} className={CARD} key={type.slug}>
-              <Icon name={type.icon} size={22} className="text-lime-deep" />
-              <strong className="text-[15px]">{type.name}</strong>
-              <span className="col-span-full text-[13px] leading-[1.4] text-slate">{type.short}</span>
+              <strong className="text-[16px] underline decoration-line underline-offset-4">{type.name}</strong>
+              <span className="text-[14px] leading-[1.4] text-slate">{type.short}</span>
             </a>
           ))}
         </div>
