@@ -16,6 +16,26 @@ Run these from `web/`.
 | `npm test` | Unit tests for the content helpers, and checks of the built pages in `dist/` |
 | `npm run check` | Lint, build and test in one go. Run it before pushing |
 | `npm run lint` | ESLint |
+| `npm run test:browser` | Opens every built page in Chromium at desktop and phone width: no errors, no broken images, no sideways scroll, no accessibility problems (axe), and the search, map, gallery, size picker, fit finder, FAQ and menus each work. Run `npm run build` first; once per machine, `npx playwright install chromium` |
+
+**CI** (`.github/workflows/ci.yml`) runs each of these as its own check on every pull
+request: Lint, Build + Page Tests (once without a Cubby key and once with a placeholder),
+Browser Checks, and a Dependency Audit that fails on a high or critical security problem
+in a package the site ships.
+
+**Page-weight budget.** `tests/budget.test.mjs` fails the build when a page sends more
+than 70 KB of JavaScript on first load, 65 KB loaded later, 25 KB of CSS or 30 KB of
+HTML (gzipped). The heaviest page is about 30% under each limit today; raise one only on
+purpose, with the reason in the commit.
+
+**Bundle budget**, measured like Greens Nexus's: the raw size of everything the build
+ships, across the whole site. Limits: 500 KB of JavaScript in total, 170 KB for any one
+JavaScript file, 107 KB of CSS in total (12/10/2026: 198.6 KB, 147.7 KB for the map, and
+92.7 KB). The limits and a dated note for each raise live in `tests/budget.test.mjs`.
+
+**Dependabot** (`.github/dependabot.yml`) opens a pull request every Monday morning with
+package and GitHub Actions updates (minor and patch grouped, majors one at a time); CI
+checks each one before it is merged.
 
 Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 

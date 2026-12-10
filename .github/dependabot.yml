@@ -1,0 +1,36 @@
+# Dependabot: a weekly pull request that brings the site's packages and the CI's GitHub
+# Actions up to date. Every one runs through the full CI (lint, build and page tests with
+# and without Cubby, browser and accessibility checks, the page-weight budget and the
+# dependency audit), so a bump that breaks something shows red before it is merged.
+#
+# Minor and patch updates arrive together in one pull request per week; a major update
+# (which can change how a tool behaves) gets a pull request of its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        update-types: [minor, patch, major]
