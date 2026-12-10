@@ -23,7 +23,7 @@ Copy `.env.example` to `.env` and fill it in. `.env` is never committed.
 
 | Folder | Holds |
 | --- | --- |
-| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details, each facility's sizes and prices (`inventory.js`) and the legal pages (`legal.js`, `legal/`). Edit these to change what the site says. |
+| `src/data/` | The content: locations, storage types, FAQs, unit sizes, company details, each facility's sizes and prices (`inventory.js`), Google ratings and reviews (`reviews.js`) and the legal pages (`legal.js`, `legal/`). Edit these to change what the site says. |
 | `src/assets/photos/` | Photos, named in the data files. Astro resizes them at build time. |
 | `src/lib/` | Helpers that work the content into what pages need (`site.js`, `units.js`, `inventory.js` for price lists, `hours.js` for "Open now", `schema.js` for what search engines read, `facilityQuestions.js`, `fit.js` for the RV fit finder), image handling (`content.js`), Cubby settings (`cubby.js`), shared class strings (`ui.js`). |
 | `src/components/` | React components. They are templates: they run at build time and ship no JavaScript. |
@@ -124,11 +124,24 @@ with the message filled in, addressed to the company inbox. The facility form as
 the visitor wants (rent a space, tour the facility, ask a question) and the answer goes
 at the top of the message.
 
+**Google ratings and reviews.** `src/data/reviews.js` holds each facility's Google rating
+and a few quoted reviews, read from the company's Google Business Profile on the date at
+the top of the file; `src/lib/reviews.js` works them into what the pages show. The rules,
+which tests hold:
+- the rating and the count are the facility's real Google figures, for every review
+  whatever its stars. Never work a rating out from the quoted reviews;
+- only reviews of 4 or 5 stars are quoted, in the customer's own words, under a first
+  name and last initial. The page says they are a selection and links to all of the
+  facility's reviews on Google;
+- the rating is not put in the data search engines read (`src/lib/schema.js`): Google
+  does not allow a business to mark up ratings gathered on another site.
+To refresh, read the profile again, replace the figures and quotes and change the date.
+
 **Facts about a facility live in one place.** Hours, amenities and the lines under the
 heading are in `src/data/locations.js`. The questions under each facility, the hours a
 search engine reads and "Open now" are all worked out from that entry, so they cannot
-disagree with the page. Leave `manager`, `rating` and `reviews` empty until there is
-something real to put in them: the page shows nothing for an empty one. A facility with
+disagree with the page. Leave `manager` empty until there is someone real to
+name: the page shows nothing for an empty one. A facility with
 no storage units says so under its price list and names the nearest facility that has
 them, worked out from the same data.
 

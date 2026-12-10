@@ -9,6 +9,7 @@ import { brand as brandData, nav as navData } from '../data/brand.js'
 import { locations as locationData } from '../data/locations.js'
 import { storageTypes as typeData } from '../data/storageTypes.js'
 import { cubbyFacilityId } from './cubby.js'
+import { quotesFor, ratingFor } from './reviews.js'
 
 export const STATE_NAMES = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
@@ -88,8 +89,8 @@ export function normalizeLocation(raw) {
       services: raw.amenities?.services ?? [],
     },
     manager: raw.manager ?? null,
-    rating: raw.rating ?? null,
-    reviews: raw.reviews ?? [],
+    rating: raw.rating ?? ratingFor(raw.slug),
+    reviews: raw.reviews ?? quotesFor(raw.slug),
     types: raw.types ?? [],
     heroRank: raw.heroRank ?? DEFAULT_HERO_RANK,
     photos: raw.photos ?? [],

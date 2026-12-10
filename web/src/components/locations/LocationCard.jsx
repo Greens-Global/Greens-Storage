@@ -58,6 +58,14 @@ export default function LocationCard({ location: l }) {
           <span className={META_ITEM}>
             <Icon name="clock" size={14} className={META_ICON} /> Gate {l.access.replace('Daily ', '')}
           </span>
+          {l.rating && (
+            <span className={META_ITEM}>
+              <span aria-hidden="true" className={META_ICON}>
+                ★
+              </span>
+              {l.rating.value} out of 5 from {l.rating.count} {l.rating.source} reviews
+            </span>
+          )}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <p className="text-[13.5px] font-semibold">{offer}</p>

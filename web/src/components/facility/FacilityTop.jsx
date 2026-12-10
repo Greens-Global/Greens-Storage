@@ -84,7 +84,10 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
           {l.intro && <p className={lede}>{l.intro}</p>}
           {l.rating && (
             <p className="text-[15px] font-semibold">
-              <a href={l.rating.url} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+              <span aria-hidden="true" className="text-lime-deep">
+                ★{' '}
+              </span>
+              <a href="#reviews" className="underline decoration-line underline-offset-4 hover:decoration-lime-deep">
                 {l.rating.value} out of 5 from {l.rating.count} {l.rating.source} reviews
               </a>
             </p>

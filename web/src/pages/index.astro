@@ -1,10 +1,11 @@
 ---
 // Home page: the location search and a photo, the two things people come for (storage or
 // vehicle parking) with what each costs, how renting works, the locations with their
-// map, the storage types, and what every facility gives you.
+// map, the storage types, what customers say on Google, and what every facility gives you.
 import Doors from '../components/home/Doors.jsx'
 import Hero from '../components/home/Hero.jsx'
 import HomeLocations from '../components/home/HomeLocations.jsx'
+import HomeReviews from '../components/home/HomeReviews.jsx'
 import Steps from '../components/home/Steps.jsx'
 import StorageTypes from '../components/home/StorageTypes.jsx'
 import WhyGreens from '../components/home/WhyGreens.jsx'
@@ -13,6 +14,7 @@ import Base from '../layouts/Base.astro'
 import { getContent } from '../lib/content.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { money, facilityInventory } from '../lib/inventory.js'
+import { homeQuotes, reviewsAsOf, reviewSummary } from '../lib/reviews.js'
 import { organizationSchema } from '../lib/schema.js'
 import { brand, network } from '../lib/site.js'
 
@@ -42,6 +44,7 @@ const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
   <Steps online={online} />
   <HomeLocations locations={rows} />
   <StorageTypes storageTypes={storageTypes} />
+  <HomeReviews summary={reviewSummary()} quotes={homeQuotes(locations)} asOf={reviewsAsOf} />
   <WhyGreens highlights={highlights} />
 
   <script>

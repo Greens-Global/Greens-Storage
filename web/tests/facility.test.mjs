@@ -9,6 +9,8 @@ import { formatTime, gateWeek, openingHoursSpec, parseDays, parseRange, parseTim
 import { fitAt, fitData, firstMonth, money, tagLabels, usDate, facilityInventory } from '../src/lib/inventory.js'
 import { breadcrumbSchema, faqSchema, organizationSchema, facilitySchema } from '../src/lib/schema.js'
 import { brand, locations } from '../src/lib/site.js'
+import { googleReviews, MIN_STARS, REVIEWS_READ } from '../src/data/reviews.js'
+import { homeQuotes, monthYear, quotesFor, ratingFor, reviewSummary } from '../src/lib/reviews.js'
 import { facilityQuestions } from '../src/lib/facilityQuestions.js'
 import { answerFor, lanePart, summaryFor } from '../src/lib/fit.js'
 
@@ -299,7 +301,7 @@ test('openingHoursSpec groups days that share the same hours', () => {
   assert.equal(spec[1].closes, '13:00')
 })
 
-test('facilitySchema describes a facility with its address, hours and lowest price, and no rating it does not have', () => {
+test('facilitySchema describes a facility with its address, hours and lowest price', () => {
   const l = locations[0]
   const schema = facilitySchema({ site: SITE, brand, location: l, stock: facilityInventory(l.slug), image: '/img/a.jpg' })
   assert.equal(schema['@type'], 'SelfStorage')
@@ -309,13 +311,60 @@ test('facilitySchema describes a facility with its address, hours and lowest pri
   assert.equal(schema.image, `${SITE}/img/a.jpg`)
   assert.match(schema.priceRange, /^From \$\d+ a month$/)
   assert.ok(schema.openingHoursSpecification.length > 0)
-  assert.equal(schema.aggregateRating, undefined, 'no rating is published until a real one is entered')
 })
 
-test('facilitySchema carries a rating only once a facility has one', () => {
-  const l = { ...locations[0], rating: { value: 4.8, count: 120 } }
+test('facilitySchema never marks up a rating: the ratings on the page are gathered by Google, not by us', () => {
+  const l = { ...locations[0], rating: { value: '4.8', count: 120, source: 'Google', url: 'https://maps.google.com/' } }
   const schema = facilitySchema({ site: SITE, brand, location: l, stock: facilityInventory(l.slug) })
-  assert.deepEqual(schema.aggregateRating, { '@type': 'AggregateRating', ratingValue: 4.8, reviewCount: 120 })
+  assert.equal(schema.aggregateRating, undefined)
+  assert.equal(schema.review, undefined)
+})
+
+test('review data: real Google figures for every facility, and only 4 and 5 star reviews are quoted', () => {
+  assert.equal(MIN_STARS, 4)
+  assert.match(REVIEWS_READ, /^\d{4}-\d{2}-\d{2}$/)
+  for (const l of locations) {
+    const entry = googleReviews[l.slug]
+    assert.ok(entry, `${l.slug} has an entry`)
+    assert.ok(entry.value >= 1 && entry.value <= 5 && Number.isInteger(Math.round(entry.value * 10)), `${l.slug}: a rating to one decimal`)
+    assert.ok(Number.isInteger(entry.count) && entry.count >= entry.quotes.length, `${l.slug}: a count of reviews`)
+    assert.match(entry.url, /^https:\/\/maps\.google\.com\/maps\?cid=\d+$/, `${l.slug}: links to its Google listing`)
+    for (const quote of entry.quotes) {
+      assert.ok(quote.stars >= MIN_STARS && quote.stars <= 5, `${l.slug}: ${quote.name} is a 4 or 5 star review`)
+      assert.match(quote.date, /^\d{4}-(0[1-9]|1[0-2])$/)
+      assert.ok(quote.text.length >= 40 && quote.text.length <= 420, `${l.slug}: ${quote.name} is a short quote`)
+      assert.match(quote.name, /^\p{Lu}[\p{L}'-]*( \p{Lu}\.)?$/u, `${l.slug}: "${quote.name}" is a first name and at most a last initial`)
+    }
+  }
+  assert.deepEqual(Object.keys(googleReviews).sort(), locations.map((l) => l.slug).sort(), 'no entry for a facility that does not exist')
+})
+
+test('a review under 4 stars is never quoted, and the rating is never worked out from the quotes', () => {
+  const data = {
+    a: {
+      value: 3.9,
+      count: 40,
+      url: 'https://maps.google.com/maps?cid=1',
+      quotes: [
+        { name: 'Ana B.', stars: 5, date: '2026-01', text: 'Older and good.' },
+        { name: 'Cy D.', stars: 3, date: '2026-05', text: 'Fine.' },
+        { name: 'Eli F.', stars: 4, date: '2026-03', text: 'Newer and good.' },
+        { name: 'Gia H.', stars: 1, date: '2026-06', text: 'Bad.' },
+      ],
+    },
+    b: { value: 4.6, count: 0, url: '', quotes: [] },
+  }
+  assert.deepEqual(quotesFor('a', data).map((q) => q.name), ['Eli F.', 'Ana B.'])
+  assert.equal(quotesFor('a', data)[0].date, 'March 2026')
+  assert.deepEqual(ratingFor('a', data), { value: '3.9', count: 40, source: 'Google', url: 'https://maps.google.com/maps?cid=1' })
+  assert.equal(ratingFor('b', data), null, 'no rating without reviews')
+  assert.equal(ratingFor('nowhere', data), null)
+  assert.deepEqual(quotesFor('nowhere', data), [])
+  assert.deepEqual(reviewSummary(data), { count: 40, lowest: '3.9', facilities: 1 })
+  assert.equal(reviewSummary({}), null)
+  assert.equal(monthYear('2026-12'), 'December 2026')
+  const home = homeQuotes([{ slug: 'b', city: 'B', url: '/b/' }, { slug: 'a', city: 'A', url: '/a/' }], 3, data)
+  assert.deepEqual(home.map((q) => [q.city, q.name]), [['A', 'Eli F.']])
 })
 
 test('organization, breadcrumb and FAQ schema are built from what they are given', () => {

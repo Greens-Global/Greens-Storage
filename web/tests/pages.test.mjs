@@ -5,6 +5,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { legalPages } from '../src/data/legal.js'
+import { googleReviews } from '../src/data/reviews.js'
 import { money, facilityInventory } from '../src/lib/inventory.js'
 import { locations, storageTypes } from '../src/lib/site.js'
 
@@ -92,7 +93,16 @@ test('every location page lists its prices, its hours and a way to request a spa
       const facility = jsonLd(html).find((x) => x['@type'] === 'SelfStorage')
       assert.ok(facility, 'describes the facility to search engines')
       assert.equal(facility.address.streetAddress, l.address)
-      assert.equal(facility.aggregateRating, undefined, 'no rating until a real one is entered')
+      assert.equal(facility.aggregateRating, undefined, 'a rating gathered by Google is not marked up as ours')
+      const entry = googleReviews[l.slug]
+      const text = html.replace(/<!-- -->/g, '')
+      assert.ok(text.includes(`${entry.value.toFixed(1)} out of 5 from ${entry.count} Google reviews`), 'shows its Google rating')
+      assert.match(html, /<section[^>]*id="reviews"/)
+      assert.ok(text.includes('A selection of 4 and 5 star reviews.'), 'says the quotes are a selection')
+      assert.ok(text.includes(`Read all ${entry.count} reviews on Google`) && html.includes(entry.url.replace(/&/g, '&amp;')), 'links to every review on Google')
+      assert.equal(count(html, /<blockquote/g), entry.quotes.length)
+      assert.equal(count(html, /aria-label="[45] out of 5 stars"/g), entry.quotes.length, 'every quote shows 4 or 5 stars')
+      assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
       assert.ok(jsonLd(html).some((x) => x['@type'] === 'BreadcrumbList'))
     })
   }
@@ -346,4 +356,15 @@ test('the size guide lists its sizes in the same groups as the price lists', { s
   for (const group of ['Small units', 'Medium units', 'Large units', 'Extra large units', 'Vehicle parking']) {
     assert.ok(html.includes(`>${group}</span>`), `has the ${group} group`)
   }
+})
+
+test('the home page says how the facilities are rated on Google and quotes three reviews', { skip }, () => {
+  const html = read('/').replace(/<!-- -->/g, '')
+  const total = Object.values(googleReviews).reduce((sum, entry) => sum + entry.count, 0)
+  const lowest = Math.min(...Object.values(googleReviews).map((entry) => entry.value)).toFixed(1)
+  assert.ok(html.includes(`rated ${lowest} or higher out of 5 on Google, from ${total} reviews in all`))
+  assert.equal(count(html, /<blockquote/g), 3)
+  assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
+  assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
+  assert.ok(!JSON.stringify(jsonLd(html)).includes('aggregateRating'))
 })
