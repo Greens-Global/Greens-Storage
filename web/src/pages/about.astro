@@ -1,21 +1,21 @@
 ---
-// /about/: who owns the company, since when, and where the facilities are.
+// /about/: what Greens Storage is, how renting works and where the facilities are.
 import heroPhoto from '../assets/photos/escondido.webp'
 import AboutBody from '../components/about/AboutBody.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Base from '../layouts/Base.astro'
-import { brand, locations } from '../lib/site.js'
+import { locations } from '../lib/site.js'
 ---
 
 <Base
   title="About Us"
-  description="Greens Storage is the storage arm of Greens Global, a Southern California company family owned and operated since 1955."
+  description="Greens Storage rents storage units and parking for RVs, boats and vehicles at five facilities in California."
 >
   <PageHero
     title="About Greens Storage"
-    lede="Greens Storage is the storage arm of Greens Global, a private investment company based in Southern California, family owned and operated since 1955."
+    lede="Storage units and parking for RVs, boats and vehicles at five facilities in California, each one gated and managed on site."
     image={heroPhoto.src}
     imageFocus="center 22%"
   />
-  <AboutBody brand={brand} locations={locations} />
+  <AboutBody locations={locations} />
 </Base>

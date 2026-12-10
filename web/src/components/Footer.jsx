@@ -21,7 +21,7 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
           <div className="max-[900px]:col-span-full">
             <Logo again className="mb-3.5 inline h-11 w-auto align-baseline" />
             <p className="mb-3 max-w-[34ch] text-[14px] text-slate">
-              The storage arm of Greens Global, a family-owned Southern California company operating since {brand.parentSince}.
+              Storage units and parking for RVs, boats and vehicles at five facilities in California.
             </p>
             <a href={`mailto:${brand.email}`} className="inline-flex items-center gap-2 text-[14.5px] font-semibold max-[760px]:min-h-11 [&_svg]:text-lime-deep">
               <Icon name="mail" size={16} /> {brand.email}

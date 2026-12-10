@@ -110,7 +110,6 @@ export const locations = [
     coords: [33.468, -117.125],
     serves: ['Temecula', 'Murrieta'],
     directions: 'On Rainbow Canyon Road in Temecula.',
-    note: 'Our first facility, open since 2001.',
     amenities: {
       access: ['Your own gate code', 'Drive-up units', 'Online payments', 'Se habla español'],
       security: ['Gated entry', '24-hour video surveillance', 'On-site manager'],

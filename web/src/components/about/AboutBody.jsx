@@ -2,37 +2,42 @@ import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
 import Icon from '../Icon.jsx'
 
-const LINK = 'font-semibold text-ink underline decoration-lime-deep decoration-2 underline-offset-[3px]'
+// How renting works, in four plain facts. Each is true of every facility.
+const FACTS = [
+  'Leases are month-to-month.',
+  'Every facility lists its sizes and monthly rates on its page.',
+  'Your own gate code works 6 AM to 10 PM, every day of the year.',
+  'Each facility has its own office, and the office answers its own phone.',
+]
 
-// The About page under its title: the company's history in plain sentences on the left,
-// and every facility with its address on the right.
+// The About page under its title: what Greens Storage is and how renting works on the
+// left, and every facility with its address on the right.
 //
-// The history says only what is on record: the two years we know, and the order the
-// other facilities joined in. Add a year to a sentence when it is confirmed.
-//   brand      { email, founded, parentSince }
+// The page is about the storage business only. It does not name an owner, a parent
+// company or a founder, it gives no founding year, and it says nothing about investing.
 //   locations  every facility
-export default function AboutBody({ brand, locations }) {
+export default function AboutBody({ locations }) {
   return (
     <section className={cx(section, 'bg-paper')}>
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-[clamp(28px,4vw,64px)] max-[960px]:grid-cols-1')}>
         <div className="grid content-start gap-3">
-          <h2 className="text-h-md">Our history</h2>
+          <h2 className="text-h-md">Our facilities</h2>
           <p className="max-w-[62ch] text-slate">
-            Greens Global began in {brand.parentSince} and has been owned and run by the same family ever since. Dr. Rajesh J. Kadakia opened the
-            first Greens Storage facility on Rainbow Canyon Road in Temecula in {brand.founded}.
+            Greens Storage has four facilities in Southern California, in Temecula, Murrieta, Escondido and Valley Center, and one in Fairfield in
+            Northern California, formerly Sun-Ray RV &amp; Boat Storage.
           </p>
           <p className="max-w-[62ch] text-slate">
-            Murrieta, Escondido and Valley Center followed, each with self storage and parking for RVs and boats. Fairfield, formerly Sun-Ray RV &amp;
-            Boat Storage, joined under new ownership and management.
+            Between them they rent storage units from a 5×5 closet to enclosed garages, and parking for RVs, boats, trailers and cars up to 50 feet
+            long.
           </p>
-          <h2 className="mt-4 text-h-sm">Investing</h2>
-          <p className="max-w-[62ch] text-slate">
-            For information about investing, write to our corporate office at{' '}
-            <a href={`mailto:${brand.email}`} className={LINK}>
-              {brand.email}
-            </a>
-            .
-          </p>
+          <h2 className="mt-4 text-h-sm">How renting works</h2>
+          <ul className="max-w-[62ch] border-t border-line">
+            {FACTS.map((fact) => (
+              <li className="border-b border-line py-2.5 text-slate" key={fact}>
+                {fact}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="grid content-start gap-3">
           <h2 className="text-h-md">Where we are</h2>

@@ -20,7 +20,7 @@ import NavMenu, { hasNavMenu } from './header/NavMenu.jsx'
 // their elements.
 
 const HEADER = cx(
-  'site-header group pointer-events-none fixed inset-x-0 top-3 z-[80] px-[max(10px,calc(var(--spacing-gutter)_-_20px))]',
+  'site-header group pointer-events-none fixed inset-x-0 top-[calc(12px_+_var(--fee-bar,0px))] z-[80] px-[max(10px,calc(var(--spacing-gutter)_-_20px))]',
   'transition-transform duration-300 ease-brand [&.is-hidden]:-translate-y-[110px]',
 )
 // The pill tightens once the page scrolls. Near-opaque white, not a blur: the header is

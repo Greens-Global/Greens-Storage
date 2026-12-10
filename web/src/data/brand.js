@@ -5,9 +5,10 @@ export const brand = {
   phone: '(949) 546-0570',
   email: 'info@greensstorage.com',
   payUrl: 'https://greensstorage.cubby.cc',
-  founded: 2001,
-  parentSince: 1955,
 }
+
+// The one line across the top of every page (src/components/FeeBar.jsx).
+export const feeNotice = 'One-time $25 administration fee at move-in. Lock and coverage fees may apply.'
 
 // Shown in the footer and on the FAQ page.
 export const fees = [
