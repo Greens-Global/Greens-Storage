@@ -10,14 +10,16 @@ function PhoneButton({ brand }) {
   )
 }
 
-// Cubby's checkout form. Opened without a unit in the cart, Cubby shows an empty form,
-// so a line above it points people to where a rental starts. The box keeps room for the
-// form while its script loads; the fallback shows only if the script never arrives
+// Cubby's checkout form. The form element itself is added by the page's inline script
+// (src/pages/checkout.astro), which hands Cubby the unit picked on a location page
+// (?unit=pg_...). Opened without a unit, Cubby shows an empty form, so a line above it
+// points people to where a rental starts. The box keeps room for the form while its
+// script loads; the fallback shows only if the script never arrives
 // (src/styles/cubby.css).
 function LiveCheckout({ brand }) {
   return (
     <>
-      <p className="mb-5 text-slate">
+      <p data-no-unit className="mb-5 text-slate">
         Haven&apos;t picked a unit yet?{' '}
         <a href="/locations/" className="font-bold text-lime-deep underline">
           Choose a facility
@@ -25,7 +27,6 @@ function LiveCheckout({ brand }) {
         and press Rent on the size you want.
       </p>
       <div className="cubby-box relative min-h-[320px]">
-        <cubby-checkout></cubby-checkout>
         <div className="cubby-fallback">
           <p>The checkout is taking longer than usual to load. Call us and we&apos;ll finish your rental over the phone.</p>
           <PhoneButton brand={brand} />

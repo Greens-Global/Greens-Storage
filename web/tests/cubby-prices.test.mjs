@@ -1,19 +1,24 @@
-// The price check on Cubby's live unit list (cubbyPriceFix in src/lib/cubby.js): Cubby's
-// "price" is the first month (rent plus the one-time fee) printed as "/ month", so the
-// page shows the rent, the fee on its own line, and NO price for anything it cannot prove.
+// The live unit list on a facility page (src/lib/cubbyUnits.js, drawn by
+// src/scripts/live-units.js): Cubby's "price" is the first month (rent plus the one-time
+// fee), so the list prints the rent to the cent, the fee on its own line, and NO price
+// for anything it cannot prove.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { ADMIN_FEE } from '../src/data/brand.js'
-import { cubbyPriceFix } from '../src/lib/cubby.js'
+import { dollars, isUnitId, liveRows, provePrice, rentHref } from '../src/lib/cubbyUnits.js'
 
 const FEE = ADMIN_FEE * 100
-const FEE_WORDS = '+ One-Time $25.00 Administrative Fee'
-const fix = (groups, fee = FEE) => cubbyPriceFix(undefined, fee)(structuredClone(groups))
 
-// A pricing group as Cubby's storefront API sends it (only the fields the check reads).
+// A pricing group as Cubby's storefront API sends it (only the fields the list reads).
 const group = ({ rate, price, strike = null, pct = null, months = null, ...rest }) => ({
-  name: 'Unit',
+  extId: 'pg_Test0001',
+  name: "5' x 5' Storage - Interior, Lower",
+  width: 5,
+  depth: 5,
+  parking: false,
+  occupied: false,
+  bookingOption: 'RENT',
   currency: 'USD',
   marketingBillingCycle: 'MONTHLY',
   allowedBillingCycles: [{ billingCycle: 'MONTHLY', rate }],
@@ -25,33 +30,34 @@ const group = ({ rate, price, strike = null, pct = null, months = null, ...rest 
     : [],
   ...rest,
 })
-const shown = (g) => ({ price: g.price, strike: g.strikethroughPrice, line: g.priceDescription })
-const HIDDEN = { price: null, strike: null, line: null }
+const prove = (g, fee = FEE) => provePrice(g, fee)
 
-test('the rent is the price and the fee is its own line', () => {
-  const [g] = fix([group({ rate: 7900, price: 10400 })])
-  assert.deepEqual(shown(g), { price: 7900, strike: null, line: FEE_WORDS })
+test('dollars are exact: whole dollars plain, cents always to the cent', () => {
+  assert.equal(dollars(7900), '$79')
+  assert.equal(dollars(6450), '$64.50')
+  assert.equal(dollars(16975), '$169.75')
+  assert.equal(dollars(3360), '$33.60')
+  assert.equal(dollars(110000), '$1,100')
+  assert.equal(dollars(2500), '$25')
 })
 
-test('a promotion shows the discounted rent, the regular rent struck, and how long it lasts', () => {
-  const [half, sixty] = fix([
-    group({ rate: 18400, price: 11700, strike: 20900, pct: 50, months: 2 }),
-    group({ rate: 15000, price: 8500, strike: 17500, pct: 60, months: 3 }),
-  ])
-  assert.deepEqual(shown(half), { price: 9200, strike: 18400, line: `for 2 months ${FEE_WORDS}` })
-  assert.deepEqual(shown(sixty), { price: 6000, strike: 15000, line: `for 3 months ${FEE_WORDS}` })
+test('the rent is the price; the fee is never folded in', () => {
+  assert.deepEqual(prove(group({ rate: 7900, price: 10400 })), { rent: 7900, promo: null, months: null })
+  assert.deepEqual(prove(group({ rate: 6450, price: 8950 })), { rent: 6450, promo: null, months: null }, 'cents are kept, not withheld')
 })
 
-test('if Cubby stops folding the fee in, the figures are kept and still proved', () => {
-  const [plain, promo] = fix([
-    group({ rate: 7900, price: 7900 }),
-    group({ rate: 18400, price: 9200, strike: 18400, pct: 50, months: 2 }),
-  ])
-  assert.deepEqual(shown(plain), { price: 7900, strike: null, line: FEE_WORDS })
-  assert.deepEqual(shown(promo), { price: 9200, strike: 18400, line: `for 2 months ${FEE_WORDS}` })
+test('a promotion shows the discounted rent, the regular rent, and how long it lasts', () => {
+  assert.deepEqual(prove(group({ rate: 18400, price: 11700, strike: 20900, pct: 50, months: 2 })), { rent: 18400, promo: 9200, months: 2 })
+  assert.deepEqual(prove(group({ rate: 15000, price: 8500, strike: 17500, pct: 60, months: 3 })), { rent: 15000, promo: 6000, months: 3 })
+  assert.deepEqual(prove(group({ rate: 28950, price: 16975, strike: 31450, pct: 50, months: 1 })), { rent: 28950, promo: 14475, months: 1 })
 })
 
-test('anything that cannot be proved shows no price at all, never a wrong one', () => {
+test('if Cubby stops folding the fee in, the figures are still proved', () => {
+  assert.deepEqual(prove(group({ rate: 7900, price: 7900 })), { rent: 7900, promo: null, months: null })
+  assert.deepEqual(prove(group({ rate: 18400, price: 9200, strike: 18400, pct: 50, months: 2 })), { rent: 18400, promo: 9200, months: 2 })
+})
+
+test('anything that cannot be proved has no price at all, never a wrong one', () => {
   const cases = {
     'a different fee': group({ rate: 7900, price: 10900 }),
     'a price below the rent with no promotion': group({ rate: 7900, price: 7000 }),
@@ -67,23 +73,10 @@ test('anything that cannot be proved shows no price at all, never a wrong one', 
     'no rate': group({ rate: 7900, price: 10400, allowedBillingCycles: [] }),
     'a rate that is not whole cents': group({ rate: 79.5, price: 10400 }),
     'another currency': group({ rate: 7900, price: 10400, currency: 'CAD' }),
-    // Proved, but Cubby's card would print $64.50 as "$65" and $144.75 as "$145".
-    'a rent with cents': group({ rate: 6450, price: 8950 }),
-    'a promotion with cents': group({ rate: 28950, price: 16975, strike: 31450, pct: 50, months: 1 }),
-    'a regular rent with cents under a whole-dollar promotion': group({ rate: 18450, price: 11725, strike: 20950, pct: 50, months: 2 }),
     'a price that is not a number': group({ rate: 7900, price: '104.00' }),
   }
-  for (const [name, g] of Object.entries(cases)) assert.deepEqual(shown(fix([g])[0]), HIDDEN, name)
-  // Without the fee the check has nothing to prove against: every price is withheld.
-  assert.deepEqual(shown(fix([group({ rate: 7900, price: 10400 })], null)[0]), HIDDEN)
-})
-
-test('a group is corrected once, however often the answer is read', () => {
-  const walk = cubbyPriceFix(undefined, FEE)
-  const data = { collections: [{ pricingGroups: [group({ rate: 7900, price: 10400 })] }] }
-  walk(data)
-  walk(data)
-  assert.equal(data.collections[0].pricingGroups[0].price, 7900)
+  for (const [name, g] of Object.entries(cases)) assert.equal(prove(g), null, name)
+  assert.equal(prove(group({ rate: 7900, price: 10400 }), null), null, 'without our fee there is nothing to prove against')
 })
 
 // Every rent, price and discount Cubby's storefront sent for the five facilities on
@@ -140,100 +133,57 @@ const LIVE = [
   [110000, 112500, null, null, null],
 ]
 
-test('every price Cubby sent on 12/11/2026 is proved; whole dollars are shown, cents withheld', () => {
+test('every price Cubby sent on 12/11/2026 is proved and shown to the cent', () => {
   for (const [rate, price, strike, pct, months] of LIVE) {
-    const [g] = fix([group({ rate, price, strike, pct, months })])
-    const promo = strike === null ? null : price - FEE
     assert.equal((strike ?? price) - rate, FEE, `rent ${rate}: Cubby's price is the rent plus the fee`)
-    if (rate % 100 || (promo !== null && promo % 100)) {
-      assert.deepEqual(shown(g), HIDDEN, `rent ${rate} has cents`)
-    } else if (strike === null) {
-      assert.deepEqual(shown(g), { price: rate, strike: null, line: FEE_WORDS }, `rent ${rate}`)
-    } else {
-      assert.equal(g.strikethroughPrice, rate, `promotion on ${rate}`)
-      assert.equal(g.price, (rate * (100 - pct)) / 100, `promotion on ${rate}`)
-      assert.equal(g.priceDescription, `for ${months} ${months === 1 ? 'month' : 'months'} ${FEE_WORDS}`)
-    }
+    const p = prove(group({ rate, price, strike, pct, months }))
+    if (strike === null) assert.deepEqual(p, { rent: rate, promo: null, months: null }, `rent ${rate}`)
+    else assert.deepEqual(p, { rent: rate, promo: price - FEE, months }, `promotion on ${rate}`)
   }
 })
 
-// A stand-in window: fetch answers from a table, and the page has an <html> to mark.
-function fakeWindow(answers) {
-  const attrs = {}
-  const warnings = []
-  const win = {
-    document: { documentElement: { setAttribute: (k, v) => (attrs[k] = v) } },
-    console: { warn: (...a) => warnings.push(a) },
-    fetch: async (input, init = {}) => {
-      const url = typeof input === 'string' ? input : input.url
-      const answer = answers[`${(init.method || 'GET').toUpperCase()} ${url}`]
-      if (!answer) return new Response('missing', { status: 404 })
-      return new Response(typeof answer === 'string' ? answer : JSON.stringify(answer), { status: 200, headers: { 'content-type': 'application/json' } })
-    },
+test('the list: each unit type once, units and parking apart, smallest first, nothing taken', () => {
+  const data = {
+    collections: [
+      {
+        name: 'All',
+        pricingGroups: [
+          group({ extId: 'pg_Big00001', name: "10' x 20' Storage - Drive-up", width: 10, depth: 20, rate: 21900, price: 24400 }),
+          group({ extId: 'pg_Small001', rate: 7900, price: 10400, displayedUnitsLeft: 2 }),
+          group({ extId: 'pg_Park0001', name: "12' x 40' Parking - Asphalt, Pull-thru", width: 12, depth: 40, parking: true, rate: 28900, price: 31400 }),
+          group({ extId: 'pg_Taken001', occupied: true, rate: 7900, price: 10400 }),
+          group({ extId: 'pg_Odd00001', name: "5' x 10' Storage - Interior, Upper", width: 5, depth: 10, rate: 7900, price: 10900 }),
+        ],
+      },
+      { name: 'Small', pricingGroups: [group({ extId: 'pg_Small001', rate: 7900, price: 10400 })] },
+    ],
   }
-  cubbyPriceFix(win, FEE)
-  return { win, attrs, warnings }
-}
-const API = 'https://api.cubbystorage.com/sf'
-
-test("the facility list and the Rent options are corrected, and the page is marked checked", async () => {
-  const list = { collections: [{ pricingGroups: [group({ rate: 7900, price: 10400 })] }] }
-  const options = { variants: [group({ rate: 7900, price: 10400 })], lowestTier: null }
-  const { win, attrs } = fakeWindow({
-    [`GET ${API}/facilities/greens-storage-escondido`]: list,
-    [`POST ${API}/price-options`]: options,
-  })
-  assert.equal(attrs['data-gs-prices'], undefined, 'nothing is marked before an answer is checked')
-  const read = await (await win.fetch(`${API}/facilities/greens-storage-escondido`)).json()
-  assert.equal(read.collections[0].pricingGroups[0].price, 7900)
-  assert.equal(attrs['data-gs-prices'], 'checked')
-  const opts = await (await win.fetch(`${API}/price-options`, { method: 'POST', body: '{}' })).json()
-  assert.equal(opts.variants[0].price, 7900)
+  const { units, spaces, withheld } = liveRows(data, FEE)
+  assert.deepEqual(units.map((r) => r.id), ['pg_Small001', 'pg_Odd00001', 'pg_Big00001'])
+  assert.deepEqual(spaces.map((r) => r.id), ['pg_Park0001'])
+  assert.deepEqual(withheld.map((r) => r.id), ['pg_Odd00001'])
+  assert.equal(units[0].size, "5' × 5'")
+  assert.equal(units[0].detail, 'Indoor, ground floor')
+  assert.equal(units[0].fewLeft, true)
+  assert.equal(units[1].detail, 'Indoor, upstairs')
+  assert.equal(spaces[0].size, '40 ft')
+  assert.equal(spaces[0].detail, "12' wide · Paved, pull-through")
+  assert.equal(units[2].fewLeft, false)
 })
 
-test('nothing sent to Cubby, the checkout and other addresses are left exactly as they are', async () => {
-  const preview = { invoiceSummary: { total: 10400 }, pricingGroup: group({ rate: 7900, price: 10400 }) }
-  const { win, attrs } = fakeWindow({
-    [`POST ${API}/cart-preview`]: preview,
-    [`POST ${API}/cart-options`]: preview,
-    [`GET https://example.com/sf/facilities/x`]: preview,
-    [`POST ${API}/facilities/greens-storage-escondido`]: preview,
-  })
-  for (const [method, url] of [
-    ['POST', `${API}/cart-preview`],
-    ['POST', `${API}/cart-options`],
-    ['GET', 'https://example.com/sf/facilities/x'],
-    ['POST', `${API}/facilities/greens-storage-escondido`],
-  ]) {
-    const body = await (await win.fetch(url, { method })).json()
-    assert.deepEqual(body, preview, `${method} ${url}`)
-  }
-  assert.equal(attrs['data-gs-prices'], undefined)
+test('Rent goes to our checkout with the unit, and only an id shaped like Cubby\'s is passed on', () => {
+  assert.equal(rentHref('pg_Lws5kVNW5Sz'), '/checkout/?unit=pg_Lws5kVNW5Sz')
+  assert.ok(isUnitId('pg_Lws5kVNW5Sz'))
+  for (const bad of ['', 'pg_', 'Lws5kVNW5Sz', 'pg_abc"><script>', 'pg_a b c d', null, undefined, 42]) assert.ok(!isUnitId(bad), String(bad))
+  // The checkout page checks the id with the same pattern, written out in its inline script.
+  const page = readFileSync(new URL('../src/pages/checkout.astro', import.meta.url), 'utf8')
+  assert.ok(page.includes('/^pg_[A-Za-z0-9]{4,40}$/.test(unit)'))
 })
 
-test('an answer that cannot be read is passed on and the prices stay hidden', async () => {
-  const { win, attrs } = fakeWindow({ [`GET ${API}/facilities/greens-storage-escondido`]: 'not json' })
-  assert.equal(await (await win.fetch(`${API}/facilities/greens-storage-escondido`)).text(), 'not json')
-  assert.equal(attrs['data-gs-prices'], undefined)
-})
-
-test('a unit with no provable price is reported in the console', async () => {
-  const { win, warnings } = fakeWindow({
-    [`GET ${API}/facilities/greens-storage-escondido`]: { collections: [{ pricingGroups: [group({ rate: 7900, price: 10900, name: '5x5' })] }] },
-  })
-  const body = await (await win.fetch(`${API}/facilities/greens-storage-escondido`)).json()
-  assert.equal(body.collections[0].pricingGroups[0].price, null)
-  assert.deepEqual(warnings.at(-1)[1], ['5x5 (not provable)'])
-})
-
-test('the page runs the check before Cubby loads, and hides prices until it has', () => {
-  const base = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8')
-  const check = base.indexOf('cubbyPriceFix.toString()})(window, ${ADMIN_FEE * 100})')
-  assert.ok(check > 0, 'the check is printed with our fee')
-  assert.ok(check < base.indexOf('src={CUBBY_SCRIPT}'), "the check comes before Cubby's script")
-  const css = readFileSync(new URL('../src/styles/cubby.css', import.meta.url), 'utf8')
-  assert.match(css, /html:not\(\[data-gs-prices='checked'\]\) cubby-facility::part\(card-price\)\s*\{\s*visibility: hidden;/)
-  // Printed as text, the function must not lean on anything outside itself.
-  const source = cubbyPriceFix.toString()
-  for (const outside of ['ADMIN_FEE', 'adminFee', 'import', 'require(']) assert.ok(!source.includes(outside), outside)
+test('the list prints with textContent only, and never Cubby\'s first-month price', () => {
+  const script = readFileSync(new URL('../src/scripts/live-units.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|outerHTML/)
+  // It reads Cubby's answer only through liveRows, so only proved figures reach the page.
+  assert.match(script, /liveRows\(/)
+  assert.doesNotMatch(script, /pricingGroups|strikethroughPrice|allowedBillingCycles/)
 })

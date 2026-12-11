@@ -26,11 +26,11 @@ import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import PhoneBar from '../components/PhoneBar.jsx'
-import { ADMIN_FEE, feeNotice, fees } from '../data/brand.js'
+import { feeNotice, fees } from '../data/brand.js'
 import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
 import { mapPrices } from '../lib/inventory.js'
-import { CUBBY_SCRIPT, cleanCubbyKey, cubbyPriceFix } from '../lib/cubby.js'
+import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
 import { brand, nav, pageTitle } from '../lib/site.js'
 import '../styles/fonts.css'
 import '../styles/global.css'
@@ -147,8 +147,6 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
         <>
           <link rel="preconnect" href="https://cdn.cubbystorage.com" />
           <link rel="preconnect" href="https://api.cubbystorage.com" crossorigin />
-          {/* Before Cubby's script: checks every price and shows the monthly rent with the fee on its own line (src/lib/cubby.js). */}
-          <script is:inline set:html={`(${cubbyPriceFix.toString()})(window, ${ADMIN_FEE * 100})`} />
           {/* In <head> as Cubby asks; async so it never holds up the page. Cubby reads its key from this tag. */}
           <script is:inline async src={CUBBY_SCRIPT} data-api-key={cubbyKey} />
         </>

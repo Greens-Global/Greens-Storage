@@ -1,7 +1,8 @@
 ---
-// Cubby's checkout. "Rent" on a location page puts the unit in the cart and sends the
-// visitor here; this address must match the storefront's checkout path in Cubby
-// (CUBBY_CHECKOUT_PATH in src/lib/cubby.js).
+// Cubby's checkout. "Rent" on a location page sends the visitor here with the unit's
+// Cubby id (?unit=pg_...); the script below hands it to Cubby's form, which prices it
+// on Cubby's own server. This address must match the storefront's checkout path in
+// Cubby (CUBBY_CHECKOUT_PATH in src/lib/cubby.js).
 import CheckoutSection from '../components/checkout/CheckoutSection.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Base from '../layouts/Base.astro'
@@ -11,6 +12,21 @@ import '../styles/cubby.css'
 
 // Without a Cubby key there is no form to show: the page gives the phone number instead.
 const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+
+// Adds Cubby's form to the box, carrying the unit picked on a location page. Only an id
+// shaped like Cubby's is passed on (the same pattern as isUnitId in src/lib/cubbyUnits.js).
+const handOff = `(function () {
+  var box = document.querySelector('.cubby-box')
+  if (!box) return
+  var form = document.createElement('cubby-checkout')
+  var unit = new URLSearchParams(location.search).get('unit')
+  if (unit && /^pg_[A-Za-z0-9]{4,40}$/.test(unit)) {
+    form.setAttribute('pricing-groups', unit)
+    var hint = document.querySelector('[data-no-unit]')
+    if (hint) hint.hidden = true
+  }
+  box.insertBefore(form, box.firstChild)
+})()`
 ---
 
 <Base title="Checkout" description="Finish renting your Greens Storage unit online: move-in date, lease and payment." noindex cubby>
@@ -25,4 +41,9 @@ const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
     }
   />
   <CheckoutSection brand={brand} hasCubby={hasCubby} />
+  {
+    /* Runs as the page is read, before Cubby's script can upgrade the element, so Cubby
+       sees the unit when the form first draws. */
+    hasCubby && <script is:inline set:html={handOff} />
+  }
 </Base>
