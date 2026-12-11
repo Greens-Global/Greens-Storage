@@ -1,0 +1,30 @@
+# Every morning, reads each facility's live prices from Cubby and checks them the way the
+# pages do (web/tools/check-cubby-prices.mjs). A failed run means some unit shows no price
+# on the site because Cubby sent a figure the check cannot prove; GitHub emails the
+# repository's admins about a failed scheduled run.
+name: Cubby prices
+
+on:
+  schedule:
+    - cron: '17 14 * * *' # 6:17 AM Pacific (7:17 AM in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Check every live price
+        run: node tools/check-cubby-prices.mjs

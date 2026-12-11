@@ -123,3 +123,12 @@ cubby-facility::part(card-alert) {
     visibility: visible;
   }
 }
+
+/* No unchecked price, ever: Cubby's prices on the list stay hidden until the page has
+   checked Cubby's answer and corrected its figures (cubbyPriceFix in src/lib/cubby.js
+   marks <html data-gs-prices="checked">). If Cubby ever loads its prices some way the
+   check does not see, the list shows no prices rather than the first-month figure.
+   visibility, not display, so the cards keep their size and nothing jumps. */
+html:not([data-gs-prices='checked']) cubby-facility::part(card-price) {
+  visibility: hidden;
+}

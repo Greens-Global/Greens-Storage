@@ -7,12 +7,19 @@ export const brand = {
   payUrl: 'https://greensstorage.cubby.cc',
 }
 
+// The one-time fee every lease starts with. It goes with every price on the site, in
+// these words (Neil, 12/11/2026): on the price tag of a facility's price list, and as one
+// line under any other price or list of prices (src/components/FeeNote.jsx).
+export const ADMIN_FEE = 25
+export const adminFee = 'One-Time $25.00 Administrative Fee'
+export const adminFeeLine = `Plus a ${adminFee} at move-in.`
+
 // The one line across the top of every page (src/components/FeeBar.jsx).
-export const feeNotice = 'One-time $25 administration fee at move-in. Lock and coverage fees may apply.'
+export const feeNotice = `${adminFee} at move-in. Lock and coverage fees may apply.`
 
 // Shown in the footer and on the FAQ page.
 export const fees = [
-  'Every lease is subject to a one-time $25 administration fee on move-in.',
+  `Every lease is subject to a ${adminFee} at move-in.`,
   'Every customer must maintain active coverage for their unit, including vehicle storage.',
   'All self-storage customers must provide a management-approved lock prior to move-in.',
 ]
@@ -30,7 +37,7 @@ export const highlights = [
   },
   {
     title: 'Prices on the page',
-    body: 'Every facility lists its sizes and monthly rates. One $25 fee to start.',
+    body: 'Every facility lists its sizes and monthly rates. Plus a One-Time $25.00 Administrative Fee.',
   },
   {
     title: 'Drive-up and climate control',

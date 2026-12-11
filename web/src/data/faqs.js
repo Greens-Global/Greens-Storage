@@ -57,7 +57,7 @@ export const faqGroups = [
       },
       {
         question: 'Are there one-time fees?',
-        answer: 'Yes, a one-time $25 administration fee on move-in.',
+        answer: 'Yes, a One-Time $25.00 Administrative Fee at move-in.',
       },
       {
         question: 'Are there other costs?',

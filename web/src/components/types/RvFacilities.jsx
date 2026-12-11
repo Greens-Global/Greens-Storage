@@ -1,5 +1,6 @@
 import { money, pricesAsOf } from '../../lib/inventory.js'
 import { cx, section, wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 
 const HEAD = 'border-b border-ink/70 pb-2.5 text-left text-[13.5px] font-bold text-slate'
 // On a phone each facility becomes a block and every figure carries its own label.
@@ -50,6 +51,7 @@ export default function RvFacilities({ facilities }) {
             ))}
           </tbody>
         </table>
+        <FeeNote />
       </div>
     </section>
   )

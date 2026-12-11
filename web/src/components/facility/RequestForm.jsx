@@ -2,6 +2,7 @@ import { money } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
+import FeeNote from '../FeeNote.jsx'
 import SendLock from '../SendLock.jsx'
 
 // Longest value each field may hold; src/scripts/facility-page.js checks against the same numbers.
@@ -128,9 +129,11 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
               </div>
             </fieldset>
             <Field name="size" label="What do you need?">
-              <select id="request-size" name="size" className={CONTROL}>
+              <select id="request-size" name="size" className={CONTROL} aria-describedby="request-size-fee">
                 <SizeOptions stock={stock} />
               </select>
+              {/* A choice in a list cannot carry a second line, so the fee goes under the list. */}
+              <FeeNote id="request-size-fee" className="pt-1.5" />
             </Field>
             <div className="grid w-full grid-cols-2 gap-4 max-[560px]:grid-cols-1">
               <Field name="name" label="Name" error="Enter your name.">

@@ -1,5 +1,6 @@
 import { money, facilityInventory } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 
 // The whole card clicks through to the facility (the "Sizes and prices" link stretches
@@ -68,7 +69,11 @@ export default function LocationCard({ location: l }) {
           )}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <p className="text-[13.5px] font-semibold">{offer}</p>
+          <div>
+            <p className="text-[13.5px] font-semibold">{offer}</p>
+            {/* On every card, as the old site had it under each store's prices. */}
+            {offer && <FeeNote className="text-[12.5px]" />}
+          </div>
           <a
             href={l.url}
             className="inline-flex items-center gap-1.5 text-[14px] font-bold text-lime-deep after:absolute after:inset-0 after:content-['']"
