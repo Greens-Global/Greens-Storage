@@ -70,7 +70,7 @@ test('every location page lists its prices, its hours and a way to request a spa
     await t.test(l.slug, () => {
       const html = read(l.url)
       const stock = facilityInventory(l.slug)
-      const usesCubby = /<cubby-facility/.test(html)
+      const usesCubby = /data-live-units/.test(html)
       if (!usesCubby) {
         const groups = [...stock.unitGroups, ...stock.spaceGroups]
         assert.equal(count(html, /class="[^"]*\bprice-row\b/g), groups.length, 'one row for every group of sizes')
@@ -109,25 +109,31 @@ test('every location page lists its prices, its hours and a way to request a spa
 })
 
 // The build either has a Cubby key (live units and checkout) or it does not (static
-// fallback); both are valid, and each page must be consistent with the one it is.
-test('Cubby components appear only together with Cubby’s script', { skip }, async (t) => {
+// fallback); both are valid, and each page must be consistent with the one it is. The
+// unit lists are our own (src/scripts/live-units.js): only the checkout loads Cubby's
+// script.
+test('the live list and Cubby’s checkout appear only with a Cubby key', { skip }, async (t) => {
   const usesCubby = (html) => /cdn\.cubbystorage\.com\/components/.test(html)
+  const checkout = read('/checkout/')
+  const live = usesCubby(checkout)
   for (const l of locations) {
     await t.test(l.slug, () => {
       const html = read(l.url)
-      if (usesCubby(html)) {
-        assert.match(html, new RegExp(`<cubby-facility[^>]*facility="${l.cubbyId}"`))
-        assert.match(html, /data-api-key="[A-Za-z0-9_-]{16,64}"/)
-      } else {
-        assert.doesNotMatch(html, /<cubby-/)
-      }
+      assert.ok(!usesCubby(html), 'a location page never loads Cubby’s script')
+      assert.doesNotMatch(html, /<cubby-/)
+      if (live) assert.match(html, new RegExp(`data-live-units[^>]*data-facility="${l.cubbyId}"|data-facility="${l.cubbyId}"[^>]*data-live-units`))
+      else assert.doesNotMatch(html, /data-live-units/)
     })
   }
   await t.test('checkout', () => {
-    const html = read('/checkout/')
-    if (usesCubby(html)) assert.match(html, /<cubby-checkout/)
-    else assert.doesNotMatch(html, /<cubby-/)
-    assert.match(html, /<meta name="robots" content="noindex/)
+    if (live) {
+      assert.match(checkout, /data-api-key="[A-Za-z0-9_-]{16,64}"/)
+      assert.match(checkout, /createElement\('cubby-checkout'\)/)
+    } else {
+      assert.doesNotMatch(checkout, /<cubby-|createElement\('cubby-checkout'\)/)
+      assert.doesNotMatch(checkout, /cdn\.cubbystorage\.com/)
+    }
+    assert.match(checkout, /<meta name="robots" content="noindex/)
   })
   await t.test('pages without Cubby components do not load its script', () => {
     for (const route of ['/', '/locations/', '/size-guide/', '/faq/']) assert.ok(!usesCubby(read(route)), route)
@@ -361,7 +367,7 @@ test('a facility page says today’s hours near the top, the fee once above the 
       assert.match(html, /data-hours-line="gate"/)
       assert.equal(count(html, /<input[^>]*name="want"/g), 3, 'rent, tour or ask')
       assert.match(html, /No payment, no obligation\./)
-      if (!/<cubby-facility/.test(html)) {
+      if (!/data-live-units/.test(html)) {
         assert.equal(count(html.replace(/<!-- -->/g, ''), /Standard monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
         // Each row up to its button: the name, the sizes, the price tag.
         const rows = html.replace(/<!-- -->/g, '').split('<li class="price-row').slice(1).map((row) => row.split('Check availability')[0])
@@ -378,7 +384,7 @@ test('a facility with no storage units points to the nearest one that has them',
   const withUnits = locations.filter((l) => facilityInventory(l.slug).unitGroups.length > 0)
   for (const l of without) {
     const html = read(l.url)
-    if (/<cubby-facility/.test(html)) continue
+    if (/data-live-units/.test(html)) continue
     const note = /There are no storage units in [^<]*<a href="([^"#]+)#units"/.exec(html.replace(/<!-- -->/g, ''))
     assert.ok(note, `${l.city} says it has no storage units and where the nearest are`)
     assert.ok(withUnits.some((other) => other.url === note[1]), `${l.city} points to a facility that has units`)

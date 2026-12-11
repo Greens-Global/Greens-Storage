@@ -21,7 +21,6 @@ import { byDistance, milesText } from '../../lib/nearby.js'
 import { breadcrumbSchema, facilitySchema } from '../../lib/schema.js'
 import { brand, directionsUrl as directionsTo, encodeForUrl } from '../../lib/site.js'
 import { facilityQuestions } from '../../lib/facilityQuestions.js'
-import '../../styles/cubby.css'
 import '../../styles/facility.css'
 
 export async function getStaticPaths() {
@@ -77,7 +76,6 @@ const jsonLd = [
   imageAlt={`Greens Storage ${l.city}`}
   jsonLd={jsonLd}
   headerPhone={{ number: l.phone, label: `${l.city} office` }}
-  cubby
   phoneBar={{ phone: l.phone, action: { label: 'Sizes and prices', href: '#units', icon: 'arrow-right' } }}
 >
   <FacilityTop location={l} stock={stock} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
@@ -92,5 +90,6 @@ const jsonLd = [
   <script>
     import '../../scripts/facility.js'
     import '../../scripts/facility-page.js'
+    import '../../scripts/live-units.js'
   </script>
 </Base>
