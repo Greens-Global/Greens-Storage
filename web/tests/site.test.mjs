@@ -54,7 +54,7 @@ test('normalizeLocation fills in defaults for everything a location leaves out',
   assert.deepEqual(l.office, DEFAULT_OFFICE)
   assert.equal(l.access, DEFAULT_ACCESS)
   assert.equal(l.region, 'Texas')
-  assert.equal(l.headline, 'Self Storage in Austin, TX')
+  assert.equal(l.headline, 'Self-Storage in Austin, TX')
   assert.deepEqual(l.serves, ['Austin'])
   assert.equal(l.directions, 'Find us at 1 Main St, Austin.')
   assert.equal(l.url, '/locations/austin/')
