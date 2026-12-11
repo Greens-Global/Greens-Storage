@@ -20,9 +20,12 @@ export default function Hero({ locations, network }) {
     <section className="relative z-20 bg-paper pb-[clamp(28px,3vw,40px)] pt-[calc(var(--spacing-header)_+_30px)]">
       <div className={cx(wrap, COLUMNS)}>
         <div className={COPY}>
-          <h1 className="text-[clamp(34px,3.8vw,58px)]">Room for everything that matters.</h1>
+          <h1 className="text-[clamp(34px,3.8vw,58px)]">
+            {/* The one word in the brand green, the deep shade: the bright one is too light to read on paper. */}
+            Room for <span className="text-lime-deep">everything</span> that matters.
+          </h1>
           <p className={lede}>
-            Self storage and parking for RVs, boats and trailers at {network.countWord} storage facilities in {network.cities}. Month-to-month, with your own gate code, 6 AM to 10 PM every day.
+            Self-storage and parking for RVs, boats and trailers at {network.countWord} storage facilities in {network.cities}. Month-to-month, with your own gate code, 6 AM to 10 PM every day.
           </p>
           <div className="relative z-20 w-full">
             <SearchBox id="loc-q-hero" />

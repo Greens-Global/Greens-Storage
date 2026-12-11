@@ -75,7 +75,7 @@ export function normalizeLocation(raw) {
     stateName,
     region: raw.region || stateName,
     area: raw.area || raw.region || stateName,
-    headline: raw.headline || `Self Storage in ${raw.city}, ${state}`,
+    headline: raw.headline || `Self-Storage in ${raw.city}, ${state}`,
     address: raw.address ?? '',
     cityLine: raw.cityLine ?? '',
     zip,

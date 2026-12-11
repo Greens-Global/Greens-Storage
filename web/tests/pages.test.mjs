@@ -270,8 +270,8 @@ test('old addresses redirect to pages that exist', { skip }, () => {
 
 test('home page keeps every block of its layout, in order', { skip }, () => {
   const html = read('/')
-  assert.match(html, /<h1[^>]*>Room for everything that matters\.<\/h1>/, 'the headline')
-  assert.match(html.replace(/<!-- -->/g, ''), /Self storage and parking for RVs, boats and trailers at five storage facilities in /, 'the line under it says what and where')
+  assert.match(html, /<h1[^>]*>\s*Room for <span class="text-lime-deep">everything<\/span> that matters\.\s*<\/h1>/, 'the headline, "everything" in green')
+  assert.match(html.replace(/<!-- -->/g, ''), /Self-storage and parking for RVs, boats and trailers at five storage facilities in /, 'the line under it says what and where')
   assert.ok(html.indexOf('</h1>') < html.indexOf('data-search'), 'the search sits under the heading')
   assert.equal(count(/<ol[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1], /<li/g), 3, 'three steps')
   assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'steps come before the locations')
@@ -290,6 +290,13 @@ const everyHtmlFile = () =>
     .readdirSync(DIST, { recursive: true })
     .filter((file) => String(file).endsWith('.html'))
     .map((file) => path.join(DIST, String(file)))
+
+test('self-storage is always written with a hyphen', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    const words = fs.readFileSync(file, 'utf8').replace(/<!-- -->/g, '')
+    assert.doesNotMatch(words, /\bself[\s\u00a0]+storage\b/i, `${path.relative(DIST, file)} says "self storage": write self-storage`)
+  }
+})
 
 test('no page calls a storage facility a "yard"', { skip }, () => {
   for (const file of everyHtmlFile()) {
