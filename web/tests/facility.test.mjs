@@ -234,14 +234,17 @@ test('the inventory data carries prices and sizes only, never how many units a f
   }
 })
 
-test('every facility on the site has a price list, and every price is a whole dollar amount', () => {
+test('every facility on the site has a price list, and every price is in whole cents', () => {
   for (const l of locations) {
     const raw = inventory[l.slug]
     assert.ok(raw, `${l.slug} has no entry in src/data/inventory.js`)
     const stock = facilityInventory(l.slug)
     assert.ok(stock.from > 0, `${l.slug} has no lowest price`)
     for (const row of [...raw.units, ...raw.garages, ...raw.spaces]) {
-      assert.ok(Number.isInteger(row.from) && row.from > 0, `${l.slug} has a price that is not a whole dollar amount`)
+      // Web rates can carry cents ($64.50): any amount in whole cents, nothing finer.
+      for (const rate of [row.from, row.covered].filter((r) => r != null)) {
+        assert.ok(rate > 0 && Number.isInteger(Math.round(rate * 100)) && Math.abs(rate * 100 - Math.round(rate * 100)) < 1e-9, `${l.slug} has a price that is not in whole cents`)
+      }
       if (row.covered != null) assert.ok(row.covered >= row.from, `${l.slug}: a covered space costs less than an open one`)
     }
     // A facility page only claims a kind of storage it has on its price list.
@@ -411,4 +414,11 @@ test('every legal page has an address, a title and a description', () => {
   for (const slug of ['privacy-policy', 'terms-of-use', 'rules-regulations', 'sms-terms', 'accessibility-statement']) {
     assert.ok(slugs.includes(slug), `${slug} is missing`)
   }
+})
+
+test('a price is shown exactly: whole dollars plain, cents to the cent', () => {
+  assert.equal(money(79), '$79')
+  assert.equal(money(64.5), '$64.50')
+  assert.equal(money(101.5), '$101.50')
+  assert.equal(money(1100), '$1,100')
 })

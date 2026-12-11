@@ -1,7 +1,9 @@
-// What each facility actually has: its unit sizes and vehicle spaces, with the lowest street
-// rate for each. A snapshot read from Cubby on the date below, used for "from $79 a
-// month" on the pages until the site shows Cubby's live prices (PUBLIC_CUBBY_KEY). To
-// refresh it, read the sizes and street rates again and change the date.
+// What each facility actually has: its unit sizes and vehicle spaces, with the lowest web
+// rate for each (the rate a person pays renting online, Cubby's web_rate; it can differ
+// from the walk-in rate by cents or more, e.g. $64.50 online for a $64 walk-in rate). A
+// snapshot read from Cubby on the date below, used for "from $79 a month" on the pages
+// until the site shows Cubby's live prices (PUBLIC_CUBBY_KEY). To refresh it, read the
+// sizes and web rates again and change the date.
 //
 // No availability is kept here: a size on this list is a size the facility has, not a
 // promise that one is free today. One-off sizes (a single odd unit) are left out.
@@ -20,7 +22,7 @@
 //   pull-through    a door at both ends
 // On a space: `covered` is the lowest rate for a covered space of that length, when the
 // facility has them; tags are pull-through (every space) or some-pull-through.
-export const asOf = '2026-12-10'
+export const asOf = '2026-12-11'
 
 const u = (w, d, from, ...tags) => ({ w, d, from, tags })
 const p = (d, from, { widths = [12], covered = null, tags = [] } = {}) => ({ d, from, widths, covered, tags })
@@ -42,29 +44,29 @@ export const inventory = {
       p(20, 169, { widths: [10, 12] }),
       p(22, 174),
       p(25, 189, { widths: [10, 12] }),
-      p(28, 214),
-      p(30, 239, { widths: [10, 12, 13] }),
-      p(32, 244),
-      p(35, 269, { widths: [10, 12, 13] }),
-      p(38, 269),
-      p(40, 289),
-      p(42, 319),
-      p(45, 349),
+      p(28, 214.5),
+      p(30, 239.5, { widths: [10, 12, 13] }),
+      p(32, 244.5),
+      p(35, 269.5, { widths: [10, 12, 13] }),
+      p(38, 289.5),
+      p(40, 309.5),
+      p(42, 367.5),
+      p(45, 369.5),
       p(50, 379),
     ],
   },
   'valley-center': {
     units: [
       u(5, 5, 54, 'some-upstairs'),
-      u(5, 10, 64, 'some-upstairs'),
-      u(8, 10, 89, 'upstairs'),
-      u(9, 10, 109, 'some-upstairs'),
-      u(10, 10, 102, 'some-drive-up', 'some-upstairs'),
-      u(10, 12, 139),
-      u(10, 15, 179, 'drive-up'),
+      u(5, 10, 64.5, 'some-upstairs'),
+      u(8, 10, 89.5, 'upstairs'),
+      u(9, 10, 109.5, 'some-upstairs'),
+      u(10, 10, 101.5, 'some-drive-up', 'some-upstairs'),
+      u(10, 12, 139.5),
+      u(10, 15, 179.5, 'drive-up'),
       u(10, 20, 239, 'drive-up'),
     ],
-    garages: [u(12, 25, 499, 'drive-up'), u(12, 35, 529, 'drive-up'), u(12, 50, 799, 'drive-up', 'pull-through')],
+    garages: [u(12, 25, 499.5, 'drive-up'), u(12, 35, 529, 'drive-up'), u(12, 50, 799, 'drive-up', 'pull-through')],
     spaces: [],
   },
   temecula: {

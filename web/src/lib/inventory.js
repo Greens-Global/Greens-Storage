@@ -1,4 +1,4 @@
-// Reads src/data/inventory.js (each facility's sizes and street rates) into what the pages
+// Reads src/data/inventory.js (each facility's sizes and web rates) into what the pages
 // show: a facility's price list sorted into Small, Medium, Large and Extra large, its lowest
 // price, the longest vehicle it takes, and the space that fits a vehicle of a given
 // length. Plain JavaScript, unit-tested.
@@ -11,7 +11,12 @@ export { ADMIN_FEE }
 export const PROTECTION_PLANS = [14, 25]
 
 // 1100 → "$1,100"
-export const money = (n) => `$${Number(n).toLocaleString('en-US')}`
+// "$79" for whole dollars, "$64.50" when there are cents (web rates often end in .50):
+// exact, never rounded.
+export const money = (n) => {
+  const v = Number(n)
+  return `$${v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`
+}
 
 // "2026-12-10" → "12/10/2026"
 export const usDate = (iso) => {
@@ -203,7 +208,7 @@ export function facilityInventory(slug, data = inventoryData) {
 
 // A facility's lowest rates as the map shows them (src/scripts/map.js): the pin's price
 // for each kind of storage and the lines of its preview card. Words, not numbers, so the
-// browser formats nothing. Street rates only, as on the price list; no counts.
+// browser formats nothing. Web rates only, as on the price list; no counts.
 export function mapPrices(slug, data = inventoryData) {
   const stock = facilityInventory(slug, data)
   const price = (n) => (n == null ? null : money(n))
