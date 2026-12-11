@@ -1,0 +1,125 @@
+// The live unit list on a facility page, drawn by us from Cubby's storefront answer
+// (GET https://api.cubbystorage.com/sf/facilities/<id>), so every price is shown to the
+// cent and checked first. Used by the page (src/scripts/live-units.js), the tests and the
+// daily price check (tools/check-cubby-prices.mjs): one rule for all three.
+//
+// Cubby's own "price" on a unit type is the FIRST month, the monthly rent plus the
+// one-time administrative fee (the Escondido 5x5 is sent as 10400 for a $79 rent), so it
+// is never printed. What is printed comes from the rent (allowedBillingCycles[].rate):
+//
+//   rent    the monthly rent
+//   promo   the rent during a promotion, with the regular rent struck through and how
+//           long it lasts ("for 2 months")
+//   fee     "+ One-Time $25.00 Administrative Fee" under every price
+//
+// A unit type is shown with a price only when every figure can be proved from Cubby's own
+// numbers: the rent is a whole number of cents billed monthly in dollars, Cubby's price is
+// exactly the rent plus OUR fee (ADMIN_FEE, the fee the rest of the site states) or the
+// rent, and a promotion's price is exactly what its discount program works out to.
+// Anything else (another fee, a discount that cannot be checked, a new shape) is listed
+// with no price: Rent still works, and Cubby's checkout shows the real amount due.
+
+// "$79" for whole dollars, "$64.50" when there are cents: exact, never rounded.
+export function dollars(cents) {
+  const whole = cents % 100 === 0
+  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })}`
+}
+
+const isCents = (n) => Number.isInteger(n) && n > 0
+
+// The figures to print for one of Cubby's pricing groups, or null when they cannot be
+// proved. { rent, promo, months } in cents; promo and months are null outside a promotion.
+export function provePrice(group, feeCents) {
+  if (!group || !isCents(feeCents) || group.currency !== 'USD' || group.marketingBillingCycle !== 'MONTHLY') return null
+  const cycles = Array.isArray(group.allowedBillingCycles) ? group.allowedBillingCycles.filter((c) => c && c.billingCycle === 'MONTHLY') : []
+  if (cycles.length !== 1 || !isCents(cycles[0].rate)) return null
+  const rent = cycles[0].rate
+  const { price, strikethroughPrice: strike } = group
+  if (!isCents(price)) return null
+  if (strike === null || strike === undefined) {
+    // No promotion: Cubby's price is the rent plus our fee, or (should Cubby change it) the rent.
+    return price === rent + feeCents || price === rent ? { rent, promo: null, months: null } : null
+  }
+  if (!isCents(strike)) return null
+  // A promotion: the struck price is the regular rent (with or without the fee folded in),
+  // and the price is the discounted rent, which must be what a discount program gives.
+  const withFee = strike === rent + feeCents
+  if (!withFee && strike !== rent) return null
+  const promo = withFee ? price - feeCents : price
+  if (!(promo > 0 && promo < rent)) return null
+  const programs = Array.isArray(group.discountPrograms) ? group.discountPrograms : []
+  const match = programs.find((p) => {
+    if (!p || p.type !== 'PERIODIC' || p.applicationMethod !== 'PERCENT_DEDUCTED') return false
+    const pct = Number(p.applicationPercentage)
+    return pct > 0 && pct < 100 && Number.isInteger(p.discountedMonths) && p.discountedMonths > 0 && Math.abs((rent * (100 - pct)) / 100 - promo) <= 1
+  })
+  return match ? { rent, promo, months: match.discountedMonths } : null
+}
+
+// Cubby names a unit type "5' x 10' Storage - Interior, Lower". The part after the dash,
+// in our words; anything not listed is kept as Cubby wrote it.
+const KIND_WORDS = {
+  'interior, lower': 'Indoor, ground floor',
+  'interior, upper': 'Indoor, upstairs',
+  'drive-up': 'Drive-up',
+  'gravel, drive-in': 'Gravel, drive-in',
+  'asphalt, drive-in': 'Paved, drive-in',
+  'asphalt, pull-thru': 'Paved, pull-through',
+  'gravel, pull-thru': 'Gravel, pull-through',
+  'gravel, covered': 'Gravel, covered',
+  'asphalt, covered': 'Paved, covered',
+}
+const NAME = /^\s*(\d+(?:\.\d+)?)'\s*x\s*(\d+(?:\.\d+)?)'\s*(storage|parking)?\s*(?:-\s*(.+?))?\s*$/i
+
+// One row of the list from one pricing group.
+function row(group, feeCents) {
+  const name = String(group.name || '').trim()
+  const parsed = NAME.exec(name)
+  const width = Number(group.width) || (parsed && Number(parsed[1])) || 0
+  const depth = Number(group.depth) || (parsed && Number(parsed[2])) || 0
+  const parking = group.parking === true || /parking/i.test(parsed?.[3] || name)
+  const rest = parsed?.[4] || ''
+  const features = Array.isArray(group.features) ? group.features : []
+  const notes = [KIND_WORDS[rest.toLowerCase()] || rest]
+  if (features.includes('Climate controlled')) notes.push('Climate controlled')
+  if (features.includes('Light in unit')) notes.push('Light inside')
+  return {
+    id: String(group.extId || ''),
+    parking,
+    width,
+    depth,
+    // Parking reads as the longest vehicle it takes, a unit as width by depth.
+    size: parking ? `${depth} ft` : `${width}' × ${depth}'`,
+    detail: parking ? `${width}' wide · ${notes.filter(Boolean).join(' · ')}` : notes.filter(Boolean).join(' · '),
+    price: provePrice(group, feeCents),
+    // Cubby says when a unit type is nearly gone; the list says so without a number.
+    fewLeft: Number.isInteger(group.displayedUnitsLeft) && group.displayedUnitsLeft <= 3,
+    rentable: group.bookingOption === 'RENT' || group.bookingOption === 'RENT_OR_RESERVE',
+  }
+}
+
+// The facility's list from Cubby's answer: storage units and parking, each smallest first,
+// one row per unit type. Cubby repeats a unit type in several collections ("All",
+// "Small"...); each is listed once. `withheld` names the unit types shown with no price.
+export function liveRows(data, feeCents) {
+  const seen = new Map()
+  for (const collection of Array.isArray(data?.collections) ? data.collections : []) {
+    for (const group of Array.isArray(collection?.pricingGroups) ? collection.pricingGroups : []) {
+      if (group && group.extId && !seen.has(group.extId) && group.occupied !== true) seen.set(group.extId, row(group, feeCents))
+    }
+  }
+  const rows = [...seen.values()].filter((r) => r.id && r.width > 0 && r.depth > 0)
+  const order = (a, b) => (a.parking ? a.depth - b.depth || a.width - b.width : a.width * a.depth - b.width * b.depth || a.width - b.width)
+  const lowest = (r) => (r.price ? (r.price.promo ?? r.price.rent) : Infinity)
+  const byPrice = (a, b) => order(a, b) || lowest(a) - lowest(b)
+  return {
+    units: rows.filter((r) => !r.parking).sort(byPrice),
+    spaces: rows.filter((r) => r.parking).sort(byPrice),
+    withheld: rows.filter((r) => !r.price),
+  }
+}
+
+// Where Rent goes: our checkout page, which hands the unit type to Cubby's checkout.
+export const rentHref = (id) => `/checkout/?unit=${encodeURIComponent(id)}`
+// A unit type id as Cubby writes it ("pg_Lws5kVNW5Sz"); anything else is refused.
+export const isUnitId = (id) => typeof id === 'string' && /^pg_[A-Za-z0-9]{4,40}$/.test(id)

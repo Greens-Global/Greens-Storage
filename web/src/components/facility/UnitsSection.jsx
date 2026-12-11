@@ -1,4 +1,4 @@
-import { adminFee } from '../../data/brand.js'
+import { ADMIN_FEE, adminFee } from '../../data/brand.js'
 import { firstMonth, money, pricesAsOf } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import { button, cx, section, wrap } from '../../lib/ui.js'
@@ -6,18 +6,42 @@ import Icon from '../Icon.jsx'
 import PriceList from './PriceList.jsx'
 
 const LIVE_INTRO =
-  'Live prices and availability. Pick a size and rent or reserve it online in a few minutes, or call the office and our team will help you choose.'
+  'Live prices for the sizes open to rent today. Rent one online in a few minutes, or call the office and our team will help you choose.'
 
-// Cubby draws the unit list and runs the rental. The box keeps room for it while its
-// script loads, so the page below does not jump; the fallback shows only if the script
-// never arrives (src/styles/cubby.css).
-function LiveUnits({ cubbyId, phone }) {
+// The list itself is drawn in the browser from Cubby's live prices (src/scripts/live-units.js,
+// rules in src/lib/cubbyUnits.js): every price to the cent, checked before it is shown,
+// Rent straight to the checkout. Until it arrives the box shows the shape of the rows; if
+// Cubby does not answer, a way to reach us instead of prices.
+const SKELETON_ROW = 'grid grid-cols-[minmax(0,1fr)_9rem_6rem] items-center gap-8 border-b border-line py-5 max-[760px]:grid-cols-[minmax(0,1fr)_6rem]'
+const BAR = 'block h-4 animate-pulse rounded bg-line'
+function LiveUnits({ cubbyId, phone, leadsWithParking }) {
   return (
-    <div className="cubby-box relative min-h-[320px]">
-      <cubby-facility facility={cubbyId} layout="list"></cubby-facility>
-      <div className="cubby-fallback">
-        <p>Live prices are taking longer than usual to load. Check availability below, or call the office and we&apos;ll get right back to you.</p>
-        <p className="flex flex-wrap gap-3 pt-2">
+    <div
+      data-live-units
+      data-facility={cubbyId}
+      data-fee={ADMIN_FEE * 100}
+      data-phone={phone}
+      data-lead={leadsWithParking ? 'parking' : 'units'}
+      className="grid gap-10"
+    >
+      <p className="max-w-[78ch] text-[15.5px]">Monthly rent, plus a {adminFee} at move-in.</p>
+      <div data-live-list aria-busy="true" className="grid gap-10">
+        <ul className="border-t border-ink/70" aria-label="Loading live prices">
+          {[0, 1, 2, 3].map((i) => (
+            <li className={SKELETON_ROW} key={i}>
+              <span className="grid gap-2">
+                <span className={cx(BAR, 'h-6 w-28')} />
+                <span className={cx(BAR, 'w-48')} />
+              </span>
+              <span className={cx(BAR, 'h-6 justify-self-end max-[760px]:hidden')} />
+              <span className={cx(BAR, 'h-10')} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-live-failed hidden className="grid max-w-[60ch] gap-3">
+        <p>Live prices could not be loaded just now. Check availability below, or call the office and we&apos;ll get right back to you.</p>
+        <p className="flex flex-wrap gap-3">
           <a href="#request" className={button({ size: 'sm' })}>
             Check availability
           </a>
@@ -108,8 +132,8 @@ function NoUnits({ city, nearest }) {
   )
 }
 
-// The sizes at this facility. With a Cubby key they come live from Cubby, with prices,
-// availability and online rental. Without one the page lists the facility's sizes in four
+// The sizes at this facility. With a Cubby key they come live from Cubby: the sizes open
+// to rent today, with prices and online rental. Without one the page lists the facility's sizes in four
 // groups with their standard rates, and each group leads to the request form.
 //   stock         the facility's sizes and prices (src/lib/inventory.js)
 //   hasCubby      whether a Cubby key is set (decided by the page)
@@ -136,7 +160,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           )}
         </div>
         {hasCubby ? (
-          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
+          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} />
         ) : (
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
