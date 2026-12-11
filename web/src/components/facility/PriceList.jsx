@@ -1,3 +1,4 @@
+import { adminFee } from '../../data/brand.js'
 import { money } from '../../lib/inventory.js'
 import { button, cx } from '../../lib/ui.js'
 
@@ -9,7 +10,7 @@ import { button, cx } from '../../lib/ui.js'
 // "is-wanted" (src/scripts/facility-page.js) marks the group a visitor came looking for, and the
 // exact size inside it when the facility has that size.
 const ROW =
-  'price-row grid grid-cols-[clamp(170px,19vw,250px)_minmax(0,1fr)_9.5rem_auto] items-start gap-x-8 gap-y-2 border-b border-line py-5 ' +
+  'price-row grid grid-cols-[clamp(170px,19vw,250px)_minmax(0,1fr)_11.5rem_auto] items-start gap-x-8 gap-y-2 border-b border-line py-5 ' +
   'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-baseline max-[760px]:gap-x-4 max-[760px]:py-4 ' +
   '[&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)]'
 const NAME = 'font-display text-[26px] font-extrabold leading-none tracking-[-0.03em] max-[760px]:text-[23px]'
@@ -27,6 +28,8 @@ function Price({ from }) {
       <span className={SMALL}>from </span>
       <strong className="font-display text-[22px] font-extrabold tracking-[-0.02em]">{money(from)}</strong>
       <span className={SMALL}> /mo</span>
+      {/* The fee on the price tag itself, as the old site had it ("$79/mo + $25 admin fee"). */}
+      <span className="block pt-1 text-[12.5px] leading-[1.35] text-slate">+ {adminFee}</span>
     </p>
   )
 }

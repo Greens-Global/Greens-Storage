@@ -82,6 +82,7 @@ function previewCard(l) {
   const text = make('div', 'gs-preview-text')
   text.append(make('p', 'gs-preview-city', `Greens Storage ${l.city}`), make('p', 'gs-preview-address', `${l.address}, ${l.cityLine}`))
   for (const line of l.prices?.lines ?? []) text.append(make('p', 'gs-preview-price', line))
+  if (l.prices?.fee) text.append(make('p', 'gs-preview-fee', l.prices.fee))
   const link = make('a', 'gs-preview-link', 'See Sizes and Prices')
   link.href = l.url
   link.tabIndex = -1

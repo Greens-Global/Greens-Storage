@@ -1,3 +1,4 @@
+import { adminFee } from '../../data/brand.js'
 import { firstMonth, money, pricesAsOf } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import { button, cx, section, wrap } from '../../lib/ui.js'
@@ -73,7 +74,7 @@ function StartCost({ stock }) {
     <div className="grid max-w-[78ch] gap-2 text-[15px] text-slate">
       <h3 className="text-[17px] text-ink">What the first month costs</h3>
       <p>
-        The monthly rent, a one-time $25 administration fee, and coverage for what you store: one of our protection plans, $14 or $25 a month,
+        The monthly rent, a {adminFee} at move-in, and coverage for what you store: one of our protection plans, $14 or $25 a month,
         or proof of your own insurance.{' '}
         {stock.hasUnits || stock.hasGarages ? 'Storage units also need a lock that meets our specifications. Bring one or buy it at the office. ' : ''}
         {example}
@@ -135,13 +136,19 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           )}
         </div>
         {hasCubby ? (
-          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
+          <>
+            {/* Cubby's list prints the first month (rent plus the fee) as "/ month", and its
+                cards cannot be changed from here, so the page says what the figure is. */}
+            <p className="max-w-[78ch] text-[15.5px]">
+              Prices shown are your first month: the monthly rent plus a {adminFee} at move-in.
+            </p>
+            <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
+          </>
         ) : (
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
             <p className="max-w-[78ch] text-[15.5px]">
-              Standard monthly rates, with a one-time $25 administration fee when you move in. Checking availability costs nothing and commits you to
-              nothing.
+              Standard monthly rates, plus a {adminFee} at move-in. Checking availability costs nothing and commits you to nothing.
             </p>
             {shown.map((g) => (
               <PriceList {...g} city={l.city} key={g.id} />

@@ -181,6 +181,13 @@
 .gs-preview-price:first-of-type {
   margin-top: 5px;
 }
+/* The fee under the prices, as on every other price on the site. */
+.gs-preview-fee {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-slate);
+}
 .gs-map a.gs-preview-link {
   display: inline-flex;
   align-items: center;

@@ -291,6 +291,17 @@ const everyHtmlFile = () =>
     .filter((file) => String(file).endsWith('.html'))
     .map((file) => path.join(DIST, String(file)))
 
+test('every page that shows a price says the One-Time $25.00 Administrative Fee beside it', { skip }, () => {
+  const note = /<p[^>]*class="fee-note[^"]*"[^>]*>Plus a One-Time \$25\.00 Administrative Fee at move-in\.<\/p>/
+  for (const route of ['/', '/locations/', '/size-guide/', '/storage-types/rv-boat/', ...locations.map((l) => l.url)]) {
+    assert.match(read(route).replace(/<!-- -->/g, ''), note, `${route} has the fee line under its prices`)
+  }
+  // Each facility card on the locations page carries it, as the old site's cards did.
+  const cards = read('/locations/').replace(/<!-- -->/g, '').split('class="loc-card ').slice(1)
+  assert.equal(cards.length, locations.length)
+  for (const card of cards) assert.match(card.split('</li>')[0], note, 'every location card states the fee')
+})
+
 test('self-storage is always written with a hyphen', { skip }, () => {
   for (const file of everyHtmlFile()) {
     const words = fs.readFileSync(file, 'utf8').replace(/<!-- -->/g, '')
@@ -351,7 +362,11 @@ test('a facility page says today’s hours near the top, the fee once above the 
       assert.equal(count(html, /<input[^>]*name="want"/g), 3, 'rent, tour or ask')
       assert.match(html, /No payment, no obligation\./)
       if (!/<cubby-facility/.test(html)) {
-        assert.equal(count(html, /one-time \$25 administration fee when you move in/g), 1, 'the fee is stated once above the lists')
+        assert.equal(count(html.replace(/<!-- -->/g, ''), /Standard monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
+        // Each row up to its button: the name, the sizes, the price tag.
+        const rows = html.replace(/<!-- -->/g, '').split('<li class="price-row').slice(1).map((row) => row.split('Check availability')[0])
+        assert.ok(rows.length > 0)
+        for (const row of rows) assert.match(row, /\+ One-Time \$25\.00 Administrative Fee/, 'every price tag carries the fee')
         assert.match(html, /Check availability/)
       }
     })
@@ -395,7 +410,7 @@ test('every page opens with the fee notice, above the header, with a link to the
     const html = read(route).replace(/<!-- -->/g, '')
     assert.equal(count(html, /<aside[^>]*class="fee-bar\b/g), 1, `${route} has one fee bar`)
     const bar = html.match(/<aside[^>]*\bfee-bar\b[\s\S]*?<\/aside>/)?.[0] ?? ''
-    assert.match(bar, /One-time \$25 administration fee at move-in\. Lock and coverage fees may apply\./, `${route} states the fees`)
+    assert.match(bar, /One-Time \$25\.00 Administrative Fee at move-in\. Lock and coverage fees may apply\./, `${route} states the fees`)
     assert.match(bar, /<a href="\/faq\/#costs"[^>]*>\s*Details\s*<\/a>/, `${route} links to the details`)
     assert.doesNotMatch(bar, /<button/, `${route}: the notice cannot be closed`)
     assert.ok(html.indexOf('fee-bar') < html.search(/class="[^"]*\bsite-header\b/), `${route}: the notice comes before the header`)
@@ -467,7 +482,8 @@ test('the map data carries each store\'s lowest rates and photo, and no counts',
     const stock = facilityInventory(l.slug)
     assert.equal(l.prices.from, money(stock.from), `${l.slug} pin price`)
     assert.ok(l.prices.lines.length > 0 && l.prices.lines.every((line) => /from \$\d/.test(line)))
+    assert.equal(l.prices.fee, 'Plus a One-Time $25.00 Administrative Fee at move-in.', `${l.slug} map card states the fee`)
     assert.ok(l.photo, `${l.slug} has a photo for its card`)
-    assert.deepEqual(Object.keys(l.prices).sort(), ['from', 'lines', 'units', 'vehicles'])
+    assert.deepEqual(Object.keys(l.prices).sort(), ['fee', 'from', 'lines', 'units', 'vehicles'])
   }
 })
