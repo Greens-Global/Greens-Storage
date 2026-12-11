@@ -1,4 +1,5 @@
 import { directionsUrl, tel } from '../../lib/site.js'
+import { cx } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 
 const LINK = 'inline-flex min-h-11 items-center gap-2.5 text-[17px] font-semibold hover:text-lime-deep'
@@ -28,27 +29,28 @@ const split = (email) => {
   return { box: email.slice(0, at), domain: email.slice(at + 1) }
 }
 
-// One store: its name, its address (a link to Google Maps directions), and on the line
-// under them the store office's phone and email.
+// One store in two lines: its name with the store office's phone and email on the
+// right, then its address (a link to Google Maps directions) under them. On the
+// narrowest phones the phone and email drop to a third line instead of running off
+// the screen.
 function StoreRow({ location: l }) {
   const fullAddress = `${l.address}, ${l.cityLine}`
   return (
-    <li className="grid justify-items-start border-t border-line py-2.5">
-      <div className="grid min-w-0 justify-items-start">
-        <a href={l.url} className="font-display text-[17px] font-bold hover:text-lime-deep">
-          {l.city}
-        </a>
-        <a
-          href={directionsUrl(l)}
-          target="_blank"
-          rel="noreferrer"
-          className={ADDRESS}
-          aria-label={`Directions to Greens Storage ${l.city}, ${fullAddress} (opens Google Maps)`}
-        >
-          {fullAddress}
-        </a>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-5">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-3.5 max-[359px]:grid-cols-1">
+      <a href={l.url} className="col-start-1 row-start-1 justify-self-start font-display text-[17px] font-bold hover:text-lime-deep">
+        {l.city}
+      </a>
+      <a
+        href={directionsUrl(l)}
+        target="_blank"
+        rel="noreferrer"
+        className={cx(ADDRESS, 'col-span-full row-start-2 justify-self-start')}
+        aria-label={`Directions to Greens Storage ${l.city}, ${fullAddress} (opens Google Maps)`}
+      >
+        {fullAddress}
+      </a>
+      {/* Pulled in by the space the 44px tap targets add, so the line sits as tight as text. */}
+      <div className="col-start-2 row-start-1 -my-2.5 flex items-center gap-x-4 max-[359px]:col-start-1 max-[359px]:row-start-3 max-[359px]:my-0">
         <a href={tel(l.phone)} className={ACTION} aria-label={`Call the ${l.city} store at ${l.phone}`}>
           <Icon name="phone" size={15} className="text-lime-deep" /> {l.phone}
         </a>
