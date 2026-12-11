@@ -136,14 +136,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           )}
         </div>
         {hasCubby ? (
-          <>
-            {/* Cubby's list prints the first month (rent plus the fee) as "/ month", and its
-                cards cannot be changed from here, so the page says what the figure is. */}
-            <p className="max-w-[78ch] text-[15.5px]">
-              Prices shown are your first month: the monthly rent plus a {adminFee} at move-in.
-            </p>
-            <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
-          </>
+          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} />
         ) : (
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
