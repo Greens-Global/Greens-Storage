@@ -270,7 +270,8 @@ test('old addresses redirect to pages that exist', { skip }, () => {
 
 test('home page keeps every block of its layout, in order', { skip }, () => {
   const html = read('/')
-  assert.match(html, /<h1[^>]*>Self storage and RV parking near you<\/h1>/, 'the heading says what and where')
+  assert.match(html, /<h1[^>]*>Room for everything that matters\.<\/h1>/, 'the headline')
+  assert.match(html.replace(/<!-- -->/g, ''), /Self storage and parking for RVs, boats and trailers at five storage facilities in /, 'the line under it says what and where')
   assert.ok(html.indexOf('</h1>') < html.indexOf('data-search'), 'the search sits under the heading')
   assert.equal(count(/<ol[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1], /<li/g), 3, 'three steps')
   assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'steps come before the locations')
@@ -409,5 +410,34 @@ test('no page names a parent company, an owner, a founding year or investing', {
     if (LEGAL_PAGES.includes(route)) continue
     assert.doesNotMatch(text, /corporate office/i, `${route} says "corporate office"`)
     assert.doesNotMatch(text, /\binvest(ing|ors?|ment)\b/i, `${route} talks about investing`)
+  }
+})
+
+test('the contact page is titled Get in Touch and lists each store to reach', { skip }, () => {
+  const html = read('/contact/').replace(/<!-- -->/g, '')
+  assert.match(html, /<h1[^>]*>Get in Touch<\/h1>/)
+  assert.doesNotMatch(html, /get help picking a size/i, 'no line under the title')
+  assert.match(html, />Reach a Store</)
+  assert.match(html, />Main Office</)
+  for (const l of locations) {
+    assert.match(html, new RegExp(`href="https://www\\.google\\.com/maps/dir/\\?api=1&amp;destination=[^"]+"[^>]*>${l.address.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `), `${l.city} address opens directions`)
+    assert.ok(l.email, `${l.city} has a store email`)
+    const [box, domain] = l.email.split('@')
+    assert.match(html, new RegExp(`data-mail-box="${box}" data-mail-domain="${domain.replace(/\./g, '\\.')}"`), `${l.city} has an Email link`)
+  }
+})
+
+test('the contact form needs a facility and offers no "any facility"', { skip }, () => {
+  const html = read('/contact/')
+  const select = html.match(/<select[^>]*name="location"[^>]*>[\s\S]*?<\/select>/)?.[0] ?? ''
+  assert.match(select, /\brequired\b/)
+  assert.doesNotMatch(select, /Any facility/i)
+  assert.match(select, /<option value="" disabled="" selected="">Choose a facility<\/option>/)
+  for (const l of locations) assert.match(select, new RegExp(`<option value="${l.city}">`))
+})
+
+test('no store mailbox is written whole in any page', { skip }, () => {
+  for (const route of allPages()) {
+    for (const l of locations) assert.ok(!read(route).includes(l.email), `${route} carries ${l.email}`)
   }
 })

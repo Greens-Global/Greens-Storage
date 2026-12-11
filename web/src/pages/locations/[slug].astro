@@ -19,7 +19,7 @@ import { gateWeek, weekOf } from '../../lib/hours.js'
 import { money, facilityInventory } from '../../lib/inventory.js'
 import { byDistance, milesText } from '../../lib/nearby.js'
 import { breadcrumbSchema, facilitySchema } from '../../lib/schema.js'
-import { brand } from '../../lib/site.js'
+import { brand, directionsUrl as directionsTo, encodeForUrl } from '../../lib/site.js'
 import { facilityQuestions } from '../../lib/facilityQuestions.js'
 import '../../styles/cubby.css'
 import '../../styles/facility.css'
@@ -31,7 +31,6 @@ export async function getStaticPaths() {
 
 // Google reads these addresses the way PHP's rawurlencode wrote them on the old site:
 // encodeURIComponent, plus the five characters it leaves alone.
-const encodeForUrl = (text) => encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 
 const { location: l } = Astro.props
 const { locations, storageTypes } = await getContent()
@@ -43,7 +42,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
 const stock = facilityInventory(l.slug)
 const hours = { gate: gateWeek(l.access), office: weekOf(l.office) }
 const fullAddress = `${l.address}, ${l.cityLine}`
-const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeForUrl(fullAddress)}`
+const directionsUrl = directionsTo(l)
 const mapUrl = `https://maps.google.com/maps?q=${encodeForUrl(`Greens Storage ${fullAddress}`)}&z=14&output=embed`
 
 const typesHere = storageTypes.filter((type) => l.types.includes(type.slug))

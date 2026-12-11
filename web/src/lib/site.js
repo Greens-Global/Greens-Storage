@@ -50,6 +50,12 @@ export function tel(phone) {
   return digits.length === 11 && digits.startsWith('1') ? `tel:+${digits}` : `tel:${digits}`
 }
 export const locationUrl = (slug) => `/locations/${slug}/`
+
+// encodeURIComponent, plus the few characters it leaves that some apps misread in a link.
+export const encodeForUrl = (text) => encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+// Google Maps directions from wherever the visitor is: on a phone it opens the Maps app
+// with the route ready. The name goes in with the address so Maps lands on our gate.
+export const directionsUrl = (l) => `https://www.google.com/maps/dir/?api=1&destination=${encodeForUrl(`Greens Storage, ${l.address}, ${l.cityLine}`)}`
 export const typeUrl = (slug) => `/storage-types/${slug}/`
 
 // "Page · Greens Storage", or the full name on the home page.
@@ -74,6 +80,7 @@ export function normalizeLocation(raw) {
     cityLine: raw.cityLine ?? '',
     zip,
     phone: raw.phone ?? '',
+    email: raw.email ?? '',
     office: raw.office?.length ? raw.office : DEFAULT_OFFICE,
     access: raw.access || DEFAULT_ACCESS,
     accessExtra: raw.accessExtra ?? '',

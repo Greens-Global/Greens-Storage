@@ -19,12 +19,21 @@ const CONTROL =
 // What is wrong with a field, in dark red under it.
 const ERROR = 'text-[13.5px] font-semibold text-[#8a1f1f]'
 
-// What each required field says when it is left empty or filled in wrongly.
+// What each required field says when it is left empty or filled in wrongly, and, for
+// the fields people type words into, when the words carry a web link (spam does).
 const ERRORS = {
   name: 'Enter your name',
   email: 'Enter an email like name@example.com',
+  location: 'Choose the facility your message is about',
   message: 'Tell us how we can help',
 }
+const LINK_ERRORS = {
+  name: 'Please enter your name without a web link',
+  message: 'Please remove web links from your message',
+}
+// The quiet line and button under the Facility list (see src/scripts/contact.js).
+const NEAREST = 'flex min-h-6 flex-wrap items-center gap-x-3 text-[13.5px] text-slate'
+const NEAREST_BUTTON = 'font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-lime-deep'
 
 const controlId = (name) => `contact-${name}`
 const errorId = (name) => `contact-${name}-error`
@@ -37,14 +46,17 @@ const checked = (name) => ({ id: controlId(name), 'aria-describedby': errorId(na
 // aria-describedby even while it is hidden.
 //   name   the control's name; the control inside must carry id={controlId(name)}
 //   error  the message for an invalid value, for the fields that are checked
-function Field({ label, name, error, children }) {
+//   links  the message for a value that carries a web link, for the fields that refuse one
+//   after  anything to show between the control and its error line
+function Field({ label, name, error, links, after, children }) {
   return (
     <div className={FIELD}>
       <label className={LABEL} htmlFor={controlId(name)}>
         {label}
       </label>
       {children}
-      {error && <p className={ERROR} id={errorId(name)} data-error-for={name} data-message={error} hidden></p>}
+      {after}
+      {error && <p className={ERROR} id={errorId(name)} data-error-for={name} data-message={error} data-links={links} hidden></p>}
     </div>
   )
 }
@@ -58,7 +70,7 @@ function Fields({ cities }) {
         Leave this field empty <input type="text" name="gs_hp" tabIndex={-1} autoComplete="off" />
       </label>
       <div className="grid w-full grid-cols-[1fr_1fr] items-start gap-[18px] max-[560px]:grid-cols-[1fr]">
-        <Field label="Name" name="name" error={ERRORS.name}>
+        <Field label="Name" name="name" error={ERRORS.name} links={LINK_ERRORS.name}>
           <input required name="name" autoComplete="name" maxLength={MAX_LENGTH.name} className={CONTROL} {...checked('name')} />
         </Field>
         <Field label="Phone (optional)" name="phone">
@@ -68,9 +80,24 @@ function Fields({ cities }) {
       <Field label="Email" name="email" error={ERRORS.email}>
         <input required name="email" type="email" autoComplete="email" maxLength={MAX_LENGTH.email} className={CONTROL} {...checked('email')} />
       </Field>
-      <Field label="Facility" name="location">
-        <select name="location" className={CONTROL} id={controlId('location')}>
-          <option value="">Any facility</option>
+      <Field
+        label="Facility"
+        name="location"
+        error={ERRORS.location}
+        after={
+          // Filled in by the script when the browser may share where the visitor is.
+          <p className={NEAREST} data-nearest="" hidden>
+            <span data-nearest-note=""></span>
+            <button type="button" className={NEAREST_BUTTON} data-nearest-button="" hidden>
+              Show Nearest First
+            </button>
+          </p>
+        }
+      >
+        <select required name="location" defaultValue="" className={CONTROL} {...checked('location')}>
+          <option value="" disabled>
+            Choose a facility
+          </option>
           {cities.map((city) => (
             <option value={city} key={city}>
               {city}
@@ -78,7 +105,7 @@ function Fields({ cities }) {
           ))}
         </select>
       </Field>
-      <Field label="How can we help?" name="message" error={ERRORS.message}>
+      <Field label="How can we help?" name="message" error={ERRORS.message} links={LINK_ERRORS.message}>
         <textarea required rows={5} name="message" maxLength={MAX_LENGTH.message} className={CONTROL} {...checked('message')}></textarea>
       </Field>
     </>

@@ -30,10 +30,9 @@ const BAR = cx(
   'h-[72px] group-[.is-solid]:h-[62px] max-[960px]:h-16 max-[960px]:group-[.is-solid]:h-16',
   'shadow-[0_6px_20px_rgba(18,20,24,0.08)] transition-[height] duration-300 ease-brand',
 )
-// Kept inline on the text baseline instead of as a block: the space a line of text
-// keeps under its baseline lifts the logo a few pixels above the middle of the bar,
-// which is where the design has it.
-const LOGO = 'logo inline h-[42px] w-auto align-baseline transition-[height] duration-300 ease-brand group-[.is-solid]:h-[38px]'
+// A block, so the bar's flex centering puts it exactly in the middle. Drawn inline on a
+// text baseline it sat about 4px high: a line of text keeps room under its baseline.
+const LOGO = 'logo block h-[42px] w-auto transition-[height] duration-300 ease-brand group-[.is-solid]:h-[38px]'
 
 // Position, width and fade of the spotlight are in header.css (header.js sets them).
 const GLIDE = 'nav-glide pointer-events-none absolute left-0 top-1/2 h-10 rounded-full bg-lime-wash shadow-[inset_0_0_0_1px_rgba(74,117,24,0.2)]'

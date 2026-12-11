@@ -1,5 +1,5 @@
 ---
-// /contact/: the contact form, the main office and every location's phone.
+// /contact/: the contact form, every store's phone, email and directions, and the main office.
 import ContactSection from '../components/contact/ContactSection.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Base from '../layouts/Base.astro'
@@ -11,12 +11,9 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
 
 <Base
   title="Contact"
-  description="Ask a question, get advice on sizes, or give us feedback. Call the facility nearest you or send a message."
+  description="Call, email or message any Greens Storage facility, or get directions to one."
 >
-  <PageHero
-    title="Contact us"
-    lede="Ask a question or get help picking a size. Send the form, or call the facility nearest you."
-  />
+  <PageHero title="Get in Touch" />
   <ContactSection brand={brand} locations={locations} endpoint={endpoint} />
   <script>
     import '../scripts/contact.js'
