@@ -271,7 +271,7 @@ test('old addresses redirect to pages that exist', { skip }, () => {
 test('home page keeps every block of its layout, in order', { skip }, () => {
   const html = read('/')
   assert.match(html, /<h1[^>]*>\s*Room for <span class="text-lime-deep">everything<\/span> that matters\.\s*<\/h1>/, 'the headline, "everything" in green')
-  assert.match(html.replace(/<!-- -->/g, ''), /Self-storage and parking for RVs, boats and trailers at five storage facilities in /, 'the line under it says what and where')
+  assert.match(html.replace(/<!-- -->/g, ''), /Clear the garage, park the boat and win back your driveway\./, 'the line under it: one short, playful sentence')
   assert.ok(html.indexOf('</h1>') < html.indexOf('data-search'), 'the search sits under the heading')
   assert.equal(count(/<ol[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1], /<li/g), 3, 'three steps')
   assert.ok(html.indexOf('data-steps') < html.indexOf('data-locs'), 'steps come before the locations')

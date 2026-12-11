@@ -1,4 +1,4 @@
-import { srOnly } from '../lib/ui.js'
+import { cx, srOnly } from '../lib/ui.js'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 
@@ -20,6 +20,10 @@ const FIELD =
   'max-[640px]:flex-wrap max-[640px]:rounded-[26px] max-[640px]:py-2 max-[640px]:pl-2 max-[640px]:pr-2'
 // The placeholder is in the slate grey: anything lighter is too faint to read on white.
 const INPUT = 'h-12 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-slate'
+// The larger box: a taller field, bigger words and a bigger button.
+const FIELD_LG = 'py-[9px] pl-7 pr-[9px] max-[640px]:py-2.5 max-[640px]:pl-2.5 max-[640px]:pr-2.5'
+const INPUT_LG = 'h-[60px] text-[19px]'
+const BUTTON_LG = 'h-[62px] px-8 text-[16.5px]'
 const NEAR_ME =
   'near-me inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate [transition:background_0.15s] hover:bg-paper'
 const PANEL =
@@ -30,12 +34,14 @@ const NO_MATCH = 'p-3.5 text-[15px] text-slate'
 // "error" when something went wrong, which turns it dark red. Both read on the page.
 const MESSAGE = 'search-msg mt-2.5 text-[14px] font-medium text-ink empty:mt-0 data-[tone=error]:text-[#8a1f1f] [&_a]:font-bold [&_a]:underline'
 
-export default function SearchBox({ id = 'loc-q' }) {
+// size  'md' (default) or 'lg', the larger box that fills its column on the home page
+export default function SearchBox({ id = 'loc-q', size = 'md' }) {
+  const lg = size === 'lg'
   const listId = `${id}-results`
   return (
-    <form className="search relative z-10 w-full max-w-[720px]" role="search" action="/locations/" method="get" data-search="">
-      <div className={FIELD}>
-        <Icon name="search" size={20} className="flex-none text-slate max-[640px]:ml-2.5" />
+    <form className={cx('search relative z-10 w-full', lg ? 'max-w-none' : 'max-w-[720px]')} role="search" action="/locations/" method="get" data-search="">
+      <div className={cx(FIELD, lg && FIELD_LG)}>
+        <Icon name="search" size={lg ? 24 : 20} className="flex-none text-slate max-[640px]:ml-2.5" />
         <label className={srOnly} htmlFor={id}>
           City or ZIP code
         </label>
@@ -49,14 +55,14 @@ export default function SearchBox({ id = 'loc-q' }) {
           aria-expanded="false"
           aria-controls={listId}
           aria-autocomplete="list"
-          className={INPUT}
+          className={cx(INPUT, lg && INPUT_LG)}
         />
         {/* aria-label: on phones the "Near me" text is hidden and only the icon shows. */}
         <button type="button" className={NEAR_ME} data-near-me="" aria-label="Find storage near me">
           <Icon name="locate-fixed" size={18} />
           <span className="max-[640px]:hidden">Near me</span>
         </button>
-        <Button type="submit" className="max-[640px]:w-full max-[640px]:justify-center">
+        <Button type="submit" className={cx('max-[640px]:w-full max-[640px]:justify-center', lg && BUTTON_LG)}>
           Find storage <Icon name="arrow-right" size={18} />
         </Button>
       </div>
