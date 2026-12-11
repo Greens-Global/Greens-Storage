@@ -104,7 +104,7 @@ function StartCost({ stock }) {
         {example}
       </p>
       <p>
-        Prices are our standard monthly rates on {pricesAsOf} and can change. A size on this list is a size this facility has, not a promise that one
+        Prices are our online monthly rates on {pricesAsOf} and can change. A size on this list is a size this facility has, not a promise that one
         is open today: the office confirms what is open and the price for your move-in date.
       </p>
     </div>
@@ -165,7 +165,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
             <p className="max-w-[78ch] text-[15.5px]">
-              Standard monthly rates, plus a {adminFee} at move-in. Checking availability costs nothing and commits you to nothing.
+              Online monthly rates, plus a {adminFee} at move-in. Checking availability costs nothing and commits you to nothing.
             </p>
             {shown.map((g) => (
               <PriceList {...g} city={l.city} key={g.id} />

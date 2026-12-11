@@ -368,7 +368,7 @@ test('a facility page says today’s hours near the top, the fee once above the 
       assert.equal(count(html, /<input[^>]*name="want"/g), 3, 'rent, tour or ask')
       assert.match(html, /No payment, no obligation\./)
       if (!/data-live-units/.test(html)) {
-        assert.equal(count(html.replace(/<!-- -->/g, ''), /Standard monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
+        assert.equal(count(html.replace(/<!-- -->/g, ''), /Online monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
         // Each row up to its button: the name, the sizes, the price tag.
         const rows = html.replace(/<!-- -->/g, '').split('<li class="price-row').slice(1).map((row) => row.split('Check availability')[0])
         assert.ok(rows.length > 0)
