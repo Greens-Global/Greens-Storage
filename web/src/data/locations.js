@@ -7,6 +7,7 @@
 //
 //   slug       last part of the page address: /locations/<slug>/
 //   cityLine   "City, ST 12345": the state and ZIP are read from it
+//   email      the store office's own mailbox, for the Email link on the contact page
 //   headline   what the facility is, for the page title and search results
 //   intro      one sentence on what is here, under the facility's name
 //   directions how to find it. Only what can be checked on a map
@@ -38,6 +39,7 @@ export const locations = [
     address: '25260 North Centre City Parkway',
     cityLine: 'Escondido, CA 92026',
     phone: '(760) 993-5550',
+    email: 'gm04@greensstorage.com',
     coords: [33.178, -117.098],
     serves: ['Escondido', 'San Marcos', 'Vista', 'Valley Center'],
     accessExtra: '24-hour access is available as a paid extra.',
@@ -76,6 +78,7 @@ export const locations = [
     address: '28407 Lizard Rocks Road',
     cityLine: 'Valley Center, CA 92082',
     phone: '(760) 749-2000',
+    email: 'gm02@greensstorage.com',
     coords: [33.232, -117.035],
     serves: ['Valley Center', 'Escondido', 'Bonsall', 'Pauma Valley', 'San Marcos'],
     directions: 'On Lizard Rocks Road in Valley Center.',
@@ -107,6 +110,7 @@ export const locations = [
     address: '47355 Rainbow Canyon Road',
     cityLine: 'Temecula, CA 92592',
     phone: '(951) 693-2343',
+    email: 'gm01@greensstorage.com',
     coords: [33.468, -117.125],
     serves: ['Temecula', 'Murrieta'],
     directions: 'On Rainbow Canyon Road in Temecula.',
@@ -131,6 +135,7 @@ export const locations = [
     address: '25698 Adams Avenue',
     cityLine: 'Murrieta, CA 92562',
     phone: '(951) 698-8577',
+    email: 'gm03@greensstorage.com',
     coords: [33.567, -117.205],
     office: [
       ['Mon – Fri', '8:30 AM – 5:30 PM'],
@@ -159,6 +164,7 @@ export const locations = [
     address: '5044 Peabody Road',
     cityLine: 'Fairfield, CA 94533',
     phone: '(707) 378-6500',
+    email: 'gm05@greensstorage.com',
     coords: [38.3, -121.97],
     serves: ['Fairfield', 'Vacaville', 'Elmira', 'Travis AFB'],
     directions: 'On Peabody Road, about ten minutes from downtown Vacaville and roughly 3 miles north of Travis Air Force Base.',

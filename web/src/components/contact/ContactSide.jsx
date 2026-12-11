@@ -1,34 +1,81 @@
-import { tel } from '../../lib/site.js'
+import { directionsUrl, tel } from '../../lib/site.js'
 import Icon from '../Icon.jsx'
 
 const LINK = 'inline-flex min-h-11 items-center gap-2.5 text-[17px] font-semibold hover:text-lime-deep'
-const PHONE = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-[15.5px] font-semibold hover:text-lime-deep'
+// Phone and Email on a store's row: each a 44px-tall target.
+const ACTION = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-[15.5px] font-semibold hover:text-lime-deep'
+const ADDRESS =
+  'text-[13.5px] text-slate underline decoration-line decoration-1 underline-offset-[3px] hover:text-ink hover:decoration-lime-deep'
 
-// One facility: city and address, with its phone number to tap.
-function StoreRow({ location }) {
+// An email link that is only an email link in a browser. The page carries the mailbox
+// and the domain apart, with no "@", so programs that read pages for addresses to spam
+// find none; src/scripts/contact.js joins them into a mailto: link. Without that script
+// the link still leads somewhere useful: the form, with this store picked.
+//   box       the part before the "@", e.g. "gm04"
+//   domain    the part after it
+//   subject   the email's subject line
+//   fallback  where the link goes until the script has made it a mailto: link
+export function EmailLink({ box, domain, subject, fallback, className, label, children }) {
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-line py-2.5">
-      <div className="grid min-w-0">
-        <a href={location.url} className="font-display text-[17px] font-bold hover:text-lime-deep">
-          {location.city}
+    <a href={fallback} className={className} data-mail-box={box} data-mail-domain={domain} data-mail-subject={subject} aria-label={label}>
+      {children}
+    </a>
+  )
+}
+
+const split = (email) => {
+  const at = email.indexOf('@')
+  return { box: email.slice(0, at), domain: email.slice(at + 1) }
+}
+
+// One store: its name, its address (a link to Google Maps directions), and on the line
+// under them the store office's phone and email.
+function StoreRow({ location: l }) {
+  const fullAddress = `${l.address}, ${l.cityLine}`
+  return (
+    <li className="grid justify-items-start border-t border-line py-2.5">
+      <div className="grid min-w-0 justify-items-start">
+        <a href={l.url} className="font-display text-[17px] font-bold hover:text-lime-deep">
+          {l.city}
         </a>
-        <span className="text-[13.5px] text-slate">{`${location.address}, ${location.cityLine}`}</span>
+        <a
+          href={directionsUrl(l)}
+          target="_blank"
+          rel="noreferrer"
+          className={ADDRESS}
+          aria-label={`Directions to Greens Storage ${l.city}, ${fullAddress} (opens Google Maps)`}
+        >
+          {fullAddress}
+        </a>
       </div>
-      <a href={tel(location.phone)} className={PHONE} aria-label={`Call the ${location.city} store at ${location.phone}`}>
-        <Icon name="phone" size={15} className="text-lime-deep" /> {location.phone}
-      </a>
+      <div className="flex flex-wrap items-center gap-x-5">
+        <a href={tel(l.phone)} className={ACTION} aria-label={`Call the ${l.city} store at ${l.phone}`}>
+          <Icon name="phone" size={15} className="text-lime-deep" /> {l.phone}
+        </a>
+        {l.email && (
+          <EmailLink
+            {...split(l.email)}
+            subject={`Greens Storage ${l.city}`}
+            fallback={`/contact/?facility=${encodeURIComponent(l.city)}#form`}
+            className={ACTION}
+            label={`Email the ${l.city} store`}
+          >
+            <Icon name="mail" size={15} className="text-lime-deep" /> Email
+          </EmailLink>
+        )}
+      </div>
     </li>
   )
 }
 
-// Who to call: each store first, since most questions are about one of them, then the
-// main office.
+// How to reach each store directly, since most questions are about one of them, then
+// the main office.
 export default function ContactSide({ brand, locations }) {
   return (
     <div className="grid gap-7">
       <div>
-        <h2 className="mb-1 text-h-sm">Call a store</h2>
-        <p className="mb-3 text-[15px] text-slate">The store&apos;s own office answers during office hours.</p>
+        <h2 className="mb-1 text-h-sm">Reach a Store</h2>
+        <p className="mb-3 text-[15px] text-slate">Each store&apos;s own office answers during office hours.</p>
         <ul className="border-b border-line">
           {locations.map((location) => (
             <StoreRow location={location} key={location.slug} />
@@ -36,7 +83,7 @@ export default function ContactSide({ brand, locations }) {
         </ul>
       </div>
       <div>
-        <h2 className="mb-1 text-h-sm">Main office</h2>
+        <h2 className="mb-1 text-h-sm">Main Office</h2>
         <div className="grid justify-items-start">
           <a href={brand.phoneHref} className={LINK}>
             <Icon name="phone" size={18} className="text-lime-deep" /> {brand.phone}
