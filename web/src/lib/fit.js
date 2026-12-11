@@ -7,7 +7,11 @@
 // The drawing is to scale: this many feet fill the width of a lane.
 export const SCALE_FT = 60
 
-const money = (n) => `$${Number(n).toLocaleString('en-US')}`
+// The same as money in src/lib/inventory.js (this file also runs in the browser).
+const money = (n) => {
+  const v = Number(n)
+  return `$${v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`
+}
 // ['a'] → "a"; ['a', 'b'] → "a and b"; ['a', 'b', 'c'] → "a, b and c"
 const join = (list) => (list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`)
 
