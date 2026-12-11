@@ -16,7 +16,7 @@ import { cleanCubbyKey } from '../lib/cubby.js'
 import { money, facilityInventory } from '../lib/inventory.js'
 import { homeQuotes, reviewsAsOf, reviewSummary } from '../lib/reviews.js'
 import { organizationSchema } from '../lib/schema.js'
-import { brand, network } from '../lib/site.js'
+import { brand } from '../lib/site.js'
 
 const { locations, storageTypes } = await getContent()
 // With a Cubby key, renting happens online and the steps say so.
@@ -39,7 +39,7 @@ const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
 ---
 
 <Base jsonLd={jsonLd}>
-  <Hero locations={locations} network={network} />
+  <Hero locations={locations} />
   <Doors things={things} vehicles={vehicles} />
   <Steps online={online} />
   <HomeLocations locations={rows} />
