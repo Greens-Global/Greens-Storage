@@ -4,6 +4,10 @@
 // Sites far apart are split into areas (lib/nearby.js): the map frames the largest
 // area, so pins that sit close together stay apart, and a button over the map flies
 // to each other area.
+// Each pin carries the store's lowest rate ("from $54"), and pointing at a pin, or at
+// the store in the list beside the map, opens a preview card over the map: photo,
+// address, lowest rates and a link to the store. On a touch screen the first tap on a
+// pin opens the card; the card's link goes to the store.
 // The locations page imports this up front; the home page fetches it (and Leaflet with
 // it) only when the map is about to show, with import('./map.js').
 import L from 'leaflet'
@@ -30,15 +34,105 @@ const TILE_LOADING = { keepBuffer: 1, updateWhenZooming: false, updateWhenIdle: 
 // keyboard focus ring has something to go around. The dot stays on the exact spot.
 const PIN_HIT_PX = 44
 const ACTIVE_PIN_Z = 1000
+// The preview card: its width, the gap between it and the pin, and the margin it keeps
+// from the map's edges.
+const PREVIEW_W = 264
+const PREVIEW_GAP = 18
+const PREVIEW_EDGE = 10
+// Time for the pointer to travel from a pin (or a row of the list) into the card.
+const PREVIEW_LINGER_MS = 220
 
-// A pin: a dot and the city name (styled in locations-map.css). The name is set as
-// text, so nothing in the data is ever read as markup.
-function pinElement(city) {
-  const pin = document.createElement('div')
-  pin.className = 'gs-pin'
-  pin.innerHTML = '<span class="gs-pin-dot"></span><span class="gs-pin-label"></span>'
-  pin.lastElementChild.textContent = city
+// Every text below is set with textContent, so nothing in the data is ever read as markup.
+const make = (tag, className, text) => {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  if (text) node.textContent = text
+  return node
+}
+
+// The rate a pin shows: for RV and boat storage the parking rate, for the other storage
+// types the unit rate, and with no type picked the lowest of all.
+const priceFor = (l, type) => {
+  const p = l.prices ?? {}
+  if (type === 'rv-boat') return p.vehicles
+  if (type) return p.units
+  return p.from
+}
+
+// A pin: a dot and a label with the city name and its lowest rate (styled in
+// locations-map.css).
+function pinElement(l, type) {
+  const pin = make('div', 'gs-pin')
+  const label = make('span', 'gs-pin-label')
+  label.append(make('span', 'gs-pin-city', l.city))
+  const price = priceFor(l, type)
+  if (price) label.append(make('span', 'gs-pin-price', `from ${price}`))
+  pin.append(make('span', 'gs-pin-dot'), label)
   return pin
+}
+
+// The preview card of one store, built fresh each time it opens.
+function previewCard(l) {
+  const card = make('div', 'gs-preview-body')
+  if (l.photo) {
+    const img = make('img', 'gs-preview-photo')
+    Object.assign(img, { src: l.photo, alt: '', width: 264, height: 120, decoding: 'async' })
+    card.append(img)
+  }
+  const text = make('div', 'gs-preview-text')
+  text.append(make('p', 'gs-preview-city', `Greens Storage ${l.city}`), make('p', 'gs-preview-address', `${l.address}, ${l.cityLine}`))
+  for (const line of l.prices?.lines ?? []) text.append(make('p', 'gs-preview-price', line))
+  const link = make('a', 'gs-preview-link', 'See Sizes and Prices')
+  link.href = l.url
+  link.tabIndex = -1
+  text.append(link)
+  card.append(text)
+  return card
+}
+
+// The card that floats over the map beside a pin. It sits above the pin, or below it
+// when the pin is near the top, and never past the map's sides. It is an extra for
+// pointers and touch: the pins and the list beside the map carry the same details for
+// keyboards and screen readers, so it is hidden from them.
+//   show(l)   opens the card on a store; hide() closes it; follow() keeps it on its pin
+function preview(m) {
+  const box = make('div', 'gs-preview')
+  box.setAttribute('aria-hidden', 'true')
+  box.hidden = true
+  L.DomEvent.disableClickPropagation(box)
+  L.DomEvent.disableScrollPropagation(box)
+  m.getContainer().append(box)
+  let shown = null
+
+  const place = () => {
+    if (!shown) return
+    const size = m.getSize()
+    const at = m.latLngToContainerPoint(shown.coords)
+    const height = box.offsetHeight
+    const left = Math.min(Math.max(at.x - PREVIEW_W / 2, PREVIEW_EDGE), size.x - PREVIEW_W - PREVIEW_EDGE)
+    const above = at.y - PREVIEW_GAP - height >= PREVIEW_EDGE
+    box.style.left = `${left}px`
+    box.style.top = `${above ? at.y - PREVIEW_GAP - height : at.y + PREVIEW_GAP}px`
+    box.classList.toggle('below', !above)
+  }
+
+  m.on('move zoom resize', place)
+  return {
+    box,
+    get slug() {
+      return shown?.slug ?? null
+    },
+    show(l) {
+      if (shown?.slug !== l.slug) box.replaceChildren(previewCard(l))
+      shown = l
+      box.hidden = false
+      place()
+    },
+    hide() {
+      shown = null
+      box.hidden = true
+    },
+  }
 }
 
 function baseMap(el) {
@@ -93,16 +187,27 @@ function areaButtons(m) {
 
 // Draws the map in `el` and returns { map, setLocations(list), setActive(slug) }.
 //   locations  what to pin (default: every location)
+//   type       the storage type picked in the list, if any: the pins show its rate
 //   onHover    called with a slug when the pointer enters a pin, and with null when it leaves
 //   onClick    called with the location when a pin is clicked (default: go to its page)
-// setLocations(list, { focus }) frames the area of the location whose slug is `focus`,
-// or the largest area.
-export function createMap(el, { locations, onHover, onClick } = {}) {
+// setLocations(list, { focus, type }) frames the area of the location whose slug is
+// `focus`, or the largest area. setActive(slug) lights a pin and opens its preview card;
+// setActive(null) closes the card after a moment, unless the pointer is on it.
+export function createMap(el, { locations, type, onHover, onClick } = {}) {
   const m = baseMap(el)
   const areaBar = areaButtons(m)
+  const card = preview(m)
+  // A finger cannot point at a pin before pressing it, so a tap first opens the card.
+  // Read per press, not per device: a laptop can have a touch screen and a mouse.
+  let lastPress = 'mouse'
+  m.getContainer().addEventListener('pointerdown', (e) => (lastPress = e.pointerType), { capture: true })
   let markers = {}
+  let shownList = []
+  let pinType = type ?? ''
   let framed = false
   let active = null
+  let pinned = false
+  let lingering = 0
 
   // Whether any of the map is on screen: a flight nobody can see would only fetch tiles.
   let onScreen = false
@@ -115,19 +220,57 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
     m.flyToBounds(bounds, { ...FIT, duration: flightSeconds })
   }
 
-  const setActive = (slug) => {
-    active = slug
+  const light = (slug) =>
     Object.entries(markers).forEach(([s, mk]) => {
       mk.getElement()?.classList.toggle('on', s === slug)
       mk.setZIndexOffset(s === slug ? ACTIVE_PIN_Z : 0)
     })
+
+  const setActive = (slug) => {
+    clearTimeout(lingering)
+    // A card a tap opened stays until the map or its close is tapped.
+    if (pinned && slug !== card.slug) return
+    if (slug) {
+      active = slug
+      light(slug)
+      const l = shownList.find((x) => x.slug === slug)
+      if (l) card.show(l)
+      return
+    }
+    lingering = setTimeout(() => {
+      active = null
+      light(null)
+      card.hide()
+    }, PREVIEW_LINGER_MS)
   }
+
+  // The pointer on the card keeps it open; leaving it closes it like leaving the pin.
+  card.box.addEventListener('mouseenter', () => clearTimeout(lingering))
+  card.box.addEventListener('mouseleave', () => (pinned ? null : setActive(null)))
+
+  const unpin = () => {
+    pinned = false
+    setActive(null)
+  }
+  m.on('click', () => pinned && unpin())
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && pinned && unpin())
 
   const addMarker = (l) => {
     // No iconAnchor: Leaflet then centres the marker on the spot, and the dot is in its middle.
-    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l.city) })
+    const icon = L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l, pinType) })
     const mk = L.marker(l.coords, { icon, title: `Greens Storage ${l.city}`, riseOnHover: true }).addTo(m)
-    mk.on('click', () => (onClick ? onClick(l) : GS.go(l.url)))
+    mk.on('click', () => {
+      // A first tap shows the card and keeps it open; a second tap on the pin, or one on
+      // the card's link, goes to the store. (A tap also fires the pointer-enter event,
+      // so the card may already be up: only a card a tap opened counts.)
+      if (lastPress === 'touch' && !(pinned && card.slug === l.slug)) {
+        pinned = false
+        setActive(l.slug)
+        pinned = true
+        return
+      }
+      onClick ? onClick(l) : GS.go(l.url)
+    })
     mk.on('mouseover', () => onHover?.(l.slug))
     mk.on('mouseout', () => onHover?.(null))
     markers[l.slug] = mk
@@ -144,12 +287,18 @@ export function createMap(el, { locations, onHover, onClick } = {}) {
     frame(boundsOf(shown), flight)
   }
 
-  const setLocations = (list, { focus } = {}) => {
+  const setLocations = (list, { focus, type: picked } = {}) => {
     Object.values(markers).forEach((mk) => mk.remove())
     markers = {}
+    shownList = list
+    if (picked !== undefined) pinType = picked ?? ''
+    if (!list.some((l) => l.slug === card.slug)) {
+      pinned = false
+      card.hide()
+    }
     if (!list.length) return areaBar.set([])
     list.forEach((l) => addMarker(l))
-    setActive(active)
+    light(active)
 
     const areas = areasOf(list)
     const shown = areas.find((a) => a.locations.some((l) => l.slug === focus)) ?? areas[0]

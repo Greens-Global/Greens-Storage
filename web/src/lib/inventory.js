@@ -200,6 +200,18 @@ export function facilityInventory(slug, data = inventoryData) {
   }
 }
 
+// A facility's lowest rates as the map shows them (src/scripts/map.js): the pin's price
+// for each kind of storage and the lines of its preview card. Words, not numbers, so the
+// browser formats nothing. Street rates only, as on the price list; no counts.
+export function mapPrices(slug, data = inventoryData) {
+  const stock = facilityInventory(slug, data)
+  const price = (n) => (n == null ? null : money(n))
+  const lines = []
+  if (stock.unitsFrom != null) lines.push(`Storage units from ${money(stock.unitsFrom)}`)
+  if (stock.vehiclesFrom != null) lines.push(`${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`)
+  return { from: price(stock.from), units: price(stock.unitsFrom), vehicles: price(stock.vehiclesFrom), lines }
+}
+
 // What the first month comes to at a given rent, with the lower protection plan.
 export function firstMonth(rent) {
   return { rent, admin: ADMIN_FEE, plan: PROTECTION_PLANS[0], total: rent + ADMIN_FEE + PROTECTION_PLANS[0] }

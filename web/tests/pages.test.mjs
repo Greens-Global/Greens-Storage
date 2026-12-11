@@ -441,3 +441,26 @@ test('no store mailbox is written whole in any page', { skip }, () => {
     for (const l of locations) assert.ok(!read(route).includes(l.email), `${route} carries ${l.email}`)
   }
 })
+
+test('every contact address is one line, Escondido written with N.', { skip }, () => {
+  const html = read('/contact/')
+  assert.match(html, /25260 N\. Centre City Parkway, Escondido, CA 92026/)
+  assert.doesNotMatch(html, /North Centre City Parkway, Escondido/)
+  const addresses = [...html.matchAll(/<a href="https:\/\/www\.google\.com\/maps\/dir\/[^"]*"[^>]*class="([^"]*)"/g)].map((m) => m[1])
+  assert.equal(addresses.length, locations.length)
+  for (const cls of addresses) assert.match(cls, /\bwhitespace-nowrap\b/)
+})
+
+test('the map data carries each store\'s lowest rates and photo, and no counts', { skip }, () => {
+  const html = read('/locations/')
+  // Base.astro writes it as one line: window.GS = {...};
+  const data = JSON.parse(html.match(/window\.GS = (\{.*?\});<\/script>/)?.[1] ?? 'null')
+  assert.ok(data, 'the page data was found')
+  for (const l of data.locations) {
+    const stock = facilityInventory(l.slug)
+    assert.equal(l.prices.from, money(stock.from), `${l.slug} pin price`)
+    assert.ok(l.prices.lines.length > 0 && l.prices.lines.every((line) => /from \$\d/.test(line)))
+    assert.ok(l.photo, `${l.slug} has a photo for its card`)
+    assert.deepEqual(Object.keys(l.prices).sort(), ['from', 'lines', 'units', 'vehicles'])
+  }
+})

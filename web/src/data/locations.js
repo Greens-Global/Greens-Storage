@@ -36,7 +36,7 @@ export const locations = [
     area: 'Southern California',
     headline: 'Self Storage, RV and Boat Storage in Escondido',
     intro: 'Climate-controlled units from closet size up, drive-up units, enclosed RV garages and parking for vehicles up to 50 feet.',
-    address: '25260 North Centre City Parkway',
+    address: '25260 N. Centre City Parkway',
     cityLine: 'Escondido, CA 92026',
     phone: '(760) 993-5550',
     email: 'gm04@greensstorage.com',

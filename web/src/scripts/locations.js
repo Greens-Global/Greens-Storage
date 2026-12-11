@@ -125,10 +125,11 @@ function bindPills(pills, onPick) {
 
 // The list and the map answer each other: pointing at a card, or tabbing into it, lights
 // its pin, and pointing at a pin marks its card.
-function linkCardsAndMap(cards, mapEl, locations) {
+function linkCardsAndMap(cards, mapEl, locations, type) {
   if (!mapEl) return null
   const map = createMap(mapEl, {
     locations,
+    type,
     onHover: (slug) => {
       cards.forEach((c) => c.classList.toggle('on', c.dataset.slug === slug))
       map.setActive(slug)
@@ -175,14 +176,14 @@ function init(root) {
   }
   const first = visible()
   showResults(els, first, type)
-  const map = linkCardsAndMap(els.cards, root.querySelector('[data-map]'), first.list)
+  const map = linkCardsAndMap(els.cards, root.querySelector('[data-map]'), first.list, type)
 
   // Runs after every change to the text or the chosen type.
   const apply = () => {
     const result = visible()
     showResults(els, result, type)
     // After a place search the map frames the nearest facility's area.
-    map?.setLocations(result.list, { focus: result.place ? result.list[0]?.slug : null })
+    map?.setLocations(result.list, { focus: result.place ? result.list[0]?.slug : null, type })
     history.replaceState(null, '', addressWith(input.value, type))
     if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
   }
