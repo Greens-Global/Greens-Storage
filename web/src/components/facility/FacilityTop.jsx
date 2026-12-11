@@ -2,6 +2,7 @@ import { money } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import { cx, lede, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 import Gallery from './Gallery.jsx'
 
@@ -106,7 +107,10 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
             {prices && (
               <li className={FACT}>
                 <Icon name="credit-card" size={18} className={FACT_ICON} />
-                <span>{prices}</span>
+                <span>
+                  {prices}
+                  <FeeNote className="pt-0.5" />
+                </span>
               </li>
             )}
           </ul>

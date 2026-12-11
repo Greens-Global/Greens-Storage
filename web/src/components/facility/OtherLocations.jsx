@@ -1,4 +1,5 @@
 import { wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 
 const CARD =
@@ -24,6 +25,7 @@ export default function OtherLocations({ locations }) {
             </a>
           ))}
         </div>
+        {locations.some((other) => other.fromLine) && <FeeNote className="pt-3" />}
       </div>
     </section>
   )

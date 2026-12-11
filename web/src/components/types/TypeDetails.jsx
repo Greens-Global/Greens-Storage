@@ -1,4 +1,5 @@
 import { cx, section, wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 
 // Address and price each keep to one line; a long street name is cut with an ellipsis.
@@ -51,6 +52,7 @@ export default function TypeDetails({ type, where }) {
             ))}
             {where.length === 0 && <li className="text-slate">Call any facility to ask about this option.</li>}
           </ul>
+          {where.some((location) => location.fromLine) && <FeeNote />}
         </div>
       </div>
     </section>

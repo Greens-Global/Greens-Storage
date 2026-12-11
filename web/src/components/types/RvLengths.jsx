@@ -1,6 +1,7 @@
 import { money } from '../../lib/inventory.js'
 import { joinList } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 
 const HEAD = 'border-b border-ink/70 pb-2.5 pr-5 text-left text-[13.5px] font-bold text-slate'
 const CELL = 'border-b border-line py-3.5 pr-5 align-baseline max-[760px]:block max-[760px]:border-0 max-[760px]:py-0.5 max-[760px]:pr-0'
@@ -40,6 +41,7 @@ export default function RvLengths({ lengths }) {
             ))}
           </tbody>
         </table>
+        <FeeNote />
       </div>
     </section>
   )

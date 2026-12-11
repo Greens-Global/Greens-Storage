@@ -2,11 +2,12 @@
 // show: a facility's price list sorted into Small, Medium, Large and Extra large, its lowest
 // price, the longest vehicle it takes, and the space that fits a vehicle of a given
 // length. Plain JavaScript, unit-tested.
+import { ADMIN_FEE, adminFeeLine } from '../data/brand.js'
 import { asOf, inventory as inventoryData } from '../data/inventory.js'
 import { SIZE_GROUPS, describeUnit, parkingGroup, storageGroup } from './units.js'
 
 // What a new customer pays besides rent (the same figures as the FAQ and the footer).
-export const ADMIN_FEE = 25
+export { ADMIN_FEE }
 export const PROTECTION_PLANS = [14, 25]
 
 // 1100 → "$1,100"
@@ -209,7 +210,7 @@ export function mapPrices(slug, data = inventoryData) {
   const lines = []
   if (stock.unitsFrom != null) lines.push(`Storage units from ${money(stock.unitsFrom)}`)
   if (stock.vehiclesFrom != null) lines.push(`${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`)
-  return { from: price(stock.from), units: price(stock.unitsFrom), vehicles: price(stock.vehiclesFrom), lines }
+  return { from: price(stock.from), units: price(stock.unitsFrom), vehicles: price(stock.vehiclesFrom), lines, fee: lines.length ? adminFeeLine : '' }
 }
 
 // What the first month comes to at a given rent, with the lower protection plan.

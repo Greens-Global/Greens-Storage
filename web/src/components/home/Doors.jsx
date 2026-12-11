@@ -1,5 +1,6 @@
 import { money } from '../../lib/inventory.js'
 import { cx, wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 
 // The whole half is the link: its heading carries the link and ::after stretches it
@@ -31,6 +32,7 @@ export default function Doors({ things, vehicles }) {
             Storage units from <strong className="text-ink">{money(things.from)} a month</strong>, at {things.facilities} facilities. Sizes from a
             walk-in closet to an enclosed garage.
           </p>
+          <FeeNote className="pt-1.5" />
         </div>
         <div className={DOOR}>
           <h2>
@@ -42,6 +44,7 @@ export default function Doors({ things, vehicles }) {
             Vehicle spaces from <strong className="text-ink">{money(vehicles.from)} a month</strong>, at {vehicles.facilities} facilities. Open, covered
             and enclosed, for vehicles up to {vehicles.longest} feet.
           </p>
+          <FeeNote className="pt-1.5" />
         </div>
       </div>
     </div>

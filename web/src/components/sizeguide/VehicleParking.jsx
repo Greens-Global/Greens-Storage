@@ -2,6 +2,7 @@ import { money } from '../../lib/inventory.js'
 import { joinList } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 
 const HEAD = 'border-b border-ink/70 pb-2.5 pr-5 text-left text-[13px] font-bold text-slate'
@@ -30,26 +31,29 @@ export default function VehicleParking({ rows, covered, garages }) {
             Find a space that fits <Icon name="arrow-right" size={18} />
           </Button>
         </div>
-        <table className="w-full border-collapse text-[15.5px]">
-          <thead>
-            <tr>
-              <th scope="col" className={HEAD}>Vehicle</th>
-              <th scope="col" className={cx(HEAD, 'max-[520px]:hidden')}>Usually</th>
-              <th scope="col" className={HEAD}>Ask for</th>
-              <th scope="col" className={cx(HEAD, 'pr-0 text-right')}>From</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.name}>
-                <th scope="row" className={cx(CELL, 'text-left font-semibold')}>{row.name}</th>
-                <td className={cx(CELL, 'text-slate max-[520px]:hidden')}>{row.about}</td>
-                <td className={CELL}>{row.space} ft space</td>
-                <td className={cx(CELL, 'whitespace-nowrap pr-0 text-right font-semibold')}>{money(row.from)} /mo</td>
+        <div className="grid gap-3">
+          <table className="w-full border-collapse text-[15.5px]">
+            <thead>
+              <tr>
+                <th scope="col" className={HEAD}>Vehicle</th>
+                <th scope="col" className={cx(HEAD, 'max-[520px]:hidden')}>Usually</th>
+                <th scope="col" className={HEAD}>Ask for</th>
+                <th scope="col" className={cx(HEAD, 'pr-0 text-right')}>From</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.name}>
+                  <th scope="row" className={cx(CELL, 'text-left font-semibold')}>{row.name}</th>
+                  <td className={cx(CELL, 'text-slate max-[520px]:hidden')}>{row.about}</td>
+                  <td className={CELL}>{row.space} ft space</td>
+                  <td className={cx(CELL, 'whitespace-nowrap pr-0 text-right font-semibold')}>{money(row.from)} /mo</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <FeeNote />
+        </div>
       </div>
     </section>
   )

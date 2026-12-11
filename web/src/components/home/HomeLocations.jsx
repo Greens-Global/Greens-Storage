@@ -1,4 +1,5 @@
 import { cx, wrap } from '../../lib/ui.js'
+import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 import LocationsMap from '../LocationsMap.jsx'
 
@@ -59,6 +60,7 @@ export default function HomeLocations({ locations }) {
               </li>
             ))}
           </ul>
+          <FeeNote />
         </div>
         <div className="relative flex min-h-[420px] max-[600px]:min-h-[320px]">
           {/* The map has a pin for every facility to tab through; this steps over it. */}

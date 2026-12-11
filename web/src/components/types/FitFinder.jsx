@@ -1,3 +1,4 @@
+import { adminFeeLine } from '../../data/brand.js'
 import { answerFor, lanePart, summaryFor } from '../../lib/fit.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 
@@ -98,8 +99,8 @@ export default function FitFinder({ facilities }) {
             })}
           </ul>
           <p className="text-[14px] text-slate">
-            Drawn to scale: the green bar is your vehicle and the outline is the space. Standard monthly rates; the facility confirms what is open
-            and the price for your move-in date.
+            Drawn to scale: the green bar is your vehicle and the outline is the space. Standard monthly rates. {adminFeeLine} The facility confirms what
+            is open and the price for your move-in date.
           </p>
         </div>
       </div>

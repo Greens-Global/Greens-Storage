@@ -23,7 +23,7 @@ export function facilityQuestions(l, stock) {
     if (stock.garagesFrom != null) parts.push(`enclosed garages start at ${money(stock.garagesFrom)} a month`)
     add(
       `How much does storage cost in ${l.city}?`,
-      `On ${pricesAsOf}, ${joinList(parts)}. There is a one-time $25 administration fee, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. The office confirms the price for your move-in date.`,
+      `On ${pricesAsOf}, ${joinList(parts)}. There is a One-Time $25.00 Administrative Fee at move-in, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. The office confirms the price for your move-in date.`,
     )
   }
 
