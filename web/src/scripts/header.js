@@ -190,7 +190,7 @@ if (menu && menuBtn) {
 }
 
 // ---------- phone bar ----------
-// The Call / Find a unit bar at the bottom of a phone screen slides away while a text
+// The Call / Find storage bar at the bottom of a phone screen slides away while a text
 // box has focus, so it never sits on top of the keyboard.
 const phoneBar = document.querySelector('.phone-bar')
 if (phoneBar) {

@@ -100,10 +100,30 @@ function showResults({ cards, empty, clear, pills, input, note }, result, type) 
   }
   empty.hidden = list.length > 0
   clear.hidden = !input.value
+  showOffers(cards, type)
   pills.forEach((p) => {
     const on = p.dataset.filterType === type
     p.classList.toggle('on', on)
     p.setAttribute('aria-pressed', String(on))
+  })
+}
+
+// The storage type a picked pill is about: vehicle parking for RV & Boat Storage, storage
+// units for every other type, both when nothing is picked.
+const VEHICLE_TYPES = new Set(['rv-boat'])
+const offerFor = (type) => (!type ? '' : VEHICLE_TYPES.has(type) ? 'vehicles' : 'units')
+
+// Each card's price line keeps only the half that answers the picked type, so someone
+// looking for a unit is not shown RV garages, and the other way round. A card with only
+// the other half keeps it: the facility is still listed, and says what it has.
+function showOffers(cards, type) {
+  const want = offerFor(type)
+  cards.forEach((card) => {
+    const halves = [...card.querySelectorAll('[data-offer]')]
+    const keep = want && halves.some((h) => h.dataset.offer === want) ? want : ''
+    halves.forEach((h) => (h.hidden = Boolean(keep) && h.dataset.offer !== keep))
+    const sep = card.querySelector('[data-offer-sep]')
+    if (sep) sep.hidden = Boolean(keep)
   })
 }
 

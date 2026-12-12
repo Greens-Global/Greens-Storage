@@ -38,7 +38,7 @@ function CallList({ facilities, phone }) {
   )
 }
 
-// The bar fixed to the bottom of a phone screen: Call, and the next step (Find a unit,
+// The bar fixed to the bottom of a phone screen: Call, and the next step (Find storage,
 // or the sizes and prices on a location's page). Phones only; computers have both in
 // the header. It sits under the phone menu (z-70) and above the page.
 // src/scripts/header.js adds "is-typing" while a text box has focus (the keyboard is
@@ -57,7 +57,7 @@ export default function PhoneBar({ phone, action, facilities }) {
           '[transition:translate_0.3s_var(--ease-brand)] [&.is-typing]:translate-y-full max-[760px]:flex',
         )}
         role="region"
-        aria-label="Call or find a unit"
+        aria-label="Call or find storage"
       >
         {facilities?.length ? (
           <CallList facilities={facilities} phone={phone} />

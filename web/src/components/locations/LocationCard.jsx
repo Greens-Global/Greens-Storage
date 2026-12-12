@@ -14,18 +14,32 @@ const META_ITEM = 'inline-flex items-center gap-1.5'
 const META_ICON = 'flex-none text-lime-deep'
 
 // "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
-// and its lowest monthly rates, from its own price list.
-function offerLine(stock) {
-  const parts = []
-  if (stock.unitsFrom != null) parts.push(`Storage units from ${money(stock.unitsFrom)}`)
-  if (stock.vehiclesFrom != null) parts.push(`${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`)
-  return parts.join(' · ')
+// and its lowest monthly rates, from its own price list. Each half is marked with what it
+// is for, so src/scripts/locations.js can show only the half that answers a picked type:
+// the vehicle half for RV & Boat Storage, the storage units half for the rest.
+function OfferLine({ stock }) {
+  const units = stock.unitsFrom != null && `Storage units from ${money(stock.unitsFrom)}`
+  const vehicles =
+    stock.vehiclesFrom != null && `${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`
+  if (!units && !vehicles) return null
+  return (
+    <p className="text-[13.5px] font-semibold">
+      {units && <span data-offer="units">{units}</span>}
+      {units && vehicles && (
+        <span data-offer-sep="">
+          {' · '}
+        </span>
+      )}
+      {vehicles && <span data-offer="vehicles">{vehicles}</span>}
+    </p>
+  )
 }
 
 // A facility as one slim row: photo, name and county, address and gate hours on a
 // line, then what it has and what it costs, with the link. Five rows fit beside the map.
 export default function LocationCard({ location: l }) {
-  const offer = offerLine(facilityInventory(l.slug))
+  const stock = facilityInventory(l.slug)
+  const offer = stock.unitsFrom != null || stock.vehiclesFrom != null
   return (
     <div className={CARD}>
       <div className="relative overflow-hidden bg-paper-2">
@@ -70,7 +84,7 @@ export default function LocationCard({ location: l }) {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <div>
-            <p className="text-[13.5px] font-semibold">{offer}</p>
+            <OfferLine stock={stock} />
             {/* On every card, as the old site had it under each store's prices. */}
             {offer && <FeeNote className="text-[12.5px]" />}
           </div>

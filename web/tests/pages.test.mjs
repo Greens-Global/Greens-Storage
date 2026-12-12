@@ -297,6 +297,27 @@ const everyHtmlFile = () =>
     .filter((file) => String(file).endsWith('.html'))
     .map((file) => path.join(DIST, String(file)))
 
+// ---- Team feedback, 12/12/2026: one photo across the top, one way in, one wording ----
+
+test('the home page opens on one photo across the page, with the search over it and nothing to pick between', { skip }, () => {
+  const html = read('/')
+  const hero = html.slice(html.indexOf('data-hero'), html.indexOf('data-steps'))
+  assert.match(hero, /<img[^>]*fetchpriority="high"/i, 'the photo is in the top section')
+  assert.ok(hero.includes('data-search'), 'the search sits on the photo')
+  assert.doesNotMatch(html, /Store my things|Park my RV/, 'no second set of doors under the search')
+})
+
+test('the button to start looking says "Find storage" everywhere', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /Find a unit/i, `${path.relative(DIST, file)} says "Find a unit": we say "Find storage"`)
+  }
+})
+
+test('each location card marks its unit and vehicle prices, so a picked type shows only its own', { skip }, () => {
+  const cards = read('/locations/').split('class="loc-card ').slice(1)
+  for (const card of cards) assert.match(card.split('</li>')[0], /data-offer="(units|vehicles)"/, 'the price line says what each half is for')
+})
+
 test('every page that shows a price says the One-Time $25.00 Administrative Fee beside it', { skip }, () => {
   const note = /<p[^>]*class="fee-note[^"]*"[^>]*>Plus a One-Time \$25\.00 Administrative Fee at move-in\.<\/p>/
   for (const route of ['/', '/locations/', '/size-guide/', '/storage-types/rv-boat/', ...locations.map((l) => l.url)]) {

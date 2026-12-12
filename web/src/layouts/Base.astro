@@ -13,7 +13,7 @@
 //   cubby        load Cubby's script: set on pages that print Cubby components
 //   phoneBar     what the bar at the bottom of a phone screen offers:
 //                { phone, action: { label, href, icon, external } }
-//                (default: the main number and Find a unit)
+//                (default: the main number and Find storage)
 //   headerPhone  { number, label } for the header to show instead of the main number
 //                (a location page shows that facility's own line)
 import { getImage } from 'astro:assets'
@@ -52,7 +52,7 @@ const {
   headerPhone,
   noindex = false,
   cubby = false,
-  phoneBar = { phone: brand.phone, action: { label: 'Find a unit', href: '/locations/', icon: 'arrow-right' } },
+  phoneBar = { phone: brand.phone, action: { label: 'Find storage', href: '/locations/', icon: 'arrow-right' } },
 } = Astro.props
 const { locations, storageTypes } = await getContent()
 // The footer's legal links: every policy page except the one that only lists the others.
