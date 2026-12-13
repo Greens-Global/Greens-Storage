@@ -21,7 +21,7 @@ export default function WhyGreens({ highlights }) {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Button href="/locations/">
-            Find a unit <Icon name="arrow-right" size={18} />
+            Find storage <Icon name="arrow-right" size={18} />
           </Button>
           {/* The interactive size picker lives on the size guide page only; this is the way to it. */}
           <Button href="/size-guide/" variant="ghost">

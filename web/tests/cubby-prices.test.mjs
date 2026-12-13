@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { ADMIN_FEE } from '../src/data/brand.js'
-import { dollars, isUnitId, liveRows, provePrice, rentHref } from '../src/lib/cubbyUnits.js'
+import { dollars, facilitySummary, isUnitId, liveRows, provePrice, rentHref } from '../src/lib/cubbyUnits.js'
+import { specialLines, specialSizes } from '../src/lib/priceLines.js'
 
 const FEE = ADMIN_FEE * 100
 
@@ -26,7 +27,7 @@ const group = ({ rate, price, strike = null, pct = null, months = null, ...rest 
   strikethroughPrice: strike,
   priceDescription: months ? `for ${months} ${months === 1 ? 'month' : 'months'}` : null,
   discountPrograms: pct
-    ? [{ type: 'PERIODIC', applicationMethod: 'PERCENT_DEDUCTED', applicationPercentage: String(pct), discountedMonths: months }]
+    ? [{ name: `Special ${pct}% for ${months}`, type: 'PERIODIC', applicationMethod: 'PERCENT_DEDUCTED', applicationPercentage: String(pct), discountedMonths: months }]
     : [],
   ...rest,
 })
@@ -186,4 +187,55 @@ test('the list prints with textContent only, and never Cubby\'s first-month pric
   // It reads Cubby's answer only through liveRows, so only proved figures reach the page.
   assert.match(script, /liveRows\(/)
   assert.doesNotMatch(script, /pricingGroups|strikethroughPrice|allowedBillingCycles/)
+})
+
+// ---- the facility summary behind the map, the location lists and the cards ----
+
+test('a facility summary: lowest regular rents apart for units and parking, and each special with the sizes it is on', () => {
+  const data = {
+    collections: [
+      {
+        name: 'All',
+        pricingGroups: [
+          group({ extId: 'pg_Small001', rate: 8950, price: 11450 }),
+          // On special: 50% off for 2 months. The "from" rate is still its regular rent.
+          group({ extId: 'pg_Promo001', width: 5, depth: 10, rate: 18400, price: 11700, strike: 20900, pct: 50, months: 2 }),
+          // 60% off for 3 months beats 50% for 2: that is the one named.
+          group({ extId: 'pg_Promo002', width: 10, depth: 10, rate: 15000, price: 8500, strike: 17500, pct: 60, months: 3 }),
+          group({ extId: 'pg_Park0001', name: "12' x 30' Parking - Gravel, Drive-in", width: 12, depth: 30, parking: true, rate: 9400, price: 11900 }),
+          // The same special on two parking lengths, one of them twice (paved and gravel): each length once, shortest first.
+          group({ extId: 'pg_Park0002', name: "12' x 40' Parking - Gravel, Drive-in", width: 12, depth: 40, parking: true, rate: 15400, price: 8660, strike: 17900, pct: 60, months: 3 }),
+          group({ extId: 'pg_Park0003', name: "11' x 35' Parking - Gravel, Drive-in", width: 11, depth: 35, parking: true, rate: 14400, price: 8260, strike: 16900, pct: 60, months: 3 }),
+          group({ extId: 'pg_Park0004', name: "11' x 35' Parking - Asphalt, Drive-in", width: 11, depth: 35, parking: true, rate: 18400, price: 9860, strike: 20900, pct: 60, months: 3 }),
+          // Taken: never the lowest, never the special.
+          group({ extId: 'pg_Taken001', occupied: true, rate: 1000, price: 3500, strike: 4500, pct: 90, months: 6 }),
+        ],
+      },
+    ],
+  }
+  const summary = facilitySummary(data, FEE)
+  assert.equal(summary.units, 8950)
+  assert.equal(summary.vehicles, 9400)
+  assert.deepEqual(summary.specials, [
+    { name: 'Special 60% for 3', percent: 60, months: 3, units: ["10' × 10'"], spaces: [35, 40] },
+    { name: 'Special 50% for 2', percent: 50, months: 2, units: ["5' × 10'"], spaces: [] },
+  ])
+  assert.deepEqual(specialLines(summary.specials), [
+    "Special: Special 60% for 3, on 10' × 10' unit and 35 and 40 ft parking spaces",
+    "Special: Special 50% for 2, on 5' × 10' unit",
+  ])
+})
+
+test('a facility summary names no special it cannot prove, and has no rate where nothing is open', () => {
+  const unproved = group({ extId: 'pg_Promo001', rate: 18400, price: 11000, strike: 20900, pct: 50, months: 2 })
+  const summary = facilitySummary({ collections: [{ pricingGroups: [unproved] }] }, FEE)
+  assert.deepEqual(summary, { units: null, vehicles: null, specials: [] })
+  assert.deepEqual(facilitySummary({}, FEE), { units: null, vehicles: null, specials: [] })
+})
+
+test('the sizes a special is on read as a short list', () => {
+  assert.equal(specialSizes({ units: ["8' × 10'", "10' × 10'"] }), "8' × 10' and 10' × 10' units")
+  assert.equal(specialSizes({ spaces: [20, 35, 40, 45] }), '20, 35, 40 and 45 ft parking spaces')
+  assert.equal(specialSizes({ spaces: [48] }), '48 ft parking space')
+  assert.deepEqual(specialLines([]), [])
 })

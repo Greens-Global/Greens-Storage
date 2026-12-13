@@ -1,4 +1,4 @@
-import { cx, wrap } from '../../lib/ui.js'
+import { cx, section, wrap } from '../../lib/ui.js'
 import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
 import LocationsMap from '../LocationsMap.jsx'
@@ -11,6 +11,8 @@ const ROW =
   'transition-colors duration-150 hover:bg-paper [&.on]:bg-paper'
 const DETAIL = 'inline-flex items-center gap-1.5 text-[14px] text-slate'
 const DETAIL_ICON = 'text-lime-deep'
+// The facility's specials in a pale green box (filled in by src/scripts/live-prices.js).
+const SPECIAL = 'mt-1.5 basis-full flex items-start gap-2.5 rounded-xl border border-lime/30 bg-lime-wash px-3 py-2 text-[13.5px] leading-[1.45]'
 
 function LocationRow({ location: l }) {
   return (
@@ -24,7 +26,12 @@ function LocationRow({ location: l }) {
         <span className={DETAIL}>
           <Icon name="phone" size={14} className={DETAIL_ICON} /> {l.phone}
         </span>
-        {l.fromLine && <span className="text-[14px] font-semibold text-lime-deep">{l.fromLine}</span>}
+        {/* The snapshot's rate; src/scripts/live-prices.js puts Cubby's live one in its place. */}
+        {l.fromLine && (
+          <span className="text-[14px] font-semibold text-lime-deep" data-live-from={l.slug}>
+            {l.fromLine}
+          </span>
+        )}
         {l.rating && (
           <span className={DETAIL}>
             <span aria-hidden="true" className={DETAIL_ICON}>
@@ -33,6 +40,8 @@ function LocationRow({ location: l }) {
             {l.rating.value} from {l.rating.count} {l.rating.source} reviews
           </span>
         )}
+        {/* Filled in, and shown, by src/scripts/live-prices.js when Cubby has a special here. */}
+        <span className={SPECIAL} data-live-special={l.slug} hidden></span>
       </span>
       <Icon
         name="arrow-right"
@@ -44,15 +53,14 @@ function LocationRow({ location: l }) {
 }
 
 // Every location as a list on the left, each with its lowest monthly rate (fromLine),
-// and on a map on the right; pointing at one marks the other. It follows the three
-// steps directly, so its top padding is set here instead of using the standard section
-// spacing.
+// and on a map on the right; pointing at one marks the other. Its own section after the
+// band of steps, with the heading centred over both.
 export default function HomeLocations({ locations }) {
   return (
-    <section className="relative bg-white pb-section pt-[clamp(28px,3vw,40px)]" data-locs="">
+    <section className={cx(section, 'bg-white')} data-locs="">
+      <h2 className={cx(wrap, 'mb-[clamp(20px,2.4vw,32px)] text-center text-h-md')}>Our storage facilities</h2>
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
-        <div className="grid gap-3">
-          <h2 className="text-h-md">Our storage facilities</h2>
+        <div className="grid content-start gap-3">
           <ul className="border-t border-line">
             {locations.map((l) => (
               <li key={l.slug}>
@@ -65,7 +73,7 @@ export default function HomeLocations({ locations }) {
         <div className="relative flex min-h-[420px] max-[600px]:min-h-[320px]">
           {/* The map has a pin for every facility to tab through; this steps over it. */}
           <a
-            href="#storage-types"
+            href="#home-reviews"
             className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[500] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-[14px] focus:font-bold focus:text-white"
           >
             Skip the map

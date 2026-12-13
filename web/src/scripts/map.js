@@ -15,6 +15,7 @@ import 'leaflet/dist/leaflet.css'
 // After Leaflet's stylesheet, so our pins and control styles are the later rules.
 import '../styles/locations-map.css'
 import { areaLabel, areasOf } from '../lib/nearby.js'
+import { specialLines } from '../lib/priceLines.js'
 import { GS } from './app.js'
 
 // Esri light-gray basemap + its label layer. Keyless for development; confirm licensing
@@ -67,6 +68,8 @@ function pinElement(l, type) {
   label.append(make('span', 'gs-pin-city', l.city))
   const price = priceFor(l, type)
   if (price) label.append(make('span', 'gs-pin-price', `from ${price}`))
+  // Specials from Cubby (src/scripts/live-prices.js); their names and sizes are on the preview card.
+  if (l.prices?.specials?.length) label.append(make('span', 'gs-pin-special', 'Special'))
   pin.append(make('span', 'gs-pin-dot'), label)
   return pin
 }
@@ -81,6 +84,7 @@ function previewCard(l) {
   }
   const text = make('div', 'gs-preview-text')
   text.append(make('p', 'gs-preview-city', `Greens Storage ${l.city}`), make('p', 'gs-preview-address', `${l.address}, ${l.cityLine}`))
+  for (const line of specialLines(l.prices?.specials)) text.append(make('p', 'gs-preview-special', line))
   for (const line of l.prices?.lines ?? []) text.append(make('p', 'gs-preview-price', line))
   if (l.prices?.fee) text.append(make('p', 'gs-preview-fee', l.prices.fee))
   const link = make('a', 'gs-preview-link', 'See Sizes and Prices')
@@ -113,7 +117,10 @@ function preview(m) {
     const left = Math.min(Math.max(at.x - PREVIEW_W / 2, PREVIEW_EDGE), size.x - PREVIEW_W - PREVIEW_EDGE)
     const above = at.y - PREVIEW_GAP - height >= PREVIEW_EDGE
     box.style.left = `${left}px`
-    box.style.top = `${above ? at.y - PREVIEW_GAP - height : at.y + PREVIEW_GAP}px`
+    // A tall card (a store with several specials) is kept inside the map, even if it
+    // then covers its own pin.
+    const top = above ? at.y - PREVIEW_GAP - height : at.y + PREVIEW_GAP
+    box.style.top = `${Math.max(PREVIEW_EDGE, Math.min(top, size.y - height - PREVIEW_EDGE))}px`
     box.classList.toggle('below', !above)
   }
 
@@ -122,6 +129,14 @@ function preview(m) {
     box,
     get slug() {
       return shown?.slug ?? null
+    },
+    // New prices for the stores: the open card is drawn again with them.
+    refresh(list) {
+      const fresh = shown && list.find((x) => x.slug === shown.slug)
+      if (!fresh) return
+      shown = fresh
+      box.replaceChildren(previewCard(fresh))
+      place()
     },
     show(l) {
       if (shown?.slug !== l.slug) box.replaceChildren(previewCard(l))
@@ -307,6 +322,18 @@ export function createMap(el, { locations, type, onHover, onClick } = {}) {
     showArea(areas, shown, framed ? REFIT_FLIGHT_S : 0)
     framed = true
   }
+
+  // Cubby's live prices arrived (src/scripts/live-prices.js): the same pins, drawn again
+  // with them, where they are; nothing moves.
+  document.addEventListener('gs:prices', () => {
+    const bySlug = new Map((GS.locations || []).map((l) => [l.slug, l]))
+    shownList = shownList.map((l) => (bySlug.has(l.slug) ? { ...l, prices: bySlug.get(l.slug).prices } : l))
+    for (const l of shownList) {
+      markers[l.slug]?.setIcon(L.divIcon({ className: 'gs-pin-wrap', iconSize: [PIN_HIT_PX, PIN_HIT_PX], html: pinElement(l, pinType) }))
+    }
+    light(active)
+    card.refresh(shownList)
+  })
 
   setLocations(locations || GS.locations || [])
   return { map: m, setLocations, setActive }

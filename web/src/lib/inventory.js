@@ -4,6 +4,7 @@
 // length. Plain JavaScript, unit-tested.
 import { ADMIN_FEE, adminFeeLine } from '../data/brand.js'
 import { asOf, inventory as inventoryData } from '../data/inventory.js'
+import { priceLines } from './priceLines.js'
 import { SIZE_GROUPS, describeUnit, parkingGroup, storageGroup } from './units.js'
 
 // What a new customer pays besides rent (the same figures as the FAQ and the footer).
@@ -206,16 +207,22 @@ export function facilityInventory(slug, data = inventoryData) {
   }
 }
 
-// A facility's lowest rates as the map shows them (src/scripts/map.js): the pin's price
+// A facility's lowest rates as the map and the location cards show them: the pin's price
 // for each kind of storage and the lines of its preview card. Words, not numbers, so the
-// browser formats nothing. Web rates only, as on the price list; no counts.
+// browser formats nothing. Web rates only, as on the price list; no counts. vehicleLabel
+// and longest go along so src/scripts/live-prices.js can write the same lines with
+// Cubby's live rates.
 export function mapPrices(slug, data = inventoryData) {
   const stock = facilityInventory(slug, data)
   const price = (n) => (n == null ? null : money(n))
-  const lines = []
-  if (stock.unitsFrom != null) lines.push(`Storage units from ${money(stock.unitsFrom)}`)
-  if (stock.vehiclesFrom != null) lines.push(`${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`)
-  return { from: price(stock.from), units: price(stock.unitsFrom), vehicles: price(stock.vehiclesFrom), lines, fee: lines.length ? adminFeeLine : '' }
+  const parts = {
+    units: price(stock.unitsFrom),
+    vehicles: price(stock.vehiclesFrom),
+    vehicleLabel: stock.hasSpaces ? 'Vehicle parking' : 'RV garages',
+    longest: stock.longest,
+  }
+  const lines = priceLines(parts)
+  return { from: price(stock.from), ...parts, lines, fee: lines.length ? adminFeeLine : '', specials: [] }
 }
 
 // What the first month comes to at a given rent, with the lower protection plan.
@@ -259,4 +266,21 @@ export function fitData(locations, data = inventoryData) {
       }
     })
     .filter((y) => y.spaces.length || y.garages.length)
+}
+
+// Each facility's storage units in the small shape the self-storage finder reads
+// (src/lib/unitFit.js): the snapshot's sizes and lowest web rates. Garages for vehicles
+// are left out; src/scripts/unit-fit.js swaps in Cubby's live units when it can.
+export function unitFitData(locations, data = inventoryData) {
+  return locations.map((l) => {
+    const raw = data[l.slug] ?? EMPTY
+    return {
+      slug: l.slug,
+      city: l.city,
+      url: l.url,
+      cubbyId: l.cubbyId,
+      live: false,
+      units: raw.units.map((u) => ({ w: u.w, d: u.d, rent: u.from, promo: null, months: null, special: null, id: null })),
+    }
+  })
 }

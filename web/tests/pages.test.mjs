@@ -96,7 +96,9 @@ test('every location page lists its prices, its hours and a way to request a spa
       assert.equal(facility.aggregateRating, undefined, 'a rating gathered by Google is not marked up as ours')
       const entry = googleReviews[l.slug]
       const text = html.replace(/<!-- -->/g, '')
-      assert.ok(text.includes(`${entry.value.toFixed(1)} out of 5 from ${entry.count} Google reviews`), 'shows its Google rating')
+      // The figure is set large on its own line, so the sentence is read without its tags.
+      const words = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+      assert.ok(words.includes(`${entry.value.toFixed(1)} out of 5 from ${entry.count} Google reviews`), 'shows its Google rating')
       assert.match(html, /<section[^>]*id="reviews"/)
       assert.ok(text.includes('A selection of 4 and 5 star reviews.'), 'says the quotes are a selection')
       assert.ok(text.includes(`Read all ${entry.count} reviews on Google`) && html.includes(entry.url.replace(/&/g, '&amp;')), 'links to every review on Google')
@@ -276,7 +278,8 @@ test('old addresses redirect to pages that exist', { skip }, () => {
 
 test('home page keeps every block of its layout, in order', { skip }, () => {
   const html = read('/')
-  assert.match(html, /<h1[^>]*>\s*Room for <span class="text-lime-deep">everything<\/span> that matters\.\s*<\/h1>/, 'the headline, "everything" in green')
+  // On the photo across the top, "everything" is the bright green: the deep one does not read on it.
+  assert.match(html, /<h1[^>]*>\s*Room for <span class="text-lime">everything<\/span> that matters\.\s*<\/h1>/, 'the headline, "everything" in green')
   assert.match(html.replace(/<!-- -->/g, ''), /Clear the garage, park the boat and win back your driveway\./, 'the line under it: one short, playful sentence')
   assert.ok(html.indexOf('</h1>') < html.indexOf('data-search'), 'the search sits under the heading')
   assert.equal(count(/<ol[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1], /<li/g), 3, 'three steps')
@@ -411,7 +414,8 @@ test('the home page says how the facilities are rated on Google and quotes three
 
 test('every page opens with the fee notice, above the header, with a link to the cost questions', { skip }, () => {
   const faq = read('/faq/')
-  assert.match(faq, /<div id="costs"[^>]*>\s*<h2[^>]*>Costs</, 'the FAQ page has the section the notice links to')
+  // The group is a card, so its heading sits a little inside the block the link lands on.
+  assert.match(faq, /<div id="costs"[^>]*>(?:(?!<\/section>)[\s\S]){0,800}?<h2[^>]*>Costs</, 'the FAQ page has the section the notice links to')
   for (const route of allPages()) {
     const html = read(route).replace(/<!-- -->/g, '')
     assert.equal(count(html, /<aside[^>]*class="fee-bar\b/g), 1, `${route} has one fee bar`)
@@ -490,6 +494,8 @@ test('the map data carries each store\'s lowest rates and photo, and no counts',
     assert.ok(l.prices.lines.length > 0 && l.prices.lines.every((line) => /from \$\d/.test(line)))
     assert.equal(l.prices.fee, 'Plus a One-Time $25.00 Administrative Fee at move-in.', `${l.slug} map card states the fee`)
     assert.ok(l.photo, `${l.slug} has a photo for its card`)
-    assert.deepEqual(Object.keys(l.prices).sort(), ['fee', 'from', 'lines', 'units', 'vehicles'])
+    assert.deepEqual(Object.keys(l.prices).sort(), ['fee', 'from', 'lines', 'longest', 'specials', 'units', 'vehicleLabel', 'vehicles'])
+    assert.deepEqual(l.prices.specials, [], 'specials come from Cubby in the browser, never from the build')
+    assert.match(l.cubbyId, /^greens-storage-[a-z-]+$/, `${l.slug} carries its Cubby facility for the live prices`)
   }
 })

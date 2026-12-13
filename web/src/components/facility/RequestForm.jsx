@@ -20,6 +20,13 @@ const CONTROL =
   'focus:border-lime-deep focus:bg-white focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)] ' +
   'aria-[invalid=true]:border-[#b3261e]'
 const ERROR = 'text-[14px] font-semibold text-[#b3261e]'
+const CARD =
+  'grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)] items-start gap-x-[clamp(24px,3.5vw,56px)] gap-y-7 rounded-card border border-line bg-white p-[clamp(20px,3vw,40px)] ' +
+  'max-[900px]:grid-cols-1'
+// "Rent a space", "Tour the facility", "Ask a question" as pills; the picked one in green.
+const WANT =
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-[15px] ' +
+  'has-[:checked]:border-lime-deep has-[:checked]:bg-lime-wash has-[:checked]:font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime-deep'
 
 function Field({ name, label, hint, error, children }) {
   return (
@@ -66,13 +73,13 @@ function Next({ location: l }) {
     ['Get your gate code', `It works ${l.access.replace('Daily ', 'daily, ')}.`],
   ]
   return (
-    <ol className="grid content-start gap-4">
+    <ol className="grid content-start gap-3">
       {steps.map(([title, body], i) => (
-        <li className="grid grid-cols-[auto_1fr] gap-x-3.5" key={title}>
-          <span className="font-display font-bold text-lime-deep" aria-hidden="true">
-            {i + 1}.
+        <li className="grid grid-cols-[auto_1fr] gap-x-3" key={title}>
+          <span className="grid size-6 place-items-center rounded-full bg-white font-display text-[13px] font-bold text-lime-deep" aria-hidden="true">
+            {i + 1}
           </span>
-          <p className="text-[15.5px]">
+          <p className="text-[14.5px] leading-[1.45]">
             <strong className="block font-display">{title}</strong>
             <span className="text-slate">{body}</span>
           </p>
@@ -93,7 +100,9 @@ function Next({ location: l }) {
 export default function RequestForm({ location: l, stock, brand, endpoint }) {
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="request">
-      <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-x-[clamp(28px,5vw,80px)] gap-y-9 max-[900px]:grid-cols-1')}>
+      <div className={wrap}>
+      {/* One card: the form on the left, what happens next in a small panel on the right. */}
+      <div className={CARD}>
         <div className="grid content-start gap-4" data-request-card="">
           <h2 className="text-h-md">Check availability in {l.city}</h2>
           <p className="max-w-[56ch] text-slate">
@@ -105,7 +114,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             action={`mailto:${brand.email}?subject=${encodeURIComponent(`${SUBJECT} · ${l.city}`)}`}
             encType="text/plain"
             noValidate
-            className="request-form grid max-w-[640px] justify-items-start gap-4"
+            className="request-form grid justify-items-start gap-4"
             data-endpoint={endpoint}
             data-email={brand.email}
             data-subject={SUBJECT}
@@ -119,40 +128,40 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             </label>
             <fieldset className="grid w-full gap-1.5">
               <legend className={cx(LABEL, 'mb-1.5')}>What would you like to do?</legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
+              <div className="flex flex-wrap gap-2">
                 {WANTS.map((want, i) => (
-                  <label className="inline-flex min-h-11 items-center gap-2 text-[15.5px]" key={want}>
+                  <label className={WANT} key={want}>
                     <input type="radio" name="want" value={want} defaultChecked={i === 0} className="size-[18px] accent-lime-deep" />
                     {want}
                   </label>
                 ))}
               </div>
             </fieldset>
-            <Field name="size" label="What do you need?">
-              <select id="request-size" name="size" className={CONTROL} aria-describedby="request-size-fee">
-                <SizeOptions stock={stock} />
-              </select>
-              {/* A choice in a list cannot carry a second line, so the fee goes under the list. */}
-              <FeeNote id="request-size-fee" className="pt-1.5" />
-            </Field>
-            <div className="grid w-full grid-cols-2 gap-4 max-[560px]:grid-cols-1">
+            <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 max-[560px]:grid-cols-1">
+              <Field name="size" label="What do you need?">
+                <select id="request-size" name="size" className={cx(CONTROL, 'h-12')} aria-describedby="request-size-fee">
+                  <SizeOptions stock={stock} />
+                </select>
+              </Field>
+              <Field name="date" label="Move-in date" hint="(optional)">
+                <input id="request-date" name="date" type="date" className={cx(CONTROL, 'h-12 py-0')} />
+              </Field>
+              {/* A choice in a list cannot carry a second line, so the fee goes under the row. */}
+              <FeeNote id="request-size-fee" className="col-span-full -mt-2" />
+            </div>
+            <div className="grid w-full grid-cols-3 gap-4 max-[760px]:grid-cols-1">
               <Field name="name" label="Name" error="Enter your name.">
                 <input id="request-name" required name="name" autoComplete="name" maxLength={MAX_LENGTH.name} className={CONTROL} aria-describedby="request-name-error" />
               </Field>
               <Field name="phone" label="Phone" error="Enter a phone number we can call.">
                 <input id="request-phone" required name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={MAX_LENGTH.phone} className={CONTROL} aria-describedby="request-phone-error" />
               </Field>
-            </div>
-            <div className="grid w-full grid-cols-2 gap-4 max-[560px]:grid-cols-1">
               <Field name="email" label="Email" error="Enter an email address, like name@example.com.">
                 <input id="request-email" required name="email" type="email" autoComplete="email" maxLength={MAX_LENGTH.email} className={CONTROL} aria-describedby="request-email-error" />
               </Field>
-              <Field name="date" label="Move-in date" hint="(optional)">
-                <input id="request-date" name="date" type="date" className={CONTROL} />
-              </Field>
             </div>
             <Field name="note" label="Anything we should know?" hint="(optional)">
-              <textarea id="request-note" rows={3} name="note" maxLength={MAX_LENGTH.note} className={cx(CONTROL, 'resize-y')} placeholder="For a vehicle: what it is and how long, bumper to hitch."></textarea>
+              <textarea id="request-note" rows={2} name="note" maxLength={MAX_LENGTH.note} className={cx(CONTROL, 'resize-y')} placeholder="For a vehicle: what it is and how long, bumper to hitch."></textarea>
             </Field>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Button type="submit" data-send="">
@@ -189,10 +198,10 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             </p>
           </template>
         </div>
-        <div className="grid content-start gap-5">
-          <h2 className="text-h-sm">What happens next</h2>
+        <div className="grid content-start gap-4 rounded-card bg-lime-wash p-[clamp(18px,2vw,26px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
+          <h2 className="text-[19px] font-bold">What happens next</h2>
           <Next location={l} />
-          <p className="text-[15.5px]">
+          <p className="border-t border-lime/30 pt-3 text-[14.5px]">
             Rather talk to someone?{' '}
             <a href={tel(l.phone)} className="font-semibold text-lime-deep underline-offset-4 hover:underline">
               Call the {l.city} office at {l.phone}
@@ -200,6 +209,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             .
           </p>
         </div>
+      </div>
       </div>
     </section>
   )

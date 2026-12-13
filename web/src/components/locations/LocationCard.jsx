@@ -1,4 +1,4 @@
-import { money, facilityInventory } from '../../lib/inventory.js'
+import { mapPrices } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
@@ -13,19 +13,13 @@ const CARD =
 const META_ITEM = 'inline-flex items-center gap-1.5'
 const META_ICON = 'flex-none text-lime-deep'
 
-// "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
-// and its lowest monthly rates, from its own price list.
-function offerLine(stock) {
-  const parts = []
-  if (stock.unitsFrom != null) parts.push(`Storage units from ${money(stock.unitsFrom)}`)
-  if (stock.vehiclesFrom != null) parts.push(`${stock.hasSpaces ? 'Vehicle parking' : 'RV garages'} from ${money(stock.vehiclesFrom)}, up to ${stock.longest} ft`)
-  return parts.join(' · ')
-}
-
 // A facility as one slim row: photo, name and county, address and gate hours on a
 // line, then what it has and what it costs, with the link. Five rows fit beside the map.
 export default function LocationCard({ location: l }) {
-  const offer = offerLine(facilityInventory(l.slug))
+  // "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
+  // and its lowest monthly rates, the same lines as its map card. Built from the snapshot;
+  // src/scripts/live-prices.js puts Cubby's live rates and its specials, with their sizes, in their place.
+  const offer = mapPrices(l.slug).lines.join(' · ')
   return (
     <div className={CARD}>
       <div className="relative overflow-hidden bg-paper-2">
@@ -70,7 +64,15 @@ export default function LocationCard({ location: l }) {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <div>
-            <p className="text-[13.5px] font-semibold">{offer}</p>
+            {/* The facility's specials in a pale green box (filled in by src/scripts/live-prices.js). */}
+            <p
+              className="mb-1.5 flex items-start gap-2.5 rounded-xl border border-lime/30 bg-lime-wash px-3 py-2 text-[13px] leading-[1.45]"
+              data-live-special={l.slug}
+              hidden
+            ></p>
+            <p className="text-[13.5px] font-semibold" data-live-offer={l.slug}>
+              {offer}
+            </p>
             {/* On every card, as the old site had it under each store's prices. */}
             {offer && <FeeNote className="text-[12.5px]" />}
           </div>
