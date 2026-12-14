@@ -14,6 +14,11 @@
   font-size: 10px;
   background: rgba(255, 255, 255, 0.75);
 }
+/* The map's credit links sit inside a line of text, so they are underlined: colour alone
+   does not mark a link for everyone (the accessibility check, link-in-text-block). */
+.gs-map .leaflet-control-attribution a {
+  text-decoration: underline;
+}
 .gs-map .leaflet-control-zoom {
   border: 0;
   box-shadow: 0 8px 24px rgba(18, 20, 24, 0.15);
