@@ -70,7 +70,7 @@ function rowFor(row, { feeWords, phone, city }) {
   item.dataset.unit = row.id
   const name = el('div', 'grid gap-1')
   name.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
-  if (row.fewLeft) name.append(el('p', 'text-[13.5px] font-semibold text-lime-deep', 'Only a few left'))
+  if (row.fewLeft) name.append(el('p', 'text-[13.5px] font-semibold text-alert', 'Only a few left'))
   const action = row.rentable ? el('a', cx(RENT, 'gap-2')) : el('a', cx(button({ variant: 'ghost', size: 'sm' }), RENT), 'Call to rent')
   if (row.rentable) action.append(keyTag(), 'Rent')
   action.href = row.rentable ? rentHref(row.id) : `tel:${phone.replace(/[^\d+]/g, '')}`
