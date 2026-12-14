@@ -9,7 +9,7 @@ import Review from '../Review.jsx'
 export default function HomeReviews({ summary, quotes, asOf }) {
   if (!summary) return null
   return (
-    <section className={cx(section, 'border-t border-line bg-white')}>
+    <section className={cx(section, 'border-t border-line bg-white')} id="home-reviews">
       <div className={cx(wrap, 'grid gap-4')}>
         <div className="grid gap-1">
           <h2 className="text-h-md">What customers say</h2>

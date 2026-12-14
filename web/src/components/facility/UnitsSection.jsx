@@ -5,6 +5,9 @@ import { button, cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import PriceList from './PriceList.jsx'
 
+// This facility's specials, the same pale green box as the home page and the location cards.
+const SPECIALS_BOX =
+  'flex max-w-[34rem] items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] max-[900px]:max-w-none'
 const LIVE_INTRO =
   'Live prices for the sizes open to rent today. Rent one online in a few minutes, or call the office and our team will help you choose.'
 
@@ -24,7 +27,6 @@ function LiveUnits({ cubbyId, phone, leadsWithParking }) {
       data-lead={leadsWithParking ? 'parking' : 'units'}
       className="grid gap-10"
     >
-      <p className="max-w-[78ch] text-[15.5px]">Monthly rent, plus a {adminFee} at move-in.</p>
       <div data-live-list aria-busy="true" className="grid gap-10">
         <ul className="border-t border-ink/70" aria-label="Loading live prices">
           {[0, 1, 2, 3].map((i) => (
@@ -141,14 +143,23 @@ function NoUnits({ city, nearest }) {
 export default function UnitsSection({ location: l, stock, hasCubby, nearestUnits }) {
   const shown = lists(stock).filter((list) => list.groups.length > 0)
   return (
-    <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="units">
+    <section className={cx(section, 'scroll-mt-[var(--spacing-header)]', hasCubby && 'pt-[clamp(32px,3.4vw,52px)]')} id="units">
       <div className={cx(wrap, 'grid gap-8')}>
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
-          {hasCubby ? (
-            <p className="max-w-[46ch] text-slate">{LIVE_INTRO}</p>
-          ) : (
-            shown.length > 1 && (
+        {hasCubby ? (
+          // The heading, what the list is and the fee on the left; this facility's specials
+          // from Cubby beside them (src/scripts/live-prices.js fills and shows the box).
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-end gap-x-10 gap-y-4 max-[900px]:grid-cols-1">
+            <div className="grid gap-2">
+              <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
+              <p className="max-w-[62ch] text-slate">{LIVE_INTRO}</p>
+              <p className="text-[15px] font-semibold">Monthly rent, plus a {adminFee} at move-in.</p>
+            </div>
+            <p className={SPECIALS_BOX} data-live-special={l.slug} hidden></p>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
+            {shown.length > 1 && (
               <nav aria-label="Jump to a kind of space" className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold">
                 {shown.map((g) => (
                   <a href={`#${g.id}`} className="text-lime-deep underline-offset-4 hover:underline" key={g.id}>
@@ -156,9 +167,9 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
                   </a>
                 ))}
               </nav>
-            )
-          )}
-        </div>
+            )}
+          </div>
+        )}
         {hasCubby ? (
           <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} />
         ) : (

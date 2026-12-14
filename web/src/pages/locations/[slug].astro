@@ -84,12 +84,13 @@ const jsonLd = [
   <FacilityPeople location={l} />
   <RequestForm location={l} stock={stock} brand={brand} endpoint={endpoint} />
   <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} directionsUrl={directionsUrl} />
-  <FacilityQuestions city={l.city} items={questions} />
+  <FacilityQuestions city={l.city} items={questions} phone={l.phone} />
   <OtherLocations locations={otherLocations} />
 
   <script>
     import '../../scripts/facility.js'
     import '../../scripts/facility-page.js'
     import '../../scripts/live-units.js'
+    import '../../scripts/live-prices.js'
   </script>
 </Base>

@@ -117,6 +117,21 @@
 .gs-pin-wrap.on .gs-pin-price {
   opacity: 1;
 }
+/* "Special" when Cubby has a special at the store (map.js); their names and sizes are on the card. */
+.gs-pin-special {
+  align-self: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.gs-pin-wrap.on .gs-pin-special {
+  background: var(--color-ink);
+  color: var(--color-lime);
+}
 
 /* ---------- preview card ----------
    Opens over the map beside a pin when the pin, or its store in the list, is pointed
@@ -185,6 +200,14 @@
 }
 .gs-preview-price:first-of-type {
   margin-top: 5px;
+}
+/* The store's specials in Cubby's words with their sizes, above its rates. */
+.gs-preview-special {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-lime-deep);
 }
 /* The fee under the prices, as on every other price on the site. */
 .gs-preview-fee {

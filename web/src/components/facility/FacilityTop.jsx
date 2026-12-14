@@ -8,6 +8,7 @@ import Gallery from './Gallery.jsx'
 
 const FACT = 'flex items-start gap-2.5 text-[15.5px]'
 const FACT_ICON = 'mt-[3px] flex-none text-lime-deep'
+const FACTS_BOX = 'mt-2 grid w-full gap-4 rounded-card border border-line bg-paper p-[clamp(18px,2vw,26px)]'
 
 // "Storage units from $79 a month. Vehicle parking from $159." Only what the facility has.
 function priceLine(stock) {
@@ -93,37 +94,40 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
               </a>
             </p>
           )}
-          <ul className="mt-1 grid gap-2">
-            <li className={FACT}>
-              <Icon name="clock" size={18} className={FACT_ICON} />
-              <TodaysHours location={l} hours={hours} />
-            </li>
-            <li className={FACT}>
-              <Icon name="map-pin" size={18} className={FACT_ICON} />
-              <a href={directionsUrl} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
-                {fullAddress}
-              </a>
-            </li>
-            {prices && (
+          {/* The facts and the three next steps in one box, apart from the name and intro above. */}
+          <div className={FACTS_BOX}>
+            <ul className="grid gap-2.5">
               <li className={FACT}>
-                <Icon name="credit-card" size={18} className={FACT_ICON} />
-                <span>
-                  {prices}
-                  <FeeNote className="pt-0.5" />
-                </span>
+                <Icon name="clock" size={18} className={FACT_ICON} />
+                <TodaysHours location={l} hours={hours} />
               </li>
-            )}
-          </ul>
-          <div className="mt-2 flex flex-wrap gap-3">
-            <Button href="#units">
-              See sizes and prices <Icon name="arrow-right" size={18} />
-            </Button>
-            <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`}>
-              <Icon name="phone" size={18} /> {l.phone}
-            </Button>
-            <Button href={directionsUrl} variant="ghost" target="_blank" rel="noreferrer">
-              <Icon name="navigation" size={18} /> Directions
-            </Button>
+              <li className={FACT}>
+                <Icon name="map-pin" size={18} className={FACT_ICON} />
+                <a href={directionsUrl} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+                  {fullAddress}
+                </a>
+              </li>
+              {prices && (
+                <li className={FACT}>
+                  <Icon name="credit-card" size={18} className={FACT_ICON} />
+                  <span>
+                    {prices}
+                    <FeeNote className="pt-0.5" />
+                  </span>
+                </li>
+              )}
+            </ul>
+            <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+              <Button href="#units">
+                See sizes and prices <Icon name="arrow-right" size={18} />
+              </Button>
+              <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`}>
+                <Icon name="phone" size={18} /> {l.phone}
+              </Button>
+              <Button href={directionsUrl} variant="ghost" target="_blank" rel="noreferrer">
+                <Icon name="navigation" size={18} /> Directions
+              </Button>
+            </div>
           </div>
         </div>
         <div className="min-w-0">

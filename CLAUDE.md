@@ -32,7 +32,8 @@ every push.
 - The brand green is lime (`--color-lime`); text in green uses the deep
   shade (`text-lime-deep`), which reads on the paper background.
 - The home headline is "Room for everything that matters." with
-  "everything" in the deep green.
+  "everything" in green: the bright lime, because it sits on the dark
+  full-width photo (12/13/2026); the deep shade is for text on paper.
 - The roll-up door between pages is in our green.
 
 ## Working here

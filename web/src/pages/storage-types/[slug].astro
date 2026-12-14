@@ -5,7 +5,6 @@ import Button from '../../components/Button.jsx'
 import Icon from '../../components/Icon.jsx'
 import PageHero from '../../components/PageHero.jsx'
 import FitFinder from '../../components/types/FitFinder.jsx'
-import MoreTypes from '../../components/types/MoreTypes.jsx'
 import RvFacilities from '../../components/types/RvFacilities.jsx'
 import RvLengths from '../../components/types/RvLengths.jsx'
 import TypeDetails from '../../components/types/TypeDetails.jsx'
@@ -24,8 +23,7 @@ export async function getStaticPaths() {
 const VEHICLE_TYPE = 'rv-boat'
 
 const { type } = Astro.props
-const { locations, storageTypes } = await getContent()
-const others = storageTypes.filter((t) => t.slug !== type.slug)
+const { locations } = await getContent()
 const isVehicles = type.slug === VEHICLE_TYPE
 
 // Each facility that offers the type, with the lowest price that applies to it.
@@ -89,7 +87,6 @@ const jsonLd = breadcrumbSchema({
   {isVehicles && <RvLengths lengths={vehicleLengths} />}
   {isVehicles && <RvFacilities facilities={vehicleFacilities} />}
   <TypeDetails type={type} where={where} />
-  <MoreTypes types={others} />
 
   <!-- Only the RV and boat page has the finder; on the others this finds nothing to do. -->
   <script>

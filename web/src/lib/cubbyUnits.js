@@ -71,6 +71,16 @@ const KIND_WORDS = {
 }
 const NAME = /^\s*(\d+(?:\.\d+)?)'\s*x\s*(\d+(?:\.\d+)?)'\s*(storage|parking)?\s*(?:-\s*(.+?))?\s*$/i
 
+// The special behind a proved promotion, as Cubby names it ("First 3 Months 60% Off New
+// Tenants Only") with its percentage and months, or null. Only a promotion provePrice
+// accepted counts, so a special is never advertised on a price that could not be checked.
+function specialOf(group, price) {
+  if (!price || price.promo === null) return null
+  const programs = Array.isArray(group.discountPrograms) ? group.discountPrograms : []
+  const p = programs.find((x) => x && x.type === 'PERIODIC' && x.discountedMonths === price.months && typeof x.name === 'string' && x.name.trim())
+  return p ? { name: p.name.trim(), percent: Number(p.applicationPercentage), months: p.discountedMonths } : null
+}
+
 // One row of the list from one pricing group.
 function row(group, feeCents) {
   const name = String(group.name || '').trim()
@@ -80,6 +90,7 @@ function row(group, feeCents) {
   const parking = group.parking === true || /parking/i.test(parsed?.[3] || name)
   const rest = parsed?.[4] || ''
   const features = Array.isArray(group.features) ? group.features : []
+  const price = provePrice(group, feeCents)
   const notes = [KIND_WORDS[rest.toLowerCase()] || rest]
   if (features.includes('Climate controlled')) notes.push('Climate controlled')
   if (features.includes('Light in unit')) notes.push('Light inside')
@@ -91,7 +102,8 @@ function row(group, feeCents) {
     // Parking reads as the longest vehicle it takes, a unit as width by depth.
     size: parking ? `${depth} ft` : `${width}' × ${depth}'`,
     detail: parking ? `${width}' wide · ${notes.filter(Boolean).join(' · ')}` : notes.filter(Boolean).join(' · '),
-    price: provePrice(group, feeCents),
+    price,
+    special: specialOf(group, price),
     // Cubby says when a unit type is nearly gone; the list says so without a number.
     fewLeft: Number.isInteger(group.displayedUnitsLeft) && group.displayedUnitsLeft <= 3,
     rentable: group.bookingOption === 'RENT' || group.bookingOption === 'RENT_OR_RESERVE',
@@ -117,6 +129,31 @@ export function liveRows(data, feeCents) {
     spaces: rows.filter((r) => r.parking).sort(byPrice),
     withheld: rows.filter((r) => !r.price),
   }
+}
+
+// A facility in a few figures, for the map, the location lists and the cards: the lowest
+// monthly rent of a storage unit and of a parking space open to rent today (cents, null
+// when there is none with a proved price), and its specials, each with the sizes it is on:
+//   specials  [{ name, percent, months, units: ["8' × 10'", ...], spaces: [20, 35, ...] }]
+// biggest first (the most months times percent off), sizes smallest first and each once.
+// The rent is the regular rent, never a promotional one: a special is named beside it in
+// Cubby's own words, so a "from" price is never a first-month price.
+export function facilitySummary(data, feeCents) {
+  const { units, spaces } = liveRows(data, feeCents)
+  const lowest = (rows) => {
+    const rents = rows.filter((r) => r.price).map((r) => r.price.rent)
+    return rents.length ? Math.min(...rents) : null
+  }
+  const byName = new Map()
+  for (const r of [...units, ...spaces].filter((x) => x.special)) {
+    const s = byName.get(r.special.name) ?? { ...r.special, units: [], spaces: [] }
+    const sizes = r.parking ? s.spaces : s.units
+    const size = r.parking ? r.depth : r.size
+    byName.set(r.special.name, sizes.includes(size) ? s : { ...s, [r.parking ? 'spaces' : 'units']: [...sizes, size] })
+  }
+  const weight = (s) => s.percent * s.months
+  const specials = [...byName.values()].map((s) => ({ ...s, spaces: s.spaces.toSorted((a, b) => a - b) })).sort((a, b) => weight(b) - weight(a))
+  return { units: lowest(units), vehicles: lowest(spaces), specials }
 }
 
 // Where Rent goes: our checkout page, which hands the unit type to Cubby's checkout.

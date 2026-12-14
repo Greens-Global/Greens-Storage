@@ -42,6 +42,34 @@ function FaqFees({ fees }) {
 // top of every page links to that one (src/layouts/Base.astro).
 const anchor = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+// Each group's icon, by its title; a new group gets the checklist.
+const GROUP_ICONS = { Renting: 'key-round', 'Access and hours': 'clock', Costs: 'credit-card', 'What you can store': 'box' }
+const GROUP_CARD = 'scroll-mt-[calc(var(--spacing-header)_+_24px)] rounded-card border border-line bg-white px-[clamp(18px,2.4vw,32px)] pb-2 pt-[clamp(18px,2.2vw,28px)]'
+const JUMP = 'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[14px] font-semibold hover:border-lime-deep hover:text-lime-deep'
+
+// A group: a card with its icon, title and how many questions, then its questions.
+function FaqGroup({ group, index }) {
+  const icon = GROUP_ICONS[group.title] ?? 'list-checks'
+  const count = group.items.length
+  return (
+    <div id={anchor(group.title)} className={GROUP_CARD}>
+      <div className="flex items-center gap-3 pb-4">
+        <span className="grid size-11 flex-none place-items-center rounded-full bg-lime-wash text-lime-deep">
+          <Icon name={icon} size={21} />
+        </span>
+        <div>
+          <h2 className="text-h-sm">{group.title}</h2>
+          <p className="text-[13.5px] text-slate">
+            {count} {count === 1 ? 'question' : 'questions'}
+          </p>
+        </div>
+      </div>
+      {/* Only the first answer of the page starts open. */}
+      <Accordion items={group.items} open={index === 0 ? 0 : -1} id={`faq-${index + 1}`} quiet />
+    </div>
+  )
+}
+
 // The questions on the left; on the right a column that stays in view while they scroll.
 //   groups [{ title, items: [{ question, answer }] }]
 //   fees   the short list of fees and rules (src/data/brand.js)
@@ -50,13 +78,17 @@ export default function FaqSection({ groups, fees, brand }) {
   return (
     <section className={section}>
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-start gap-[clamp(28px,4vw,56px)] max-[960px]:grid-cols-[1fr]')}>
-        <div className="grid gap-9">
+        <div className="grid gap-5">
+          {/* Straight to a group. */}
+          <nav aria-label="Question groups" className="flex flex-wrap gap-2">
+            {groups.map((group) => (
+              <a href={`#${anchor(group.title)}`} className={JUMP} key={group.title}>
+                <Icon name={GROUP_ICONS[group.title] ?? 'list-checks'} size={15} className="text-lime-deep" /> {group.title}
+              </a>
+            ))}
+          </nav>
           {groups.map((group, i) => (
-            <div key={group.title} id={anchor(group.title)} className="scroll-mt-[calc(var(--spacing-header)_+_24px)]">
-              <h2 className="pb-3 text-h-sm">{group.title}</h2>
-              {/* Only the first answer of the page starts open. */}
-              <Accordion items={group.items} open={i === 0 ? 0 : -1} id={`faq-${i + 1}`} />
-            </div>
+            <FaqGroup group={group} index={i} key={group.title} />
           ))}
         </div>
         <aside className="sticky top-[100px] grid gap-6 max-[960px]:static">

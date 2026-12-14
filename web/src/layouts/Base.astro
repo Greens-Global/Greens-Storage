@@ -13,7 +13,7 @@
 //   cubby        load Cubby's script: set on pages that print Cubby components
 //   phoneBar     what the bar at the bottom of a phone screen offers:
 //                { phone, action: { label, href, icon, external } }
-//                (default: the main number and Find a unit)
+//                (default: the main number and Find storage)
 //   headerPhone  { number, label } for the header to show instead of the main number
 //                (a location page shows that facility's own line)
 import { getImage } from 'astro:assets'
@@ -52,9 +52,15 @@ const {
   headerPhone,
   noindex = false,
   cubby = false,
-  phoneBar = { phone: brand.phone, action: { label: 'Find a unit', href: '/locations/', icon: 'arrow-right' } },
+  phoneBar = { phone: brand.phone, action: { label: 'Find storage', href: '/locations/', icon: 'arrow-right' } },
 } = Astro.props
 const { locations, storageTypes } = await getContent()
+// The Storage Types menu and the footer lead with self-storage (src/pages/self-storage.astro),
+// which is a page of its own rather than one of the storage types the facilities are tagged with.
+const menuTypes = [
+  { slug: 'self-storage', name: 'Self-Storage', icon: 'box', short: 'Units from a walk-in closet to a large garage.', url: '/self-storage/' },
+  ...storageTypes,
+]
 // The footer's legal links: every policy page except the one that only lists the others.
 const legalLinks = legalPages.filter((page) => !page.index)
 // On a page that is not about one facility, "Call" on a phone offers every facility's number.
@@ -93,7 +99,8 @@ const browserData = {
     cityLine: l.cityLine,
     coords: l.coords,
     types: l.types,
-    // For the map's pins and preview cards.
+    // For the map's pins and preview cards, and src/scripts/live-prices.js.
+    cubbyId: l.cubbyId,
     photo: l.photos[0]?.thumb ?? '',
     prices: mapPrices(l.slug),
   })),
@@ -171,7 +178,7 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       brand={brand}
       nav={nav}
       locations={locations}
-      storageTypes={storageTypes}
+      storageTypes={menuTypes}
       currentPath={Astro.url.pathname}
       phone={headerPhone}
     />
@@ -186,7 +193,7 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       <slot />
     </main>
 
-    <Footer brand={brand} locations={locations} storageTypes={storageTypes} fees={fees} legal={legalLinks} year={new Date().getFullYear()} />
+    <Footer brand={brand} locations={locations} storageTypes={menuTypes} fees={fees} legal={legalLinks} year={new Date().getFullYear()} />
     <PhoneBar phone={phoneBar.phone} action={phoneBar.action} facilities={callFacilities} />
 
     <script is:inline set:html={browserDataScript} />

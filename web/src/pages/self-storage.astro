@@ -1,0 +1,37 @@
+---
+// /self-storage/: the storage-unit side of the site, built like the RV and boat page:
+// a landscape photo across the top, then "Find a unit that fits", which says what you are
+// storing on one side and what each facility has for it on the other.
+import Button from '../components/Button.jsx'
+import Icon from '../components/Icon.jsx'
+import PageHero from '../components/PageHero.jsx'
+import UnitFinder from '../components/types/UnitFinder.jsx'
+import Base from '../layouts/Base.astro'
+import { getContent, sitePhoto } from '../lib/content.js'
+import { unitFitData } from '../lib/inventory.js'
+import { breadcrumbSchema } from '../lib/schema.js'
+
+const { locations } = await getContent()
+// Rows of drive-up units at Escondido, the photo the page opens on.
+const photo = await sitePhoto('escondido-01.webp')
+// Only the facilities that have storage units; a parking-only facility is on the RV page.
+const facilities = unitFitData(locations).filter((f) => f.units.length > 0)
+const name = 'Self-Storage'
+const lede =
+  'Storage units from a walk-in closet to a large garage, at ' +
+  `${facilities.length} facilities: indoor, climate-controlled and drive-up. Month-to-month, with your own gate code.`
+const jsonLd = breadcrumbSchema({ site: Astro.site, trail: [['Home', '/'], [name, '/self-storage/']] })
+---
+
+<Base title={name} description={lede} image={photo} imageAlt="Rows of drive-up storage units at Greens Storage Escondido" jsonLd={jsonLd}>
+  <PageHero title={name} lede={lede} image={photo.src}>
+    <Button slot="actions" href="#fit">
+      Find a unit that fits <Icon name="arrow-right" size={18} />
+    </Button>
+  </PageHero>
+  <UnitFinder facilities={facilities} />
+
+  <script>
+    import '../scripts/unit-fit.js'
+  </script>
+</Base>

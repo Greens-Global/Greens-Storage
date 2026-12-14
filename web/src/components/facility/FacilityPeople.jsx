@@ -3,7 +3,42 @@ import { cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import Review from '../Review.jsx'
 
-const OUT_LINK = 'font-semibold text-lime-deep underline-offset-4 hover:underline'
+// The facility's whole Google rating, large, beside the quotes: the figure, its stars, how
+// many reviews it is from, and a link to read them all on Google. These stars are a
+// picture of the figure (hidden from screen readers, which read the sentence); only the
+// quotes carry "N out of 5 stars".
+const READ_ALL =
+  'mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/80 bg-white px-4 py-2.5 text-center text-[14px] font-bold leading-[1.3] ' +
+  'transition-colors duration-150 hover:bg-ink hover:text-white'
+
+function RatingPanel({ rating, quoted }) {
+  const filled = Math.round(rating.value)
+  return (
+    <div className="grid gap-3 rounded-card border border-lime/30 bg-lime-wash p-[clamp(20px,2.2vw,30px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
+      <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-lime-deep">{rating.source} rating</p>
+      <p className="text-[15px] text-slate">
+        <span className="block font-display text-[64px] font-extrabold leading-[0.95] tracking-[-0.03em] text-ink">{rating.value}</span> out of 5
+        from {rating.count} {rating.source} reviews
+      </p>
+      <span aria-hidden="true" className="text-[22px] leading-none tracking-[3px] text-lime-deep">
+        {'★'.repeat(filled)}
+        <span className="text-ink/20">{'★'.repeat(5 - filled)}</span>
+      </span>
+      {/* A full-width pill of its own: a standard button does not wrap, and the panel is narrow. */}
+      <a href={rating.url} target="_blank" rel="noreferrer" className={READ_ALL}>
+        <span>
+          Read all {rating.count} reviews on {rating.source}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </span>
+        <Icon name="arrow-up-right" size={15} className="flex-none" />
+      </a>
+      <p className="text-[13px] leading-[1.45] text-slate">
+        {quoted && 'A selection of 4 and 5 star reviews. '}
+        Rating read from {rating.source} on {reviewsAsOf}.
+      </p>
+    </div>
+  )
+}
 
 // What customers say about the facility, and the person who runs it. The rating and the
 // quoted reviews come from Google (src/data/reviews.js); the manager from the facility's
@@ -19,35 +54,18 @@ export default function FacilityPeople({ location: l }) {
     <section className={cx(section, 'border-t border-line bg-white')} id="reviews">
       <div className={cx(wrap, 'grid gap-y-8')}>
         {(rating || reviews.length > 0) && (
-          <div className="grid gap-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 className="text-h-md">What customers say</h2>
-              {rating && (
-                <p className="text-[17px] font-semibold">
-                  <span aria-hidden="true" className="text-lime-deep">
-                    ★{' '}
-                  </span>
-                  {rating.value} out of 5 from {rating.count} {rating.source} reviews
-                </p>
+          <div className="grid gap-5">
+            <h2 className="text-h-md">What customers say</h2>
+            <div className={cx('grid items-start gap-[clamp(20px,2.4vw,32px)]', rating && 'grid-cols-[minmax(250px,300px)_minmax(0,1fr)] max-[900px]:grid-cols-1')}>
+              {rating && <RatingPanel rating={rating} quoted={reviews.length > 0} />}
+              {reviews.length > 0 && (
+                <div className="grid grid-cols-2 gap-[clamp(14px,1.6vw,22px)] max-[700px]:grid-cols-1">
+                  {reviews.map((review) => (
+                    <Review review={review} key={`${review.name}-${review.date}`} />
+                  ))}
+                </div>
               )}
             </div>
-            {reviews.length > 0 && (
-              <div className="grid grid-cols-2 gap-x-[clamp(28px,4vw,64px)] gap-y-6 max-[800px]:grid-cols-1">
-                {reviews.map((review) => (
-                  <Review review={review} key={`${review.name}-${review.date}`} />
-                ))}
-              </div>
-            )}
-            {rating && (
-              <p className="text-[14px] text-slate">
-                {reviews.length > 0 && 'A selection of 4 and 5 star reviews. '}
-                Rating read from {rating.source} on {reviewsAsOf}.{' '}
-                <a href={rating.url} target="_blank" rel="noreferrer" className={OUT_LINK}>
-                  Read all {rating.count} reviews on {rating.source}
-                  <span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" size={14} className="inline align-[-2px]" />
-                </a>
-              </p>
-            )}
           </div>
         )}
         {manager && (

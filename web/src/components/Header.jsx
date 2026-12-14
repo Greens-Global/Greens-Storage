@@ -120,7 +120,7 @@ function Actions({ brand, phone }) {
         <Icon name="credit-card" size={15} className="text-lime-deep" /> Pay bill
       </a>
       <Button href="/locations/" size="sm" className={RENT}>
-        Find a unit <Icon name="arrow-right" size={16} />
+        Find storage <Icon name="arrow-right" size={16} />
       </Button>
       <a href={brand.payUrl} className={ACCOUNT} target="_blank" rel="noreferrer" aria-label="My account (opens in a new tab)">
         <Icon name="user-round" size={24} />
