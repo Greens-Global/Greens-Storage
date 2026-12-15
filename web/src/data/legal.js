@@ -1,10 +1,11 @@
-// The legal and policy pages, carried over word for word from the current site.
+// The legal and policy pages, carried over word for word from the current site, except
+// the Privacy Policy, rewritten 12/15/2026 for California and Texas privacy law.
 // The wording of each lives in src/data/legal/<slug>.html; src/pages/[legal].astro
 // prints one page per entry at /<slug>/. The order here is the order of the footer.
 //
 //   title        the page's own title on the current site
 //   description  one sentence for search results (ours, not legal wording)
-//   updated      "MM/DD/YYYY", only when the page itself states a date (none does today)
+//   updated      "MM/DD/YYYY", shown under the title; change it with every change to the wording
 //   blurb        the line the current /legal-pages/ index prints under the page's name
 //   brochure     the current page is only an embedded document: link to it instead
 //   index        the page that lists the others
@@ -12,7 +13,8 @@ export const legalPages = [
   {
     slug: 'privacy-policy',
     title: 'Privacy Policy',
-    description: 'How Greens Storage collects, uses and shares your information, and the choices you have.',
+    description: 'How Greens Storage collects, uses and shares your information, and your privacy rights in California and Texas.',
+    updated: '12/15/2026',
   },
   {
     slug: 'terms-of-use',
