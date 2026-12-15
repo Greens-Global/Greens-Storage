@@ -4,6 +4,7 @@
 import PageHero from '../components/PageHero.jsx'
 import { legalPages } from '../data/legal.js'
 import Base from '../layouts/Base.astro'
+import { legalContents } from '../lib/legalContents.js'
 import { section, wrap } from '../lib/ui.js'
 
 // Only the legal slugs, so this never answers for /about/, /faq/ or any other page.
@@ -16,12 +17,59 @@ const bodies = import.meta.glob('../data/legal/*.html', { query: '?raw', import:
 const { page } = Astro.props
 const body = bodies[`../data/legal/${page.slug}.html`] ?? ''
 const others = legalPages.filter((p) => !p.index)
+
+// A page whose headings carry ids gets its contents beside the text (sticky, on wide
+// screens) or folded above it (on phones): each section with its sub-sections under it.
+const sections = legalContents(body).reduce((list, h) => {
+  if (h.level === 2 || list.length === 0) return [...list, { ...h, children: [] }]
+  const last = list[list.length - 1]
+  return [...list.slice(0, -1), { ...last, children: [...last.children, h] }]
+}, [])
+const hasContents = sections.length > 0
+
+// Tailwind classes, not page CSS: the site-wide CSS budget (tests/budget.test.mjs) has no room
+// for a new block of styles, and these utilities are mostly in use already.
+const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,72ch)_minmax(240px,320px)] min-[1024px]:items-start min-[1024px]:justify-between min-[1024px]:gap-x-[clamp(40px,5vw,96px)]'
+const PANEL = 'sticky top-[calc(var(--spacing-header)_+_24px)] mt-4 max-h-[calc(100vh_-_var(--spacing-header)_-_48px)] overflow-y-auto rounded-card border border-line bg-white p-5 max-[1023px]:hidden'
+const FOLD = 'mb-6 rounded-card border border-line bg-white min-[1024px]:hidden'
+const LINK = 'block rounded-r-lg border-l-2 border-transparent px-2.5 leading-snug hover:bg-lime-wash hover:text-lime-deep aria-[current=true]:border-lime aria-[current=true]:bg-lime-wash aria-[current=true]:font-bold aria-[current=true]:text-lime-deep'
+// [padding, top-level text, sub-section text]: the side card is compact, the folded list on a
+// phone has 44px rows to tap.
+const SIDE = ['py-1.5', 'text-[14.5px] text-ink', 'text-[14px] text-slate']
+const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 ---
 
 <Base title={page.title} description={page.description}>
   <PageHero title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
   <section class={section}>
-    <div class={wrap}>
+    <div class:list={[wrap, hasContents && LAYOUT]}>
+      {
+        hasContents && (
+          <details class={FOLD}>
+            <summary class="min-h-12 cursor-pointer px-[18px] py-3 font-display font-bold">Contents</summary>
+            <ol class="px-2.5 pb-3">
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`} class={`${LINK} ${FOLDED[0]} ${FOLDED[1]}`}>
+                    {s.text}
+                  </a>
+                  {s.children.length > 0 && (
+                    <ol class="ml-3">
+                      {s.children.map((c) => (
+                        <li>
+                          <a href={`#${c.id}`} class={`${LINK} ${FOLDED[0]} ${FOLDED[2]}`}>
+                            {c.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
       <article class="legal-body">
         {body && <Fragment set:html={body} />}
         {
@@ -47,9 +95,71 @@ const others = legalPages.filter((p) => !p.index)
           )
         }
       </article>
+      {
+        hasContents && (
+          <nav class={PANEL} aria-label="On this page" data-legal-toc>
+            <p class="mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate">On this page</p>
+            <ol>
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`} data-toc={s.id}>
+                    {s.text}
+                  </a>
+                  {s.children.length > 0 && (
+                    <ol class="ml-3">
+                      {s.children.map((c) => (
+                        <li>
+                          <a href={`#${c.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[2]}`} data-toc={c.id}>
+                            {c.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
     </div>
   </section>
 </Base>
+
+{
+  hasContents && (
+    <script is:inline>
+      // Marks the section being read in the side contents. Without this script the
+      // contents still work as plain links.
+      ;(function () {
+        var links = document.querySelectorAll('[data-legal-toc] [data-toc]')
+        if (!links.length || !('IntersectionObserver' in window)) return
+        var byId = {}
+        links.forEach(function (a) {
+          byId[a.getAttribute('data-toc')] = a
+        })
+        var mark = function (id) {
+          links.forEach(function (a) {
+            if (a === byId[id]) a.setAttribute('aria-current', 'true')
+            else a.removeAttribute('aria-current')
+          })
+        }
+        var seen = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) mark(e.target.id)
+            })
+          },
+          { rootMargin: '-120px 0px -65% 0px' },
+        )
+        Object.keys(byId).forEach(function (id) {
+          var h = document.getElementById(id)
+          if (h) seen.observe(h)
+        })
+      })()
+    </script>
+  )
+}
 
 <style>
   /* The wording arrives as plain HTML, so its elements are reached with :global(). */
@@ -145,6 +255,12 @@ const others = legalPages.filter((p) => !p.index)
   }
   .legal-body :global(th) {
     font-weight: 700;
+  }
+
+  /* A section reached from the contents stops below the fixed header, not under it. */
+  .legal-body :global(h2[id]),
+  .legal-body :global(h3[id]) {
+    scroll-margin-top: calc(var(--spacing-header) + 32px);
   }
 
   /* /legal-pages/: the other pages, one to a row, with a hairline between rows. */
