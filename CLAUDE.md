@@ -51,7 +51,7 @@ a form, an email), without being asked:
    every picture before sending it.
 3. **Ask only what is Pranshu's to decide** - at most a few questions, each
    with a recommendation, at the end.
-4. **Build after Pranshu says go.** Then the usual checks, a draft PR, and
+4. **Build after Pranshu says go.** Then the usual checks, a PR, and
    the pictures again if anything changed.
 
 Keep the reply simple: what I found, what I propose, the pictures, the
@@ -67,16 +67,17 @@ before every push.
 ## Git workflow (non-negotiable)
 
 - `main` = dev.greensstorage.com (Cloudflare Pages); every merge deploys.
-- One branch = one task, born from fresh `main`, one draft PR per task. Pull
+- One branch = one task, born from fresh `main`, one PR per task. Pull
   `main` into the branch before pushing.
 - Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
   and On), Browser Checks (Playwright + accessibility), Dependency Audit,
   Cloudflare Pages. A failing check or a size budget
   (`web/tests/budget.test.mjs`) is fixed at the cause, never loosened to
   pass.
-- Claude opens PRs as drafts. It marks a PR ready or merges it only when
-  the person in the session asks for that PR (Pranshu or a team member),
-  never on its own, and never while a check is failing.
+- Claude opens a PR ready for review, and as a draft only when the person
+  in the session asks for one. It merges a PR only when the person in the
+  session asks for that PR (Pranshu or a team member), never on its own,
+  and never while a check is failing.
 - Never commit to `main`. Never commit `.env` or the Cubby key, and never
   print the key. The repository is public: no tenant data, no internal
   figures.
