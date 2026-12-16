@@ -36,7 +36,54 @@ every push.
   full-width photo (12/13/2026); the deep shade is for text on paper.
 - The roll-up door between pages is in our green.
 
-## Working here
+## How Pranshu wants every change made (Pranshu, 12/16/2026)
 
-- Show screenshots in the chat (before and after) and propose before
-  building a visual change; ask before merging to `main`.
+Modeled on the Greens Nexus guide. For any change someone will SEE (a page,
+a form, an email), without being asked:
+
+1. **Look first.** Read the code, the live page on dev.greensstorage.com,
+   and the Cubby data behind it (read only). Never complete a Cubby
+   checkout: the key is live, so stop at the Pay button.
+2. **Plan, then show it.** A short plan in plain words, then BEFORE and
+   AFTER screenshots of the real pages, desktop and phone, with RED
+   numbered outlines on what goes and GREEN on what replaced it, and a
+   numbered key on each picture (`docs/Review-Screenshots.md`). Look at
+   every picture before sending it.
+3. **Ask only what is Pranshu's to decide** - at most a few questions, each
+   with a recommendation, at the end.
+4. **Build after Pranshu says go.** Then the usual checks, a PR, and
+   the pictures again if anything changed.
+
+Keep the reply simple: what I found, what I propose, the pictures, the
+questions. No walls of text.
+
+## Run locally
+
+From `web/`: `npm ci`, then `npm run dev`. Copy `.env.example` to `.env` for
+the Cubby key; without it the location pages keep their saved size cards and
+the checkout page shows phone numbers. `npm run check` (lint, build, tests)
+before every push.
+
+## Git workflow (non-negotiable)
+
+- `main` = dev.greensstorage.com (Cloudflare Pages); every merge deploys.
+- One branch = one task, born from fresh `main`, one PR per task. Pull
+  `main` into the branch before pushing.
+- Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
+  and On), Browser Checks (Playwright + accessibility), Dependency Audit,
+  Cloudflare Pages. A failing check or a size budget
+  (`web/tests/budget.test.mjs`) is fixed at the cause, never loosened to
+  pass.
+- Claude opens a PR ready for review, and as a draft only when the person
+  in the session asks for one. It merges a PR only when the person in the
+  session asks for that PR (Pranshu or a team member), never on its own,
+  and never while a check is failing.
+- Never commit to `main`. Never commit `.env` or the Cubby key, and never
+  print the key. The repository is public: no tenant data, no internal
+  figures.
+- After a merge, open dev.greensstorage.com and check the change there.
+
+## Who decides
+
+Pranshu reviews and decides changes. A decision Neil gave (the "Neil,
+<date>" notes in this file) stays as it is unless Pranshu says otherwise.
