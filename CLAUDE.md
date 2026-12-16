@@ -74,8 +74,9 @@ before every push.
   Cloudflare Pages. A failing check or a size budget
   (`web/tests/budget.test.mjs`) is fixed at the cause, never loosened to
   pass.
-- Claude opens PRs as DRAFTS only, never merges and never marks one ready:
-  Pranshu merges.
+- Claude opens PRs as drafts. It marks a PR ready or merges it only when
+  the person in the session asks for that PR (Pranshu or a team member),
+  never on its own, and never while a check is failing.
 - Never commit to `main`. Never commit `.env` or the Cubby key, and never
   print the key. The repository is public: no tenant data, no internal
   figures.
