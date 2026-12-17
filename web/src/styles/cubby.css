@@ -27,6 +27,25 @@ cubby-checkout {
   padding: 32px;
 }
 
+/* Cubby stacks its two blocks, the cost summary and the form, each at most 600px wide,
+   which left half of a wide screen empty with the form far below. Side by side instead:
+   the summary on the left, staying in view while the form beside it is filled in. Both
+   are Cubby's own parts, placed from here because they are the element's direct layout
+   children. Below 1100px they stack as Cubby draws them. */
+@media (min-width: 1100px) {
+  cubby-checkout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 600px));
+    column-gap: clamp(24px, 3vw, 48px);
+    align-items: start;
+    justify-content: center;
+  }
+  cubby-checkout::part(summary-container) {
+    position: sticky;
+    top: calc(var(--spacing-header) + 24px);
+  }
+}
+
 /* If Cubby's script never arrives (blocked, offline), the tag is never defined: after
    a few seconds show a way to reach us instead of an empty box. The box itself
    (.cubby-box) is styled where it is printed. */

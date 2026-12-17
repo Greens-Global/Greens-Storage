@@ -11,8 +11,8 @@ const ROW =
   'transition-colors duration-150 hover:bg-paper [&.on]:bg-paper'
 const DETAIL = 'inline-flex items-center gap-1.5 text-[14px] text-slate'
 const DETAIL_ICON = 'text-lime-deep'
-// The facility's specials in a pale green box (filled in by src/scripts/live-prices.js).
-const SPECIAL = 'mt-1.5 basis-full flex items-start gap-2.5 rounded-xl border border-lime/30 bg-lime-wash px-3 py-2 text-[13.5px] leading-[1.45]'
+// The sizes on special as price tags (filled in by src/scripts/live-prices.js).
+const SPECIAL = 'mt-1.5 basis-full'
 
 function LocationRow({ location: l }) {
   return (
@@ -41,7 +41,7 @@ function LocationRow({ location: l }) {
           </span>
         )}
         {/* Filled in, and shown, by src/scripts/live-prices.js when Cubby has a special here. */}
-        <span className={SPECIAL} data-live-special={l.slug} hidden></span>
+        <span className={SPECIAL} data-live-deals={l.slug} hidden></span>
       </span>
       <Icon
         name="arrow-right"

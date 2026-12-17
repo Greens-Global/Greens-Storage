@@ -23,7 +23,11 @@ every push.
   inventory data. The repository is public: no tenant data, no internal
   figures. One exception (Pranshu, 12/17/2026): the live price list says
   "Only 2 left!" above Rent when Cubby's own figure is 3 or fewer.
-- **Escondido** is open 6 AM to 10 PM, and 24-hour access is a paid extra.
+- **Escondido** is open 6 AM to 10 PM. Its 24-hour access is always written
+  "24-Hour Access available, subject to background check and additional
+  fee." (Neil, 12/17/2026).
+- **No former names**: never "formerly Sun-Ray RV & Boat Storage" or any
+  other earlier name of a facility (Miranda, 12/17/2026).
 - **Google reviews**: only 4 stars and above, and never made up.
 - American English, US dates (MM/DD/YYYY), 12-hour times, no em dashes in
   copy.

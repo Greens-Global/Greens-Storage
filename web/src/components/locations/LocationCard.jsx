@@ -18,7 +18,7 @@ const META_ICON = 'flex-none text-lime-deep'
 export default function LocationCard({ location: l }) {
   // "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
   // and its lowest monthly rates, the same lines as its map card. Built from the snapshot;
-  // src/scripts/live-prices.js puts Cubby's live rates and its specials, with their sizes, in their place.
+  // src/scripts/live-prices.js puts Cubby's live rates, and the sizes on special, in their place.
   const offer = mapPrices(l.slug).lines.join(' · ')
   return (
     <div className={CARD}>
@@ -64,12 +64,9 @@ export default function LocationCard({ location: l }) {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <div>
-            {/* The facility's specials in a pale green box (filled in by src/scripts/live-prices.js). */}
-            <p
-              className="mb-1.5 flex items-start gap-2.5 rounded-xl border border-lime/30 bg-lime-wash px-3 py-2 text-[13px] leading-[1.45]"
-              data-live-special={l.slug}
-              hidden
-            ></p>
+            {/* The sizes on special as price tags: the regular rent crossed out, the special
+                rent under it (filled in by src/scripts/live-prices.js). */}
+            <p className="mb-1.5" data-live-deals={l.slug} hidden></p>
             <p className="text-[13.5px] font-semibold" data-live-offer={l.slug}>
               {offer}
             </p>

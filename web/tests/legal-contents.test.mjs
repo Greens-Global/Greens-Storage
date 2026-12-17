@@ -31,3 +31,28 @@ test('the Privacy Policy lists its 16 sections and the three state sections', ()
   )
   assert.equal(new Set(items.map((h) => h.id)).size, items.length, 'every section has its own anchor')
 })
+
+test('withHeadingIds gives every h2 and h3 an id from its words, and keeps one that is there', async () => {
+  const { withHeadingIds } = await import('../src/lib/legalContents.js')
+  // Arrange
+  const html = `<h2>1. Unit Security &amp; Locks</h2><h3 id="kept">Kept</h3><h2>Contact</h2><h2 class="x">Contact</h2><h4>Not touched</h4>`
+  // Act
+  const out = withHeadingIds(html)
+  // Assert
+  assert.match(out, /<h2 id="unit-security-and-locks">1\. Unit Security &amp; Locks<\/h2>/)
+  assert.match(out, /<h3 id="kept">Kept<\/h3>/)
+  assert.match(out, /<h2 id="contact">Contact<\/h2><h2 id="contact-2" class="x">Contact<\/h2>/)
+  assert.match(out, /<h4>Not touched<\/h4>/)
+  assert.deepEqual(legalContents(out).map((h) => h.id), ['unit-security-and-locks', 'kept', 'contact', 'contact-2'])
+  assert.equal(withHeadingIds(''), '')
+})
+
+test('every long legal page can list its contents: its headings all get ids', async () => {
+  const { withHeadingIds } = await import('../src/lib/legalContents.js')
+  for (const slug of ['rules-regulations', 'terms-of-use', 'sms-terms', 'privacy-policy', 'accessibility-statement', 'terms-and-conditions']) {
+    const html = readFileSync(new URL(`../src/data/legal/${slug}.html`, import.meta.url), 'utf8')
+    const sections = legalContents(withHeadingIds(html))
+    assert.ok(sections.length >= 3, `${slug} has ${sections.length} sections`)
+    assert.equal(new Set(sections.map((s) => s.id)).size, sections.length, `${slug}: every id is used once`)
+  }
+})

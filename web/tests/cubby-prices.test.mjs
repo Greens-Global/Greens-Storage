@@ -174,6 +174,34 @@ test('the list: each unit type once, units and parking apart, smallest first, no
   assert.equal(units[2].left, null, 'no figure unless the size is nearly gone')
 })
 
+test('a row carries what Cubby lists about the space, its groupings and the first month with the fee', () => {
+  // Arrange: Cubby's "All", then its own groupings; one unit type is in two of them.
+  const small = group({ extId: 'pg_Small001', rate: 7900, price: 10400, features: ['Climate controlled', ' Indoor ', '', 42, 'Ground floor'] })
+  const promo = group({ extId: 'pg_Park0035', name: "11' x 35' Parking - Gravel, Drive-In", width: 11, depth: 35, parking: true, rate: 14400, price: 8260, strike: 16900, pct: 60, months: 3, features: ['Unpaved parking', 'Facility gate'] })
+  const data = {
+    collections: [
+      { name: 'All', pricingGroups: [small, promo] },
+      { name: 'Small', pricingGroups: [small] },
+      { name: 'Gravel Drive-In', pricingGroups: [promo] },
+      { name: 'Empty', pricingGroups: [group({ extId: 'pg_Taken001', occupied: true, rate: 7900, price: 10400 })] },
+    ],
+  }
+  // Act
+  const { units, spaces, collections } = liveRows(data, FEE)
+  // Assert
+  assert.deepEqual(units[0].features, ['Climate controlled', 'Indoor', 'Ground floor'], 'only real words, trimmed')
+  assert.deepEqual(spaces[0].features, ['Unpaved parking', 'Facility gate'])
+  assert.deepEqual(units[0].collections, ['Small'])
+  assert.deepEqual(spaces[0].collections, ['Gravel Drive-In'])
+  assert.deepEqual(collections, ['Small', 'Gravel Drive-In'], 'Cubby\'s names in its order: never "All", never one with nothing open')
+  assert.equal(units[0].firstMonth, 7900 + FEE)
+  assert.equal(spaces[0].firstMonth, spaces[0].price.promo + FEE, 'the special rent, plus the fee')
+  // A price that cannot be proved has no first month either.
+  const odd = liveRows({ collections: [{ name: 'All', pricingGroups: [group({ extId: 'pg_Odd00001', rate: 7900, price: 10900 })] }] }, FEE)
+  assert.equal(odd.units[0].firstMonth, null)
+  assert.deepEqual(odd.collections, [])
+})
+
 test('an enclosed garage is listed under parking too, by its length, with the same Rent', () => {
   const data = {
     collections: [
@@ -258,13 +286,21 @@ test('a facility summary: lowest regular rents apart for units and parking, and 
     "Special: Special 60% for 3, on 10' × 10' unit and 35 and 40 ft parking spaces",
     "Special: Special 50% for 2, on 5' × 10' unit",
   ])
+  // The same specials as prices, for the cards and the map: each size once, units first,
+  // the regular rent to cross out and the special rent under it. Never a taken unit.
+  assert.deepEqual(summary.deals.map((d) => d.size), ["5' × 10'", "10' × 10'", '35 ft', '40 ft'])
+  for (const d of summary.deals) {
+    assert.ok(d.promo > 0 && d.promo < d.rent, `${d.size}: the special is below the regular rent`)
+    assert.ok([2, 3].includes(d.months))
+    assert.equal(typeof d.parking, 'boolean')
+  }
 })
 
 test('a facility summary names no special it cannot prove, and has no rate where nothing is open', () => {
   const unproved = group({ extId: 'pg_Promo001', rate: 18400, price: 11000, strike: 20900, pct: 50, months: 2 })
   const summary = facilitySummary({ collections: [{ pricingGroups: [unproved] }] }, FEE)
-  assert.deepEqual(summary, { units: null, vehicles: null, specials: [] })
-  assert.deepEqual(facilitySummary({}, FEE), { units: null, vehicles: null, specials: [] })
+  assert.deepEqual(summary, { units: null, vehicles: null, specials: [], deals: [] })
+  assert.deepEqual(facilitySummary({}, FEE), { units: null, vehicles: null, specials: [], deals: [] })
 })
 
 test('the sizes a special is on read as a short list', () => {

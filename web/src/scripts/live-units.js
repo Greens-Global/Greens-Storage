@@ -17,18 +17,34 @@ const API = 'https://api.cubbystorage.com/sf'
 // After this long with no answer, the visitor gets the phone number instead.
 const WAIT_MS = 10000
 
-// Size | special (when there is one) | price | Rent. On a phone: the size, the special
-// under it, then the price and Rent. The row under the pointer turns white, a little past
-// the text on each side, so the eye can follow it across to its price and Rent.
+// Drawing and size | the special and what the space has | price | Rent: nothing floats
+// alone at either edge. On a phone: the size, what it has under it, then the price and
+// Rent. The row under the pointer turns white, a little past the text on each side, so
+// the eye can follow it across to its price and Rent.
 const ROW =
-  'live-row grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(13rem,auto)_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
+  'live-row grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
   'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff] ' +
   'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-start max-[760px]:gap-x-4'
+// The middle of a row: the special, then everything Cubby lists about the space.
+const ABOUT = 'grid content-center justify-items-start gap-2 max-[760px]:col-span-2'
 // The special, in Cubby's own words, as a green tag a visitor sees while scanning the list:
 // as wide as its words, on one line on a wide screen.
 const SPECIAL =
-  'inline-flex w-fit max-w-[22rem] items-center gap-2 justify-self-end rounded-full bg-lime px-3.5 py-1.5 text-[13.5px] font-bold leading-[1.25] text-ink ' +
-  'min-[1100px]:max-w-none min-[1100px]:whitespace-nowrap max-[760px]:col-span-2 max-[760px]:justify-self-start'
+  'inline-flex w-fit max-w-[22rem] items-center gap-2 rounded-full bg-lime px-3.5 py-1.5 text-[13.5px] font-bold leading-[1.25] text-ink ' +
+  'min-[1100px]:max-w-none min-[1100px]:whitespace-nowrap'
+// What the space has, as Cubby lists it: a ticked list that fills the row's middle in as
+// many columns as fit.
+// (About 156px a column: three or four beside the price on a wide screen, two on a phone.)
+const FEATURES = 'grid w-full grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-x-4 gap-y-0.5 text-[13px] leading-[1.45] text-slate'
+const FEATURE = 'flex items-start gap-1.5'
+const TICK = 'flex-none font-bold text-lime-deep'
+// Cubby's own groupings of a facility's spaces, as filters above the lists: the same pill,
+// class for class, as the filters on the locations page ("on" marks the one picked).
+const FILTERS = 'flex flex-wrap gap-2'
+const FILTER =
+  'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold max-[760px]:min-h-11 ' +
+  '[transition:border-color_0.15s,background-color_0.15s] hover:border-lime-deep ' +
+  '[&.on]:border-ink [&.on]:bg-ink [&.on]:text-white [&.on]:hover:border-lime-deep'
 const SPECIAL_MARK = 'flex-none rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-lime'
 // The size's own drawing at the left of its row, to scale (src/lib/sizeIcon.js): a little
 // smaller on a phone, where it shares the line with the size.
@@ -84,15 +100,36 @@ function priceTag(row, feeWords) {
   tag.append(el('strong', 'font-display text-[22px] font-extrabold tracking-[-0.02em]', dollars(promo ?? rent)), el('span', SMALL, ' /mo'))
   if (promo !== null) tag.append(el('span', 'block pt-0.5 text-[13.5px] font-semibold text-lime-deep', `for ${months} ${months === 1 ? 'month' : 'months'}, then ${dollars(rent)}`))
   tag.append(el('span', 'block pt-1 text-[12.5px] leading-[1.35] text-slate', feeWords))
+  // The first month with the fee, the figure people ask the office for.
+  const first = el('span', 'block text-[12.5px] leading-[1.35] text-slate', 'First month ')
+  first.append(el('strong', 'font-semibold text-ink', dollars(row.firstMonth)))
+  tag.append(first)
   return tag
 }
 
-// The middle of a row: the special on this size, or an empty cell that keeps the columns.
-function specialTag(row) {
-  if (!row.special) return el('span', 'max-[760px]:hidden')
-  const tag = el('p', SPECIAL)
-  tag.append(el('span', SPECIAL_MARK, 'Special'), el('span', '', row.special.name))
-  return tag
+// The middle of a row: the special on this size, then what the space has.
+function aboutFor(row) {
+  const about = el('div', ABOUT)
+  if (row.special) {
+    const tag = el('p', SPECIAL)
+    tag.append(el('span', SPECIAL_MARK, 'Special'), el('span', '', row.special.name))
+    about.append(tag)
+  }
+  if (row.features.length) {
+    const list = el('ul', FEATURES)
+    list.setAttribute('aria-label', `What this ${row.parking && !row.garage ? 'space' : 'unit'} has`)
+    list.append(
+      ...row.features.map((feature) => {
+        const item = el('li', FEATURE)
+        const tick = el('span', TICK, '✓')
+        tick.setAttribute('aria-hidden', 'true')
+        item.append(tick, el('span', '', feature))
+        return item
+      }),
+    )
+    about.append(list)
+  }
+  return about
 }
 
 // "Only 2 left!", or "Only 1 left!".
@@ -113,18 +150,52 @@ function actionFor(row, { phone, city }) {
 function rowFor(row, context) {
   const item = el('li', ROW)
   item.dataset.unit = row.id
+  item.dataset.collections = JSON.stringify(row.collections)
   const words = el('div', 'grid min-w-0 gap-1')
   words.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
   const name = el('div', NAME)
   const icon = iconFor(row)
   if (icon) name.append(icon)
   name.append(words)
-  item.append(name, specialTag(row), priceTag(row, context.feeWords), actionFor(row, context))
+  item.append(name, aboutFor(row), priceTag(row, context.feeWords), actionFor(row, context))
   return item
+}
+
+// Cubby's groupings as a row of filters: "All", then each of Cubby's own names. Picking one
+// keeps the rows in it and hides the rest, and a whole list with nothing left in it.
+function filtersFor(names, listBox) {
+  const bar = el('div', FILTERS)
+  bar.setAttribute('role', 'group')
+  bar.setAttribute('aria-label', 'Show a kind of space')
+  const show = (name) => {
+    for (const button of bar.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === name))
+      button.classList.toggle('on', button.dataset.filter === name)
+    }
+    for (const block of listBox.querySelectorAll('[data-live-block]')) {
+      let shown = 0
+      for (const row of block.querySelectorAll('.live-row')) {
+        row.hidden = name !== '' && !JSON.parse(row.dataset.collections).includes(name)
+        if (!row.hidden) shown++
+      }
+      block.hidden = shown === 0
+    }
+  }
+  for (const name of ['', ...names]) {
+    const button = el('button', FILTER, name || 'All')
+    button.type = 'button'
+    button.dataset.filter = name
+    button.setAttribute('aria-pressed', String(name === ''))
+    button.classList.toggle('on', name === '')
+    button.addEventListener('click', () => show(name))
+    bar.append(button)
+  }
+  return bar
 }
 
 function listFor(title, note, rows, context) {
   const block = el('div', 'grid')
+  block.dataset.liveBlock = ''
   const head = el('div', 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pb-3')
   head.append(el('h3', 'text-h-sm', title), el('p', cx(SMALL, 'max-w-[60ch]'), note))
   const list = el('ul', 'border-t border-ink/70')
@@ -152,7 +223,7 @@ async function load(box) {
       signal: stop.signal,
     })
     if (!response.ok) return fail()
-    const { units, spaces } = withGarages(liveRows(await response.json(), fee), JSON.parse(box.dataset.garages || '[]'))
+    const { units, spaces, collections } = withGarages(liveRows(await response.json(), fee), JSON.parse(box.dataset.garages || '[]'))
     if (units.length + spaces.length === 0) return fail()
     const city = box.closest('section')?.querySelector('h2')?.textContent.replace(/^Sizes and prices in /, '') || ''
     const context = { feeWords: `+ ${adminFee}`, phone: box.dataset.phone || '', city }
@@ -161,7 +232,8 @@ async function load(box) {
       spaces.length && listFor('RV, boat and vehicle parking', 'By the longest vehicle a space takes, bumper to hitch.', spaces, context),
     ].filter(Boolean)
     if (box.dataset.lead === 'parking') lists.reverse()
-    listBox.replaceChildren(...lists)
+    // A facility with one grouping, or none, needs no filters.
+    listBox.replaceChildren(...(collections.length > 1 ? [filtersFor(collections, listBox)] : []), ...lists)
     listBox.setAttribute('aria-busy', 'false')
   } catch {
     fail()

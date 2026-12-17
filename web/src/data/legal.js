@@ -8,6 +8,7 @@
 //   updated      "MM/DD/YYYY", shown under the title; change it with every change to the wording
 //   blurb        the line the current /legal-pages/ index prints under the page's name
 //   brochure     the current page is only an embedded document: link to it instead
+//   intro        our own sentences above a brochure link, so the page says what it is
 //   index        the page that lists the others
 export const legalPages = [
   {
@@ -44,6 +45,10 @@ export const legalPages = [
     slug: 'tenant-protection-plan',
     title: 'Tenant Protection Plan',
     description: 'The Tenant Protection Plan brochure for belongings stored at Greens Storage.',
+    intro: [
+      'We offer protection plans for self-storage units through SafeLease. Every customer must keep active coverage for what they store, including vehicle storage: one of these plans, or proof of your own insurance.',
+      'For what a plan covers and how a claim works, please see the SafeLease brochure.',
+    ],
     brochure: {
       href: 'https://www.safelease.com/partner-brochure',
       label: 'View the Tenant Protection Plan brochure',

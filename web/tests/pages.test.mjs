@@ -536,6 +536,51 @@ test('the SMS terms end their phone number with a full stop and list review requ
   assert.match(sms, /<li>review request<\/li>/)
 })
 
+test('no page names a facility\'s former name', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /sun-?ray|formerly/i, `${path.relative(DIST, file)} names a former name`)
+  }
+})
+
+test('Escondido\'s 24-hour access is written in Neil\'s words, never as a "paid extra"', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /paid extra/i, `${path.relative(DIST, file)} says "paid extra"`)
+  }
+  assert.ok(read('/locations/escondido/').includes('24-Hour Access available, subject to background check and additional fee.'))
+  assert.match(read('/faq/'), /24-Hour Access is available, subject to background check and additional fee\./)
+})
+
+test('the header\'s phone is labelled "Call Now!" away from a facility page', { skip }, () => {
+  for (const route of ['/', '/faq/', '/about/', '/contact/']) {
+    assert.match(read(route), /<small[^>]*>Call Now!<\/small>/, `${route} labels the phone "Call Now!"`)
+    assert.doesNotMatch(read(route), /<small[^>]*>Call us<\/small>/)
+  }
+})
+
+test('every long legal page lists its contents beside the text, and a short one lists the other policies', { skip }, () => {
+  for (const slug of ['privacy-policy', 'terms-of-use', 'terms-and-conditions', 'rules-regulations', 'sms-terms', 'accessibility-statement']) {
+    const html = read(`/${slug}/`)
+    assert.match(html, /aria-label="On this page"/, `${slug} has its contents`)
+    const ids = [...html.matchAll(/<a href="#([a-z0-9-]+)"[^>]*data-toc=/g)].map((m) => m[1])
+    assert.ok(ids.length >= 3, `${slug} lists ${ids.length} sections`)
+    for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}: #${id} leads to a heading`)
+  }
+  for (const slug of ['tenant-protection-plan', 'information-security-policy']) {
+    assert.match(read(`/${slug}/`), /aria-label="More policies"/, `${slug} lists the other policies`)
+  }
+  const plan = read('/tenant-protection-plan/')
+  assert.match(plan, /We offer protection plans for self-storage units through SafeLease\./)
+  assert.match(plan, /href="https:\/\/www\.safelease\.com\/partner-brochure"/)
+  assert.doesNotMatch(read('/information-security-policy/'), /<p>Information Security Policy<\/p>/, 'the placeholder line is gone')
+})
+
+test('the location cards and the home list have a place for the specials as prices', { skip }, () => {
+  for (const l of locations) {
+    assert.match(read('/locations/'), new RegExp(`data-live-deals="${l.slug}"`))
+    assert.match(read('/'), new RegExp(`data-live-deals="${l.slug}"`))
+  }
+})
+
 test('no store mailbox is written whole in any page', { skip }, () => {
   for (const route of allPages()) {
     for (const l of locations) assert.ok(!read(route).includes(l.email), `${route} carries ${l.email}`)
