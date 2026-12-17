@@ -569,7 +569,9 @@ test('every long legal page lists its contents beside the text, and a short one 
     assert.match(read(`/${slug}/`), /aria-label="More policies"/, `${slug} lists the other policies`)
   }
   const plan = read('/tenant-protection-plan/')
-  assert.match(plan, /We offer protection plans for self-storage units through SafeLease\./)
+  // The company's own wording (the document provided 12/17/2026).
+  assert.match(plan, /With our Protection Plan we are finally able to assume limited responsibility for stored goods through SecureLease\./)
+  assert.match(plan, /See terms and conditions of SecureLease for protection plan details\./)
   assert.match(plan, /href="https:\/\/www\.safelease\.com\/partner-brochure"/)
   assert.doesNotMatch(read('/information-security-policy/'), /<p>Information Security Policy<\/p>/, 'the placeholder line is gone')
 })
