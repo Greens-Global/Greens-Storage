@@ -1,10 +1,10 @@
 // A customer's review as the site quotes it: its stars, the customer's words, then who
 // wrote it and when, on a card. Used on the facility pages and the home page.
 
-// Five stars with the earned ones in green. A screen reader hears "5 out of 5 stars".
+// Five stars with the earned ones in yellow. A screen reader hears "5 out of 5 stars".
 export function Stars({ count }) {
   return (
-    <span role="img" aria-label={`${count} out of 5 stars`} className="text-[15px] leading-none tracking-[2px] text-lime-deep">
+    <span role="img" aria-label={`${count} out of 5 stars`} className="text-[15px] leading-none tracking-[2px] text-star">
       {'★'.repeat(count)}
       <span className="text-ink/20">{'★'.repeat(5 - count)}</span>
     </span>

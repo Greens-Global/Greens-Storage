@@ -23,11 +23,20 @@ const THUMB_HEIGHT = 52
 // them too. The class names and data attributes are what src/scripts/facility.js looks for.
 //   photos  from src/lib/content.js: [{ large, thumb, srcset, largeWidth, largeHeight }]
 //   city    for the photos' alt text
-export default function Gallery({ photos, city }) {
+//   fill    on a wide screen, grow the photo to the height of its column (the thumbnails
+//           stay at the bottom), so it lines up with what is beside it. Stacked, it is 16:9.
+export default function Gallery({ photos, city, fill = false }) {
   const several = photos.length > 1
   return (
-    <div className="gallery grid gap-3" data-gallery="">
-      <div className="gallery-main relative aspect-video touch-pan-y overflow-hidden rounded-card bg-paper-2">
+    // One column that never grows past the page: without minmax(0, 1fr) the row of
+    // thumbnails widened it, and on a phone the photo ran off the right edge.
+    <div className={cx('gallery grid grid-cols-[minmax(0,1fr)] gap-3', fill && 'min-[1001px]:h-full min-[1001px]:grid-rows-[minmax(0,1fr)_auto]')} data-gallery="">
+      <div
+        className={cx(
+          'gallery-main relative aspect-video touch-pan-y overflow-hidden rounded-card bg-paper-2',
+          fill && 'min-[1001px]:aspect-auto min-[1001px]:min-h-[300px]',
+        )}
+      >
         {photos.map((photo, i) => {
           const first = i === 0
           return (

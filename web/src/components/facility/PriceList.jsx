@@ -9,8 +9,10 @@ import { button, cx } from '../../lib/ui.js'
 // rest runs under them.
 // "is-wanted" (src/scripts/facility-page.js) marks the group a visitor came looking for, and the
 // exact size inside it when the facility has that size.
+// The row under the pointer turns white, a little past the text on each side.
 const ROW =
   'price-row grid grid-cols-[clamp(170px,19vw,250px)_minmax(0,1fr)_11.5rem_auto] items-start gap-x-8 gap-y-2 border-b border-line py-5 ' +
+  'transition-[background-color,box-shadow] duration-150 [&:not(.is-wanted):hover]:bg-white [&:not(.is-wanted):hover]:shadow-[-16px_0_0_#fff,16px_0_0_#fff] ' +
   'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-baseline max-[760px]:gap-x-4 max-[760px]:py-4 ' +
   '[&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)]'
 const NAME = 'font-display text-[26px] font-extrabold leading-none tracking-[-0.03em] max-[760px]:text-[23px]'

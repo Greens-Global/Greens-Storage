@@ -17,10 +17,10 @@ function RatingPanel({ rating, quoted }) {
     <div className="grid gap-3 rounded-card border border-lime/30 bg-lime-wash p-[clamp(20px,2.2vw,30px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
       <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-lime-deep">{rating.source} rating</p>
       <p className="text-[15px] text-slate">
-        <span className="block font-display text-[64px] font-extrabold leading-[0.95] tracking-[-0.03em] text-ink">{rating.value}</span> out of 5
-        from {rating.count} {rating.source} reviews
+        <span className="block font-display text-[64px] font-extrabold leading-[0.95] tracking-[-0.03em] text-ink">{rating.value}</span> from{' '}
+        {rating.count} {rating.source} reviews
       </p>
-      <span aria-hidden="true" className="text-[22px] leading-none tracking-[3px] text-lime-deep">
+      <span aria-hidden="true" className="text-[22px] leading-none tracking-[3px] text-star">
         {'★'.repeat(filled)}
         <span className="text-ink/20">{'★'.repeat(5 - filled)}</span>
       </span>

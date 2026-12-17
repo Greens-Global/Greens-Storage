@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { ADMIN_FEE } from '../src/data/brand.js'
-import { dollars, facilitySummary, isUnitId, liveRows, provePrice, rentHref } from '../src/lib/cubbyUnits.js'
+import { dollars, facilitySummary, isUnitId, liveRows, provePrice, rentHref, withGarages } from '../src/lib/cubbyUnits.js'
 import { specialLines, specialSizes } from '../src/lib/priceLines.js'
 
 const FEE = ADMIN_FEE * 100
@@ -169,7 +169,41 @@ test('the list: each unit type once, units and parking apart, smallest first, no
   assert.equal(units[1].detail, 'Indoor, upstairs')
   assert.equal(spaces[0].size, '40 ft')
   assert.equal(spaces[0].detail, "12' wide · Paved, pull-through")
+  assert.equal(units[0].left, 2, 'Cubby\'s own figure, for "Only 2 left!"')
   assert.equal(units[2].fewLeft, false)
+  assert.equal(units[2].left, null, 'no figure unless the size is nearly gone')
+})
+
+test('an enclosed garage is listed under parking too, by its length, with the same Rent', () => {
+  const data = {
+    collections: [
+      {
+        name: 'All',
+        pricingGroups: [
+          group({ extId: 'pg_Small001', rate: 7900, price: 10400 }),
+          group({ extId: 'pg_Garage01', name: "15' x 40' Storage - Drive-up", width: 15, depth: 40, rate: 110000, price: 112500, features: ['Light in unit'] }),
+          group({ extId: 'pg_Park0038', name: "12' x 38' Parking - Gravel, Drive-in", width: 12, depth: 38, parking: true, rate: 28950, price: 31450 }),
+          group({ extId: 'pg_Park0050', name: "12' x 50' Parking - Gravel, Drive-in", width: 12, depth: 50, parking: true, rate: 37900, price: 40400 }),
+        ],
+      },
+    ],
+  }
+  // Arrange: the facility lists 15x40 as a garage (either way round).
+  const lists = liveRows(data, FEE)
+  // Act
+  const { units, spaces } = withGarages(lists, ['40x15'])
+  // Assert: still a storage unit, and now a 40 ft space between the 38 and the 50.
+  assert.deepEqual(units.map((r) => r.id), ['pg_Small001', 'pg_Garage01'])
+  assert.deepEqual(spaces.map((r) => r.id), ['pg_Park0038', 'pg_Garage01', 'pg_Park0050'])
+  const garage = spaces[1]
+  assert.equal(garage.size, '40 ft')
+  assert.equal(garage.detail, "15' wide · Enclosed garage · Drive-up · Light inside")
+  assert.equal(garage.garage, true)
+  assert.deepEqual(garage.price, units[1].price)
+  assert.equal(rentHref(garage.id), rentHref(units[1].id), 'Rent opens the same unit type')
+  // No garages, or none open to rent: the lists are as they were.
+  assert.equal(withGarages(lists, []), lists)
+  assert.equal(withGarages(lists, ['12x50']), lists)
 })
 
 test('Rent goes to our checkout with the unit, and only an id shaped like Cubby\'s is passed on', () => {

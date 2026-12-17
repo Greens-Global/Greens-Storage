@@ -98,7 +98,7 @@ test('every location page lists its prices, its hours and a way to request a spa
       const text = html.replace(/<!-- -->/g, '')
       // The figure is set large on its own line, so the sentence is read without its tags.
       const words = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
-      assert.ok(words.includes(`${entry.value.toFixed(1)} out of 5 from ${entry.count} Google reviews`), 'shows its Google rating')
+      assert.ok(words.includes(`${entry.value.toFixed(1)} from ${entry.count} Google reviews`), 'shows its Google rating')
       assert.match(html, /<section[^>]*id="reviews"/)
       assert.ok(text.includes('A selection of 4 and 5 star reviews.'), 'says the quotes are a selection')
       assert.ok(text.includes(`Read all ${entry.count} reviews on Google`) && html.includes(entry.url.replace(/&/g, '&amp;')), 'links to every review on Google')
@@ -405,7 +405,7 @@ test('the home page says how the facilities are rated on Google and quotes three
   const html = read('/').replace(/<!-- -->/g, '')
   const total = Object.values(googleReviews).reduce((sum, entry) => sum + entry.count, 0)
   const lowest = Math.min(...Object.values(googleReviews).map((entry) => entry.value)).toFixed(1)
-  assert.ok(html.includes(`rated ${lowest} or higher out of 5 on Google, from ${total} reviews in all`))
+  assert.ok(html.includes(`rated ${lowest} or higher on Google, from ${total} reviews in all`))
   assert.equal(count(html, /<blockquote/g), 3)
   assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
   assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
@@ -466,6 +466,20 @@ test('the contact form needs a facility and offers no "any facility"', { skip },
   assert.doesNotMatch(select, /Any facility/i)
   assert.match(select, /<option value="" disabled="" selected="">Choose a facility<\/option>/)
   for (const l of locations) assert.match(select, new RegExp(`<option value="${l.city}">`))
+})
+
+test('the main mailbox is hello@greensstorage.com, and info@ is gone from every page', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /info@greensstorage\.com/i, `${path.relative(DIST, file)} still says info@greensstorage.com`)
+  }
+  assert.ok(read('/contact/').includes('hello@greensstorage.com'), 'the contact page gives hello@')
+})
+
+test('a Google rating is written "4.8 from 131 Google reviews", never "out of 5"', { skip }, () => {
+  for (const file of everyHtmlFile()) {
+    const words = fs.readFileSync(file, 'utf8').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    assert.doesNotMatch(words, /out of 5 (from|on Google)/, `${path.relative(DIST, file)} says "out of 5"`)
+  }
 })
 
 test('no store mailbox is written whole in any page', { skip }, () => {

@@ -14,10 +14,10 @@ export default function HomeReviews({ summary, quotes, asOf }) {
         <div className="grid gap-1">
           <h2 className="text-h-md">What customers say</h2>
           <p className="max-w-[62ch] text-slate">
-            <span aria-hidden="true" className="text-lime-deep">
+            <span aria-hidden="true" className="text-star">
               ★{' '}
             </span>
-            Every one of our facilities is rated {summary.lowest} or higher out of 5 on Google, from {summary.count} reviews in all.
+            Every one of our facilities is rated {summary.lowest} or higher on Google, from {summary.count} reviews in all.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-x-[clamp(24px,3vw,48px)] gap-y-6 max-[960px]:grid-cols-1">

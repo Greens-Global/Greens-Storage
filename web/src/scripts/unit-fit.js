@@ -10,7 +10,7 @@ import { cleanCubbyKey } from '../lib/cubby.js'
 import { liveRows, rentHref } from '../lib/cubbyUnits.js'
 import { button, cx } from '../lib/ui.js'
 import { answerFor, lanePart, needFor, sizeText, summaryFor } from '../lib/unitFit.js'
-import { keyTag } from './key-tag.js'
+import { rentArrow } from './rent-arrow.js'
 
 const API = 'https://api.cubbystorage.com/sf'
 const WAIT_MS = 10000
@@ -34,7 +34,7 @@ function actionFor(facility, answer) {
     const rent = el('a', cx(button({ size: 'sm' }), 'gap-2'))
     rent.href = rentHref(unit.id)
     rent.setAttribute('aria-label', `Rent a ${sizeText(unit.w, unit.d)} unit in ${facility.city}`)
-    rent.append(keyTag(), 'Rent')
+    rent.append('Rent', rentArrow())
     parts.push(rent)
   }
   const sizes = el('a', LINK, `See sizes and prices in ${facility.city}`)

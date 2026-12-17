@@ -11,6 +11,9 @@
 //   units    enclosed storage units      u(width, depth, from, ...tags)
 //   garages  large drive-up units that take an RV, boat or work truck
 //   spaces   vehicle parking, by length  p(length, from, { widths, covered, tags })
+//   garagesAsParking  true to list the facility's garages under RV, boat and vehicle
+//            parking too, not only under storage units (Escondido's 15x40s, 12/17/2026).
+//            Left out at Valley Center until the team confirms its garages should be.
 //   leads    'parking' at a facility that is mainly vehicle parking, so its page shows
 //            parking first. Left out, the page shows storage units first.
 //
@@ -29,6 +32,7 @@ const p = (d, from, { widths = [12], covered = null, tags = [] } = {}) => ({ d, 
 
 export const inventory = {
   escondido: {
+    garagesAsParking: true,
     units: [
       u(5, 5, 79, 'climate'),
       u(5, 10, 119, 'climate'),
