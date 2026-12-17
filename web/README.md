@@ -116,9 +116,12 @@ Nothing fades in on scroll and nothing loops. What moves:
 - the list and the map lighting each other up on Locations and the home page;
 - photos on a facility page, which step with the arrows or a swipe and show a count.
 
-**The account link.** On screens where "Pay bill" is not in the header, a person icon to
-the left of the menu button opens the same payment site (`brand.payUrl`). It is a plain
-link with the name "My account" and needs no script.
+**Pay bill.** The one button in the header, at every width, and in the phone menu and the
+footer. It opens `/pay-bill/` (`brand.payPath`, `src/pages/pay-bill.astro`), which shows
+Cubby's tenant portal (`brand.payUrl`) in a frame under our own header, so a customer who
+came to pay stays on the site. The line under the frame opens the portal in a tab of its
+own, for a browser that will not sign in inside a frame. Cubby decides whether its portal
+may be framed: if it ever stops allowing that, link Pay bill straight to `brand.payUrl`.
 
 **Cubby.** Live units, prices and the checkout come from Cubby's web components.
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with

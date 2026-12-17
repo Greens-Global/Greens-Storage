@@ -17,6 +17,29 @@ test('the location search suggests a facility as the visitor types', async ({ pa
   await expect(page.locator('[data-search]').first()).toContainText('Temecula')
 })
 
+// 12/17/2026: the empty search box offers the visitor's own location first.
+test('clicking into the empty search offers "Use my current location"', async ({ page }) => {
+  await page.goto('/')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await expect(search.getByRole('option', { name: /Use my current location/ })).toBeVisible()
+})
+
+test('a visitor who allows location gets their ZIP code and the facilities nearest first', async ({ page, context }) => {
+  // Standing in Escondido.
+  await context.setGeolocation({ latitude: 33.1192, longitude: -117.0864 })
+  await context.grantPermissions(['geolocation'])
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await expect(search.locator('input')).toHaveValue(/^920\d\d$/)
+  const rows = search.getByRole('option')
+  await expect(rows.first()).toContainText('Greens Storage Escondido')
+  // Within 100 miles only: Fairfield is not offered to someone in Escondido.
+  await expect(search).not.toContainText('Fairfield')
+})
+
 test('the locations map shows a pin for every facility', async ({ page }) => {
   await page.goto('/locations/')
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(5)

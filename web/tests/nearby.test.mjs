@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { areaLabel, areasOf, byDistance, miles, milesText, placeFor } from '../src/lib/nearby.js'
+import { REACH_MILES, areaLabel, areasOf, byDistance, miles, milesText, nearestZip, placeFor, withinReach } from '../src/lib/nearby.js'
 import { locations } from '../src/lib/site.js'
 
 const places = JSON.parse(readFileSync(new URL('../public/data/ca-places.json', import.meta.url), 'utf8'))
@@ -17,6 +17,32 @@ test('milesText: short words for a list row', () => {
   assert.equal(milesText(0.4), 'Under 1 mile')
   assert.equal(milesText(1.2), '1 mile')
   assert.equal(milesText(7.6), '8 miles')
+  assert.equal(milesText(7912.3), '7,912 miles')
+})
+
+// 12/17/2026: nobody rents a unit hundreds of miles away, so a place lists what is
+// within 100 miles of it, and the nearest facility when nothing is.
+test('withinReach: the facilities within 100 miles, or only the nearest', () => {
+  assert.equal(REACH_MILES, 100)
+  const fromEscondido = withinReach(byDistance(locations, placeFor('92025', places).coords))
+  assert.equal(fromEscondido[0].slug, 'escondido')
+  assert.ok(fromEscondido.length > 1 && fromEscondido.every((l) => l.miles <= 100))
+  assert.ok(!fromEscondido.some((l) => l.slug === 'fairfield'), 'Fairfield is hundreds of miles from Escondido')
+  // Bakersfield (93301) has no facility within 100 miles: the nearest one alone.
+  const fromBakersfield = withinReach(byDistance(locations, placeFor('93301', places).coords))
+  assert.equal(fromBakersfield.length, 1)
+  assert.ok(fromBakersfield[0].miles > 100)
+  assert.deepEqual(withinReach([]), [])
+})
+
+test('nearestZip: the ZIP code for a position in California, and none outside it', () => {
+  const escondido = locations.find((l) => l.slug === 'escondido')
+  const zip = nearestZip(escondido.coords, places)
+  assert.match(zip, /^920\d\d$/, zip)
+  assert.equal(placeFor(zip, places).name, zip, 'the search knows the ZIP code it is given')
+  assert.equal(nearestZip([40.7128, -74.006], places), null, 'New York')
+  assert.equal(nearestZip([28.6139, 77.209], places), null, 'New Delhi')
+  assert.equal(nearestZip(escondido.coords, null), null, 'before the table has loaded')
 })
 
 test('placeFor: a California ZIP code or a whole town name', () => {

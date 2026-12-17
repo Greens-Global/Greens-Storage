@@ -16,8 +16,8 @@ const GROUPS = [
 // are kept apart, because they are different things: the office is when someone is there
 // to help, the gate is when your code works. What the facility has is a few small groups,
 // each a row of pills, so a long list does not run down the page.
-//   payUrl  the online bill-pay site
-export default function HoursSection({ location: l, payUrl }) {
+//   payPath  the site's own bill-pay page
+export default function HoursSection({ location: l, payPath }) {
   const groups = GROUPS.map(([key, label]) => ({ key, label, items: l.amenities[key] })).filter((g) => g.items.length > 0)
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)] bg-white')} id="hours">
@@ -44,8 +44,8 @@ export default function HoursSection({ location: l, payUrl }) {
               </dd>
             </div>
           </dl>
-          <a href={payUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 justify-self-start font-bold text-lime-deep underline-offset-4 hover:underline">
-            Pay your bill online <Icon name="arrow-up-right" size={16} />
+          <a href={payPath} className="inline-flex items-center gap-1.5 justify-self-start font-bold text-lime-deep underline-offset-4 hover:underline">
+            Pay your bill online <Icon name="arrow-right" size={16} />
           </a>
         </div>
         <div className={CARD}>

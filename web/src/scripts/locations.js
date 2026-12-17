@@ -2,11 +2,10 @@
 // keep the address in sync, and keep the map showing only what is listed. The page
 // is the same static file for everyone, so the filters in the address
 // (/locations/?q=temecula&type=rv-boat&size=10x10) are read and applied here.
-import { milesText } from '../lib/nearby.js'
+import { REACH_MILES, milesText, withinReach } from '../lib/nearby.js'
 import { findSize } from '../lib/units.js'
 import { GS } from './app.js'
 import { createMap } from './map.js'
-import { FAR_MILES } from './search.js'
 
 // Arriving from a search: wait for the door to lift off the new page before scrolling.
 const RESULTS_SCROLL_DELAY_MS = 450
@@ -61,13 +60,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // The line above the cards: what the search did, or nothing.
 //   list      the facilities on show, after the storage type filter
 //   typeName  the chosen storage type as its pill names it, or ''
-function searchNote({ place, unmatched, query, list, typeName }) {
+//   hidden    how many facilities the search left out for being too far away
+function searchNote({ place, unmatched, query, list, typeName, hidden }) {
   // Nothing to list: the "no match" row says so in place of the cards, and offers all of them.
   if (!list.length) return ''
   if (place) {
+    const all = hidden ? ` <a href="/locations/" class="font-bold text-ink underline">See all locations</a>` : ''
     // From far away "nearest first" would mislead, so say how far the nearest one is.
-    if (list[0].miles > FAR_MILES) return `Our nearest facility is ${esc(milesText(list[0].miles))} from <strong>${esc(place.name)}</strong>.`
-    return `Nearest to <strong>${esc(place.name)}</strong> first.`
+    if (list[0].miles > REACH_MILES) return `Our nearest facility is ${esc(milesText(list[0].miles))} from <strong>${esc(place.name)}</strong>.${all}`
+    return `Within ${REACH_MILES} miles of <strong>${esc(place.name)}</strong>, nearest first.${all}`
   }
   if (!unmatched) return ''
   const showing = list.length === 1 ? 'the one facility' : `all ${list.length}`
@@ -162,12 +163,19 @@ function init(root) {
   if (dismissSize) dismissSize.href = addressWith(input.value, type, 'size')
   if (size) carrySize(els.cards, size)
 
-  // What to list: a place gives every location nearest first; a name gives its
-  // matches, or every location (with a note) when nothing matches. Then the type.
+  // What to list: a place gives the locations within 100 miles of it, nearest first
+  // (only the nearest when none is that close); a name gives its matches, or every
+  // location (with a note) when nothing matches. The storage type is applied first, so
+  // the nearest facility that has it is always listed.
   const ofType = (list) => list.filter((l) => !type || l.types.includes(type))
   const visible = () => {
     const query = input.value.trim()
     const { place, list } = GS.searchLocations(query)
+    if (place) {
+      const typed = ofType(list)
+      const near = withinReach(typed)
+      return { place, unmatched: false, list: near, hidden: typed.length - near.length }
+    }
     // Until the places have been read, an unknown word may still be a town: show every
     // location without the "no match" note rather than flash it.
     const unmatched = Boolean(query) && !place && list.length === 0

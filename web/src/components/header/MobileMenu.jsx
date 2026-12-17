@@ -51,7 +51,8 @@ export default function MobileMenu({ brand, nav, locations, phone }) {
       <div className={BODY}>
         <nav aria-label="Pages">
           <ul>
-            {[HOME, ...nav].map((item) => (
+            {/* "Find Storage" opens the same page as Locations, so the list of pages leaves it out. */}
+            {[HOME, ...nav.filter((item) => !item.cta)].map((item) => (
               <li key={item.href}>
                 <a href={item.href} className={ITEM_LINK}>
                   {item.label}
@@ -73,8 +74,8 @@ export default function MobileMenu({ brand, nav, locations, phone }) {
           <Button href={tel(number)} className="justify-center">
             <Icon name="phone" size={18} /> {phone?.label ? `${phone.label}: ${number}` : number}
           </Button>
-          <Button href={brand.payUrl} variant="ghost" className="justify-center" target="_blank" rel="noreferrer">
-            Pay bill online <Icon name="arrow-up-right" size={18} />
+          <Button href={brand.payPath} variant="ghost" className="justify-center">
+            <Icon name="credit-card" size={18} /> Pay bill online
           </Button>
         </div>
       </div>

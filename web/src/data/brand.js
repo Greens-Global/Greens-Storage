@@ -4,7 +4,10 @@ export const brand = {
   name: 'Greens Storage',
   phone: '(949) 546-0570',
   email: 'hello@greensstorage.com',
+  // Cubby's tenant portal, where a customer signs in and pays. The site shows it inside
+  // its own page at payPath (src/pages/pay-bill.astro), so a customer stays on our site.
   payUrl: 'https://greensstorage.cubby.cc',
+  payPath: '/pay-bill/',
 }
 
 // The one-time fee every lease starts with. It goes with every price on the site, in
@@ -54,7 +57,15 @@ export const highlights = [
 ]
 
 // Main navigation, in order. "menu" gives a link its dropdown panel in the header.
+// "Find Storage" leads the list as the header's call to action ("cta": darker, with
+// the search icon). It opens the same page as Locations, which is the one the header
+// marks as current there; the phone menu, which lists pages, leaves it out.
 export const nav = [
+  {
+    href: '/locations/',
+    label: 'Find Storage',
+    cta: true,
+  },
   {
     href: '/locations/',
     label: 'Locations',

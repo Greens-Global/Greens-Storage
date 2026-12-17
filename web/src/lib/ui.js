@@ -18,6 +18,8 @@ const BTN_COLORS = {
   // Outline in the colour of the text around it.
   ghost: 'bg-transparent text-current shadow-[inset_0_0_0_1.5px_currentColor] hover:bg-ink/[0.06]',
   dark: 'bg-ink text-white hover:bg-ink-3',
+  // Pale green with a green edge: stands out on white without the weight of solid lime.
+  soft: 'bg-lime-wash text-ink shadow-[inset_0_0_0_1.5px_var(--color-lime-deep)] hover:bg-lime',
 }
 const BTN_SIZES = {
   md: 'h-[54px] px-[26px] text-[15px]',
@@ -25,6 +27,7 @@ const BTN_SIZES = {
 }
 
 // Classes for a button: button(), button({ variant: 'ghost' }), button({ size: 'sm' }).
+// variant: 'lime' (default) | 'ghost' | 'dark' | 'soft'
 export const button = ({ variant = 'lime', size = 'md' } = {}) => cx(BTN_SHAPE, BTN_COLORS[variant], BTN_SIZES[size])
 
 // Font sizes here are bracket values (text-[12px], not text-xs) on purpose: Tailwind’s
