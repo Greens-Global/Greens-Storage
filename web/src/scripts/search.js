@@ -3,10 +3,10 @@
 // ZIP code or town lists the facilities within 100 miles, nearest first, with the miles
 // to each (only the nearest when none is that close); a vehicle ("rv", "boat trailer")
 // or a unit size ("10x10") is answered with the page about it.
-// Clicking into the empty box offers "Use my current location" as its first row: it
-// asks the browser where the visitor is, writes their ZIP code in the box and lists the
-// facilities from there. A visitor who has already allowed location gets the ZIP code
-// written in as soon as they click the box (12/17/2026).
+// The first click into the empty box asks the browser where the visitor is, and with
+// their yes writes their ZIP code in the box and lists the facilities from there. The
+// box also offers "Use my current location" as its first row, which does the same for
+// someone who let the question pass the first time (12/17/2026).
 // The box is a combobox: Down and Up move through the results, Enter opens the chosen
 // one, Escape puts the list away, and a hidden status line tells screen readers how
 // many were found. Without this script the form still works as a plain link to
@@ -175,16 +175,23 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   // "Use my current location": offered while the box is empty, unless the browser has
   // no location or the visitor has blocked it for this site.
   let canLocate = 'geolocation' in navigator
+  // True while the row itself says "Finding your location…": someone pressed it.
   let locating = false
-  // Location already allowed: the first click into the empty box fills it in, once.
-  let fillOnFocus = false
+  // The first click into the empty box asks for the visitor's location, once a page.
+  let askOnFocus = canLocate
   navigator.permissions
     ?.query({ name: 'geolocation' })
     .then((permission) => {
       canLocate &&= permission.state !== 'denied'
-      fillOnFocus = permission.state === 'granted'
+      askOnFocus &&= canLocate
     })
     .catch(() => {})
+  // One question to the browser at a time, shared by the click into the box and the row.
+  let lookup = null
+  const position = () =>
+    (lookup ||= new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 })).finally(
+      () => (lookup = null),
+    ))
   // The full placeholder ("…, e.g. Temecula or 92026") is cut off on a phone.
   if (input.dataset.shortPlaceholder && window.matchMedia('(max-width: 600px)').matches) {
     input.placeholder = input.dataset.shortPlaceholder
@@ -254,8 +261,8 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     focus = true
     render()
     GS.loadPlaces().then(render)
-    if (fillOnFocus && !input.value) useHere({ unasked: true })
-    fillOnFocus = false
+    if (askOnFocus && !input.value) useHere({ unasked: true })
+    askOnFocus = false
   })
   input.addEventListener('keydown', (e) => {
     const count = options().length
@@ -307,42 +314,43 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     const a = Object.assign(document.createElement('a'), { href: text.link.url, textContent: text.link.label })
     msg.replaceChildren(text.before, a, text.after)
   }
-  // "Use my current location": the ZIP code the visitor is in goes into the box, which
-  // lists the facilities from there like any other ZIP code. Outside California there
-  // is no ZIP code to write, so the line under the box says how far the nearest one is.
-  //   unasked  the box filled itself in on a click: the ZIP code is selected, so typing
-  //            replaces it, and a failure says nothing
-  function useHere({ unasked = false } = {}) {
-    if (locating) return
-    locating = true
-    say('')
-    render()
-    const done = () => {
-      locating = false
+  // The visitor's own location: their ZIP code goes into the box, which lists the
+  // facilities from there like any other ZIP code. Outside California there is no ZIP
+  // code to write, so the line under the box says how far the nearest facility is.
+  //   unasked  the click into the box asked, not the visitor: the row keeps its words
+  //            while the browser's question is open, a "no" says nothing, and the ZIP
+  //            code is selected so that typing replaces it
+  async function useHere({ unasked = false } = {}) {
+    if (!unasked) {
+      if (locating) return
+      locating = true
+      say('')
       render()
     }
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        const here = [coords.latitude, coords.longitude]
-        const zip = nearestZip(here, await GS.loadPlaces())
-        // Typed in the meantime: what they typed stands.
-        if (input.value.trim()) return done()
-        if (zip) {
-          input.value = zip
-          dismissed = false
-          if (unasked) input.select()
-          return done()
-        }
-        done()
-        const nearest = byDistance(GS.locations, here)[0]
-        say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
-      },
-      () => {
-        done()
-        if (!unasked) say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
-      },
-      { timeout: 8000 },
-    )
+    let here
+    try {
+      const { coords } = await position()
+      here = [coords.latitude, coords.longitude]
+    } catch {
+      if (unasked) return
+      locating = false
+      render()
+      return say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
+    }
+    const zip = nearestZip(here, await GS.loadPlaces())
+    const pressed = locating
+    locating = false
+    // Typed in the meantime: what they typed stands.
+    if (input.value.trim()) return render()
+    if (!zip) {
+      render()
+      const nearest = byDistance(GS.locations, here)[0]
+      return say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
+    }
+    input.value = zip
+    dismissed = false
+    if (!pressed) input.select()
+    render()
   }
   // Pressing the row must not take the cursor out of the box: the list closes when it does.
   listbox.addEventListener('mousedown', (e) => e.target.closest('[data-here]') && e.preventDefault())

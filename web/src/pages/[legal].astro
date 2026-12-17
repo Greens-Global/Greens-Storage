@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero.jsx'
 import { legalPages } from '../data/legal.js'
 import Base from '../layouts/Base.astro'
 import { legalContents, withHeadingIds } from '../lib/legalContents.js'
+import { brand } from '../lib/site.js'
 import { button } from '../lib/ui.js'
 import { section, wrap } from '../lib/ui.js'
 
@@ -22,25 +23,30 @@ const others = legalPages.filter((p) => !p.index)
 // A page needs this many sections before a list of them is worth the room.
 const MIN_SECTIONS = 3
 
-// A page whose headings carry ids gets its contents beside the text (sticky, on wide
-// screens) or folded above it (on phones): each section with its sub-sections under it.
+// A page whose headings carry ids gets its contents to the left of the text (sticky, on
+// wide screens) or folded above it (on phones): each section with its sub-sections under it.
 const sections = legalContents(body).reduce((list, h) => {
   if (h.level === 2 || list.length === 0) return [...list, { ...h, children: [] }]
   const last = list[list.length - 1]
   return [...list.slice(0, -1), { ...last, children: [...last.children, h] }]
 }, [])
 const hasContents = sections.length >= MIN_SECTIONS
-// A short page has the other policies beside it instead, so the right of the page is never
-// empty. The index page is that list already.
-const hasPolicies = !hasContents && !page.index
-const hasSide = hasContents || hasPolicies
+// Every page but the index (which is the list of policies already) has cards beside its
+// text. The other policies are on the left of a short page, in place of its contents.
+const hasSide = !page.index
+const policies = others.filter((p) => p.slug !== page.slug)
 
 // Tailwind classes, not page CSS: the site-wide CSS budget (tests/budget.test.mjs) has no room
 // for a new block of styles, and these utilities are mostly in use already.
-// The text and, right beside it, the side card: the two start at the title's left edge and
-// sit together, not at opposite edges of the page.
-const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,80ch)_minmax(250px,330px)] min-[1024px]:items-start min-[1024px]:justify-start min-[1024px]:gap-x-[clamp(32px,4vw,64px)]'
-const PANEL = 'sticky top-[calc(var(--spacing-header)_+_24px)] mt-4 max-h-[calc(100vh_-_var(--spacing-header)_-_48px)] overflow-y-auto rounded-card border border-line bg-white p-5 max-[1023px]:hidden'
+// The page is used edge to edge (12/17/2026): a card on the left (the page's contents), the
+// text filling the middle, and a card on the right (the other policies, and who to ask).
+// A laptop narrower than 1280px has room for the left card only; a tablet or phone has
+// the contents folded above the text instead.
+const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[270px_minmax(0,1fr)] min-[1280px]:grid-cols-[270px_minmax(0,1fr)_270px] min-[1024px]:items-start min-[1024px]:gap-x-[clamp(32px,3vw,56px)]'
+const CARD = 'sticky top-[calc(var(--spacing-header)_+_24px)] mt-4 max-h-[calc(100vh_-_var(--spacing-header)_-_48px)] overflow-y-auto rounded-card border border-line bg-white p-5'
+const PANEL = `${CARD} max-[1023px]:hidden`
+const PANEL_RIGHT = `${CARD} max-[1279px]:hidden`
+const HEADING = 'mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate'
 const FOLD = 'mb-6 rounded-card border border-line bg-white min-[1024px]:hidden'
 const LINK = 'block rounded-r-lg border-l-2 border-transparent px-2.5 leading-snug hover:bg-lime-wash hover:text-lime-deep aria-[current=true]:border-lime aria-[current=true]:bg-lime-wash aria-[current=true]:font-bold aria-[current=true]:text-lime-deep'
 // [padding, top-level text, sub-section text]: the side card is compact, the folded list on a
@@ -80,6 +86,49 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
           </details>
         )
       }
+      {
+        hasContents && (
+          <nav class={PANEL} aria-label="On this page" data-legal-toc>
+            <p class={HEADING}>On this page</p>
+            <ol>
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`} data-toc={s.id}>
+                    {s.text}
+                  </a>
+                  {s.children.length > 0 && (
+                    <ol class="ml-3">
+                      {s.children.map((c) => (
+                        <li>
+                          <a href={`#${c.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[2]}`} data-toc={c.id}>
+                            {c.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      {
+        hasSide && !hasContents && (
+          <nav class={PANEL} aria-label="More policies">
+            <p class={HEADING}>More policies</p>
+            <ol>
+              {policies.map((p) => (
+                <li>
+                  <a href={`/${p.slug}/`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
       <article class="legal-body">
         {body && <Fragment set:html={body} />}
         {page.intro?.map((line) => <p>{line}</p>)}
@@ -107,48 +156,27 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
         }
       </article>
       {
-        hasContents && (
-          <nav class={PANEL} aria-label="On this page" data-legal-toc>
-            <p class="mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate">On this page</p>
-            <ol>
-              {sections.map((s) => (
-                <li>
-                  <a href={`#${s.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`} data-toc={s.id}>
-                    {s.text}
-                  </a>
-                  {s.children.length > 0 && (
-                    <ol class="ml-3">
-                      {s.children.map((c) => (
-                        <li>
-                          <a href={`#${c.id}`} class={`${LINK} ${SIDE[0]} ${SIDE[2]}`} data-toc={c.id}>
-                            {c.text}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
-      {
-        hasPolicies && (
-          <nav class={PANEL} aria-label="More policies">
-            <p class="mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate">More policies</p>
-            <ol>
-              {others
-                .filter((p) => p.slug !== page.slug)
-                .map((p) => (
-                  <li>
-                    <a href={`/${p.slug}/`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
-                      {p.title}
-                    </a>
-                  </li>
-                ))}
-            </ol>
-          </nav>
+        hasSide && (
+          <aside class={PANEL_RIGHT}>
+            {hasContents && (
+              <nav class="mb-5" aria-label="More policies">
+                <p class={HEADING}>More policies</p>
+                <ol>
+                  {policies.map((p) => (
+                    <li>
+                      <a href={`/${p.slug}/`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
+                        {p.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            <p class={HEADING}>Questions?</p>
+            <p class="text-[14.5px] text-slate [&_a]:font-bold [&_a]:underline">
+              Call us at <a href={brand.phoneHref}>{brand.phone}</a> or email <a href={`mailto:${brand.email}`}>{brand.email}</a>.
+            </p>
+          </aside>
         )
       }
     </div>
@@ -173,13 +201,22 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
             else a.removeAttribute('aria-current')
           })
         }
+        // Of the headings in the reading band, the first one is the section being read:
+        // two short sections can both be in it, and the one just jumped to is the upper.
+        var inBand = {}
         var seen = new IntersectionObserver(
           function (entries) {
             entries.forEach(function (e) {
-              if (e.isIntersecting) mark(e.target.id)
+              inBand[e.target.id] = e.isIntersecting
             })
+            for (var i = 0; i < links.length; i++) {
+              var id = links[i].getAttribute('data-toc')
+              if (inBand[id]) return mark(id)
+            }
           },
-          { rootMargin: '-120px 0px -65% 0px' },
+          // The band starts above where a section lands when its link is clicked (the
+          // heading's scroll margin, 108px), so the section just jumped to is the one marked.
+          { rootMargin: '-96px 0px -65% 0px' },
         )
         Object.keys(byId).forEach(function (id) {
           var h = document.getElementById(id)
@@ -192,11 +229,12 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 
 <style>
   /* The wording arrives as plain HTML, so its elements are reached with :global(). */
+  /* The text fills the room between the cards; on a very wide screen it grows a little
+     with the screen, so a line never runs to an unreadable length. */
   .legal-body {
-    max-width: 80ch;
     padding-block: clamp(4px, 1vw, 16px) clamp(28px, 4vw, 56px);
     color: var(--color-ink);
-    font-size: 16.5px;
+    font-size: clamp(16.5px, 1vw, 19px);
     line-height: 1.65;
     overflow-wrap: break-word;
   }
@@ -294,6 +332,7 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 
   /* /legal-pages/: the other pages, one to a row, with a hairline between rows. */
   .legal-body .legal-index {
+    max-width: 80ch;
     margin: 0;
     padding: 0;
     list-style: none;

@@ -457,8 +457,10 @@ test('every page opens with the fee notice, above the header, with a link to the
 
 // Greens Storage is presented by itself: no owner, parent company, founder, founding
 // year or investing. The address in the legal pages stays, because notices need one.
-test('no page names a parent company, an owner, a founding year or investing', { skip }, () => {
-  for (const route of allPages()) {
+// The About page is the one exception (Pranshu, 12/17/2026): it carries the company's
+// own "About Us" paragraph, and has a test of its own below.
+test('no page but About names a parent company, an owner, a founding year or investing', { skip }, () => {
+  for (const route of allPages().filter((r) => r !== '/about/')) {
     const text = read(route)
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/g, ' ')
@@ -471,6 +473,13 @@ test('no page names a parent company, an owner, a founding year or investing', {
     assert.doesNotMatch(text, /corporate office/i, `${route} says "corporate office"`)
     assert.doesNotMatch(text, /\binvest(ing|ors?|ment)\b/i, `${route} talks about investing`)
   }
+})
+
+test('the About page tells the company\'s story in its own words', { skip }, () => {
+  const html = read('/about/').replace(/<!-- -->/g, '')
+  assert.match(html, /Greens Storage was founded in 2001 by Dr\. Rajesh J\. Kadakia\. The first location was Greens Storage, Temecula,/)
+  assert.match(html, /one of the region’s premier storage experiences\./)
+  assert.match(html, /Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family\s+owned and operated since 1955\./)
 })
 
 test('the contact page is titled Get in Touch and lists each store to reach', { skip }, () => {

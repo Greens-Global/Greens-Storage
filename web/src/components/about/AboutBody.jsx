@@ -13,15 +13,26 @@ const FACTS = [
 // The About page under its title: what Greens Storage is and how renting works on the
 // left, and every facility with its address on the right.
 //
-// The page is about the storage business only. It does not name an owner, a parent
-// company or a founder, it gives no founding year, and it says nothing about investing.
+// It opens with the company's own "About Us" paragraph, word for word as it stood on the
+// old site (Pranshu, 12/17/2026). This is the one page that names the founder, the
+// founding year and Greens Global; a test keeps them off every other page.
 //   locations  every facility
 export default function AboutBody({ locations }) {
   return (
     <section className={cx(section, 'bg-paper')}>
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-[clamp(28px,4vw,64px)] max-[960px]:grid-cols-1')}>
         <div className="grid content-start gap-3">
-          <h2 className="text-h-md">Our facilities</h2>
+          <h2 className="text-h-md">Our story</h2>
+          <p className="max-w-[62ch] text-slate">
+            Greens Storage was founded in 2001 by Dr. Rajesh J. Kadakia. The first location was Greens Storage, Temecula, and has since expanded
+            into multiple locations in Riverside and San Diego County. Built on a strong foundation of family values and service, Greens Storage
+            has evolved over the years to become one of the region’s premier storage experiences.
+          </p>
+          <p className="max-w-[62ch] text-slate">
+            Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family
+            owned and operated since 1955.
+          </p>
+          <h2 className="mt-4 text-h-sm">Our facilities</h2>
           <p className="max-w-[62ch] text-slate">
             Greens Storage has four facilities in Southern California, in Temecula, Murrieta, Escondido and Valley Center, and one in Fairfield in
             Northern California.

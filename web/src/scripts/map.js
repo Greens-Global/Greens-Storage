@@ -174,6 +174,10 @@ function baseMap(el) {
   m.on('click', () => m.scrollWheelZoom.enable())
   m.on('mouseout', () => m.scrollWheelZoom.disable())
   m.on('zoomend', () => el.classList.toggle('show-labels', m.getZoom() >= LABEL_ZOOM))
+  // The map's box grows with the list beside it (live prices add a row to each card).
+  // Leaflet only draws the size it measured, so without this the new strip stays blank
+  // until the visitor moves the map.
+  if ('ResizeObserver' in window) new ResizeObserver(() => m.invalidateSize()).observe(el)
   return m
 }
 
