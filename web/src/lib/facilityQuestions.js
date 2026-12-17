@@ -13,7 +13,7 @@ export function facilityQuestions(l, stock) {
 
   add(
     `What are the hours at Greens Storage ${l.city}?`,
-    `The gate opens with your own code ${l.access.replace('Daily ', 'daily, ')}. The office is open ${officeLine(l.office)}.${l.accessExtra ? ` ${l.accessExtra}` : ''}`,
+    `The gate opens with your own code ${l.access.replace('Daily ', 'daily, ')}. ${l.desk.open} ${officeLine(l.office)}.${l.accessExtra ? ` ${l.accessExtra}` : ''}`,
   )
 
   if (stock.from != null) {
@@ -23,7 +23,7 @@ export function facilityQuestions(l, stock) {
     if (stock.garagesFrom != null) parts.push(`enclosed garages start at ${money(stock.garagesFrom)} a month`)
     add(
       `How much does storage cost in ${l.city}?`,
-      `On ${pricesAsOf}, ${joinList(parts)}. There is a One-Time $25.00 Administrative Fee at move-in, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. The office confirms the price for your move-in date.`,
+      `On ${pricesAsOf}, ${joinList(parts)}. There is a One-Time $25.00 Administrative Fee at move-in, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. ${l.desk.confirms.replace(/^./, (c) => c.toUpperCase())} the price for your move-in date.`,
     )
   }
 

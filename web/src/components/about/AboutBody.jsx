@@ -7,7 +7,7 @@ const FACTS = [
   'Leases are month-to-month.',
   'Every facility lists its sizes and monthly rates on its page.',
   'Your own gate code works 6 AM to 10 PM, every day of the year.',
-  'Each facility has its own office, and the office answers its own phone.',
+  'Locations that have an office are open Monday through Saturday, and our team answers the phone for every location.',
 ]
 
 // The About page under its title: what Greens Storage is and how renting works on the

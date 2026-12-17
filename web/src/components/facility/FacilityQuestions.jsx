@@ -9,8 +9,9 @@ import Icon from '../Icon.jsx'
 // heading and where to go next, and the questions in a card beside it. All closed to begin
 // with: it is a place to look something up, not something to read top to bottom.
 //   items  [{ question, answer }]
-//   phone  the facility's office number
-export default function FacilityQuestions({ city, items, phone }) {
+//   phone  the facility's number
+//   desk   how this facility names who answers it (deskWords in src/lib/site.js)
+export default function FacilityQuestions({ city, items, phone, desk }) {
   if (items.length === 0) return null
   return (
     <section className={section} id="questions">
@@ -26,7 +27,7 @@ export default function FacilityQuestions({ city, items, phone }) {
           </Button>
           {phone && (
             <a href={tel(phone)} className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-lime-deep underline-offset-4 hover:underline">
-              <Icon name="phone" size={15} /> Call the office at {phone}
+              <Icon name="phone" size={15} /> {desk.callShort} {phone}
             </a>
           )}
         </div>

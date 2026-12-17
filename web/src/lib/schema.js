@@ -46,7 +46,8 @@ export function facilitySchema({ site, brand, location: l, stock, image }) {
     },
     geo: { '@type': 'GeoCoordinates', latitude: l.coords[0], longitude: l.coords[1] },
     areaServed: l.serves,
-    openingHoursSpecification: openingHoursSpec(weekOf(l.office)),
+    // Where there is no office, the facility is open when its gate is.
+    openingHoursSpecification: openingHoursSpec(l.hasOffice === false ? gateWeek(l.access) : weekOf(l.office)),
     amenityFeature: Object.values(l.amenities)
       .flat()
       .map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
