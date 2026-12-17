@@ -6,8 +6,9 @@ import Icon from '../Icon.jsx'
 import PriceList from './PriceList.jsx'
 
 // This facility's specials, the same pale green box as the home page and the location cards.
+// On a wide screen each special keeps to one line, and the box is as wide as its words.
 const SPECIALS_BOX =
-  'flex max-w-[34rem] items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] max-[900px]:max-w-none'
+  'flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[900px]:max-w-none'
 const LIVE_INTRO =
   'Live prices for the sizes open to rent today. Rent one online in a few minutes, or call the office and our team will help you choose.'
 
@@ -17,11 +18,13 @@ const LIVE_INTRO =
 // Cubby does not answer, a way to reach us instead of prices.
 const SKELETON_ROW = 'grid grid-cols-[minmax(0,1fr)_9rem_6rem] items-center gap-8 border-b border-line py-5 max-[760px]:grid-cols-[minmax(0,1fr)_6rem]'
 const BAR = 'block h-4 animate-pulse rounded bg-line'
-function LiveUnits({ cubbyId, phone, leadsWithParking }) {
+//   garages  enclosed garage sizes ("15x40") to list under parking too: stock.parkingGarages
+function LiveUnits({ cubbyId, phone, leadsWithParking, garages }) {
   return (
     <div
       data-live-units
       data-facility={cubbyId}
+      data-garages={JSON.stringify(garages)}
       data-fee={ADMIN_FEE * 100}
       data-phone={phone}
       data-lead={leadsWithParking ? 'parking' : 'units'}
@@ -171,7 +174,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           </div>
         )}
         {hasCubby ? (
-          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} />
+          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} garages={stock.parkingGarages} />
         ) : (
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}

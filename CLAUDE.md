@@ -25,7 +25,8 @@ keys go and what not to touch. It is the one workflow for this repository.
 - **Never show unit or space counts** (how many units, how many spaces,
   vacancies). Street rates are fine. A test fails a count added to the
   inventory data. The repository is public: no tenant data, no internal
-  figures.
+  figures. One exception (Pranshu, 12/17/2026): the live price list says
+  "Only 2 left!" above Rent when Cubby's own figure is 3 or fewer.
 - **Escondido** is open 6 AM to 10 PM, and 24-hour access is a paid extra.
 - **Google reviews**: only 4 stars and above, and never made up.
 - American English, US dates (MM/DD/YYYY), 12-hour times, no em dashes in

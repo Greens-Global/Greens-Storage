@@ -82,6 +82,16 @@ export function statusText(status) {
   return `Closed now. Opens ${when} at ${formatTime(status.opens)}`
 }
 
+// The word beside "Today's hours" at the top of a facility's page: "Open now" while the
+// office is open, "Gate open now" while only the gate is (a tenant can get in, but nobody
+// is at the desk), and "Closed now" when neither is.
+//   office, gate  statusAt() for each
+export function openNow(office, gate) {
+  if (office.open) return { text: 'Open now', open: true }
+  if (gate.open) return { text: 'Gate open now', open: true }
+  return { text: 'Closed now', open: false }
+}
+
 // Hours for schema.org: one entry per run of days that share the same hours.
 export function openingHoursSpec(week) {
   const groups = new Map()

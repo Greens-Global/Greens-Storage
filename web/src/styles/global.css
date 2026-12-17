@@ -30,6 +30,9 @@
   --color-logo-gray: #575964;
   /* Red for "Only a few left" on the unit list (5.7:1 on white, 5.2:1 on paper). */
   --color-alert: #c81e1e;
+  /* Rating stars: the yellow people know from Google reviews. A star always sits beside
+     its figure in words ("4.8 from 131 Google reviews"), so it is never read alone. */
+  --color-star: #f5b400;
   --color-line:rgba(18, 20, 24, 0.12);
   --color-line-dark: rgba(255, 255, 255, 0.1);
 

@@ -81,6 +81,9 @@ function specialOf(group, price) {
   return p ? { name: p.name.trim(), percent: Number(p.applicationPercentage), months: p.discountedMonths } : null
 }
 
+const FEW_LEFT = 3
+const fewLeft = (group) => Number.isInteger(group.displayedUnitsLeft) && group.displayedUnitsLeft > 0 && group.displayedUnitsLeft <= FEW_LEFT
+
 // One row of the list from one pricing group.
 function row(group, feeCents) {
   const name = String(group.name || '').trim()
@@ -104,8 +107,10 @@ function row(group, feeCents) {
     detail: parking ? `${width}' wide · ${notes.filter(Boolean).join(' · ')}` : notes.filter(Boolean).join(' · '),
     price,
     special: specialOf(group, price),
-    // Cubby says when a unit type is nearly gone; the list says so without a number.
-    fewLeft: Number.isInteger(group.displayedUnitsLeft) && group.displayedUnitsLeft <= 3,
+    // Cubby says when a unit type is nearly gone (displayedUnitsLeft, the figure its own
+    // storefront shows). At 3 or fewer the list says so beside Rent: "Only 2 left!".
+    fewLeft: fewLeft(group),
+    left: fewLeft(group) ? group.displayedUnitsLeft : null,
     rentable: group.bookingOption === 'RENT' || group.bookingOption === 'RENT_OR_RESERVE',
   }
 }
@@ -129,6 +134,29 @@ export function liveRows(data, feeCents) {
     spaces: rows.filter((r) => r.parking).sort(byPrice),
     withheld: rows.filter((r) => !r.price),
   }
+}
+
+// "15x40" for a unit or a garage size, whichever way round its sides are given.
+const sizeKey = (a, b) => `${Math.min(a, b)}x${Math.max(a, b)}`
+
+// A storage unit big enough to park in (one of the facility's enclosed garages, as
+// src/data/inventory.js lists them) is listed with the parking too, by its length like
+// every space, so someone looking for RV or boat storage finds it there. It stays in the
+// storage units as well: the same unit type, the same price, the same Rent.
+//   lists    liveRows() for the facility
+//   garages  the facility's garage sizes, "15x40"
+export function withGarages(lists, garages = []) {
+  const wanted = new Set(garages.map((g) => String(g).replace(/^(\d+)x(\d+)$/, (_, a, b) => sizeKey(Number(a), Number(b)))))
+  const added = lists.units
+    .filter((r) => wanted.has(sizeKey(r.width, r.depth)))
+    .map((r) => {
+      const [narrow, long] = [Math.min(r.width, r.depth), Math.max(r.width, r.depth)]
+      return { ...r, parking: true, garage: true, width: narrow, depth: long, size: `${long} ft`, detail: [`${narrow}' wide`, 'Enclosed garage', r.detail].filter(Boolean).join(' · ') }
+    })
+  if (added.length === 0) return lists
+  const lowest = (r) => (r.price ? (r.price.promo ?? r.price.rent) : Infinity)
+  const spaces = [...lists.spaces, ...added].sort((a, b) => a.depth - b.depth || a.width - b.width || lowest(a) - lowest(b))
+  return { ...lists, spaces }
 }
 
 // A facility in a few figures, for the map, the location lists and the cards: the lowest

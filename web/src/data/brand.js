@@ -3,7 +3,7 @@
 export const brand = {
   name: 'Greens Storage',
   phone: '(949) 546-0570',
-  email: 'info@greensstorage.com',
+  email: 'hello@greensstorage.com',
   payUrl: 'https://greensstorage.cubby.cc',
 }
 

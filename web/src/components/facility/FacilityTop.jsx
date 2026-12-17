@@ -24,7 +24,8 @@ function priceLine(stock) {
 // Today's hours as two lines, because they are different things: the office is when
 // someone is there to help, the gate is when your code works. The page prints the
 // standing hours; src/scripts/facility-page.js rewrites them for the moment it is read
-// ("Open now until 5:30 PM") and changes the label to "Today's hours".
+// ("Open until 5:30 PM"), changes the label to "Today's hours" and puts "Open now" (or
+// "Closed now") beside it, in bold green like the "All hours" link.
 //   hours  { gate, office }: each a seven-day week from src/lib/hours.js
 function TodaysHours({ location: l, hours }) {
   const office = l.office.filter(([, time]) => !/closed/i.test(time)).map(([days, time]) => `${days}, ${time}`)
@@ -32,6 +33,10 @@ function TodaysHours({ location: l, hours }) {
     <div data-open-now="" data-gate={JSON.stringify(hours.gate)} data-office={JSON.stringify(hours.office)}>
       <p>
         <strong data-hours-title="">Hours</strong>
+        <span data-open-state="" hidden>
+          {' · '}
+          <strong data-open-text="" className="text-lime-deep"></strong>
+        </span>
         {' · '}
         <a href="#hours" className="font-semibold text-lime-deep underline-offset-4 hover:underline">
           All hours
@@ -48,9 +53,11 @@ function TodaysHours({ location: l, hours }) {
   )
 }
 
-// Top of a facility's page: where you are, the facility's name, one sentence on what is here,
-// then the three facts people come for (is it open, where is it, what does it cost) and
-// the three things they do next (see prices, call, get directions). Photos on the right.
+// Top of a facility's page: where you are across the top, then the facility's name, one
+// sentence on what is here, the three facts people come for (is it open, where is it, what
+// does it cost) and the three things they do next (see prices, call, get directions).
+// Photos on the right, as tall as the left side, so both columns start at the name and end
+// at the buttons.
 //   stock          the facility's sizes and prices (src/lib/inventory.js)
 //   hours          { gate, office }: each a seven-day week from src/lib/hours.js
 //   fullAddress    street, city, state and ZIP on one line
@@ -59,38 +66,38 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
   const prices = priceLine(stock)
   return (
     <section className="relative overflow-hidden bg-white pb-[clamp(28px,3vw,44px)] pt-[calc(var(--spacing-header)_+_clamp(28px,3.5vw,48px))]">
+      <nav aria-label="Breadcrumb" className={cx(wrap, 'pb-3')}>
+        <ol className="flex items-center text-[14px] font-semibold text-slate">
+          <li>
+            <a href="/locations/" className="hover:text-ink">
+              Locations
+            </a>
+          </li>
+          <li className="before:mx-2.5 before:text-mute before:content-['/']">
+            <a href={l.url} aria-current="page" className="text-ink">
+              {l.city}
+            </a>
+          </li>
+        </ol>
+      </nav>
       <div
         className={cx(
           wrap,
-          'relative grid grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] items-start gap-x-[clamp(28px,4vw,56px)] gap-y-7',
-          'max-[1000px]:grid-cols-1',
+          'relative grid grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] items-stretch gap-x-[clamp(28px,4vw,56px)] gap-y-7',
+          'max-[1000px]:grid-cols-1 max-[1000px]:items-start',
         )}
       >
         <div className="grid min-w-0 content-start justify-items-start gap-3">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex items-center text-[14px] font-semibold text-slate">
-              <li>
-                <a href="/locations/" className="hover:text-ink">
-                  Locations
-                </a>
-              </li>
-              <li className="before:mx-2.5 before:text-mute before:content-['/']">
-                <a href={l.url} aria-current="page" className="text-ink">
-                  {l.city}
-                </a>
-              </li>
-            </ol>
-          </nav>
           <h1 className="text-[clamp(30px,3.4vw,48px)]">Greens Storage {l.city}</h1>
           <p className="-mt-1 text-[15px] font-semibold text-slate">{l.headline}</p>
           {l.intro && <p className={lede}>{l.intro}</p>}
           {l.rating && (
             <p className="text-[15px] font-semibold">
-              <span aria-hidden="true" className="text-lime-deep">
+              <span aria-hidden="true" className="text-star">
                 ★{' '}
               </span>
               <a href="#reviews" className="underline decoration-line underline-offset-4 hover:decoration-lime-deep">
-                {l.rating.value} out of 5 from {l.rating.count} {l.rating.source} reviews
+                {l.rating.value} from {l.rating.count} {l.rating.source} reviews
               </a>
             </p>
           )}
@@ -131,7 +138,7 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
           </div>
         </div>
         <div className="min-w-0">
-          <Gallery photos={l.photos} city={l.city} />
+          <Gallery photos={l.photos} city={l.city} fill />
         </div>
       </div>
     </section>

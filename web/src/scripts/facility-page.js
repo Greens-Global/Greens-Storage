@@ -1,11 +1,11 @@
 // A facility's page (src/pages/locations/[slug].astro). Four small jobs, each of which the
 // page works without:
-//   - today's hours ("Open now until 5:30 PM") in place of the standing office and gate hours
+//   - today's hours ("Open now", "Open until 5:30 PM") in place of the standing office and gate hours
 //   - the size a visitor came for (?size=10x10, or a "Check availability" button) is marked in the
 //     price list, in the group that has it, and that group is picked in the request form
 //   - the request form is checked and sent, or handed to the mail app
 //   - the Google map loads only when asked for
-import { formatTime, statusAt } from '../lib/hours.js'
+import { formatTime, openNow, statusAt } from '../lib/hours.js'
 import { GS } from './app.js'
 import { lockShut } from './send-lock.js'
 
@@ -25,23 +25,33 @@ function facilityNow() {
 
 const opensWhen = (status) => `${status.inDays === 0 ? 'today' : status.inDays === 1 ? 'tomorrow' : DAY_NAMES[status.day]} at ${formatTime(status.opens)}`
 
-// "Open now until 5:30 PM", "Closed now, opens tomorrow at 8:30 AM", or nothing for a
-// week with no hours at all.
-const nowText = (status) => (status.open ? `Open now until ${formatTime(status.until)}` : status.opens == null ? '' : `Closed now, opens ${opensWhen(status)}`)
+// "Open until 5:30 PM", "Closed, opens tomorrow at 8:30 AM", or nothing for a week with
+// no hours at all. "Open now" itself is said once, beside the title.
+const nowText = (status) => (status.open ? `Open until ${formatTime(status.until)}` : status.opens == null ? '' : `Closed, opens ${opensWhen(status)}`)
 
-// Rewrites the office and gate lines at the top of the page for this moment.
+// Rewrites the office and gate lines at the top of the page for this moment, and says
+// beside the title whether the facility is open now.
 function showOpenNow(box) {
   const { day, minutes } = facilityNow()
   if (day < 0) return
+  const status = {}
   let shown = 0
   for (const name of ['office', 'gate']) {
+    status[name] = statusAt(JSON.parse(box.dataset[name]), day, minutes)
     const line = box.querySelector(`[data-hours-line="${name}"]`)
-    const text = nowText(statusAt(JSON.parse(box.dataset[name]), day, minutes))
+    const text = nowText(status[name])
     if (!line || !text) continue
     line.textContent = text
     shown++
   }
-  if (shown) box.querySelector('[data-hours-title]').textContent = 'Today’s hours'
+  if (!shown) return
+  box.querySelector('[data-hours-title]').textContent = 'Today’s hours'
+  const now = openNow(status.office, status.gate)
+  const word = box.querySelector('[data-open-text]')
+  word.textContent = now.text
+  word.classList.toggle('text-lime-deep', now.open)
+  word.classList.toggle('text-slate', !now.open)
+  box.querySelector('[data-open-state]').hidden = false
 }
 
 // The exact size a visitor arrived looking for, when this facility has it: { group, label }.

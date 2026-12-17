@@ -194,6 +194,8 @@ export function facilityInventory(slug, data = inventoryData) {
     hasVehicles: vehicleRows.length > 0,
     // A facility that is mainly parking shows parking first; so does one with nothing else.
     vehicleLed: spaces.length > 0 && (raw.leads === 'parking' || units.length + garages.length === 0),
+    // The garage sizes the live list shows under parking too ("15x40"), when the facility says so.
+    parkingGarages: raw.garagesAsParking === true ? garages.map((g) => g.id) : [],
     unitsFrom: lowest(units),
     garagesFrom: lowest(garages),
     spacesFrom: lowest(spaces),

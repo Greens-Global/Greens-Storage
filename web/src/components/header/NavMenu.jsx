@@ -27,8 +27,11 @@ const ROW =
   'group/row flex gap-3 rounded-[14px] p-2.5 transition-colors duration-150 hover:bg-paper focus-visible:bg-paper'
 const ROW_TEXT = 'grid min-w-0 gap-px leading-[1.3]'
 const ROW_TITLE = 'text-[15px] font-semibold text-ink'
-// Up to two lines, so addresses and descriptions read in full.
+// Up to two lines, so descriptions read in full.
 const ROW_SUB = 'line-clamp-2 text-[12.5px] text-slate'
+// An address the way it is written on an envelope: the street on one line, the city,
+// state and ZIP on the next, with no comma between them.
+const ROW_LINE = 'block text-[12.5px] text-slate'
 const FOOT =
   '-mx-[18px] -mb-[18px] flex items-center justify-between gap-4 rounded-b-[22px] border-t border-line bg-paper px-6 py-3.5 text-[13.5px] text-slate'
 const FOOT_LINK = 'inline-flex items-center gap-1.5 font-semibold text-ink hover:text-lime-deep'
@@ -76,7 +79,8 @@ function LocationRow({ location }) {
         <span className={ROW_TEXT}>
           <strong className={ROW_TITLE}>{location.city}</strong>
           <small className="text-[13px] text-slate">{location.region}</small>
-          <small className={ROW_SUB}>{`${location.address}, ${location.cityLine}`}</small>
+          <small className={ROW_LINE}>{location.address}</small>
+          <small className={ROW_LINE}>{location.cityLine}</small>
         </span>
       </a>
     </li>

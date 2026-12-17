@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { inventory } from '../src/data/inventory.js'
 import { legalPages } from '../src/data/legal.js'
-import { formatTime, gateWeek, openingHoursSpec, parseDays, parseRange, parseTime, statusAt, statusText, weekOf } from '../src/lib/hours.js'
+import { formatTime, gateWeek, openNow, openingHoursSpec, parseDays, parseRange, parseTime, statusAt, statusText, weekOf } from '../src/lib/hours.js'
 import { fitAt, fitData, firstMonth, money, tagLabels, usDate, facilityInventory } from '../src/lib/inventory.js'
 import { breadcrumbSchema, faqSchema, organizationSchema, facilitySchema } from '../src/lib/schema.js'
 import { brand, locations } from '../src/lib/site.js'
@@ -226,9 +226,11 @@ test('no facility shows more than four groups of a kind, and every size is in ex
 // Counts of units and spaces are the company's own business. Nothing in the data the
 // site is built from may carry one, because this repository and the site are public.
 test('the inventory data carries prices and sizes only, never how many units a facility has', () => {
-  const allowed = { facility: ['garages', 'leads', 'spaces', 'units'], unit: ['d', 'from', 'tags', 'w'], space: ['covered', 'd', 'from', 'tags', 'widths'] }
+  const allowed = { facility: ['garages', 'garagesAsParking', 'leads', 'spaces', 'units'], unit: ['d', 'from', 'tags', 'w'], space: ['covered', 'd', 'from', 'tags', 'widths'] }
   for (const [slug, facility] of Object.entries(inventory)) {
     for (const key of Object.keys(facility)) assert.ok(allowed.facility.includes(key), `${slug}: "${key}" is not a field a facility may have`)
+    // A yes or no, never a number.
+    if ('garagesAsParking' in facility) assert.equal(typeof facility.garagesAsParking, 'boolean', `${slug}: garagesAsParking is true or false`)
     for (const u of [...facility.units, ...facility.garages]) assert.deepEqual(Object.keys(u).sort(), allowed.unit, `${slug}: a unit has an extra field`)
     for (const s of facility.spaces) assert.deepEqual(Object.keys(s).sort(), allowed.space, `${slug}: a space has an extra field`)
   }
@@ -282,6 +284,26 @@ test('statusAt says whether a facility is open and when that changes', () => {
   assert.equal(statusText(statusAt(office, 6, 1100)), 'Closed now. Opens Monday at 8:30 AM')
   assert.equal(statusText(statusAt(Array(7).fill(null), 2, 600)), 'Closed')
   assert.equal(formatTime(0), '12:00 AM')
+})
+
+test('only a facility that says so lists its garages under parking too: Escondido, not yet Valley Center', () => {
+  assert.deepEqual(facilityInventory('escondido').parkingGarages, ['15x40', '15x44', '15x45'])
+  assert.deepEqual(facilityInventory('valley-center').parkingGarages, [])
+  assert.deepEqual(facilityInventory('temecula').parkingGarages, [])
+})
+
+test('openNow says Open now with the office, Gate open now with only the gate, else Closed now', () => {
+  const office = weekOf([
+    ['Mon – Fri', '9:00 AM – 5:30 PM'],
+    ['Sat – Sun', 'Closed'],
+  ])
+  const gate = weekOf([['Daily', '6:00 AM – 10:00 PM']])
+  const at = (day, minutes) => openNow(statusAt(office, day, minutes), statusAt(gate, day, minutes))
+  // Arrange: Monday 10 AM, Monday 7 PM, Monday 11 PM, Sunday noon. Assert:
+  assert.deepEqual(at(1, 600), { text: 'Open now', open: true })
+  assert.deepEqual(at(1, 1140), { text: 'Gate open now', open: true })
+  assert.deepEqual(at(1, 1380), { text: 'Closed now', open: false })
+  assert.deepEqual(at(0, 720), { text: 'Gate open now', open: true })
 })
 
 test('the gate hours of every facility can be read, so each page can say Open now', () => {

@@ -34,7 +34,7 @@ function LocationRow({ location: l }) {
         )}
         {l.rating && (
           <span className={DETAIL}>
-            <span aria-hidden="true" className={DETAIL_ICON}>
+            <span aria-hidden="true" className="text-star">
               ★
             </span>
             {l.rating.value} from {l.rating.count} {l.rating.source} reviews

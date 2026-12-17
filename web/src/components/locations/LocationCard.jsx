@@ -55,10 +55,10 @@ export default function LocationCard({ location: l }) {
           </span>
           {l.rating && (
             <span className={META_ITEM}>
-              <span aria-hidden="true" className={META_ICON}>
+              <span aria-hidden="true" className="flex-none text-star">
                 ★
               </span>
-              {l.rating.value} out of 5 from {l.rating.count} {l.rating.source} reviews
+              {l.rating.value} from {l.rating.count} {l.rating.source} reviews
             </span>
           )}
         </p>
