@@ -19,6 +19,18 @@ const MOST_SHOWN = 5
 // "Near me" opens the nearest facility's page when it is this close; further than that
 // it says how far the facility is and leaves the choice to the visitor.
 const NEAR_ME_MILES = 60
+// How long the browser may take to find the visitor, and how old a position it may reuse.
+const LOCATE = { timeout: 8000, maximumAge: 5 * 60 * 1000 }
+// Why the browser gave no position, in words the visitor can act on. A browser asks
+// "allow location?" only while the site's setting is still "ask": once location is
+// blocked for the site it refuses without a word, and no page can make it ask again.
+// Only the visitor can unblock it, in the browser's own settings, so the line says so
+// (12/18/2026). `error` is the browser's GeolocationPositionError.
+const NO_LOCATION = {
+  1: 'Location is blocked for this site. Allow it in your browser’s site settings and try again, or type a city or ZIP.',
+  3: 'Finding your location took too long. Try again, or type a city or ZIP.',
+}
+const whyNoLocation = (error) => NO_LOCATION[error?.code] ?? 'Your device could not find where you are. Check that location is turned on, or type a city or ZIP.'
 // Screen readers hear the count once typing pauses, not on every letter.
 const STATUS_DELAY_MS = 350
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -172,24 +184,25 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   // Which row the arrow keys are on; -1 is none (the cursor is just in the text box).
   let active = -1
   let statusTimer
-  // "Use my current location": offered while the box is empty, unless the browser has
-  // no location or the visitor has blocked it for this site.
-  let canLocate = 'geolocation' in navigator
+  // "Use my current location": offered while the box is empty, in any browser that has
+  // location. It stays there when the visitor has blocked location for this site:
+  // pressing it then says so, and how to allow it.
+  const canLocate = 'geolocation' in navigator
   // True while the row itself says "Finding your location…": someone pressed it.
   let locating = false
-  // The first click into the empty box asks for the visitor's location, once a page.
+  // The first click into the empty box asks for the visitor's location, once a page,
+  // unless they have blocked it: the browser would only refuse, unseen.
   let askOnFocus = canLocate
   navigator.permissions
     ?.query({ name: 'geolocation' })
     .then((permission) => {
-      canLocate &&= permission.state !== 'denied'
-      askOnFocus &&= canLocate
+      askOnFocus &&= permission.state !== 'denied'
     })
     .catch(() => {})
   // One question to the browser at a time, shared by the click into the box and the row.
   let lookup = null
   const position = () =>
-    (lookup ||= new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 })).finally(
+    (lookup ||= new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, LOCATE)).finally(
       () => (lookup = null),
     ))
   // The full placeholder ("…, e.g. Temecula or 92026") is cut off on a phone.
@@ -292,7 +305,13 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   // the mouse; it closes once focus leaves the search form altogether.
   form.addEventListener('focusout', (e) => {
     if (form.contains(e.relatedTarget)) return
-    setTimeout(() => ((focus = false), render()), 150)
+    setTimeout(() => {
+      // Back in the form by now (a button here that switched itself off lets go of the
+      // cursor, and the visitor has since clicked into the box): the list stays.
+      if (form.contains(document.activeElement)) return
+      focus = false
+      render()
+    }, 150)
   })
   // A vehicle or a size goes to the page about it; a place goes to the list, nearest
   // first; a name that matches one facility goes straight to it.
@@ -318,8 +337,9 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   // facilities from there like any other ZIP code. Outside California there is no ZIP
   // code to write, so the line under the box says how far the nearest facility is.
   //   unasked  the click into the box asked, not the visitor: the row keeps its words
-  //            while the browser's question is open, a "no" says nothing, and the ZIP
-  //            code is selected so that typing replaces it
+  //            while the browser's question is open, a failure says nothing (the
+  //            visitor asked for nothing), and the ZIP code is selected so that typing
+  //            replaces it
   async function useHere({ unasked = false } = {}) {
     if (!unasked) {
       if (locating) return
@@ -331,11 +351,11 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     try {
       const { coords } = await position()
       here = [coords.latitude, coords.longitude]
-    } catch {
+    } catch (error) {
       if (unasked) return
       locating = false
       render()
-      return say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
+      return say(whyNoLocation(error), { tone: 'error' })
     }
     const zip = nearestZip(here, await GS.loadPlaces())
     const pressed = locating
@@ -374,11 +394,11 @@ document.querySelectorAll('[data-search]').forEach((form) => {
         setLocating(false)
         say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
       },
-      () => {
+      (error) => {
         setLocating(false)
-        say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
+        say(whyNoLocation(error), { tone: 'error' })
       },
-      { timeout: 8000 },
+      LOCATE,
     )
   })
 })

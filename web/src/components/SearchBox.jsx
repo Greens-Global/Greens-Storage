@@ -30,9 +30,12 @@ const PANEL =
   'search-results absolute inset-x-0 top-[calc(100%_+_10px)] rounded-card border border-line bg-white p-2 text-ink shadow-[0_18px_44px_rgba(18,20,24,0.16)]'
 const HEADING = 'px-3.5 pb-1 pt-2.5 text-[13px] font-semibold text-slate'
 const NO_MATCH = 'p-3.5 text-[15px] text-slate'
-// What "Near me" has to say. Dark ink for a plain note; the script sets data-tone to
-// "error" when something went wrong, which turns it dark red. Both read on the page.
-const MESSAGE = 'search-msg mt-2.5 text-[14px] font-medium text-ink empty:mt-0 data-[tone=error]:text-[#8a1f1f] [&_a]:font-bold [&_a]:underline'
+// What the location search has to say. Dark ink for a plain note; the script sets
+// data-tone to "error" when something went wrong, which turns it dark red. It sits on a
+// white label of its own, as wide as its words: the box is over a dark photo on the home
+// page, where dark words alone could not be read (12/18/2026). Empty, it is not there.
+const MESSAGE =
+  'search-msg mt-2.5 w-fit rounded-[10px] bg-white px-3 py-1.5 text-[14px] font-medium text-ink empty:hidden data-[tone=error]:text-[#8a1f1f] [&_a]:font-bold [&_a]:underline'
 
 // size  'md' (default) or 'lg', the larger box that fills its column on the home page
 export default function SearchBox({ id = 'loc-q', size = 'md' }) {

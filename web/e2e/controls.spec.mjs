@@ -65,6 +65,49 @@ test('a visitor who allows location gets their ZIP code and the facilities neare
   await expect(search).not.toContainText('Fairfield')
 })
 
+// 12/18/2026: a browser that has location blocked for the site refuses without showing
+// its question, and no page can make it ask again. The site says so, and how to allow it.
+test('with location blocked, "Near me" and "Use my current location" say it is blocked and how to allow it', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__asked = 0
+    navigator.permissions.query = () => Promise.resolve({ state: 'denied' })
+    navigator.geolocation.getCurrentPosition = (ok, fail) => {
+      window.__asked++
+      setTimeout(() => fail({ code: 1 }), 30)
+    }
+  })
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  const line = search.locator('.search-msg')
+  await search.locator('[data-near-me]').click()
+  await expect(line).toHaveText(/^Location is blocked for this site\. Allow it in your browser’s site settings and try again, or type a city or ZIP\.$/)
+  // The box does not ask on its own when the answer can only be no; the row is still offered.
+  const asked = await page.evaluate(() => window.__asked)
+  await search.locator('input').click()
+  const row = search.getByRole('option', { name: /Use my current location/ })
+  await expect(row).toBeVisible()
+  expect(await page.evaluate(() => window.__asked)).toBe(asked)
+  await row.click()
+  await expect(line).toHaveText(/^Location is blocked for this site\./)
+  await expect(row).toBeVisible()
+})
+
+test('a device that cannot find itself, or takes too long, gets its own plain words', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__code = 2
+    navigator.geolocation.getCurrentPosition = (ok, fail) => setTimeout(() => fail({ code: window.__code }), 30)
+  })
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  await search.locator('[data-near-me]').click()
+  await expect(search.locator('.search-msg')).toHaveText('Your device could not find where you are. Check that location is turned on, or type a city or ZIP.')
+  await page.evaluate(() => (window.__code = 3))
+  await search.locator('[data-near-me]').click()
+  await expect(search.locator('.search-msg')).toHaveText('Finding your location took too long. Try again, or type a city or ZIP.')
+})
+
 test('the locations map shows a pin for every facility', async ({ page }) => {
   await page.goto('/locations/')
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(5)
