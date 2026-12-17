@@ -57,6 +57,16 @@ a form, an email), without being asked:
 Keep the reply simple: what I found, what I propose, the pictures, the
 questions. No walls of text.
 
+## Backend (12/17/2026)
+
+Like Greens Nexus: the website (`web/`) stays on Cloudflare Pages, and the
+API is the FastAPI app in `backend/`, on Azure App Service. DEV is
+`greens-storage-web-dev` (resource group `greens-storage-rg`, P0v3, West US
+2), deployed from `main` by `.github/workflows/deploy-backend-dev.yml` (tests
+first; OpenID Connect sign-in, no stored password). Production is not set up
+yet. Settings and keys live in the Azure app settings, never in this public
+repository. Tests: from `backend/`, `python -m pytest`.
+
 ## Run locally
 
 From `web/`: `npm ci`, then `npm run dev`. Copy `.env.example` to `.env` for
