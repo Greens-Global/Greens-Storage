@@ -1,17 +1,18 @@
 import '../styles/header.css'
 import { tel } from '../lib/site.js'
-import { cx } from '../lib/ui.js'
-import Button from './Button.jsx'
+import { button, cx } from '../lib/ui.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import MobileMenu from './header/MobileMenu.jsx'
 import NavMenu, { hasNavMenu } from './header/NavMenu.jsx'
 
 // Site header: a floating white pill with the logo, the nav (two links open a dropdown
-// panel), and the phone, pay and rent actions. On laptops (1280px and under) there is
-// no room for all three actions, so "Pay bill" becomes a small account icon and a menu
-// button appears: it opens the full-screen menu, which always has the phone and Pay
-// bill. At 960px and under the nav itself gives way to that menu.
+// panel), the phone and "Pay bill". Pay bill is the one button in the bar, at its right
+// end at every width: it is what a customer who already rents comes to the site for
+// (12/17/2026). Someone looking for storage starts from "Find Storage", the first nav
+// link, or from the search on the page. On laptops (1280px and under) a menu button
+// appears: it opens the full-screen menu, which always has the phone and Pay bill. At
+// 960px and under the nav itself gives way to that menu.
 //
 // src/scripts/header.js drives it by class name. It adds "is-solid" once the page has
 // scrolled and "is-hidden" while scrolling down, moves the "nav-glide" under the
@@ -32,19 +33,26 @@ const BAR = cx(
 )
 // A block, so the bar's flex centering puts it exactly in the middle. Drawn inline on a
 // text baseline it sat about 4px high: a line of text keeps room under its baseline.
-const LOGO = 'logo block h-[42px] w-auto transition-[height] duration-300 ease-brand group-[.is-solid]:h-[38px]'
+// Between 960px and 1100px the bar holds the whole nav in very little room: there the
+// logo is the smaller size from the start, the links sit closer and Pay bill drops its
+// icon (the classes that start "max-[1100px]:min-[960px]:").
+const LOGO =
+  'logo block h-[42px] w-auto transition-[height] duration-300 ease-brand group-[.is-solid]:h-[38px] max-[1100px]:min-[960px]:h-[38px]'
 
 // Position, width and fade of the spotlight are in header.css (header.js sets them).
 const GLIDE = 'nav-glide pointer-events-none absolute left-0 top-1/2 h-10 rounded-full bg-lime-wash shadow-[inset_0_0_0_1px_rgba(74,117,24,0.2)]'
 const NAV_LINK =
-  'nav-link relative z-[1] whitespace-nowrap rounded-full py-2.5 text-[15px] font-semibold transition-colors duration-200 max-[1100px]:text-[14px]'
-// The links sit closer together as the bar narrows, to make room for the menu button.
-const NAV_LINK_PADDING = 'px-3.5 max-[1400px]:px-[11px] max-[1280px]:px-2'
+  'nav-link relative z-[1] whitespace-nowrap rounded-full py-2.5 text-[15px] transition-colors duration-200 max-[1100px]:text-[14px]'
+// The links sit closer together once the bar is narrower than a large desktop's.
+const NAV_LINK_PADDING = 'px-3.5 max-[1400px]:px-2 max-[1100px]:min-[960px]:px-1.5'
 // Next to a chevron the link gives up its right padding, at every width.
-const NAV_LINK_PADDING_MENU = 'pl-3.5 pr-1 max-[1400px]:pl-[11px] max-[1280px]:pl-2'
-const NAV_LINK_IDLE = 'text-slate hover:text-ink focus-visible:text-ink'
+const NAV_LINK_PADDING_MENU = 'pl-3.5 pr-1 max-[1400px]:pl-2 max-[1100px]:min-[960px]:pl-1.5'
+const NAV_LINK_IDLE = 'font-semibold text-slate hover:text-ink focus-visible:text-ink'
 // Current page: dark text (the glide also rests here).
-const NAV_LINK_CURRENT = 'active text-ink'
+const NAV_LINK_CURRENT = 'active font-semibold text-ink'
+// "Find Storage": always dark and a step bolder, behind a search icon (on screens with
+// room for it), so it reads as the thing to do rather than one more page.
+const NAV_LINK_CTA = 'inline-flex items-center gap-1.5 font-bold text-ink'
 // The chevron is what a touch screen taps to open a panel, so an invisible pad around
 // it (the ::before) makes the target 44px tall and a little wider than the icon.
 const CARET = cx(
@@ -54,24 +62,18 @@ const CARET = cx(
 )
 const CARET_ICON = 'transition-transform duration-[350ms] ease-brand group-hover/item:rotate-180 group-[.open]/item:rotate-180'
 
-// The extras drop out one by one before anything wraps: "Call Now!" at 1400px, Pay bill
-// at 1280px (the account icon takes its place), the phone at 1180px, and the Rent
-// button on the narrowest phones. From 1280px down the menu button is there, and its
-// menu has the phone and Pay bill.
+// The extras drop out before anything wraps: "Call Now!" under 1400px, and the phone
+// under 1280px, where the menu button takes its place (its menu has the phone).
 const ACTIONS =
   'flex items-center gap-3 border-l border-line pl-[18px] max-[1280px]:gap-2 max-[1280px]:pl-3 max-[960px]:ml-auto max-[960px]:border-l-0 max-[960px]:pl-0'
-const PHONE = 'group/phone inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-bold text-ink max-[1180px]:hidden'
+const PHONE = 'group/phone inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-bold text-ink max-[1280px]:hidden'
 const PHONE_ICON = 'grid size-9 flex-none place-items-center rounded-full bg-lime text-ink'
 const CALL_US = 'text-[12px] font-semibold text-slate max-[1400px]:hidden'
-const PAY =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:border-lime-deep hover:bg-lime-wash max-[1280px]:hidden'
-// "Pay bill" where there is no room for the words: a person outline that opens the
-// same account site. The drawing is 24px; the link is 44px square, the smallest a thumb
-// hits reliably. It has no label on screen, so its name is in aria-label.
-const ACCOUNT =
-  'account-link hidden size-11 flex-none items-center justify-center rounded-full text-ink transition-colors duration-200 hover:bg-paper max-[1280px]:inline-flex'
-// min-h-11: the small button is 42px tall, two short of a comfortable tap.
-const RENT = 'rent-btn min-h-11 max-[420px]:hidden'
+// Pay bill: the pale green of the nav highlight with a green edge, so it stands out
+// from the white bar without shouting like the solid lime buttons on the page. It turns
+// solid lime under the pointer. min-h-11: the small button is 42px tall, two short of a
+// comfortable tap.
+const PAY = cx(button({ variant: 'soft', size: 'sm' }), 'pay-btn min-h-11')
 const MENU_BUTTON = 'menu-btn hidden size-11 flex-none items-center justify-center rounded-full bg-lime-wash text-ink max-[1280px]:inline-flex'
 
 const withSlash = (path) => (path.endsWith('/') ? path : `${path}/`)
@@ -84,11 +86,12 @@ function NavItem({ item, current, locations, storageTypes }) {
   const linkClass = cx(
     NAV_LINK,
     hasMenu ? NAV_LINK_PADDING_MENU : NAV_LINK_PADDING,
-    current ? NAV_LINK_CURRENT : NAV_LINK_IDLE,
+    item.cta ? NAV_LINK_CTA : current ? NAV_LINK_CURRENT : NAV_LINK_IDLE,
   )
   return (
     <div className={cx('nav-item group/item flex items-center', hasMenu && 'has-menu')}>
       <a href={item.href} className={linkClass} aria-current={current ? 'page' : undefined}>
+        {item.cta && <Icon name="search" size={15} className="text-lime-deep max-[1280px]:hidden" />}
         {item.label}
       </a>
       {hasMenu && (
@@ -116,14 +119,8 @@ function Actions({ brand, phone }) {
           {phone.number}
         </span>
       </a>
-      <a href={brand.payUrl} className={PAY} target="_blank" rel="noreferrer">
-        <Icon name="credit-card" size={15} className="text-lime-deep" /> Pay bill
-      </a>
-      <Button href="/locations/" size="sm" className={RENT}>
-        Find storage <Icon name="arrow-right" size={16} />
-      </Button>
-      <a href={brand.payUrl} className={ACCOUNT} target="_blank" rel="noreferrer" aria-label="My account (opens in a new tab)">
-        <Icon name="user-round" size={24} />
+      <a href={brand.payPath} className={PAY}>
+        <Icon name="credit-card" size={16} className="max-[1100px]:min-[960px]:hidden" /> Pay bill
       </a>
       {/* header.js swaps the icon for an X, and the label for "Close menu", while the menu is open. */}
       <button type="button" className={MENU_BUTTON} aria-expanded="false" aria-controls="mobile-menu" aria-haspopup="dialog" aria-label="Menu">
@@ -133,8 +130,8 @@ function Actions({ brand, phone }) {
   )
 }
 
-//   brand         { name, phone, phoneHref, email, payUrl }
-//   nav           [{ href, label, menu?: 'locations' | 'types' }]
+//   brand         { name, phone, phoneHref, email, payUrl, payPath }
+//   nav           [{ href, label, menu?: 'locations' | 'types', cta?: true }]
 //   locations     for the Locations panel and the phone menu
 //   storageTypes  for the Storage Types panel
 //   currentPath   address of the page being built, e.g. "/locations/escondido/"
@@ -157,10 +154,10 @@ export default function Header({ brand, nav, locations, storageTypes, currentPat
             {nav.map((item) => (
               <NavItem
                 item={item}
-                current={isCurrent(item.href, currentPath)}
+                current={!item.cta && isCurrent(item.href, currentPath)}
                 locations={locations}
                 storageTypes={storageTypes}
-                key={item.href}
+                key={item.label}
               />
             ))}
           </nav>

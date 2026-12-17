@@ -1,9 +1,11 @@
 import { cx, wrap } from '../../lib/ui.js'
+import Icon from '../Icon.jsx'
 import SearchBox from '../SearchBox.jsx'
 
 // One photo of a real facility across the whole page, as the old site had it, with the
 // headline, one line and the location search over it. A dark wash from the left keeps the
-// white text readable; the facility's name sits in the bottom corner.
+// white text readable; the facility's name sits in the bottom corner, on a small dark
+// label of its own so it reads over the bright window glass behind it (12/17/2026).
 // The photo (Escondido) has open sky on its left and the GREENS sign in its middle. On a
 // wide screen it is drawn wider than the page from the left edge, which moves the sign to
 // the right of the headline; the headline is three short lines over the sky. On narrower
@@ -72,9 +74,10 @@ export default function Hero({ locations }) {
         {shown && (
           <a
             href={shown.url}
-            className="absolute bottom-4 right-gutter text-[13px] text-white/80 underline-offset-2 hover:underline max-[760px]:hidden"
+            className="absolute bottom-4 right-gutter inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-ink max-[760px]:hidden"
           >
-            Greens Storage {shown.city}, {shown.address}
+            <Icon name="map-pin" size={14} className="text-lime" />
+            Greens Storage, {shown.city}
           </a>
         )}
       </div>

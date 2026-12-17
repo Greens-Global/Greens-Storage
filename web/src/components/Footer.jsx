@@ -66,8 +66,8 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
               <li className={ROW}><a href="/about/" className={LINK}>About us</a></li>
               <li className={ROW}><a href="/contact/" className={LINK}>Contact</a></li>
               <li className={ROW}>
-                <a href={brand.payUrl} target="_blank" rel="noreferrer" className={LINK}>
-                  Pay bill online <Icon name="arrow-up-right" size={14} />
+                <a href={brand.payPath} className={LINK}>
+                  Pay bill online
                 </a>
               </li>
             </ul>

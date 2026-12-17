@@ -1,0 +1,36 @@
+---
+// /pay-bill/: where a customer signs in and pays. The account itself is Cubby's tenant
+// portal; it is shown here in a frame, under our own header, so a customer who came to
+// pay stays on our site (12/17/2026). The frame is another site's page: nothing about
+// it can be styled or read from here, and it scrolls on its own, so it is given most of
+// the screen. The line under it opens the same portal in a tab of its own, for a
+// browser that will not sign in inside a frame.
+import PageHero from '../components/PageHero.jsx'
+import Base from '../layouts/Base.astro'
+import { brand } from '../lib/site.js'
+import { wrap } from '../lib/ui.js'
+---
+
+<Base
+  title="Pay Your Bill"
+  description="Sign in to your Greens Storage account to pay your bill and manage your rentals. No password: you get a login code by email or text."
+>
+  <PageHero
+    compact
+    title="Pay your bill"
+    lede="Sign in with the email address or mobile number on your account. You get a login code, so there is no password to remember."
+  />
+  <section class="bg-paper pb-section pt-5">
+    <div class={wrap}>
+      <iframe
+        src={brand.payUrl}
+        title="Sign in to your Greens Storage account and pay your bill"
+        allow="payment"
+        class="block h-[max(700px,86svh)] w-full rounded-card border border-line bg-white"></iframe>
+      <p class="mt-3 text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
+        Trouble signing in here? <a href={brand.payUrl} target="_blank" rel="noreferrer">Open your account in a new tab</a> or call us at{' '}
+        <a href={brand.phoneHref}>{brand.phone}</a>.
+      </p>
+    </div>
+  </section>
+</Base>

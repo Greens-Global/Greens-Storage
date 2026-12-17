@@ -21,7 +21,11 @@ keys go and what not to touch. It is the one workflow for this repository.
 - **Storage facility or store, never "yard"** (a test fails "yard").
 - **month-to-month** is hyphenated.
 - **Present Greens Storage by itself**: no Greens Global story, founders,
-  founding years or investing on the site, for now.
+  founding years or investing on the site, for now. One exception (Pranshu,
+  12/17/2026): the About page opens with the company's own "About Us"
+  paragraph from the old site, word for word (founded in 2001 by Dr. Rajesh
+  J. Kadakia; the storage arm of Greens Global; family owned and operated
+  since 1955). Nowhere else; a test keeps it to that page.
 - **Never show unit or space counts** (how many units, how many spaces,
   vacancies). Street rates are fine. A test fails a count added to the
   inventory data. The repository is public: no tenant data, no internal

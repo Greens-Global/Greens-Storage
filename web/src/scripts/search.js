@@ -1,19 +1,24 @@
 // Location search box (any <form data-search>, src/components/SearchBox.jsx): live
 // results as you type, "Near me", and jumping straight to a single match. A California
-// ZIP code or town lists the facilities nearest first, with the miles to each; a vehicle
-// ("rv", "boat trailer") or a unit size ("10x10") is answered with the page about it.
+// ZIP code or town lists the facilities within 100 miles, nearest first, with the miles
+// to each (only the nearest when none is that close); a vehicle ("rv", "boat trailer")
+// or a unit size ("10x10") is answered with the page about it.
+// The first click into the empty box asks the browser where the visitor is, and with
+// their yes writes their ZIP code in the box and lists the facilities from there. The
+// box also offers "Use my current location" as its first row, which does the same for
+// someone who let the question pass the first time (12/17/2026).
 // The box is a combobox: Down and Up move through the results, Enter opens the chosen
 // one, Escape puts the list away, and a hidden status line tells screen readers how
 // many were found. Without this script the form still works as a plain link to
 // /locations/?q=…. Loaded on every page by app.js.
-import { byDistance, milesText, placeFor } from '../lib/nearby.js'
+import { REACH_MILES, byDistance, milesText, nearestZip, placeFor, withinReach } from '../lib/nearby.js'
 import { GS } from './gs.js'
 
-// How many facilities the drop-down lists for a place (the Locations page lists them all).
-const NEAREST_SHOWN = 3
-// Further than this from every facility, "nearest" would mislead: the search says how far
-// the nearest one is instead. Shared with the Locations page.
-export const FAR_MILES = 60
+// The most facilities the drop-down lists for a place.
+const MOST_SHOWN = 5
+// "Near me" opens the nearest facility's page when it is this close; further than that
+// it says how far the facility is and leaves the choice to the visitor.
+const NEAR_ME_MILES = 60
 // Screen readers hear the count once typing pauses, not on every letter.
 const STATUS_DELAY_MS = 350
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -47,6 +52,14 @@ const optionHtml = (row, id, icons) =>
   `<a class="${ROW}" role="option" id="${id}" aria-selected="false" href="${esc(row.url)}" tabindex="-1">${row.icon}` +
   `<span class="${ROW_TEXT}"><strong>${esc(row.title)}</strong><small class="${ROW_SUB}">${esc(row.sub)}</small></span>` +
   `${icons.arrowRight || ''}</a></li>`
+
+// The first row of the empty box: a button, not a link, because it fills the box in
+// rather than leading anywhere. `busy` while the browser is finding the position.
+const hereHtml = (id, icons, busy) =>
+  `<li role="none">` +
+  `<button type="button" class="${ROW}" role="option" id="${id}" aria-selected="false" data-here tabindex="-1">${icons.locate || ''}` +
+  `<span class="${ROW_TEXT}"><strong>${busy ? 'Finding your location…' : 'Use my current location'}</strong>` +
+  `<small class="${ROW_SUB}">Lists the facilities nearest you, closest first</small></span></button></li>`
 
 const locationRow = (l, icons) => ({
   url: l.url,
@@ -128,13 +141,13 @@ function shortcutFor(query) {
 function resultsFor(query, icons) {
   const shortcut = shortcutFor(query)
   const { place, list } = GS.searchLocations(query)
-  const facilities = (place ? list.slice(0, NEAREST_SHOWN) : list).map((l) => locationRow(l, icons))
+  const facilities = (place ? withinReach(list).slice(0, MOST_SHOWN) : list).map((l) => locationRow(l, icons))
   const found = `${facilities.length} ${facilities.length === 1 ? 'facility' : 'facilities'} found`
   if (shortcut) {
     return { heading: '', rows: [shortcut, ...facilities], empty: '', status: facilities.length ? `${shortcut.title}. ${found}.` : `${shortcut.title}.` }
   }
   if (place) {
-    const far = list.length > 0 && list[0].miles > FAR_MILES
+    const far = list.length > 0 && list[0].miles > REACH_MILES
     const heading = far ? `Our nearest facility is ${milesText(list[0].miles)} from ${place.name}` : `Nearest to ${place.name}`
     return { heading, rows: facilities, empty: '', status: far ? `${heading}. ${found}.` : `${found}, nearest to ${place.name} first.` }
   }
@@ -159,6 +172,26 @@ document.querySelectorAll('[data-search]').forEach((form) => {
   // Which row the arrow keys are on; -1 is none (the cursor is just in the text box).
   let active = -1
   let statusTimer
+  // "Use my current location": offered while the box is empty, unless the browser has
+  // no location or the visitor has blocked it for this site.
+  let canLocate = 'geolocation' in navigator
+  // True while the row itself says "Finding your location…": someone pressed it.
+  let locating = false
+  // The first click into the empty box asks for the visitor's location, once a page.
+  let askOnFocus = canLocate
+  navigator.permissions
+    ?.query({ name: 'geolocation' })
+    .then((permission) => {
+      canLocate &&= permission.state !== 'denied'
+      askOnFocus &&= canLocate
+    })
+    .catch(() => {})
+  // One question to the browser at a time, shared by the click into the box and the row.
+  let lookup = null
+  const position = () =>
+    (lookup ||= new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 })).finally(
+      () => (lookup = null),
+    ))
   // The full placeholder ("…, e.g. Temecula or 92026") is cut off on a phone.
   if (input.dataset.shortPlaceholder && window.matchMedia('(max-width: 600px)').matches) {
     input.placeholder = input.dataset.shortPlaceholder
@@ -188,9 +221,21 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     setActive(-1)
   }
 
+  // The empty box: the one row that offers the visitor's own location.
+  const offerHere = () => {
+    heading.hidden = true
+    empty.hidden = true
+    listbox.innerHTML = hereHtml(`${listbox.id}-here`, icons, locating)
+    listbox.hidden = false
+    panel.hidden = false
+    input.setAttribute('aria-expanded', 'true')
+    setActive(-1)
+    announce(locating ? 'Finding your location.' : 'One suggestion: use my current location.')
+  }
   const render = () => {
     const q = input.value.trim()
     field.classList.toggle('focus', focus)
+    if (focus && !q && !dismissed && canLocate) return offerHere()
     if (!focus || !q || dismissed) {
       if (!q) announce('')
       return close()
@@ -216,6 +261,8 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     focus = true
     render()
     GS.loadPlaces().then(render)
+    if (askOnFocus && !input.value) useHere({ unasked: true })
+    askOnFocus = false
   })
   input.addEventListener('keydown', (e) => {
     const count = options().length
@@ -232,7 +279,9 @@ document.querySelectorAll('[data-search]').forEach((form) => {
       setActive(active === -1 ? (step === 1 ? 0 : count - 1) : (active + step + count) % count)
     } else if (e.key === 'Enter' && active !== -1) {
       e.preventDefault()
-      GS.go(options()[active].href)
+      const chosen = options()[active]
+      if (chosen.hasAttribute('data-here')) useHere()
+      else GS.go(chosen.href)
     } else if (e.key === 'Escape' && !panel.hidden) {
       e.preventDefault()
       dismissed = true
@@ -265,6 +314,48 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     const a = Object.assign(document.createElement('a'), { href: text.link.url, textContent: text.link.label })
     msg.replaceChildren(text.before, a, text.after)
   }
+  // The visitor's own location: their ZIP code goes into the box, which lists the
+  // facilities from there like any other ZIP code. Outside California there is no ZIP
+  // code to write, so the line under the box says how far the nearest facility is.
+  //   unasked  the click into the box asked, not the visitor: the row keeps its words
+  //            while the browser's question is open, a "no" says nothing, and the ZIP
+  //            code is selected so that typing replaces it
+  async function useHere({ unasked = false } = {}) {
+    if (!unasked) {
+      if (locating) return
+      locating = true
+      say('')
+      render()
+    }
+    let here
+    try {
+      const { coords } = await position()
+      here = [coords.latitude, coords.longitude]
+    } catch {
+      if (unasked) return
+      locating = false
+      render()
+      return say('We could not get your location. Try a city or ZIP instead.', { tone: 'error' })
+    }
+    const zip = nearestZip(here, await GS.loadPlaces())
+    const pressed = locating
+    locating = false
+    // Typed in the meantime: what they typed stands.
+    if (input.value.trim()) return render()
+    if (!zip) {
+      render()
+      const nearest = byDistance(GS.locations, here)[0]
+      return say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })
+    }
+    input.value = zip
+    dismissed = false
+    if (!pressed) input.select()
+    render()
+  }
+  // Pressing the row must not take the cursor out of the box: the list closes when it does.
+  listbox.addEventListener('mousedown', (e) => e.target.closest('[data-here]') && e.preventDefault())
+  listbox.addEventListener('click', (e) => e.target.closest('[data-here]') && useHere())
+
   const nearLabel = near?.querySelector('span')
   const setLocating = (on) => {
     near.disabled = on
@@ -278,7 +369,7 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const nearest = byDistance(GS.locations, [coords.latitude, coords.longitude])[0]
-        if (nearest.miles <= FAR_MILES) return GS.go(nearest.url)
+        if (nearest.miles <= NEAR_ME_MILES) return GS.go(nearest.url)
         // Too far to send someone there unasked: say how far, and leave the choice to them.
         setLocating(false)
         say({ before: 'Our nearest facility is ', link: { url: nearest.url, label: nearest.city }, after: `, ${milesText(nearest.miles)} away.` })

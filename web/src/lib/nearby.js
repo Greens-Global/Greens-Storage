@@ -8,6 +8,11 @@
 const EARTH_MILES = 3958.8
 // Locations closer than this to each other share a map area (and its button).
 const AREA_MILES = 150
+// As far as anyone would drive to a storage facility: a search for a place lists the
+// facilities within this many miles of it (12/17/2026).
+export const REACH_MILES = 100
+// A position further than this from every California ZIP code is not in California.
+const ZIP_MILES = 40
 
 const toRad = (x) => (x * Math.PI) / 180
 
@@ -21,7 +26,7 @@ export function miles([a, b], [c, d]) {
 export function milesText(n) {
   if (n < 1) return 'Under 1 mile'
   const rounded = Math.round(n)
-  return `${rounded} ${rounded === 1 ? 'mile' : 'miles'}`
+  return `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'mile' : 'miles'}`
 }
 
 const plain = (text) =>
@@ -51,6 +56,26 @@ export function byDistance(list, coords) {
   return list
     .map((l) => ({ ...l, miles: miles(coords, l.coords) }))
     .sort((a, b) => a.miles - b.miles)
+}
+
+// What a search for a place lists, from locations already sorted nearest first: every
+// one within reach, or only the nearest when none is. Never an empty list.
+export function withinReach(sorted, reach = REACH_MILES) {
+  const near = sorted.filter((l) => l.miles <= reach)
+  return near.length ? near : sorted.slice(0, 1)
+}
+
+// The ZIP code to write in the search box for someone standing at `coords`: the one
+// whose map point is closest, or null when they are not in California (or the places
+// have not loaded). The position itself goes nowhere: it is only compared with the table.
+export function nearestZip(coords, places) {
+  let nearest = null
+  let least = ZIP_MILES
+  for (const [zip, point] of Object.entries(places?.zips ?? {})) {
+    const away = miles(coords, point)
+    if (away <= least) [nearest, least] = [zip, away]
+  }
+  return nearest
 }
 
 // Groups locations that sit near each other into areas, each named by its `area`

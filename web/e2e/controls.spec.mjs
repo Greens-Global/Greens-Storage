@@ -17,6 +17,54 @@ test('the location search suggests a facility as the visitor types', async ({ pa
   await expect(page.locator('[data-search]').first()).toContainText('Temecula')
 })
 
+// 12/17/2026: the empty search box asks for the visitor's location on the first click,
+// and offers it as its first row as well.
+test('clicking into the empty search asks the browser for the visitor’s location, and offers "Use my current location"', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__asked = 0
+    navigator.geolocation.getCurrentPosition = () => window.__asked++
+  })
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await expect(search.getByRole('option', { name: /Use my current location/ })).toBeVisible()
+  expect(await page.evaluate(() => window.__asked)).toBe(1)
+  // Once a page: clicking away and back does not ask again.
+  await page.locator('h1').click()
+  await search.locator('input').click()
+  expect(await page.evaluate(() => window.__asked)).toBe(1)
+})
+
+test('a visitor who says no to location is told nothing, and can still type a ZIP code', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (ok, fail) => setTimeout(() => fail({ code: 1 }), 50)
+  })
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await page.waitForTimeout(400)
+  await expect(search.locator('.search-msg')).toHaveText('')
+  await search.locator('input').pressSequentially('92025', { delay: 40 })
+  await expect(search.getByRole('option').first()).toContainText('Greens Storage Escondido')
+})
+
+test('a visitor who allows location gets their ZIP code and the facilities nearest first', async ({ page, context }) => {
+  // Standing in Escondido.
+  await context.setGeolocation({ latitude: 33.1192, longitude: -117.0864 })
+  await context.grantPermissions(['geolocation'])
+  await page.goto('/')
+  await page.waitForLoadState('load')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await expect(search.locator('input')).toHaveValue(/^920\d\d$/)
+  const rows = search.getByRole('option')
+  await expect(rows.first()).toContainText('Greens Storage Escondido')
+  // Within 100 miles only: Fairfield is not offered to someone in Escondido.
+  await expect(search).not.toContainText('Fairfield')
+})
+
 test('the locations map shows a pin for every facility', async ({ page }) => {
   await page.goto('/locations/')
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(5)

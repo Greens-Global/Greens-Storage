@@ -18,7 +18,7 @@ const read = (route) => fs.readFileSync(fileFor(route), 'utf8')
 const exists = (route) => fs.existsSync(fileFor(route))
 const count = (html, pattern) => (html.match(pattern) || []).length
 
-const MAIN_PAGES = ['/', '/locations/', '/storage-types/', '/size-guide/', '/faq/', '/about/', '/contact/', '/checkout/']
+const MAIN_PAGES = ['/', '/locations/', '/storage-types/', '/size-guide/', '/faq/', '/about/', '/contact/', '/pay-bill/', '/checkout/']
 const LEGAL_PAGES = legalPages.map((p) => `/${p.slug}/`)
 const allPages = () => [...MAIN_PAGES, ...locations.map((l) => l.url), ...storageTypes.map((t) => t.url), ...LEGAL_PAGES]
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
@@ -334,13 +334,41 @@ test('"month-to-month" is always hyphenated', { skip }, () => {
   assert.match(read('/'), /[Mm]onth-to-month/)
 })
 
-test('every page has the account link in the header, with a name a screen reader can say', { skip }, () => {
+// 12/17/2026: Pay bill is the button at the right of the header, where "Find storage"
+// was, and "Find Storage" is the first link of the nav.
+test('every page has Pay bill as the one button in the header, and Find Storage first in the nav', { skip }, () => {
   for (const route of allPages()) {
-    const link = /<a[^>]*class="[^"]*\baccount-link\b[^>]*>/.exec(read(route))
-    assert.ok(link, `${route} has the account link`)
-    assert.match(link[0], /aria-label="My account/, `${route}: the icon has an accessible name`)
-    assert.match(link[0], /href="https:\/\//, `${route}: it leads to the account site`)
+    const html = read(route)
+    const pay = /<a[^>]*class="[^"]*\bpay-btn\b[^>]*>/.exec(html)
+    assert.ok(pay, `${route} has the Pay bill button`)
+    assert.match(pay[0], /href="\/pay-bill\/"/, `${route}: Pay bill opens our own page`)
+    assert.doesNotMatch(pay[0], /target=/, `${route}: Pay bill does not open a new tab`)
+    assert.doesNotMatch(html, /class="[^"]*\brent-btn\b/, `${route}: no Find storage button in the header`)
+    const firstLink = /<a[^>]*class="[^"]*\bnav-link\b[^>]*>[\s\S]*?<\/a>/.exec(html)
+    assert.match(firstLink[0], /href="\/locations\/"/, `${route}: the first nav link opens the locations`)
+    assert.match(firstLink[0], /Find Storage<\/a>/, `${route}: the first nav link is Find Storage`)
   }
+})
+
+test('paying a bill never leaves the site: the account is shown in a frame on /pay-bill/', { skip }, () => {
+  const html = read('/pay-bill/')
+  const frame = /<iframe[^>]*>/.exec(html)
+  assert.ok(frame, 'the page has the frame')
+  assert.match(frame[0], /src="https:\/\/greensstorage\.cubby\.cc"/, 'the frame shows the account site')
+  assert.match(frame[0], /title="[^"]{10,}"/, 'the frame has a name a screen reader can say')
+  // For a browser that will not sign in inside a frame.
+  assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" target="_blank" rel="noreferrer">Open your account in a new tab<\/a>/)
+  // Everywhere else, "Pay bill" leads to that page, not out to the account site.
+  for (const route of ['/', '/faq/', '/contact/', '/locations/escondido/', '/locations/fairfield/']) {
+    assert.doesNotMatch(read(route), /href="https:\/\/greensstorage\.cubby\.cc/, `${route} links out to the account site`)
+    assert.ok(count(read(route), /href="\/pay-bill\/"/g) >= 3, `${route}: header, phone menu and footer lead to /pay-bill/`)
+  }
+})
+
+test('the photo on the home page is labelled with the facility, without its address', { skip }, () => {
+  const html = read('/')
+  assert.match(html, /Greens Storage, (?:<!-- -->)?Escondido<\/a>/)
+  assert.doesNotMatch(html, /Greens Storage (?:<!-- -->)?Escondido(?:<!-- -->)?, /, 'the address is not in the label')
 })
 
 test('one green door opens each page, and nothing on a page moves by itself', { skip }, () => {
@@ -429,8 +457,10 @@ test('every page opens with the fee notice, above the header, with a link to the
 
 // Greens Storage is presented by itself: no owner, parent company, founder, founding
 // year or investing. The address in the legal pages stays, because notices need one.
-test('no page names a parent company, an owner, a founding year or investing', { skip }, () => {
-  for (const route of allPages()) {
+// The About page is the one exception (Pranshu, 12/17/2026): it carries the company's
+// own "About Us" paragraph, and has a test of its own below.
+test('no page but About names a parent company, an owner, a founding year or investing', { skip }, () => {
+  for (const route of allPages().filter((r) => r !== '/about/')) {
     const text = read(route)
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/g, ' ')
@@ -443,6 +473,13 @@ test('no page names a parent company, an owner, a founding year or investing', {
     assert.doesNotMatch(text, /corporate office/i, `${route} says "corporate office"`)
     assert.doesNotMatch(text, /\binvest(ing|ors?|ment)\b/i, `${route} talks about investing`)
   }
+})
+
+test('the About page tells the company\'s story in its own words', { skip }, () => {
+  const html = read('/about/').replace(/<!-- -->/g, '')
+  assert.match(html, /Greens Storage was founded in 2001 by Dr\. Rajesh J\. Kadakia\. The first location was Greens Storage, Temecula,/)
+  assert.match(html, /one of the region’s premier storage experiences\./)
+  assert.match(html, /Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family\s+owned and operated since 1955\./)
 })
 
 test('the contact page is titled Get in Touch and lists each store to reach', { skip }, () => {
