@@ -9,6 +9,10 @@ Astro site only.
 Checks, from `web/`: `npm run check` (lint, build, tests). Run it before
 every push.
 
+**Follow `WORKFLOW.md` for every change** - how to branch, which checks to
+run, how a merge deploys the site (Cloudflare) and the backend (Azure), where
+keys go and what not to touch. It is the one workflow for this repository.
+
 ## Wording (Neil's rules - keep them on every page)
 
 - **self-storage is always hyphenated** (Neil, 12/11/2026): "self-storage",
