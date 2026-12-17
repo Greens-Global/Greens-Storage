@@ -65,11 +65,16 @@ function SizeOptions({ stock }) {
   )
 }
 
-// What happens after the form is sent. Only things that are true today.
-function Next({ location: l }) {
+// What happens after the form is sent. Only things that are true today. A facility that
+// takes vehicles also asks for the vehicle's papers, as the FAQ does.
+//   hasVehicles  the facility has vehicle parking or enclosed garages
+function Next({ location: l, hasVehicles }) {
+  const bring = hasVehicles
+    ? ['Bring your ID and vehicle papers', 'A driver’s license, state ID or passport. For vehicle storage, also the vehicle’s current registration and proof of insurance. Leases are month-to-month.']
+    : ['Bring a government ID', 'A driver’s license, state ID or passport. Leases are month-to-month.']
   const steps = [
-    ['The office calls you back', `During office hours, to confirm what is open in ${l.city} and the price for your move-in date.`],
-    ['Bring a government ID', 'A driver’s license, state ID or passport. Leases are month-to-month.'],
+    [l.desk.callsBack, `${l.desk.when}, to confirm what is open in ${l.city} and the price for your move-in date.`],
+    bring,
     ['Get your gate code', `It works ${l.access.replace('Daily ', 'daily, ')}.`],
   ]
   return (
@@ -106,7 +111,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
         <div className="grid content-start gap-4" data-request-card="">
           <h2 className="text-h-md">Check availability in {l.city}</h2>
           <p className="max-w-[56ch] text-slate">
-            Tell us what you need and when. The {l.city} office will call you back with what is open and the price. No payment, no obligation.
+            Tell us what you need and when. {l.desk.willCall} with what is open and the price. No payment, no obligation.
           </p>
           <div data-request-status="" role="status" aria-live="polite"></div>
           <form
@@ -175,7 +180,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             <div className="rounded-[14px] bg-lime-wash p-5" tabIndex={-1} data-request-focus="">
               <p className="font-display text-[19px] font-bold">Request sent.</p>
               <p className="text-slate">
-                The {l.city} office will call you back during office hours. In a hurry? Call <a href={tel(l.phone)} className="font-semibold text-ink underline">{l.phone}</a>.
+                {l.desk.willCall} {l.desk.when.toLowerCase()}. In a hurry? Call <a href={tel(l.phone)} className="font-semibold text-ink underline">{l.phone}</a>.
               </p>
             </div>
           </template>
@@ -193,18 +198,18 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
           </template>
           <template data-request-message="failed">
             <p className="rounded-[14px] bg-paper-2 p-4 text-[15.5px]">
-              That did not go through, so the office has not received it. Please try again or call{' '}
+              That did not go through, so {l.desk.notReceived}. Please try again or call{' '}
               <a href={tel(l.phone)} className="font-semibold underline">{l.phone}</a>.
             </p>
           </template>
         </div>
         <div className="grid content-start gap-4 rounded-card bg-lime-wash p-[clamp(18px,2vw,26px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
           <h2 className="text-[19px] font-bold">What happens next</h2>
-          <Next location={l} />
+          <Next location={l} hasVehicles={stock.hasVehicles} />
           <p className="border-t border-lime/30 pt-3 text-[14.5px]">
             Rather talk to someone?{' '}
             <a href={tel(l.phone)} className="font-semibold text-lime-deep underline-offset-4 hover:underline">
-              Call the {l.city} office at {l.phone}
+              {l.desk.callAt} {l.phone}
             </a>
             .
           </p>

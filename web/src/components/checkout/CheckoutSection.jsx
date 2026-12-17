@@ -40,7 +40,7 @@ function LiveCheckout({ brand }) {
 function PhoneCheckout({ brand }) {
   return (
     <div className="grid content-start justify-items-start gap-3">
-      <p className={lede}>Renting is set up with the facility&apos;s office for now. Request a space from a facility&apos;s page, or call us and we&apos;ll set it up over the phone.</p>
+      <p className={lede}>Renting is set up with our team for now. Request a space from a facility&apos;s page, or call us and we&apos;ll set it up over the phone.</p>
       <div className="flex flex-wrap gap-3">
         <PhoneButton brand={brand} />
         <Button href="/locations/" variant="ghost">

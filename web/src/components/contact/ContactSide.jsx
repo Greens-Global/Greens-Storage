@@ -81,7 +81,7 @@ export default function ContactSide({ brand, locations }) {
     <div className="grid gap-7">
       <div>
         <h2 className="mb-1 text-h-sm">Reach a Store</h2>
-        <p className="mb-3 text-[15px] text-slate">Each store&apos;s own office answers during office hours.</p>
+        <p className="mb-3 text-[15px] text-slate">Call a store and our team answers during office hours.</p>
         <ul className="border-b border-line">
           {locations.map((location) => (
             <StoreRow location={location} key={location.slug} />

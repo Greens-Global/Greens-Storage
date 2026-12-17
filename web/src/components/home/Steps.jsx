@@ -2,10 +2,10 @@ import { wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 
 // What actually happens, in order. With live prices and online rental (a Cubby key) the
-// middle step is done on the site; without it, the office confirms the space.
+// middle step is done on the site; without it, our team confirms the space.
 const STEPS_REQUEST = [
   { icon: 'search', title: 'Pick a facility and a size', body: 'Every facility lists its sizes and monthly rates.' },
-  { icon: 'phone', title: 'Check availability or call', body: 'The office confirms what is open and the price.' },
+  { icon: 'phone', title: 'Check availability or call', body: 'Our team confirms what is open and the price.' },
   { icon: 'hand-truck', title: 'Get your gate code and move in', body: 'Bring a government ID. Leases are month-to-month.' },
 ]
 const STEPS_ONLINE = [
