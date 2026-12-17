@@ -9,6 +9,10 @@ Astro site only.
 Checks, from `web/`: `npm run check` (lint, build, tests). Run it before
 every push.
 
+**Follow `WORKFLOW.md` for every change** - how to branch, which checks to
+run, how a merge deploys the site (Cloudflare) and the backend (Azure), where
+keys go and what not to touch. It is the one workflow for this repository.
+
 ## Wording (Neil's rules - keep them on every page)
 
 - **self-storage is always hyphenated** (Neil, 12/11/2026): "self-storage",
@@ -65,6 +69,16 @@ a form, an email), without being asked:
 
 Keep the reply simple: what I found, what I propose, the pictures, the
 questions. No walls of text.
+
+## Backend (12/17/2026)
+
+Like Greens Nexus: the website (`web/`) stays on Cloudflare Pages, and the
+API is the FastAPI app in `backend/`, on Azure App Service. DEV is
+`greens-storage-web-dev` (resource group `greens-storage-rg`, P0v3, West US
+2), deployed from `main` by `.github/workflows/deploy-backend-dev.yml` (tests
+first; OpenID Connect sign-in, no stored password). Production is not set up
+yet. Settings and keys live in the Azure app settings, never in this public
+repository. Tests: from `backend/`, `python -m pytest`.
 
 ## Run locally
 

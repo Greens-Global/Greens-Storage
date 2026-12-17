@@ -1,0 +1,76 @@
+# Deploys backend/ to the Greens Storage DEV API on Azure (greens-storage-web-dev,
+# resource group greens-storage-rg), the way Greens Nexus deploys its dev API.
+# The website itself stays on Cloudflare Pages. Production is not set up yet.
+#
+# Sign-in is OpenID Connect: Azure trusts this repository's main branch only
+# (managed identity gs-deploy-dev, federated credential github-main, role
+# Website Contributor on the dev app alone). No password is stored; the three
+# ids below are identifiers, not secrets. Azure installs requirements.txt itself
+# (SCM_DO_BUILD_DURING_DEPLOYMENT) and starts gunicorn + uvicorn on main:app.
+name: Deploy backend (dev)
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/deploy-backend-dev.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/deploy-backend-dev.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend-dev-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AZURE_CLIENT_ID: 2d24743c-728b-47fe-8224-488938310825
+  AZURE_TENANT_ID: 40966012-b88e-45c8-941a-341f87b9dc60
+  AZURE_SUBSCRIPTION_ID: c3b9a174-ead9-4b95-ae37-a76fd9390877
+  APP_NAME: greens-storage-web-dev
+
+jobs:
+  test:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pytest httpx
+      - run: python -m pytest -q
+
+  deploy:
+    name: Deploy to Azure (dev)
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Tell the app its version
+        run: az webapp config appsettings set -g greens-storage-rg -n "$APP_NAME" --settings GIT_SHA="$GITHUB_SHA" -o none
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.APP_NAME }}
+          package: backend
+      - name: Check the API answers
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://${APP_NAME}.azurewebsites.net/health")
+            [ "$code" = 200 ] && { echo "/health answers 200"; exit 0; }
+            sleep 15
+          done
+          echo "/health did not answer 200 (last: $code)"; exit 1
