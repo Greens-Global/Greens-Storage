@@ -141,7 +141,7 @@ function unitGroups(units, garages) {
       name,
       range: garagesOnly ? span(Math.min(...depths), Math.max(...depths), 'ft deep') : span(Math.min(...areas), Math.max(...areas), 'sq ft'),
       holds: depths.length
-        ? `Enclosed drive-up garages for an RV, boat or work truck up to about ${Math.max(...depths)} ft. Call the office for door height.`
+        ? `Enclosed drive-up garages for an RV, boat or work truck up to about ${Math.max(...depths)} ft. Call us for door height.`
         : UNIT_HOLDS[name],
       // How the request form names the group: "Small unit, 5×5 to 5×10".
       option: `${garagesOnly ? 'Enclosed garage' : `${name} unit`}, ${between(list.map((r) => r.label))}`,

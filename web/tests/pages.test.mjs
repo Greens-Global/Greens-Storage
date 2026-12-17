@@ -506,6 +506,23 @@ test('a facility with no office on site says "Phone" and "our team", never "offi
   assert.match(escondido, /The Escondido office will call you back/)
 })
 
+test('the pages about every facility never speak as if each one has an office', { skip }, () => {
+  // "office hours", "Main Office" and "Locations that have an office" are fine: a claim
+  // that the reader's facility has one ("call its office", "at the office") is not.
+  for (const route of ['/', '/faq/', '/size-guide/', '/about/', '/contact/', '/locations/', '/storage-types/', ...storageTypes.map((t) => t.url)]) {
+    const words = read(route).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    assert.doesNotMatch(words, /\b(its office|the office|our offices|offices are|facility(’|'|&#x27;)s office)\b/i, `${route} assumes every facility has an office`)
+  }
+})
+
+test('a facility that takes vehicles asks for registration and proof of insurance after a request', { skip }, () => {
+  for (const l of locations) {
+    const words = read(l.url).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    if (facilityInventory(l.slug).hasVehicles) assert.match(words, /Bring your ID and vehicle papers .*current registration and proof of insurance/, `${l.url} leaves out the vehicle's papers`)
+    else assert.match(words, /Bring a government ID/)
+  }
+})
+
 test('the FAQ asks for registration and insurance for a vehicle, and for written notice', { skip }, () => {
   const faq = read('/faq/')
   assert.match(faq, /current registration and proof of insurance/)

@@ -7,11 +7,11 @@ export const faqGroups = [
     items: [
       {
         question: 'How do I rent a space?',
-        answer: 'Pick a facility and look at its sizes and prices. Send a request from the facility’s page or call its office: the office confirms what is open and the price for your move-in date.',
+        answer: 'Pick a facility and look at its sizes and prices. Send a request from the facility’s page or call the facility: our team confirms what is open and the price for your move-in date.',
       },
       {
         question: 'When can I move in?',
-        answer: 'Any day the office is open, if a space that fits is free. Offices are open Monday through Saturday, 8:30 AM to 5:30 PM; the Murrieta office closes at 4:00 PM on Saturdays.',
+        answer: 'Monday through Saturday, if a space that fits is free. Locations that have an office are open 8:30 AM to 5:30 PM; the Murrieta office closes at 4:00 PM on Saturdays.',
       },
       {
         question: 'What documents do I need to rent?',
@@ -28,7 +28,7 @@ export const faqGroups = [
       },
       {
         question: 'Can I stop by to see the facility?',
-        answer: 'Yes, any time the office is open. Call ahead to check that the size you want is free.',
+        answer: 'Yes. Locations that have an office welcome visits whenever it is open. Call ahead to check that the size you want is free, or to arrange a visit at a location without an office.',
       },
     ],
   },
@@ -40,12 +40,12 @@ export const faqGroups = [
         answer: 'Your own gate code works from 6 AM to 10 PM, every day of the year, at every facility. In Escondido, 24-hour access is available as a paid extra.',
       },
       {
-        question: 'Does someone need to be in the office to let me through the gate?',
-        answer: 'No. When you sign, you get your own access code, and the gate opens with it whether or not the office is open.',
+        question: 'Does someone need to be on site to let me through the gate?',
+        answer: 'No. When you sign, you get your own access code, and the gate opens with it during gate hours, whether or not anyone is on site.',
       },
       {
         question: 'Do I need to bring my own lock?',
-        answer: 'Storage units need a lock that meets our specifications. If you don’t have one, locks are available for purchase at the office.',
+        answer: 'Storage units need a lock that meets our specifications. If you don’t have one, locks are available for purchase at locations that have an office.',
       },
     ],
   },
@@ -54,7 +54,7 @@ export const faqGroups = [
     items: [
       {
         question: 'Where are the prices?',
-        answer: 'On each facility’s page: every size the facility has, with its standard monthly rate. The office confirms the price for your move-in date.',
+        answer: 'On each facility’s page: every size the facility has, with its standard monthly rate. Our team confirms the price for your move-in date.',
       },
       {
         question: 'Are there one-time fees?',
@@ -75,7 +75,7 @@ export const faqGroups = [
     items: [
       {
         question: 'How do I know what size I need?',
-        answer: 'Use our interactive size guide, or call any facility and the office will help you pick.',
+        answer: 'Use our interactive size guide, or call any facility and our team will help you pick.',
       },
       {
         question: 'Can I store an RV, boat or trailer?',
@@ -87,7 +87,7 @@ export const faqGroups = [
       },
       {
         question: 'Do you sell boxes and storage supplies?',
-        answer: 'Yes. We sell moving supplies in our offices.',
+        answer: 'Yes. Locations that have an office sell moving supplies.',
       },
     ],
   },
