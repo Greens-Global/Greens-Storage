@@ -1,7 +1,7 @@
 // The live unit list on a facility page (markup: LiveUnits in
 // src/components/facility/UnitsSection.jsx). Reads the facility from Cubby's storefront,
 // checks every price (src/lib/cubbyUnits.js) and draws one row per size open to rent:
-// the size, what kind of space it is, the special on it (Cubby's name for it, in a green
+// a drawing of it to scale, the size, what kind of space it is, the special on it (Cubby's name for it, in a green
 // tag), the price to the cent with the fee under it, and Rent, which opens our checkout
 // with that size in it, with "Only 2 left!" over it when Cubby says a size is nearly gone.
 // An enclosed garage (src/data/inventory.js) is listed under parking too. Everything Cubby
@@ -9,6 +9,7 @@
 import { adminFee } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, liveRows, rentHref, withGarages } from '../lib/cubbyUnits.js'
+import { sizeIcon } from '../lib/sizeIcon.js'
 import { button, cx } from '../lib/ui.js'
 import { rentArrow } from './rent-arrow.js'
 
@@ -29,6 +30,10 @@ const SPECIAL =
   'inline-flex w-fit max-w-[22rem] items-center gap-2 justify-self-end rounded-full bg-lime px-3.5 py-1.5 text-[13.5px] font-bold leading-[1.25] text-ink ' +
   'min-[1100px]:max-w-none min-[1100px]:whitespace-nowrap max-[760px]:col-span-2 max-[760px]:justify-self-start'
 const SPECIAL_MARK = 'flex-none rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-lime'
+// The size's own drawing at the left of its row, to scale (src/lib/sizeIcon.js): a little
+// smaller on a phone, where it shares the line with the size.
+const NAME = 'flex items-center gap-4 max-[760px]:gap-3'
+const ICON = 'h-[72px] w-24 flex-none max-[760px]:h-[54px] max-[760px]:w-[72px]'
 const SIZE = 'font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] max-[760px]:text-[21px]'
 const SMALL = 'text-[13.5px] text-slate'
 // Rent, with "Only 2 left!" over it when a size is nearly gone: where the eye already is.
@@ -41,6 +46,24 @@ function el(tag, className, text) {
   if (className) node.className = className
   if (text !== undefined) node.textContent = text
   return node
+}
+
+// The drawing of a row's unit or space, built as SVG nodes from the shapes sizeIcon works
+// out. It is decoration: the size is said in words beside it.
+function iconFor(row) {
+  const icon = sizeIcon({ width: row.width, depth: row.depth, parking: row.parking, garage: row.garage === true })
+  if (!icon) return null
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(NS, 'svg')
+  svg.setAttribute('viewBox', `0 0 ${icon.width} ${icon.height}`)
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('class', ICON)
+  for (const [tag, attrs] of icon.shapes) {
+    const shape = document.createElementNS(NS, tag)
+    Object.entries(attrs).forEach(([k, v]) => shape.setAttribute(k, v))
+    svg.append(shape)
+  }
+  return svg
 }
 
 // The price column: a promotion's regular rent struck through, the price a month, how
@@ -90,8 +113,12 @@ function actionFor(row, { phone, city }) {
 function rowFor(row, context) {
   const item = el('li', ROW)
   item.dataset.unit = row.id
-  const name = el('div', 'grid gap-1')
-  name.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
+  const words = el('div', 'grid min-w-0 gap-1')
+  words.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
+  const name = el('div', NAME)
+  const icon = iconFor(row)
+  if (icon) name.append(icon)
+  name.append(words)
   item.append(name, specialTag(row), priceTag(row, context.feeWords), actionFor(row, context))
   return item
 }

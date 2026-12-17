@@ -33,7 +33,7 @@ export default function HoursSection({ location: l, payUrl }) {
               </dd>
             </div>
             <div className={ROW}>
-              <dt className="text-slate">Office</dt>
+              <dt className="text-slate">{l.desk.hours}</dt>
               <dd className="grid gap-0.5">
                 {l.office.map(([days, hours]) => (
                   <span className="flex justify-between gap-4" key={days}>
@@ -68,7 +68,7 @@ export default function HoursSection({ location: l, payUrl }) {
             </div>
           ) : (
             // A new facility with only the basics: point people to the office instead of an empty list.
-            <p className="text-slate">Call the office at {l.phone} for what is on site at this facility.</p>
+            <p className="text-slate">{l.desk.callShort} {l.phone} for what is on site at this facility.</p>
           )}
         </div>
       </div>

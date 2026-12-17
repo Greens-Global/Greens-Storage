@@ -9,8 +9,7 @@ import PriceList from './PriceList.jsx'
 // On a wide screen each special keeps to one line, and the box is as wide as its words.
 const SPECIALS_BOX =
   'flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[900px]:max-w-none'
-const LIVE_INTRO =
-  'Live prices for the sizes open to rent today. Rent one online in a few minutes, or call the office and our team will help you choose.'
+const liveIntro = (desk) => `Live prices for the sizes open to rent today. Rent one online in a few minutes, or ${desk.call} and our team will help you choose.`
 
 // The list itself is drawn in the browser from Cubby's live prices (src/scripts/live-units.js,
 // rules in src/lib/cubbyUnits.js): every price to the cent, checked before it is shown,
@@ -19,7 +18,7 @@ const LIVE_INTRO =
 const SKELETON_ROW = 'grid grid-cols-[minmax(0,1fr)_9rem_6rem] items-center gap-8 border-b border-line py-5 max-[760px]:grid-cols-[minmax(0,1fr)_6rem]'
 const BAR = 'block h-4 animate-pulse rounded bg-line'
 //   garages  enclosed garage sizes ("15x40") to list under parking too: stock.parkingGarages
-function LiveUnits({ cubbyId, phone, leadsWithParking, garages }) {
+function LiveUnits({ cubbyId, phone, leadsWithParking, garages, desk }) {
   return (
     <div
       data-live-units
@@ -45,7 +44,7 @@ function LiveUnits({ cubbyId, phone, leadsWithParking, garages }) {
         </ul>
       </div>
       <div data-live-failed hidden className="grid max-w-[60ch] gap-3">
-        <p>Live prices could not be loaded just now. Check availability below, or call the office and we&apos;ll get right back to you.</p>
+        <p>Live prices could not be loaded just now. Check availability below, or {desk.call} and we&apos;ll get right back to you.</p>
         <p className="flex flex-wrap gap-3">
           <a href="#request" className={button({ size: 'sm' })}>
             Check availability
@@ -91,7 +90,7 @@ function lists(stock) {
 const article = (label) => (/^(8|11\D|18\D)/.test(label) ? 'An' : 'A')
 
 // What a new customer pays in the first month, worked from this facility's lowest price.
-function StartCost({ stock }) {
+function StartCost({ stock, desk }) {
   const unit = stock.units[0]
   const space = stock.spaces[0] ?? stock.garages[0]
   const example = unit
@@ -105,12 +104,12 @@ function StartCost({ stock }) {
       <p>
         The monthly rent, a {adminFee} at move-in, and coverage for what you store: one of our protection plans, $14 or $25 a month,
         or proof of your own insurance.{' '}
-        {stock.hasUnits || stock.hasGarages ? 'Storage units also need a lock that meets our specifications. Bring one or buy it at the office. ' : ''}
+        {stock.hasUnits || stock.hasGarages ? `Storage units also need a lock that meets our specifications. ${desk.lock} ` : ''}
         {example}
       </p>
       <p>
         Prices are our standard monthly rates on {pricesAsOf} and can change. A size on this list is a size this facility has, not a promise that one
-        is open today: the office confirms what is open and the price for your move-in date.
+        is open today: {desk.confirms} what is open and the price for your move-in date.
       </p>
     </div>
   )
@@ -154,7 +153,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-end gap-x-10 gap-y-4 max-[900px]:grid-cols-1">
             <div className="grid gap-2">
               <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
-              <p className="max-w-[62ch] text-slate">{LIVE_INTRO}</p>
+              <p className="max-w-[62ch] text-slate">{liveIntro(l.desk)}</p>
               <p className="text-[15px] font-semibold">Monthly rent, plus a {adminFee} at move-in.</p>
             </div>
             <p className={SPECIALS_BOX} data-live-special={l.slug} hidden></p>
@@ -174,7 +173,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
           </div>
         )}
         {hasCubby ? (
-          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} garages={stock.parkingGarages} />
+          <LiveUnits cubbyId={l.cubbyId} phone={l.phone} leadsWithParking={stock.vehicleLed} garages={stock.parkingGarages} desk={l.desk} />
         ) : (
           <>
             {/* The fee, once, before the prices: nobody should meet it for the first time at the office. */}
@@ -185,7 +184,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
               <PriceList {...g} city={l.city} key={g.id} />
             ))}
             {stock.unitGroups.length === 0 && <NoUnits city={l.city} nearest={nearestUnits} />}
-            <StartCost stock={stock} />
+            <StartCost stock={stock} desk={l.desk} />
           </>
         )}
         <p className="text-[15px]">

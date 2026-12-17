@@ -46,7 +46,8 @@ function showOpenNow(box) {
   }
   if (!shown) return
   box.querySelector('[data-hours-title]').textContent = 'Today’s hours'
-  const now = openNow(status.office, status.gate)
+  // With no office on site, "Open now" would promise one: the word follows the gate alone.
+  const now = openNow(box.dataset.hasOffice === 'false' ? { open: false } : status.office, status.gate)
   const word = box.querySelector('[data-open-text]')
   word.textContent = now.text
   word.classList.toggle('text-lime-deep', now.open)

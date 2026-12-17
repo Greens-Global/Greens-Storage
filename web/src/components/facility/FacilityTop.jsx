@@ -30,7 +30,7 @@ function priceLine(stock) {
 function TodaysHours({ location: l, hours }) {
   const office = l.office.filter(([, time]) => !/closed/i.test(time)).map(([days, time]) => `${days}, ${time}`)
   return (
-    <div data-open-now="" data-gate={JSON.stringify(hours.gate)} data-office={JSON.stringify(hours.office)}>
+    <div data-open-now="" data-gate={JSON.stringify(hours.gate)} data-office={JSON.stringify(hours.office)} data-has-office={String(l.hasOffice)}>
       <p>
         <strong data-hours-title="">Hours</strong>
         <span data-open-state="" hidden>
@@ -43,7 +43,7 @@ function TodaysHours({ location: l, hours }) {
         </a>
       </p>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
-        <dt className="text-slate">Office</dt>
+        <dt className="text-slate">{l.desk.hours}</dt>
         <dd data-hours-line="office">{office.join('; ')}</dd>
         <dt className="text-slate">Gate</dt>
         <dd data-hours-line="gate">{l.access}</dd>

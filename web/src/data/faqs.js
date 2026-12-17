@@ -15,7 +15,8 @@ export const faqGroups = [
       },
       {
         question: 'What documents do I need to rent?',
-        answer: 'A government-issued ID such as a driver’s license, state ID or passport.',
+        answer:
+          'A government-issued ID such as a driver’s license, state ID or passport. For vehicle storage, also bring the vehicle’s current registration and proof of insurance.',
       },
       {
         question: 'Do I need to sign a long-term lease?',
@@ -23,7 +24,7 @@ export const faqGroups = [
       },
       {
         question: 'How much notice do I need to give before moving out?',
-        answer: 'We require a 10-day notice before you move out.',
+        answer: 'We require a 10-day written notice before you move out.',
       },
       {
         question: 'Can I stop by to see the facility?',

@@ -169,9 +169,12 @@ export const locations = [
     serves: ['Fairfield', 'Vacaville', 'Elmira', 'Travis AFB'],
     directions: 'On Peabody Road, about ten minutes from downtown Vacaville and roughly 3 miles north of Travis Air Force Base.',
     note: 'Formerly Sun-Ray RV & Boat Storage.',
+    // No office on site for now (12/17/2026): our team answers its phone from the other
+    // locations, so its page says "Phone" hours and "our team", never "the office".
+    hasOffice: false,
     amenities: {
       access: ['Your own gate code', 'Ground-level access', 'Online payments', 'Se habla español'],
-      security: ['Gated entry', '24-hour video surveillance', 'On-site management'],
+      security: ['Gated entry', '24-hour video surveillance'],
       vehicles: ['RV, car and boat parking'],
       services: ['Storage containers'],
     },

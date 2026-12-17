@@ -482,6 +482,43 @@ test('a Google rating is written "4.8 from 131 Google reviews", never "out of 5"
   }
 })
 
+test('the site does not promise an office at every facility, or that each answers its own phone', { skip }, () => {
+  const about = read('/about/').replace(/<[^>]+>/g, ' ')
+  assert.doesNotMatch(about, /Each facility has its own office/)
+  assert.match(about, /Locations that have an office/)
+  assert.doesNotMatch(read('/contact/'), /own office answers/)
+  // The header's phone on a facility page is labelled with the city alone.
+  for (const l of locations) assert.doesNotMatch(read(l.url), new RegExp(`>${l.city} office<`), `${l.url} labels its phone "${l.city} office"`)
+})
+
+test('a facility with no office on site says "Phone" and "our team", never "office"', { skip }, () => {
+  const without = locations.filter((l) => !l.hasOffice)
+  assert.deepEqual(without.map((l) => l.slug), ['fairfield'], 'Fairfield is the one facility with no office, for now')
+  for (const l of without) {
+    const words = read(l.url).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    assert.doesNotMatch(words, /\boffices?\b/i, `${l.url} mentions an office`)
+    assert.doesNotMatch(words, /On-site management/)
+    assert.match(words, /Phone Mon – Sat/, 'its hours are phone hours')
+    assert.match(words, /Our team will call you back/)
+  }
+  // A facility with an office keeps its wording.
+  const escondido = read('/locations/escondido/').replace(/<[^>]+>/g, ' ')
+  assert.match(escondido, /The Escondido office will call you back/)
+})
+
+test('the FAQ asks for registration and insurance for a vehicle, and for written notice', { skip }, () => {
+  const faq = read('/faq/')
+  assert.match(faq, /current registration and proof of insurance/)
+  assert.match(faq, /10-day written notice/)
+})
+
+test('the SMS terms end their phone number with a full stop and list review requests', { skip }, () => {
+  const sms = read('/sms-terms/')
+  assert.doesNotMatch(sms, /call us at \(949\) 546-0570<\/p>/)
+  assert.equal(count(sms, /call us at \(949\) 546-0570\.<\/p>/g), 2)
+  assert.match(sms, /<li>review request<\/li>/)
+})
+
 test('no store mailbox is written whole in any page', { skip }, () => {
   for (const route of allPages()) {
     for (const l of locations) assert.ok(!read(route).includes(l.email), `${route} carries ${l.email}`)

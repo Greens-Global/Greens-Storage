@@ -29,6 +29,37 @@ export const DEFAULT_OFFICE = [
   ['Sunday', 'Closed'],
 ]
 export const DEFAULT_ACCESS = 'Daily 6:00 AM – 10:00 PM'
+
+// How a facility's page names who helps there: its office, or, at a facility with no
+// office on site, our team, who answer its phone during the same hours.
+export const deskWords = (city, hasOffice) =>
+  hasOffice
+    ? {
+        hours: 'Office',
+        open: 'The office is open',
+        callsBack: 'The office calls you back',
+        when: 'During office hours',
+        willCall: `The ${city} office will call you back`,
+        notReceived: 'the office has not received it',
+        call: 'call the office',
+        callAt: `Call the ${city} office at`,
+        callShort: 'Call the office at',
+        confirms: 'the office confirms',
+        lock: 'Bring one or buy it at the office.',
+      }
+    : {
+        hours: 'Phone',
+        open: 'Our team answers the phone',
+        callsBack: 'We call you back',
+        when: 'During phone hours',
+        willCall: 'Our team will call you back',
+        notReceived: 'we have not received it',
+        call: 'call us',
+        callAt: 'Call us at',
+        callShort: 'Call us at',
+        confirms: 'our team confirms',
+        lock: 'Bring your own.',
+      }
 const DEFAULT_STATE = 'CA'
 const DEFAULT_HERO_RANK = 50
 
@@ -82,6 +113,9 @@ export function normalizeLocation(raw) {
     phone: raw.phone ?? '',
     email: raw.email ?? '',
     office: raw.office?.length ? raw.office : DEFAULT_OFFICE,
+    // False at a facility with no office on site: `office` is then when its phone is answered.
+    hasOffice: raw.hasOffice !== false,
+    desk: deskWords(raw.city, raw.hasOffice !== false),
     access: raw.access || DEFAULT_ACCESS,
     accessExtra: raw.accessExtra ?? '',
     coords: raw.coords,
