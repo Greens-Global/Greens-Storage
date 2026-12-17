@@ -8,6 +8,9 @@
 //   updated      "MM/DD/YYYY", shown under the title; change it with every change to the wording
 //   blurb        the line the current /legal-pages/ index prints under the page's name
 //   brochure     the current page is only an embedded document: link to it instead
+//   intro        the page's wording above a brochure link. The Tenant Protection Plan's is
+//                the company's own document (provided 12/17/2026), word for word, with
+//                "self-storage" hyphenated as everywhere on the site.
 //   index        the page that lists the others
 export const legalPages = [
   {
@@ -44,6 +47,10 @@ export const legalPages = [
     slug: 'tenant-protection-plan',
     title: 'Tenant Protection Plan',
     description: 'The Tenant Protection Plan brochure for belongings stored at Greens Storage.',
+    intro: [
+      'With our Protection Plan we are finally able to assume limited responsibility for stored goods through SecureLease. SecureLease assumes responsibility for your belongings with much better terms and conditions than a typical homeowners policy or expensive self-storage tenant insurance products.',
+      'See terms and conditions of SecureLease for protection plan details.',
+    ],
     brochure: {
       href: 'https://www.safelease.com/partner-brochure',
       label: 'View the Tenant Protection Plan brochure',

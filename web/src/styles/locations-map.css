@@ -201,13 +201,9 @@
 .gs-preview-price:first-of-type {
   margin-top: 5px;
 }
-/* The store's specials in Cubby's words with their sizes, above its rates. */
+/* The sizes on special as price tags (src/scripts/deals.js), above the store's rates. */
 .gs-preview-special {
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-lime-deep);
+  margin-top: 8px;
 }
 /* The fee under the prices, as on every other price on the site. */
 .gs-preview-fee {

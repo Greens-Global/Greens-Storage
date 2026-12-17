@@ -15,7 +15,7 @@ import 'leaflet/dist/leaflet.css'
 // After Leaflet's stylesheet, so our pins and control styles are the later rules.
 import '../styles/locations-map.css'
 import { areaLabel, areasOf } from '../lib/nearby.js'
-import { specialLines } from '../lib/priceLines.js'
+import { dealStrip } from './deals.js'
 import { GS } from './app.js'
 
 // Esri light-gray basemap + its label layer. Keyless for development; confirm licensing
@@ -68,7 +68,7 @@ function pinElement(l, type) {
   label.append(make('span', 'gs-pin-city', l.city))
   const price = priceFor(l, type)
   if (price) label.append(make('span', 'gs-pin-price', `from ${price}`))
-  // Specials from Cubby (src/scripts/live-prices.js); their names and sizes are on the preview card.
+  // Specials from Cubby (src/scripts/live-prices.js); the sizes and prices are on the preview card.
   if (l.prices?.specials?.length) label.append(make('span', 'gs-pin-special', 'Special'))
   pin.append(make('span', 'gs-pin-dot'), label)
   return pin
@@ -84,7 +84,12 @@ function previewCard(l) {
   }
   const text = make('div', 'gs-preview-text')
   text.append(make('p', 'gs-preview-city', `Greens Storage ${l.city}`), make('p', 'gs-preview-address', `${l.address}, ${l.cityLine}`))
-  for (const line of specialLines(l.prices?.specials)) text.append(make('p', 'gs-preview-special', line))
+  // The sizes on special as price tags (src/scripts/deals.js), above the store's rates.
+  if (l.prices?.deals?.length) {
+    const deals = make('p', 'gs-preview-special')
+    deals.append(dealStrip(l.prices.deals, { compact: true }))
+    text.append(deals)
+  }
   for (const line of l.prices?.lines ?? []) text.append(make('p', 'gs-preview-price', line))
   if (l.prices?.fee) text.append(make('p', 'gs-preview-fee', l.prices.fee))
   const link = make('a', 'gs-preview-link', 'See Sizes and Prices')

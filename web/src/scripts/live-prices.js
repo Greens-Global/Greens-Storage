@@ -6,6 +6,8 @@
 //   [data-live-from="<slug>"]     "From $84 a month" in the home page's list
 //   [data-live-offer="<slug>"]    "Storage units from $79 · Vehicle parking from ..." on a card
 //   [data-live-special="<slug>"]  each special in Cubby's words with its sizes (hidden without one)
+//   [data-live-deals="<slug>"]    the sizes on special as prices: regular rent crossed out, the
+//                                 special rent under it (src/scripts/deals.js; hidden without one)
 //   [data-live-special-tag="<slug>"]  a short "Special" tag, on a facility's photo card
 // and in GS.locations for the map's pins and preview cards, then tells the map with a
 // "gs:prices" event. A rate Cubby does not send (or that cannot be proved) keeps the
@@ -14,6 +16,7 @@ import { ADMIN_FEE, adminFeeLine } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, facilitySummary } from '../lib/cubbyUnits.js'
 import { priceLines, specialParts } from '../lib/priceLines.js'
+import { dealStrip } from './deals.js'
 import { GS } from './gs.js'
 
 const API = 'https://api.cubbystorage.com/sf'
@@ -37,7 +40,7 @@ function withLive(prices, live) {
   const parts = { ...prices, units, vehicles }
   const cents = [units, vehicles].map(toCents).filter((c) => c != null)
   const lines = priceLines(parts)
-  return { ...parts, from: cents.length ? dollars(Math.min(...cents)) : null, lines, fee: lines.length ? adminFeeLine : '', specials: live.specials }
+  return { ...parts, from: cents.length ? dollars(Math.min(...cents)) : null, lines, fee: lines.length ? adminFeeLine : '', specials: live.specials, deals: live.deals }
 }
 
 // A box of a facility's specials: the "Special" mark, then one line each, the offer in
@@ -63,6 +66,11 @@ function paint(locations) {
     each('data-live-special', slug, (el) => {
       el.replaceChildren(...specialsBox(p.specials))
       el.hidden = !p.specials.length
+    })
+    each('data-live-deals', slug, (el) => {
+      const deals = p.deals ?? []
+      el.replaceChildren(...(deals.length ? [dealStrip(deals)] : []))
+      el.hidden = !deals.length
     })
     each('data-live-special-tag', slug, (el) => {
       el.textContent = p.specials.length > 1 ? 'Specials' : 'Special'

@@ -42,10 +42,10 @@ export const locations = [
     email: 'gm04@greensstorage.com',
     coords: [33.178, -117.098],
     serves: ['Escondido', 'San Marcos', 'Vista', 'Valley Center'],
-    accessExtra: '24-hour access is available as a paid extra.',
+    accessExtra: '24-Hour Access available, subject to background check and additional fee.',
     directions: 'On North Centre City Parkway at Jesmond Dene Road, beside I-15 on the north side of Escondido.',
     amenities: {
-      access: ['Your own gate code', '24-hour access as a paid extra', 'Drive-up units', 'Online payments', 'Se habla español'],
+      access: ['Your own gate code', '24-Hour Access, subject to background check and additional fee', 'Drive-up units', 'Online payments', 'Se habla español'],
       security: ['Video monitoring', 'Unit alarm options', 'On-site management'],
       vehicles: [
         'RV, car and boat parking',
@@ -168,7 +168,6 @@ export const locations = [
     coords: [38.3, -121.97],
     serves: ['Fairfield', 'Vacaville', 'Elmira', 'Travis AFB'],
     directions: 'On Peabody Road, about ten minutes from downtown Vacaville and roughly 3 miles north of Travis Air Force Base.',
-    note: 'Formerly Sun-Ray RV & Boat Storage.',
     // No office on site for now (12/17/2026): our team answers its phone from the other
     // locations, so its page says "Phone" hours and "our team", never "the office".
     hasOffice: false,

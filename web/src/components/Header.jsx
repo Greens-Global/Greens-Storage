@@ -54,7 +54,7 @@ const CARET = cx(
 )
 const CARET_ICON = 'transition-transform duration-[350ms] ease-brand group-hover/item:rotate-180 group-[.open]/item:rotate-180'
 
-// The extras drop out one by one before anything wraps: "Call us" at 1400px, Pay bill
+// The extras drop out one by one before anything wraps: "Call Now!" at 1400px, Pay bill
 // at 1280px (the account icon takes its place), the phone at 1180px, and the Rent
 // button on the narrowest phones. From 1280px down the menu button is there, and its
 // menu has the phone and Pay bill.
@@ -140,9 +140,9 @@ function Actions({ brand, phone }) {
 //   currentPath   address of the page being built, e.g. "/locations/escondido/"
 //   phone         the number the header and the menu offer to call, when a page has its
 //                 own: { number: '(760) 993-5550', label: 'Escondido facility' }
-//                 (default: the company number, labelled "Call us")
+//                 (default: the company number, labelled "Call Now!")
 export default function Header({ brand, nav, locations, storageTypes, currentPath = '/', phone }) {
-  const call = { number: phone?.number || brand.phone, label: phone?.label || 'Call us' }
+  const call = { number: phone?.number || brand.phone, label: phone?.label || 'Call Now!' }
   return (
     <>
       <header className={HEADER}>

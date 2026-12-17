@@ -24,7 +24,7 @@ export default function AboutBody({ locations }) {
           <h2 className="text-h-md">Our facilities</h2>
           <p className="max-w-[62ch] text-slate">
             Greens Storage has four facilities in Southern California, in Temecula, Murrieta, Escondido and Valley Center, and one in Fairfield in
-            Northern California, formerly Sun-Ray RV &amp; Boat Storage.
+            Northern California.
           </p>
           <p className="max-w-[62ch] text-slate">
             Between them they rent storage units from a 5×5 closet to enclosed garages, and parking for RVs, boats, trailers and cars up to 50 feet

@@ -37,7 +37,7 @@ export const faqGroups = [
     items: [
       {
         question: 'When can I get to my unit or vehicle?',
-        answer: 'Your own gate code works from 6 AM to 10 PM, every day of the year, at every facility. In Escondido, 24-hour access is available as a paid extra.',
+        answer: 'Your own gate code works from 6 AM to 10 PM, every day of the year, at every facility. In Escondido, 24-Hour Access is available, subject to background check and additional fee.',
       },
       {
         question: 'Does someone need to be on site to let me through the gate?',

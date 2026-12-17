@@ -4,7 +4,8 @@
 import PageHero from '../components/PageHero.jsx'
 import { legalPages } from '../data/legal.js'
 import Base from '../layouts/Base.astro'
-import { legalContents } from '../lib/legalContents.js'
+import { legalContents, withHeadingIds } from '../lib/legalContents.js'
+import { button } from '../lib/ui.js'
 import { section, wrap } from '../lib/ui.js'
 
 // Only the legal slugs, so this never answers for /about/, /faq/ or any other page.
@@ -15,8 +16,11 @@ export function getStaticPaths() {
 const bodies = import.meta.glob('../data/legal/*.html', { query: '?raw', import: 'default', eager: true })
 
 const { page } = Astro.props
-const body = bodies[`../data/legal/${page.slug}.html`] ?? ''
+// Every heading gets an id, so every long page can list its contents and link to a section.
+const body = withHeadingIds(bodies[`../data/legal/${page.slug}.html`] ?? '')
 const others = legalPages.filter((p) => !p.index)
+// A page needs this many sections before a list of them is worth the room.
+const MIN_SECTIONS = 3
 
 // A page whose headings carry ids gets its contents beside the text (sticky, on wide
 // screens) or folded above it (on phones): each section with its sub-sections under it.
@@ -25,11 +29,17 @@ const sections = legalContents(body).reduce((list, h) => {
   const last = list[list.length - 1]
   return [...list.slice(0, -1), { ...last, children: [...last.children, h] }]
 }, [])
-const hasContents = sections.length > 0
+const hasContents = sections.length >= MIN_SECTIONS
+// A short page has the other policies beside it instead, so the right of the page is never
+// empty. The index page is that list already.
+const hasPolicies = !hasContents && !page.index
+const hasSide = hasContents || hasPolicies
 
 // Tailwind classes, not page CSS: the site-wide CSS budget (tests/budget.test.mjs) has no room
 // for a new block of styles, and these utilities are mostly in use already.
-const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,72ch)_minmax(240px,320px)] min-[1024px]:items-start min-[1024px]:justify-between min-[1024px]:gap-x-[clamp(40px,5vw,96px)]'
+// The text and, right beside it, the side card: the two start at the title's left edge and
+// sit together, not at opposite edges of the page.
+const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,80ch)_minmax(250px,330px)] min-[1024px]:items-start min-[1024px]:justify-start min-[1024px]:gap-x-[clamp(32px,4vw,64px)]'
 const PANEL = 'sticky top-[calc(var(--spacing-header)_+_24px)] mt-4 max-h-[calc(100vh_-_var(--spacing-header)_-_48px)] overflow-y-auto rounded-card border border-line bg-white p-5 max-[1023px]:hidden'
 const FOLD = 'mb-6 rounded-card border border-line bg-white min-[1024px]:hidden'
 const LINK = 'block rounded-r-lg border-l-2 border-transparent px-2.5 leading-snug hover:bg-lime-wash hover:text-lime-deep aria-[current=true]:border-lime aria-[current=true]:bg-lime-wash aria-[current=true]:font-bold aria-[current=true]:text-lime-deep'
@@ -42,7 +52,7 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 <Base title={page.title} description={page.description}>
   <PageHero title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
   <section class={section}>
-    <div class:list={[wrap, hasContents && LAYOUT]}>
+    <div class:list={[wrap, hasSide && LAYOUT]}>
       {
         hasContents && (
           <details class={FOLD}>
@@ -72,13 +82,14 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
       }
       <article class="legal-body">
         {body && <Fragment set:html={body} />}
+        {page.intro?.map((line) => <p>{line}</p>)}
         {
           page.brochure && (
             <p>
-              <a href={page.brochure.href} rel="noopener noreferrer">
+              <a href={page.brochure.href} rel="noopener noreferrer" class={button({ size: 'sm' })} style="text-decoration:none;color:var(--color-ink)">
                 {page.brochure.label}
               </a>{' '}
-              ({page.brochure.host})
+              <span class="text-[14px] text-slate">({page.brochure.host})</span>
             </p>
           )
         }
@@ -118,6 +129,24 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
                   )}
                 </li>
               ))}
+            </ol>
+          </nav>
+        )
+      }
+      {
+        hasPolicies && (
+          <nav class={PANEL} aria-label="More policies">
+            <p class="mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate">More policies</p>
+            <ol>
+              {others
+                .filter((p) => p.slug !== page.slug)
+                .map((p) => (
+                  <li>
+                    <a href={`/${p.slug}/`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
+                      {p.title}
+                    </a>
+                  </li>
+                ))}
             </ol>
           </nav>
         )
@@ -164,7 +193,7 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 <style>
   /* The wording arrives as plain HTML, so its elements are reached with :global(). */
   .legal-body {
-    max-width: 72ch;
+    max-width: 80ch;
     padding-block: clamp(4px, 1vw, 16px) clamp(28px, 4vw, 56px);
     color: var(--color-ink);
     font-size: 16.5px;

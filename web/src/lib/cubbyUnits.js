@@ -106,6 +106,11 @@ function row(group, feeCents) {
     size: parking ? `${depth} ft` : `${width}' × ${depth}'`,
     detail: parking ? `${width}' wide · ${notes.filter(Boolean).join(' · ')}` : notes.filter(Boolean).join(' · '),
     price,
+    // What the first month comes to with the one-time fee, before coverage (cents), when
+    // the price is proved: the figure Cubby's own list called "rate for first month".
+    firstMonth: price ? (price.promo ?? price.rent) + feeCents : null,
+    // Everything Cubby lists about this kind of space ("Drive-up", "Paved parking", ...).
+    features: features.filter((f) => typeof f === 'string' && f.trim()).map((f) => f.trim()),
     special: specialOf(group, price),
     // Cubby says when a unit type is nearly gone (displayedUnitsLeft, the figure its own
     // storefront shows). At 3 or fewer the list says so beside Rent: "Only 2 left!".
@@ -117,15 +122,24 @@ function row(group, feeCents) {
 
 // The facility's list from Cubby's answer: storage units and parking, each smallest first,
 // one row per unit type. Cubby repeats a unit type in several collections ("All",
-// "Small"...); each is listed once. `withheld` names the unit types shown with no price.
+// "Small", "Gravel Drive-In"...); each is listed once and remembers the collections it
+// is in, which the page offers as filters. `withheld` names the unit types shown with no
+// price; `collections` is Cubby's own names, in Cubby's order, for those with a row.
 export function liveRows(data, feeCents) {
   const seen = new Map()
+  const memberOf = new Map()
+  const names = []
   for (const collection of Array.isArray(data?.collections) ? data.collections : []) {
+    const name = String(collection?.name ?? '').trim()
+    const filter = name && name.toLowerCase() !== 'all' ? name : ''
     for (const group of Array.isArray(collection?.pricingGroups) ? collection.pricingGroups : []) {
-      if (group && group.extId && !seen.has(group.extId) && group.occupied !== true) seen.set(group.extId, row(group, feeCents))
+      if (!group || !group.extId || group.occupied === true) continue
+      if (!seen.has(group.extId)) seen.set(group.extId, row(group, feeCents))
+      if (filter) memberOf.set(group.extId, [...(memberOf.get(group.extId) ?? []), filter])
     }
+    if (filter && !names.includes(filter)) names.push(filter)
   }
-  const rows = [...seen.values()].filter((r) => r.id && r.width > 0 && r.depth > 0)
+  const rows = [...seen.values()].filter((r) => r.id && r.width > 0 && r.depth > 0).map((r) => ({ ...r, collections: memberOf.get(r.id) ?? [] }))
   const order = (a, b) => (a.parking ? a.depth - b.depth || a.width - b.width : a.width * a.depth - b.width * b.depth || a.width - b.width)
   const lowest = (r) => (r.price ? (r.price.promo ?? r.price.rent) : Infinity)
   const byPrice = (a, b) => order(a, b) || lowest(a) - lowest(b)
@@ -133,6 +147,7 @@ export function liveRows(data, feeCents) {
     units: rows.filter((r) => !r.parking).sort(byPrice),
     spaces: rows.filter((r) => r.parking).sort(byPrice),
     withheld: rows.filter((r) => !r.price),
+    collections: names.filter((name) => rows.some((r) => r.collections.includes(name))),
   }
 }
 
@@ -161,8 +176,11 @@ export function withGarages(lists, garages = []) {
 
 // A facility in a few figures, for the map, the location lists and the cards: the lowest
 // monthly rent of a storage unit and of a parking space open to rent today (cents, null
-// when there is none with a proved price), and its specials, each with the sizes it is on:
+// when there is none with a proved price), its specials, each with the sizes it is on:
 //   specials  [{ name, percent, months, units: ["8' × 10'", ...], spaces: [20, 35, ...] }]
+// and the sizes on special as prices, for the cards and the map: the regular rent to cross
+// out and the special rent under it, each size once (its lowest special), units first:
+//   deals     [{ size: "8' × 10'" | "35 ft", parking, rent, promo, months }]   (cents)
 // biggest first (the most months times percent off), sizes smallest first and each once.
 // The rent is the regular rent, never a promotional one: a special is named beside it in
 // Cubby's own words, so a "from" price is never a first-month price.
@@ -181,7 +199,15 @@ export function facilitySummary(data, feeCents) {
   }
   const weight = (s) => s.percent * s.months
   const specials = [...byName.values()].map((s) => ({ ...s, spaces: s.spaces.toSorted((a, b) => a - b) })).sort((a, b) => weight(b) - weight(a))
-  return { units: lowest(units), vehicles: lowest(spaces), specials }
+  const deals = [...units, ...spaces]
+    .filter((r) => r.special && r.price && r.price.promo !== null)
+    .map((r) => ({ size: r.size, parking: r.parking, rent: r.price.rent, promo: r.price.promo, months: r.price.months }))
+    .reduce((list, deal) => {
+      const at = list.findIndex((d) => d.size === deal.size && d.parking === deal.parking)
+      if (at < 0) return [...list, deal]
+      return deal.promo < list[at].promo ? list.with(at, deal) : list
+    }, [])
+  return { units: lowest(units), vehicles: lowest(spaces), specials, deals }
 }
 
 // Where Rent goes: our checkout page, which hands the unit type to Cubby's checkout.
