@@ -491,6 +491,14 @@
   gap: 14px;
   min-width: 0;
 }
+/* The unit's soft shadow is a 400px blob, wider than a small phone: kept inside the
+   picture there, so the page never slides sideways. (.sp-main steps aside below 980px,
+   so the clip goes on the stage itself; the stage keeps no 3D of its own to flatten.) */
+@media (max-width: 760px) {
+  .crate-stage {
+    overflow-x: clip;
+  }
+}
 .sp-mini-legend {
   display: flex;
   flex-wrap: wrap;
