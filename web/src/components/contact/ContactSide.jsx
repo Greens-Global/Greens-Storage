@@ -5,11 +5,10 @@ import Icon from '../Icon.jsx'
 const LINK = 'inline-flex min-h-11 items-center gap-2.5 text-[17px] font-semibold hover:text-lime-deep'
 // Phone and Email on a store's row: each a 44px-tall target.
 const ACTION = 'inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap text-[15.5px] font-semibold hover:text-lime-deep'
-// Always one line: the size steps down a little on narrow screens so the longest
-// address still fits, and in the last resort the end is cut with "..." rather than
-// the line breaking or running off the screen.
+// The whole address at a readable size: on a phone it wraps to a second line rather than
+// being cut short. Tall enough to tap.
 const ADDRESS =
-  'max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(11px,calc(3.9vw-2px),13.5px)] text-slate ' +
+  'inline-flex min-h-6 max-w-full items-center text-[14px] leading-snug text-slate ' +
   'underline decoration-line decoration-1 underline-offset-[3px] hover:text-ink hover:decoration-lime-deep'
 
 // An email link that is only an email link in a browser. The page carries the mailbox

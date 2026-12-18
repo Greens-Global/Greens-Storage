@@ -17,13 +17,15 @@ const PILL =
 export default function LocationFilters({ storageTypes }) {
   const types = FILTER_TYPES.map((slug) => storageTypes.find((t) => t.slug === slug)).filter(Boolean)
   return (
-    <form className="mb-5 grid gap-3" method="get" action="/locations/">
+    // #find and data-bar-twin: the phone bar's Search leads here, and waits while it is on screen.
+    <form className="mb-5 grid scroll-mt-[var(--spacing-header)] gap-3" method="get" action="/locations/" id="find" data-bar-twin="">
       <label className="flex h-12 max-w-[460px] items-center gap-2.5 rounded-full border border-line bg-white px-[18px] [transition:box-shadow_0.15s] focus-within:border-lime-deep focus-within:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]">
         <Icon name="search" size={18} className="text-slate" />
         <input
           name="q"
           placeholder="City or ZIP code"
           aria-label="City or ZIP code"
+          enterKeyHint="search"
           className="min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none"
           data-filter-q=""
         />

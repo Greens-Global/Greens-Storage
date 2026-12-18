@@ -35,8 +35,14 @@ const SPECIAL =
 // What the space has, as Cubby lists it: a ticked list that fills the row's middle in as
 // many columns as fit.
 // (About 156px a column: three or four beside the price on a wide screen, two on a phone.)
-const FEATURES = 'grid w-full grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-x-4 gap-y-0.5 text-[13px] leading-[1.45] text-slate'
+const FEATURES = 'group/feat grid w-full grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-x-4 gap-y-0.5 text-[13px] leading-[1.45] text-slate'
 const FEATURE = 'flex items-start gap-1.5'
+// On a phone a row shows PHONE_FEATURES of its features and a button for the rest;
+// a computer shows them all.
+const PHONE_FEATURES = 4
+const FEATURE_LATER = 'max-[760px]:hidden max-[760px]:group-[.is-open]/feat:flex'
+const MORE_FEATURES =
+  'hidden min-h-11 items-center gap-1 text-[13.5px] font-bold text-lime-deep underline decoration-line underline-offset-[3px] max-[760px]:inline-flex'
 const TICK = 'flex-none font-bold text-lime-deep'
 // Cubby's own groupings of a facility's spaces, as filters above the lists: the same pill,
 // class for class, as the filters on the locations page ("on" marks the one picked).
@@ -107,6 +113,16 @@ function priceTag(row, feeWords) {
   return tag
 }
 
+// Which features a phone shows first: what the size line above them does not already say
+// ("Indoor, ground floor · Climate controlled"), then what a space is not ("Not drive-up",
+// "Storage only"), then the rest. The list keeps Cubby's order; this only picks.
+function phoneFirst(features, detail) {
+  const said = detail.toLowerCase()
+  const rank = (f) => (said.includes(f.toLowerCase()) ? 2 : /^(not|no)\b|only$/i.test(f) ? 1 : 0)
+  const order = features.map((f, i) => ({ f, i, r: rank(f) })).sort((a, b) => a.r - b.r || a.i - b.i)
+  return new Set(order.slice(0, PHONE_FEATURES).map((x) => x.i))
+}
+
 // The middle of a row: the special on this size, then what the space has.
 function aboutFor(row) {
   const about = el('div', ABOUT)
@@ -118,9 +134,10 @@ function aboutFor(row) {
   if (row.features.length) {
     const list = el('ul', FEATURES)
     list.setAttribute('aria-label', `What this ${row.parking && !row.garage ? 'space' : 'unit'} has`)
+    const shown = phoneFirst(row.features, row.detail || '')
     list.append(
-      ...row.features.map((feature) => {
-        const item = el('li', FEATURE)
+      ...row.features.map((feature, i) => {
+        const item = el('li', cx(FEATURE, !shown.has(i) && FEATURE_LATER))
         const tick = el('span', TICK, '✓')
         tick.setAttribute('aria-hidden', 'true')
         item.append(tick, el('span', '', feature))
@@ -128,6 +145,19 @@ function aboutFor(row) {
       }),
     )
     about.append(list)
+    if (row.features.length > PHONE_FEATURES) {
+      list.id = `features-${row.id}`
+      const more = el('button', MORE_FEATURES, 'All features')
+      more.type = 'button'
+      more.setAttribute('aria-expanded', 'false')
+      more.setAttribute('aria-controls', list.id)
+      more.addEventListener('click', () => {
+        const open = list.classList.toggle('is-open')
+        more.setAttribute('aria-expanded', String(open))
+        more.textContent = open ? 'Fewer features' : 'All features'
+      })
+      about.append(more)
+    }
   }
   return about
 }

@@ -27,7 +27,7 @@ const HEADER = cx(
 // The pill tightens once the page scrolls. Near-opaque white, not a blur: the header is
 // fixed, so a blur behind it would be worked out again on every scroll frame.
 const BAR = cx(
-  'bar pointer-events-auto relative flex items-center gap-5 rounded-full border border-line bg-white/[0.97] pl-6 pr-2.5 text-ink max-[1280px]:gap-3',
+  'bar pointer-events-auto relative flex items-center gap-5 rounded-full border border-line bg-white/[0.97] pl-6 pr-2.5 text-ink max-[1280px]:gap-3 max-[359px]:pl-4',
   'h-[72px] group-[.is-solid]:h-[62px] max-[960px]:h-16 max-[960px]:group-[.is-solid]:h-16',
   'shadow-[0_6px_20px_rgba(18,20,24,0.08)] transition-[height] duration-300 ease-brand',
 )
@@ -120,7 +120,8 @@ function Actions({ brand, phone }) {
         </span>
       </a>
       <a href={brand.payPath} className={PAY}>
-        <Icon name="credit-card" size={16} className="max-[1100px]:min-[960px]:hidden" /> Pay bill
+        {/* Left out on the smallest phones (under 360px), where the logo, Pay bill and the menu button only fit in the bar without it. */}
+        <Icon name="credit-card" size={16} className="max-[1100px]:min-[960px]:hidden max-[359px]:hidden" /> Pay bill
       </a>
       {/* header.js swaps the icon for an X, and the label for "Close menu", while the menu is open. */}
       <button type="button" className={MENU_BUTTON} aria-expanded="false" aria-controls="mobile-menu" aria-haspopup="dialog" aria-label="Menu">

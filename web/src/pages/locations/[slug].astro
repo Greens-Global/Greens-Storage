@@ -76,7 +76,7 @@ const jsonLd = [
   imageAlt={`Greens Storage ${l.city}`}
   jsonLd={jsonLd}
   headerPhone={{ number: l.phone, label: l.city }}
-  phoneBar={{ phone: l.phone, action: { label: 'Sizes and prices', href: '#units', icon: 'arrow-right' } }}
+  phoneBar={{ phone: l.phone, action: { label: 'Sizes and prices', href: '#units', icon: 'arrow-right', twin: true } }}
 >
   <FacilityTop location={l} stock={stock} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
   <UnitsSection location={l} stock={stock} hasCubby={hasCubby} nearestUnits={nearestUnits} />

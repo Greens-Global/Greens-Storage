@@ -36,15 +36,17 @@ export default function HoursSection({ location: l, payPath }) {
               <dt className="text-slate">{l.desk.hours}</dt>
               <dd className="grid gap-0.5">
                 {l.office.map(([days, hours]) => (
-                  <span className="flex justify-between gap-4" key={days}>
-                    <span>{days}</span>
+                  // Days and hours on one line when they fit; on a small phone the hours drop
+                  // under the days instead of pushing the page wider than the screen.
+                  <span className="flex flex-wrap justify-between gap-x-4" key={days}>
+                    <span className="whitespace-nowrap">{days}</span>
                     <span className="whitespace-nowrap font-semibold">{hours}</span>
                   </span>
                 ))}
               </dd>
             </div>
           </dl>
-          <a href={payPath} className="inline-flex items-center gap-1.5 justify-self-start font-bold text-lime-deep underline-offset-4 hover:underline">
+          <a href={payPath} className="inline-flex min-h-11 items-center gap-1.5 justify-self-start font-bold text-lime-deep underline-offset-4 hover:underline">
             Pay your bill online <Icon name="arrow-right" size={16} />
           </a>
         </div>

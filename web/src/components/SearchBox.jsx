@@ -54,6 +54,7 @@ export default function SearchBox({ id = 'loc-q', size = 'md' }) {
           placeholder="City or ZIP, e.g. Temecula or 92026"
           data-short-placeholder="City or ZIP code"
           autoComplete="off"
+          enterKeyHint="search"
           role="combobox"
           aria-expanded="false"
           aria-controls={listId}
@@ -65,7 +66,8 @@ export default function SearchBox({ id = 'loc-q', size = 'md' }) {
           <Icon name="locate-fixed" size={18} />
           <span className="max-[640px]:hidden">Near me</span>
         </button>
-        <Button type="submit" className={cx('max-[640px]:w-full max-[640px]:justify-center', lg && BUTTON_LG)}>
+        {/* data-bar-twin: the phone bar's own Find storage waits while this one is on screen. */}
+        <Button type="submit" className={cx('max-[640px]:w-full max-[640px]:justify-center', lg && BUTTON_LG)} data-bar-twin="">
           Find storage <Icon name="arrow-right" size={18} />
         </Button>
       </div>

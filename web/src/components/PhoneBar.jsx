@@ -9,9 +9,10 @@ const CALL = cx(HALF, 'border border-ink text-ink')
 // "Call" on a page that is not about one facility: it opens a short list of the stores, each
 // with its own number, instead of ringing the head office. A <details>, so it opens
 // with a tap or the keyboard and needs no script; the list sits just above the bar.
+// header.js closes it on a tap elsewhere, on Escape and when the page scrolls.
 function CallList({ facilities, phone }) {
   return (
-    <details className="group relative flex-1">
+    <details className="call-list group relative flex-1">
       <summary className={cx(CALL, 'w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden')}>
         <Icon name="phone" size={17} /> Call
       </summary>
@@ -43,8 +44,13 @@ function CallList({ facilities, phone }) {
 // the header. It sits under the phone menu (z-70) and above the page.
 // src/scripts/header.js adds "is-typing" while a text box has focus (the keyboard is
 // up) to slide it away.
+// When the page has its own button for the same thing on screen (marked data-bar-twin:
+// the home page's Find storage, a facility's See sizes and prices), the bar leaves its
+// green half out until that button has scrolled away, so the two never show together
+// (header.js; action.twin says the page has one, so the bar starts without it).
 //   phone   the number to call, as shown
-//   action  { label, href, icon, external }
+//   action  { label, href, icon, external, twin }, or null for Call alone (checkout and
+//           bill pay, where the visitor is already doing the one thing)
 //   facilities   [{ slug, city, phone }]: when given, Call opens this list. Leave it out on
 //           a facility's own page, where Call rings that facility
 export default function PhoneBar({ phone, action, facilities }) {
@@ -66,15 +72,19 @@ export default function PhoneBar({ phone, action, facilities }) {
             <Icon name="phone" size={17} /> Call
           </a>
         )}
-        <a
-          href={action.href}
-          className={cx(HALF, 'bg-lime text-ink')}
-          {...(action.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-        >
-          {/* An arrow reads after the words, like the site's other buttons; any other icon leads. */}
-          {action.icon && action.icon !== 'arrow-right' && <Icon name={action.icon} size={17} />} {action.label}
-          {action.icon === 'arrow-right' && <Icon name="arrow-right" size={17} />}
-        </a>
+        {action && (
+          <a
+            href={action.href}
+            className={cx(HALF, 'bg-lime text-ink [&.is-twin]:hidden', action.twin && 'is-twin')}
+            data-bar-action=""
+            data-twin={action.twin ? '' : undefined}
+            {...(action.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            {/* An arrow reads after the words, like the site's other buttons; any other icon leads. */}
+            {action.icon && action.icon !== 'arrow-right' && <Icon name={action.icon} size={17} />} {action.label}
+            {action.icon === 'arrow-right' && <Icon name="arrow-right" size={17} />}
+          </a>
+        )}
       </div>
       {/* Room under the footer so the bar never covers its last line. */}
       <div className="hidden h-[calc(68px_+_env(safe-area-inset-bottom))] max-[760px]:block" aria-hidden="true"></div>

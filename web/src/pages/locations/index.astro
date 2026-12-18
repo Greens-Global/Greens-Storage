@@ -6,13 +6,17 @@ import LocationsList from '../../components/locations/LocationsList.jsx'
 import PageHero from '../../components/PageHero.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
-import { network } from '../../lib/site.js'
+import { brand, network } from '../../lib/site.js'
 
 const { locations, storageTypes } = await getContent()
 const everyFacility = `${network.cities}. Every facility is gated, clean and managed on site.`
 ---
 
-<Base title="Storage Locations" description={`Greens Storage locations in ${network.where}: ${everyFacility}`}>
+<Base
+  title="Storage Locations"
+  description={`Greens Storage locations in ${network.where}: ${everyFacility}`}
+  phoneBar={{ phone: brand.phone, action: { label: 'Search', href: '#find', icon: 'search', twin: true } }}
+>
   <PageHero title={`Storage facilities in ${network.where}`} lede={everyFacility} />
   <LocationsList locations={locations} storageTypes={storageTypes} network={network} />
 

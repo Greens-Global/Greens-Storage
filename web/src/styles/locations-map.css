@@ -31,6 +31,34 @@
   line-height: 36px;
   color: var(--color-ink);
 }
+/* A finger needs a bigger button. */
+@media (pointer: coarse) {
+  .gs-map .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}
+/* "Use two fingers to move the map", shown for a moment after a one-finger swipe over
+   the map on a touch screen (map.js). */
+.gs-map .gs-map-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(16 18 14 / 0.5);
+  color: #fff;
+  font: 700 16px var(--font-sans);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.gs-map .gs-map-hint.on {
+  opacity: 1;
+}
 
 /* ---------- branded pins ----------
    Nothing on the map moves by itself: a pin grows and shows its name when it, or its

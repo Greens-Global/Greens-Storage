@@ -5,13 +5,20 @@
 // it can be styled or read from here, and it scrolls on its own, so it is given most of
 // the screen. The line under it opens the same portal in a tab of its own, for a
 // browser that will not sign in inside a frame.
+// On a phone (under 761px, where the phone bar shows) the frame is left out: it was
+// taller than the screen, scrolled on its own under the finger, and a phone browser may
+// refuse the portal's sign-in inside another site's page. A phone gets one button that
+// opens the portal itself, full screen. The phone bar offers Call alone: the visitor
+// came to pay.
 import PageHero from '../components/PageHero.jsx'
 import Base from '../layouts/Base.astro'
 import { brand } from '../lib/site.js'
-import { wrap } from '../lib/ui.js'
+import Icon from '../components/Icon.jsx'
+import { button, wrap } from '../lib/ui.js'
 ---
 
 <Base
+  phoneBar={{ phone: brand.phone, action: null }}
   title="Pay Your Bill"
   description="Sign in to your Greens Storage account to pay your bill and manage your rentals. No password: you get a login code by email or text."
 >
@@ -22,12 +29,21 @@ import { wrap } from '../lib/ui.js'
   />
   <section class="bg-paper pb-section pt-5">
     <div class={wrap}>
+      <div class="hidden max-[760px]:grid max-[760px]:justify-items-start max-[760px]:gap-3">
+        <a href={brand.payUrl} class={button()}>
+          <Icon name="credit-card" size={18} /> Sign in to pay
+        </a>
+        <p class="text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
+          Opens your account page. Need a hand? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
+        </p>
+      </div>
       <iframe
         src={brand.payUrl}
         title="Sign in to your Greens Storage account and pay your bill"
         allow="payment"
-        class="block h-[max(700px,86svh)] w-full rounded-card border border-line bg-white"></iframe>
-      <p class="mt-3 text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
+        loading="lazy"
+        class="block h-[max(700px,86svh)] w-full rounded-card border border-line bg-white max-[760px]:hidden"></iframe>
+      <p class="mt-3 text-[14px] text-slate max-[760px]:hidden [&_a]:font-bold [&_a]:underline">
         Trouble signing in here? <a href={brand.payUrl} target="_blank" rel="noreferrer">Open your account in a new tab</a> or call us at{' '}
         <a href={brand.phoneHref}>{brand.phone}</a>.
       </p>

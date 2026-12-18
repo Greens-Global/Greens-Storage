@@ -11,7 +11,8 @@ const CARD_LINK =
   "inline-flex flex-none items-center gap-1.5 text-[14.5px] font-bold text-lime-deep after:absolute after:inset-0 after:content-['']"
 
 // Every facility has it: say so instead of listing all the cities. More than two cities
-// read "Escondido and 2 more", with every city in the hover title.
+// read "Escondido and 2 more" on a computer, with every city in the hover title; a phone
+// has no hover, so it lists them all.
 function whereLabel(type, locations) {
   const where = locationsWithType(type.slug, locations)
   const all = where.map((l) => l.city).join(', ')
@@ -45,9 +46,12 @@ function TypeCard({ type, cities }) {
           ))}
         </ul>
         <div className="mt-auto flex items-center justify-between gap-3.5 border-t border-line pt-2.5">
-          {/* Where it is offered, kept short enough for one line; the full list is the title. */}
-          <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-slate" title={cities.all}>
-            <Icon name="map-pin" size={13} className="flex-none" /> <span className="truncate">{cities.short}</span>
+          {/* Where it is offered, kept short enough for one line; the full list is the title.
+              On a phone the full list, wrapped. */}
+          <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-slate max-[760px]:items-start" title={cities.all}>
+            <Icon name="map-pin" size={13} className="flex-none max-[760px]:mt-[3px]" />{' '}
+            <span className="truncate max-[760px]:hidden">{cities.short}</span>
+            <span className="hidden max-[760px]:inline">{cities.short === 'At every facility' ? cities.short : cities.all}</span>
           </span>
           <a href={type.url} className={CARD_LINK}>
             Sizes and prices<span className="sr-only"> for {type.name}</span> <Icon name="arrow-right" size={16} />

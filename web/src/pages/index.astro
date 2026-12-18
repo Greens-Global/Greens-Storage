@@ -32,7 +32,7 @@ const rows = locations.map((location) => {
 const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
 ---
 
-<Base jsonLd={jsonLd}>
+<Base jsonLd={jsonLd} phoneBar={{ phone: brand.phone, action: { label: 'Find storage', href: '/locations/', icon: 'arrow-right', twin: true } }}>
   <Hero locations={locations} />
   <Steps online={online} />
   <HomeLocations locations={rows} />

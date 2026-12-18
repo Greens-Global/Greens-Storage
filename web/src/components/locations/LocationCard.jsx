@@ -9,7 +9,7 @@ import Icon from '../Icon.jsx'
 const CARD =
   'loc-card group/card relative grid grid-cols-[132px_minmax(0,1fr)] overflow-hidden rounded-card border border-line bg-white ' +
   'transition-colors duration-150 hover:border-ink/40 ' +
-  'max-[640px]:grid-cols-[96px_minmax(0,1fr)]'
+  'max-[640px]:grid-cols-1'
 const META_ITEM = 'inline-flex items-center gap-1.5'
 const META_ICON = 'flex-none text-lime-deep'
 
@@ -22,10 +22,14 @@ export default function LocationCard({ location: l }) {
   const offer = mapPrices(l.slug).lines.join(' · ')
   return (
     <div className={CARD}>
-      <div className="relative overflow-hidden bg-paper-2">
+      {/* Beside the details on a computer; on a phone a short band across the top, so the
+          name, prices and specials get the full width. */}
+      <div className="relative overflow-hidden bg-paper-2 max-[640px]:h-[120px]">
         <img
           className="absolute inset-0 h-full w-full object-cover"
           src={l.photos[0].thumb}
+          srcSet={l.photos[0].srcset || undefined}
+          sizes={l.photos[0].srcset ? '(max-width: 640px) calc(100vw - 40px), 132px' : undefined}
           alt=""
           width="132"
           height="110"
@@ -75,7 +79,7 @@ export default function LocationCard({ location: l }) {
           </div>
           <a
             href={l.url}
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-lime-deep after:absolute after:inset-0 after:content-['']"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold text-lime-deep after:absolute after:inset-0 after:content-['']"
           >
             Sizes and prices<span className="sr-only"> in {l.city}</span>
             <Icon name="arrow-right" size={15} />

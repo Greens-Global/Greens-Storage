@@ -82,7 +82,7 @@ export default function FitFinder({ facilities }) {
               const answer = answerFor(facility, DEFAULT_LENGTH)
               return (
                 <li className={ROW} data-slug={facility.slug} data-fits={String(answer.fits)} key={facility.slug}>
-                  <a href={`${facility.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                  <a href={`${facility.url}#units`} className="py-2.5 font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
                     {facility.city}
                   </a>
                   <div>
