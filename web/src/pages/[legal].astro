@@ -135,7 +135,7 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
         {
           page.brochure && (
             <p>
-              <a href={page.brochure.href} rel="noopener noreferrer" class={button({ size: 'sm' })} style="text-decoration:none;color:var(--color-ink)">
+              <a href={page.brochure.href} rel="noopener noreferrer" class={`${button({ size: 'sm' })} max-w-full max-[760px]:h-auto max-[760px]:min-h-11 max-[760px]:whitespace-normal max-[760px]:py-2`} style="text-decoration:none;color:var(--color-ink)">
                 {page.brochure.label}
               </a>{' '}
               <span class="text-[14px] text-slate">({page.brochure.host})</span>

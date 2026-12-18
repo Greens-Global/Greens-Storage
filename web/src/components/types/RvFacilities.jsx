@@ -37,7 +37,7 @@ export default function RvFacilities({ facilities }) {
             {facilities.map(({ location: l, stock, coveredFrom }) => (
               <tr className="max-[760px]:block max-[760px]:border-b max-[760px]:border-line max-[760px]:pb-4" key={l.slug}>
                 <th scope="row" className="border-b border-line py-3.5 pr-5 text-left align-baseline max-[760px]:block max-[760px]:border-0 max-[760px]:pb-1.5 max-[760px]:pt-0">
-                  <a href={`${l.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                  <a href={`${l.url}#units`} className="py-2.5 font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
                     {l.city}
                   </a>
                   <span className="block text-[13.5px] font-normal text-slate">{l.region}</span>

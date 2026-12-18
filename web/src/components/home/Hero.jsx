@@ -21,7 +21,7 @@ const PATH = 'font-semibold text-white underline decoration-lime underline-offse
 // Above what follows (z-20), so the search results can drop down over it.
 const SECTION = 'relative z-20 isolate'
 const INNER =
-  'relative grid min-h-[min(720px,86vh)] content-center gap-5 pb-[clamp(56px,7vw,96px)] pt-[calc(var(--spacing-header)_+_clamp(48px,6vw,96px))] ' +
+  'relative grid min-h-[min(720px,86vh)] grid-cols-[minmax(0,1fr)] content-center gap-5 pb-[clamp(56px,7vw,96px)] pt-[calc(var(--spacing-header)_+_clamp(48px,6vw,96px))] ' +
   'max-[760px]:min-h-0'
 
 // The facility whose photo opens the home page: the lowest "heroRank" in src/data/locations.js.

@@ -34,7 +34,8 @@ export default function LocationsList({ locations, storageTypes, network }) {
             </li>
           </ul>
           <aside className="sticky top-[100px] max-[1100px]:static max-[1100px]:-order-1 max-[1100px]:max-w-[520px]">
-            <div className="relative h-[min(72vh,640px)] overflow-hidden rounded-card border border-line">
+            {/* Shorter on a phone, where it sits above the list: the list is what people came for. */}
+            <div className="relative h-[min(72vh,640px)] overflow-hidden rounded-card border border-line max-[760px]:h-[max(300px,44svh)]">
               {/* The map has a pin for every facility to tab through; this steps over it. */}
               <a
                 href="#site-footer"

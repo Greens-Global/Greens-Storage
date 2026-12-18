@@ -69,12 +69,13 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
       <nav aria-label="Breadcrumb" className={cx(wrap, 'pb-3')}>
         <ol className="flex items-center text-[14px] font-semibold text-slate">
           <li>
-            <a href="/locations/" className="hover:text-ink">
+            {/* py-3: a taller tap area that does not move the line. */}
+            <a href="/locations/" className="py-3 hover:text-ink">
               Locations
             </a>
           </li>
           <li className="before:mx-2.5 before:text-mute before:content-['/']">
-            <a href={l.url} aria-current="page" className="text-ink">
+            <a href={l.url} aria-current="page" className="py-3 text-ink">
               {l.city}
             </a>
           </li>
@@ -125,7 +126,8 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
               )}
             </ul>
             <div className="flex flex-wrap gap-3 border-t border-line pt-4">
-              <Button href="#units">
+              {/* data-bar-twin: the phone bar's Sizes and prices waits while this one is on screen. */}
+              <Button href="#units" data-bar-twin="">
                 See sizes and prices <Icon name="arrow-right" size={18} />
               </Button>
               <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`}>

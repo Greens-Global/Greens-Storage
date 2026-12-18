@@ -54,7 +54,7 @@ export const faqGroups = [
     items: [
       {
         question: 'Where are the prices?',
-        answer: 'On each facility’s page: every size the facility has, with its standard monthly rate. Our team confirms the price for your move-in date.',
+        answer: 'On each facility’s page: every size the facility has, with its online monthly rate. Our team confirms the price for your move-in date.',
       },
       {
         question: 'Are there one-time fees?',

@@ -26,7 +26,20 @@ const LABELS = `${ESRI}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`
 const ATTRIBUTION = 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
 const MAX_ZOOM = 16
 const LABEL_ZOOM = 9 // below this, close-together sites would overlap, so labels show on hover only
-const FIT = { padding: [56, 56], maxZoom: 12 }
+// The frame keeps clear of what is drawn beside a pin: each label runs to the right of its
+// dot (up to about 200px with a price and "Special"), and the zoom buttons sit in the
+// bottom-right corner (top-right on a touch screen, see baseMap). A phone's map is not
+// much wider than one label, so there the pins are framed in its left third and every
+// label ends inside the map.
+const fitFor = (m) => {
+  const width = m.getSize().x
+  const narrow = width < 600
+  return {
+    paddingTopLeft: [narrow ? 24 : 40, 56],
+    paddingBottomRight: [narrow ? Math.round(width * 0.64) : 190, 96],
+    maxZoom: 12,
+  }
+}
 const REFIT_FLIGHT_S = 1.2
 // Every tile is a request to the map provider, so only the tiles in view are asked
 // for: none while a zoom or a drag is still moving, and one spare row around the view.
@@ -156,10 +169,34 @@ function preview(m) {
   }
 }
 
+// On a touch screen one finger scrolls the page past the map, as it does everywhere
+// else; two fingers move and zoom the map (Leaflet's pinch also pans). A one-finger
+// swipe over the map says so for a moment.
+function twoFingerHint(el) {
+  const hint = make('div', 'gs-map-hint', 'Use two fingers to move the map')
+  hint.setAttribute('aria-hidden', 'true')
+  el.append(hint)
+  let timer = 0
+  el.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length !== 1) return
+      hint.classList.add('on')
+      clearTimeout(timer)
+      timer = setTimeout(() => hint.classList.remove('on'), 1400)
+    },
+    { passive: true },
+  )
+  el.addEventListener('touchstart', (e) => e.touches.length > 1 && hint.classList.remove('on'), { passive: true })
+}
+
 function baseMap(el) {
   // With "reduce motion" on, zooming jumps instead of gliding and tiles do not fade in.
   const motion = !GS.reduced
+  // A phone or tablet: its main pointer is a finger.
+  const touch = window.matchMedia('(pointer: coarse)').matches
   const m = L.map(el, {
+    dragging: !touch,
     zoomControl: false,
     scrollWheelZoom: false,
     worldCopyJump: true,
@@ -167,7 +204,10 @@ function baseMap(el) {
     fadeAnimation: motion,
     markerZoomAnimation: motion,
   })
-  L.control.zoom({ position: 'bottomright' }).addTo(m)
+  // On a touch screen the pins sit in the lower left of a short map and their labels run
+  // right, so the (larger) zoom buttons go to the top-right corner, clear of them.
+  L.control.zoom({ position: touch ? 'topright' : 'bottomright' }).addTo(m)
+  if (touch) twoFingerHint(el)
   L.tileLayer(TILES, { ...TILE_LOADING, attribution: ATTRIBUTION, maxZoom: MAX_ZOOM }).addTo(m)
   L.tileLayer(LABELS, { ...TILE_LOADING, maxZoom: MAX_ZOOM, pane: 'overlayPane' }).addTo(m)
   // Wheel zoom only after an intentional click, so the page keeps scrolling past it.
@@ -241,8 +281,8 @@ export function createMap(el, { locations, type, onHover, onClick } = {}) {
   // Frames the bounds. The first frame, any frame while the map is off screen, and
   // every frame with "reduce motion" on is set in one step; the rest fly there.
   const frame = (bounds, flightSeconds) => {
-    if (!flightSeconds || !onScreen || GS.reduced) return m.fitBounds(bounds, { ...FIT, animate: false })
-    m.flyToBounds(bounds, { ...FIT, duration: flightSeconds })
+    if (!flightSeconds || !onScreen || GS.reduced) return m.fitBounds(bounds, { ...fitFor(m), animate: false })
+    m.flyToBounds(bounds, { ...fitFor(m), duration: flightSeconds })
   }
 
   const light = (slug) =>

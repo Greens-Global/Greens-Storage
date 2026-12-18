@@ -31,7 +31,7 @@ function FaqFees({ fees }) {
           </li>
         ))}
       </ul>
-      <a href="/size-guide/" className="inline-flex items-center gap-1.5 font-bold text-lime-deep">
+      <a href="/size-guide/" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-lime-deep">
         Open the size guide <Icon name="arrow-right" size={16} />
       </a>
     </div>
@@ -45,7 +45,7 @@ const anchor = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replac
 // Each group's icon, by its title; a new group gets the checklist.
 const GROUP_ICONS = { Renting: 'key-round', 'Access and hours': 'clock', Costs: 'credit-card', 'What you can store': 'box' }
 const GROUP_CARD = 'scroll-mt-[calc(var(--spacing-header)_+_24px)] rounded-card border border-line bg-white px-[clamp(18px,2.4vw,32px)] pb-2 pt-[clamp(18px,2.2vw,28px)]'
-const JUMP = 'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[14px] font-semibold hover:border-lime-deep hover:text-lime-deep'
+const JUMP = 'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[14px] font-semibold hover:border-lime-deep hover:text-lime-deep max-[760px]:min-h-11'
 
 // A group: a card with its icon, title and how many questions, then its questions.
 function FaqGroup({ group, index }) {

@@ -26,6 +26,13 @@ cubby-checkout {
 cubby-checkout {
   padding: 32px;
 }
+/* On a phone 32px on each side left Cubby's form wider than the space it was given, so
+   the page slid sideways on a small phone. */
+@media (max-width: 640px) {
+  cubby-checkout {
+    padding: 16px 0;
+  }
+}
 
 /* Cubby stacks its two blocks, the cost summary and the form, each at most 600px wide,
    which left half of a wide screen empty with the form far below. Side by side instead:

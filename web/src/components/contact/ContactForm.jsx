@@ -33,7 +33,7 @@ const LINK_ERRORS = {
 }
 // The quiet line and button under the Facility list (see src/scripts/contact.js).
 const NEAREST = 'flex min-h-6 flex-wrap items-center gap-x-3 text-[13.5px] text-slate'
-const NEAREST_BUTTON = 'font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-lime-deep'
+const NEAREST_BUTTON = 'inline-flex min-h-11 items-center font-semibold text-ink underline decoration-line underline-offset-[3px] hover:decoration-lime-deep'
 
 const controlId = (name) => `contact-${name}`
 const errorId = (name) => `contact-${name}-error`

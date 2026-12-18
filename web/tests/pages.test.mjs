@@ -350,10 +350,16 @@ test('every page has Pay bill as the one button in the header, and Find Storage 
   }
 })
 
-test('paying a bill never leaves the site: the account is shown in a frame on /pay-bill/', { skip }, () => {
+// On a computer the account is shown in a frame on /pay-bill/. On a phone (12/18/2026,
+// Neil: the mobile pass) the frame is left out and one button opens the account site
+// itself, full screen: the frame was taller than the screen and a phone browser may not
+// keep the sign-in inside it.
+test('paying a bill starts on our own page: a frame on a computer, one button on a phone', { skip }, () => {
   const html = read('/pay-bill/')
   const frame = /<iframe[^>]*>/.exec(html)
   assert.ok(frame, 'the page has the frame')
+  assert.match(frame[0], /max-\[760px\]:hidden/, 'the frame is left out on a phone')
+  assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" class="[^"]*btn[^"]*">[\s\S]{0,400}?Sign in to pay<\/a>/, 'a phone gets one button to the account site')
   assert.match(frame[0], /src="https:\/\/greensstorage\.cubby\.cc"/, 'the frame shows the account site')
   assert.match(frame[0], /title="[^"]{10,}"/, 'the frame has a name a screen reader can say')
   // For a browser that will not sign in inside a frame.
@@ -399,7 +405,7 @@ test('a facility page says today’s hours near the top, the fee once above the 
       assert.equal(count(html, /<input[^>]*name="want"/g), 3, 'rent, tour or ask')
       assert.match(html, /No payment, no obligation\./)
       if (!/data-live-units/.test(html)) {
-        assert.equal(count(html.replace(/<!-- -->/g, ''), /Standard monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
+        assert.equal(count(html.replace(/<!-- -->/g, ''), /Online monthly rates, plus a One-Time \$25\.00 Administrative Fee at move-in\./g), 1, 'the fee is stated once above the lists')
         // Each row up to its button: the name, the sizes, the price tag.
         const rows = html.replace(/<!-- -->/g, '').split('<li class="price-row').slice(1).map((row) => row.split('Check availability')[0])
         assert.ok(rows.length > 0)
@@ -626,13 +632,18 @@ test('no store mailbox is written whole in any page', { skip }, () => {
   }
 })
 
-test('every contact address is one line, Escondido written with N.', { skip }, () => {
+// 12/18/2026 (Neil, the phone pass): an address wraps to a second line at a readable
+// size on a narrow phone, never cut short with "..." or shrunk.
+test('every contact address is whole and readable, Escondido written with N.', { skip }, () => {
   const html = read('/contact/')
   assert.match(html, /25260 N\. Centre City Parkway, Escondido, CA 92026/)
   assert.doesNotMatch(html, /North Centre City Parkway, Escondido/)
   const addresses = [...html.matchAll(/<a href="https:\/\/www\.google\.com\/maps\/dir\/[^"]*"[^>]*class="([^"]*)"/g)].map((m) => m[1])
   assert.equal(addresses.length, locations.length)
-  for (const cls of addresses) assert.match(cls, /\bwhitespace-nowrap\b/)
+  for (const cls of addresses) {
+    assert.match(cls, /\btext-\[14px\]/)
+    assert.doesNotMatch(cls, /\b(whitespace-nowrap|truncate|text-ellipsis)\b/)
+  }
 })
 
 test('the map data carries each store\'s lowest rates and photo, and no counts', { skip }, () => {

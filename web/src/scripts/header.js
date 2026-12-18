@@ -191,10 +191,62 @@ if (menu && menuBtn) {
 
 // ---------- phone bar ----------
 // The Call / Find storage bar at the bottom of a phone screen slides away while a text
-// box has focus, so it never sits on top of the keyboard.
+// box has focus, so it never sits on top of the keyboard. Moving from one box to the
+// next keeps it away (focusout then focusin would bring it up and down again).
 const phoneBar = document.querySelector('.phone-bar')
 if (phoneBar) {
   const typing = (el) => el?.matches?.('input:not([type=button],[type=submit],[type=checkbox],[type=radio]), textarea, select')
   document.addEventListener('focusin', (e) => phoneBar.classList.toggle('is-typing', typing(e.target)))
-  document.addEventListener('focusout', () => phoneBar.classList.remove('is-typing'))
+  document.addEventListener('focusout', (e) => {
+    if (!typing(e.relatedTarget)) phoneBar.classList.remove('is-typing')
+  })
+
+  // The green half waits while the page's own button for the same thing is on screen
+  // above the bar (src/components/PhoneBar.jsx). With nothing to watch, or no
+  // IntersectionObserver, it simply shows.
+  const action = phoneBar.querySelector('[data-bar-action][data-twin]')
+  const twins = document.querySelectorAll('[data-bar-twin]')
+  if (action && twins.length && 'IntersectionObserver' in window) {
+    const inView = new Set()
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) entry.isIntersecting ? inView.add(entry.target) : inView.delete(entry.target)
+        action.classList.toggle('is-twin', inView.size > 0)
+      },
+      // A button hidden under the bar itself does not count as seen.
+      { rootMargin: '0px 0px -76px 0px' },
+    )
+    twins.forEach((twin) => watch.observe(twin))
+  } else {
+    action?.classList.remove('is-twin')
+  }
+
+  // The Call list closes on a tap outside it, on Escape and once the page scrolls, so it
+  // never stays floating over the page.
+  const callList = phoneBar.querySelector('details.call-list')
+  if (callList) {
+    const close = () => {
+      if (callList.open) callList.open = false
+    }
+    document.addEventListener('click', (e) => {
+      if (!callList.contains(e.target)) close()
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && callList.open) {
+        close()
+        callList.querySelector('summary')?.focus()
+      }
+    })
+    let openedAt = 0
+    callList.addEventListener('toggle', () => {
+      openedAt = scrollY
+    })
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (callList.open && Math.abs(scrollY - openedAt) > 24) close()
+      },
+      { passive: true },
+    )
+  }
 }
