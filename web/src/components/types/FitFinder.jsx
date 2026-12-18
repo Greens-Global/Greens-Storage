@@ -99,7 +99,7 @@ export default function FitFinder({ facilities }) {
             })}
           </ul>
           <p className="text-[14px] text-slate">
-            Drawn to scale: the green bar is your vehicle and the outline is the space. Standard monthly rates. {adminFeeLine} The facility confirms what
+            Drawn to scale: the green bar is your vehicle and the outline is the space. Online monthly rates. {adminFeeLine} The facility confirms what
             is open and the price for your move-in date.
           </p>
         </div>

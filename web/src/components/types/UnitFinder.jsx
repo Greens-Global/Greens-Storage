@@ -107,7 +107,7 @@ export default function UnitFinder({ facilities }) {
           </ul>
           <p className="text-[14px] text-slate">
             Drawn to scale: the green bar is the room you need and the outline is the unit. Prices are live from our booking system when it answers,
-            otherwise standard monthly rates. {adminFeeLine}
+            otherwise online monthly rates. {adminFeeLine}
           </p>
         </div>
       </div>
