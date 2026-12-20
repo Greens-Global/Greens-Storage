@@ -164,3 +164,134 @@ test('the header menu opens and closes', async ({ page, isMobile }) => {
     await expect(item.locator('.nav-caret')).toHaveAttribute('aria-expanded', 'true')
   }
 })
+
+// 12/18/2026: the staff page. Everything on it is example data: nothing is sent anywhere.
+// The smallest PNG there is (one pixel), for attaching and pasting.
+const ONE_PIXEL_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=='
+const png = (name) => ({ name, mimeType: 'image/png', buffer: Buffer.from(ONE_PIXEL_PNG, 'base64') })
+
+async function staffSignIn(page) {
+  await page.goto('/staff/')
+  await page.getByRole('button', { name: 'Sign in with Microsoft' }).click()
+  await expect(page.locator('[data-staff-view="workspace"]')).toBeVisible()
+}
+
+async function staffAsk(page, words) {
+  await page.getByLabel('What should change?').fill(words)
+  await page.getByRole('button', { name: 'Send' }).click()
+}
+
+test('the staff page (demo): ask for a change, see where and what, preview it, confirm, and undo', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, 'On the Contact page, change "two business days" to "one business day".')
+  await expect(page.locator('[data-staff-msg="mine"]')).toContainText('two business days')
+
+  const change = page.locator('[data-staff-change]')
+  await expect(change).toBeVisible()
+  await expect(change.locator('[data-where]')).toContainText('Contact page')
+  await expect(change.locator('del')).toHaveText('two business days')
+  await expect(change.locator('ins')).toHaveText('one business day')
+
+  // The preview shows the new words, and the old ones on request.
+  const preview = change.locator('[data-preview-text]')
+  await expect(preview).toContainText('one business day')
+  await change.getByRole('button', { name: 'Before' }).click()
+  await expect(preview).toContainText('two business days')
+  await expect(change.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true')
+
+  // The first yes opens the pull request. Nothing goes to dev until the second.
+  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
+  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
+  await expect(change.locator('[data-progress] li')).toHaveCount(2)
+  await expect(change.locator('[data-progress]')).toContainText('All 6 checks passed')
+  await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
+  await expect(change.getByRole('button', { name: 'Looks good, open pull request' })).toBeHidden()
+
+  await change.getByRole('button', { name: 'Publish to dev' }).click()
+  await expect(change.locator('[data-progress] li')).toHaveCount(3)
+  await expect(change.locator('[data-progress]')).toContainText('Live on dev')
+  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
+
+  await change.getByRole('button', { name: 'Undo this change' }).click()
+  await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('undone')
+})
+
+test('the staff page (demo): a screenshot can be attached or pasted, and goes with the request', async ({ page }) => {
+  await staffSignIn(page)
+  await page.locator('[data-staff-files]').setInputFiles([png('fee-bar.png')])
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(1)
+
+  // Pasted, the way a screenshot comes from the clipboard.
+  await page.getByLabel('What should change?').evaluate((box, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    const data = new DataTransfer()
+    data.items.add(new File([bytes], 'pasted.png', { type: 'image/png' }))
+    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  }, ONE_PIXEL_PNG)
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(2)
+
+  // One can be taken off again before sending.
+  await page.locator('[data-staff-tray] li').first().getByRole('button').click()
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(1)
+
+  await staffAsk(page, 'In this screenshot, change "Open daily" to "Open every day".')
+  await expect(page.locator('[data-staff-msg="mine"] img')).toHaveCount(1)
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(0)
+  await expect(page.locator('[data-staff-change]')).toBeVisible()
+})
+
+test('the staff page (demo): a file that is not a picture, or too many pictures, is refused', async ({ page }) => {
+  await staffSignIn(page)
+  await page.locator('[data-staff-files]').setInputFiles([{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }])
+  await expect(page.locator('[data-staff-error]')).toHaveText('A picture must be a PNG, JPEG or WebP image.')
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(0)
+
+  await page.locator('[data-staff-files]').setInputFiles([1, 2, 3, 4, 5].map((n) => png(`shot-${n}.png`)))
+  await expect(page.locator('[data-staff-error]')).toContainText('4 or fewer')
+  await expect(page.locator('[data-staff-tray] li')).toHaveCount(4)
+})
+
+test('the staff page (demo): a design change gets no confirm button, and the page says why', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, 'Change the layout of the header menu.')
+  const reply = page.locator('[data-staff-msg="claude"]').last()
+  await expect(reply).toContainText('needs the web team')
+  await expect(reply.locator('li')).not.toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Looks good, open pull request' })).toHaveCount(0)
+})
+
+// The demo is not Claude. A request it cannot work out is never answered with some
+// other change: it says it was not read.
+test('the staff page (demo): a request the demo cannot read is not answered with a made-up change', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, 'change the staff to greens staff')
+  await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('Claude is not connected yet')
+  await expect(page.locator('[data-staff-change]')).toHaveCount(0)
+})
+
+test('the staff page (demo): a pull request can be closed without publishing', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
+  const change = page.locator('[data-staff-change]')
+  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
+  await change.getByRole('button', { name: 'Close without publishing' }).click()
+  await expect(change).toContainText('Dev is unchanged')
+  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
+  await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
+})
+
+test('the staff page (demo): a new request replaces a change that was not confirmed', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
+  await expect(page.locator('[data-staff-change]')).toHaveCount(1)
+  await staffAsk(page, 'Make it "our phone hours" instead.')
+  await expect(page.locator('[data-staff-change]')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Looks good, open pull request' })).toHaveCount(1)
+})
+
+test('the staff page (demo): an empty request is refused with a message under the box', async ({ page }) => {
+  await staffSignIn(page)
+  await staffAsk(page, '   ')
+  await expect(page.locator('[data-staff-error]')).toHaveText('Type the change you need.')
+  await expect(page.locator('[data-staff-msg="mine"]')).toHaveCount(0)
+})

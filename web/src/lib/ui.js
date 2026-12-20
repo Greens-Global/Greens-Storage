@@ -45,6 +45,15 @@ export const hSm = 'text-h-sm'
 export const lede = 'max-w-[56ch] text-lede text-slate'
 
 export const card = 'rounded-card border border-line bg-white'
+// Inputs, selects and text boxes share one look; the lime ring replaces the browser's
+// focus outline. A field a script has marked aria-invalid gets a red border.
+export const control =
+  'w-full resize-y rounded-[14px] border border-line bg-paper px-3.5 py-[11px] text-[16px] outline-none ' +
+  '[transition:border-color_0.15s,box-shadow_0.15s,background-color_0.15s] ' +
+  'focus:border-lime-deep focus:bg-white focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)] ' +
+  'aria-invalid:border-[#b42318] aria-invalid:focus:border-[#b42318] aria-invalid:focus:shadow-[0_0_0_4px_rgba(180,35,24,0.18)]'
+// What is wrong with a field, in dark red under it.
+export const fieldError = 'text-[13.5px] font-semibold text-[#8a1f1f]'
 // Highlighted card on any background.
 export const panelLime = 'border border-lime-deep/[0.18] bg-lime-wash'
 export const srOnly = 'sr-only'
