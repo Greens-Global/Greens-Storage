@@ -150,7 +150,13 @@ def test_the_local_engine_is_off_unless_a_scratch_copy_is_named(tmp_path: Path) 
 def client_for(settings: local.LocalSettings, tool: FakeTool, host: str = "127.0.0.1", site: str = "http://localhost:8000") -> TestClient:
     app = FastAPI()
     app.include_router(local.local_router(settings, tool))
-    return TestClient(app, base_url=site, client=(host, 50000))
+
+    # The caller's address, set the same way on every Starlette version (the pinned one's
+    # TestClient has no `client` argument).
+    async def from_host(scope, receive, send):
+        await app({**scope, "client": (host, 50000)}, receive, send)
+
+    return TestClient(from_host, base_url=site)
 
 
 def test_the_page_sends_a_request_and_gets_the_answer(settings: local.LocalSettings) -> None:
