@@ -148,3 +148,8 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 
+# Python (backend/): compiled files and the test cache
+__pycache__/
+*.pyc
+.pytest_cache/
+

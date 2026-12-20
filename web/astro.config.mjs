@@ -61,8 +61,9 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     react(),
-    // The checkout is a step in renting, not a page to find in search results.
-    sitemap({ filter: (page) => !page.includes('/checkout/') && !page.includes('/facility/') }),
+    // The checkout is a step in renting, not a page to find in search results, and the
+    // staff page is for our own team.
+    sitemap({ filter: (page) => !['/checkout/', '/facility/', '/staff/'].some((hidden) => page.includes(hidden)) }),
     dropUnusedReactRuntime,
     checkCubbyKey,
   ],

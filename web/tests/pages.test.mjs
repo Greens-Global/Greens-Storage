@@ -662,3 +662,43 @@ test('the map data carries each store\'s lowest rates and photo, and no counts',
     assert.match(l.cubbyId, /^greens-storage-[a-z-]+$/, `${l.slug} carries its Cubby facility for the live prices`)
   }
 })
+
+// 12/18/2026: the staff page. It runs on example data: nothing is connected yet.
+const staffTag = (html, view) => html.match(new RegExp(`<section[^>]*data-staff-view="${view}"[^>]*>`))?.[0] ?? ''
+
+test('the staff page is tucked away: a small footer link, out of search, and no person named', { skip }, () => {
+  const html = read('/staff/')
+  assert.match(html, /<meta name="robots" content="noindex/)
+  assert.doesNotMatch(fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8'), /\/staff\//)
+  for (const route of MAIN_PAGES) assert.match(read(route), /<a href="\/staff\/"[^>]*>Staff sign-in<\/a>/, route)
+  assert.doesNotMatch(html, /Pranshu|Miranda|Neil|Visesh/, 'a public page names no staff')
+})
+
+test('the staff page opens on sign-in, says it is a demo, and says production is not changed', { skip }, () => {
+  const html = read('/staff/').replace(/<!-- -->/g, '')
+  assert.ok(staffTag(html, 'signin') && !/\shidden\b/.test(staffTag(html, 'signin')), 'sign-in shows first')
+  assert.match(staffTag(html, 'workspace'), /\shidden\b/, 'the workspace waits for sign-in')
+  assert.match(html, /data-staff-demo[^>]*>[^<]*Demo/)
+  assert.match(html, /Production is not changed/)
+})
+
+test('the staff workspace is a conversation: a thread, a box to type in, and pictures to attach', { skip }, () => {
+  const html = read('/staff/').replace(/<!-- -->/g, '')
+  assert.match(html, /<div[^>]*data-staff-thread[^>]*role="log"|<div[^>]*role="log"[^>]*data-staff-thread/)
+  assert.match(html, /<textarea[^>]*id="staff-request"/)
+  // Screenshots only, of the three kinds the backend accepts (backend/staff_rules.py).
+  assert.match(html, /<input[^>]*type="file"[^>]*accept="image\/png,image\/jpeg,image\/webp"/)
+  assert.match(html, /Looks good, open pull request/)
+  // Two yeses: one opens the pull request, the second sends it to dev.
+  assert.match(html, /Publish to dev/)
+  assert.match(html, /data-api=""/, 'a build with no backend address answers with examples')
+})
+
+// 12/20/2026: Microsoft sign-in, as in Greens Nexus (src/scripts/staffSignIn.js). A build
+// without the tenant and app ids (as here, and on every pull request) ships it turned off.
+test('the staff page is built with Microsoft sign-in off unless its ids are set', { skip }, () => {
+  const html = read('/staff/')
+  assert.match(html, /data-tenant=""[^>]*data-client=""/)
+  assert.match(html, /<p[^>]*role="status"[^>]*data-staff-signin-note[^>]*hidden/)
+  assert.doesNotMatch(html, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/, 'no tenant or app id is written into the page')
+})

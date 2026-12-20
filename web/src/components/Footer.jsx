@@ -103,6 +103,8 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
               © <span data-year="">{year}</span> Greens Storage. All rights reserved.
             </span>
             <span>Unit sizes are approximate. Inspect your unit before renting.</span>
+            {/* For our own team (src/pages/staff.astro): kept small, and last on the page. */}
+            <a href="/staff/" className={SMALL_LINK}>Staff sign-in</a>
           </div>
         </div>
       </div>

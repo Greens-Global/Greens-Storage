@@ -2,6 +2,7 @@
 // components. To use another Lucide icon, import it here and add it to the list.
 import {
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   BellRing,
   Box,
@@ -27,6 +28,7 @@ import {
   Menu,
   MousePointerClick,
   Navigation,
+  Paperclip,
   Phone,
   Plus,
   Ruler,
@@ -43,6 +45,7 @@ import {
 const ICONS = {
   'user-round': UserRound,
   'arrow-right': ArrowRight,
+  'arrow-up': ArrowUp,
   'arrow-up-right': ArrowUpRight,
   'bell-ring': BellRing,
   box: Box,
@@ -68,6 +71,7 @@ const ICONS = {
   menu: Menu,
   'mouse-pointer-click': MousePointerClick,
   navigation: Navigation,
+  paperclip: Paperclip,
   phone: Phone,
   plus: Plus,
   ruler: Ruler,

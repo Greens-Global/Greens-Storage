@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+import staff_auth
+from staff_local import local_router, settings_from_env
 
 VERSION = os.getenv("GIT_SHA", "local")[:12]
 
@@ -24,7 +27,22 @@ app = FastAPI(title="Greens Storage API", docs_url=None, redoc_url=None, openapi
 _origins = ["https://dev.greensstorage.com", "http://localhost:4321"]
 _origins += [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
-                   allow_headers=["Content-Type"], max_age=600)
+                   allow_headers=["Authorization", "Content-Type"], max_age=600)
+
+
+# Staff sign-in with Microsoft, as in Greens Nexus (staff_auth.py). Until the app settings
+# STAFF_TENANT_ID and STAFF_CLIENT_ID are set, every staff route answers "not set up".
+_signed_in = staff_auth.signed_in_check(staff_auth.settings_from_env(os.environ))
+app.include_router(staff_auth.staff_router(_signed_in))
+
+# The staff page's engine, for trying it on a developer's own PC (staff_local.py). Its
+# routes exist only when STAFF_LOCAL_REPO is set, which is never done on Azure, and
+# answer the same PC only. As soon as either sign-in id is set they ask for sign-in too,
+# so a mistyped id shuts them ("not set up") instead of leaving them open.
+_staff_local = settings_from_env(os.environ)
+if _staff_local is not None:
+    _wants_sign_in = any(os.getenv(name, "").strip() for name in ("STAFF_TENANT_ID", "STAFF_CLIENT_ID"))
+    app.include_router(local_router(_staff_local), dependencies=[Depends(_signed_in)] if _wants_sign_in else [])
 
 
 @app.get("/health")

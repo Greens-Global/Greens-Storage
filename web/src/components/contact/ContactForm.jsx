@@ -1,3 +1,4 @@
+import { control, fieldError } from '../../lib/ui.js'
 import Button from '../Button.jsx'
 import SendLock from '../SendLock.jsx'
 import ContactMessages from './ContactMessages.jsx'
@@ -9,15 +10,9 @@ const SUBJECT = 'Website enquiry'
 
 const FIELD = 'grid w-full gap-2'
 const LABEL = 'text-[15px] font-semibold text-ink'
-// Inputs, the select and the text box share one look; the lime ring replaces the
-// browser's focus outline. A field the script has marked aria-invalid gets a red border.
-const CONTROL =
-  'w-full resize-y rounded-[14px] border border-line bg-paper px-3.5 py-[11px] text-[16px] outline-none ' +
-  '[transition:border-color_0.15s,box-shadow_0.15s,background-color_0.15s] ' +
-  'focus:border-lime-deep focus:bg-white focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)] ' +
-  'aria-invalid:border-[#b42318] aria-invalid:focus:border-[#b42318] aria-invalid:focus:shadow-[0_0_0_4px_rgba(180,35,24,0.18)]'
-// What is wrong with a field, in dark red under it.
-const ERROR = 'text-[13.5px] font-semibold text-[#8a1f1f]'
+// The look of the inputs and of the line under a field that is wrong (src/lib/ui.js).
+const CONTROL = control
+const ERROR = fieldError
 
 // What each required field says when it is left empty or filled in wrongly, and, for
 // the fields people type words into, when the words carry a web link (spam does).

@@ -1,3 +1,5 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 gunicorn==23.0.0
+# Checks the Microsoft sign-in token on the staff routes (staff_auth.py).
+PyJWT[crypto]==2.13.0
