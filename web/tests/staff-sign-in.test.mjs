@@ -21,7 +21,7 @@ import {
 
 const TENANT = '11111111-2222-3333-4444-555555555555'
 const CLIENT = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
-const REDIRECT = 'https://dev.greensstorage.com/staff/'
+const REDIRECT = 'https://dev.greens-storage.pages.dev/staff/'
 const SETTINGS = { tenant: TENANT, client: CLIENT, redirect: REDIRECT }
 const NOW = 1_800_000_000_000
 

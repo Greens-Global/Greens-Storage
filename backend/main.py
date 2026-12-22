@@ -24,7 +24,8 @@ app = FastAPI(title="Greens Storage API", docs_url=None, redoc_url=None, openapi
 
 # The website's own addresses only. More are added in the app setting
 # ALLOWED_ORIGINS (comma separated), never with a wildcard.
-_origins = ["https://dev.greensstorage.com", "http://localhost:4321"]
+# dev.greensstorage.com shows main until production is set up; it goes away then.
+_origins = ["https://dev.greens-storage.pages.dev", "https://dev.greensstorage.com", "http://localhost:4321"]
 _origins += [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
                    allow_headers=["Authorization", "Content-Type"], max_age=600)

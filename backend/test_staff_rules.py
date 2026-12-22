@@ -23,7 +23,7 @@ def green() -> dict[str, str]:
 
 
 def pull_request(**changes: object) -> PullRequest:
-    facts: dict[str, object] = {"author": BOT, "base": "main", "is_open": True, "checks": green(), "files": (wording(),)}
+    facts: dict[str, object] = {"author": BOT, "base": "dev", "is_open": True, "checks": green(), "files": (wording(),)}
     return PullRequest(**{**facts, **changes})
 
 
@@ -165,7 +165,7 @@ def test_no_bot_name_means_nothing_can_be_published() -> None:
 
 
 def test_only_a_change_into_dev_can_be_published() -> None:
-    assert rules.publish_problems(pull_request(base="production"), bot=BOT) != ()
+    assert rules.publish_problems(pull_request(base="main"), bot=BOT) != ()
 
 
 def test_a_closed_change_cannot_be_published() -> None:
