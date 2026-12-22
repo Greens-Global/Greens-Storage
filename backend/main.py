@@ -12,9 +12,12 @@ from __future__ import annotations
 
 import os
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+import contact
 import staff_auth
 from staff_local import local_router, settings_from_env
 
@@ -28,6 +31,17 @@ _origins = ["https://dev.greensstorage.com", "http://localhost:4321"]
 _origins += [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
                    allow_headers=["Authorization", "Content-Type"], max_age=600)
+
+
+@app.exception_handler(RequestValidationError)
+def bad_input(request: Request, problem: RequestValidationError) -> JSONResponse:
+    """Bad input is a 400 (WORKFLOW.md), and the answer never repeats what was sent."""
+    return JSONResponse(status_code=400, content={"detail": contact.NOT_VALID})
+
+
+# The website's two forms, to each store's inbox (contact.py). Off until its settings exist.
+_mail = contact.settings_from_env(os.environ)
+app.include_router(contact.contact_router(contact.Mailer(_mail) if _mail else None))
 
 
 # Staff sign-in with Microsoft, as in Greens Nexus (staff_auth.py). Until the app settings
