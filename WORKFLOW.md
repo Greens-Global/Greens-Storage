@@ -2,22 +2,28 @@
 
 This is the one workflow for everyone on this repository, and for their Claude.
 Claude Code reads `CLAUDE.md` by itself, and `CLAUDE.md` says to follow this
-file. Pull `main` to get the latest copy - nothing else to install.
+file. Pull `dev` to get the latest copy - nothing else to install.
 
 ## 1. What runs where
 
 | Part | Folder | Runs on | Dev address |
 |---|---|---|---|
-| Website (pages, Cubby checkout) | `web/` | Cloudflare Pages | https://dev.greensstorage.com |
+| Website (pages, Cubby checkout) | `web/` | Cloudflare Pages | https://dev.greens-storage.pages.dev |
 | Backend (API) | `backend/` | Azure App Service `greens-storage-web-dev` | https://greens-storage-web-dev.azurewebsites.net |
 
 Like Greens Nexus: the site on Cloudflare, the backend on Azure.
+| Branch | What it is | Website address |
+|---|---|---|
+| `dev` | DEV: all work goes here first | https://dev.greens-storage.pages.dev |
+| `main` | Kept for PRODUCTION | https://dev.greensstorage.com until launch, then https://www.greensstorage.com |
+| any other | One task, one PR | its own preview link, in the PR's Cloudflare comment |
+
 **Only DEV exists.** Nothing here deploys to greensstorage.com - the live site
 is not touched from this repository until production is set up on purpose.
 
 ## 2. Making a change, start to finish
 
-1. **Start from fresh `main`.** `git switch main && git pull`, then one branch
+1. **Start from fresh `dev`.** `git switch dev && git pull`, then one branch
    for one task: `git switch -c <type>/<short-name>` (`fix/`, `feat/`, `docs/`,
    `ci/`).
 2. **Plan visible changes first.** For anything a visitor will SEE, follow
@@ -28,22 +34,28 @@ is not touched from this repository until production is set up on purpose.
    - Website, from `web/`: `npm run check` (lint, build, tests).
    - Backend, from `backend/`: `pip install -r requirements.txt pytest httpx`
      once, then `python -m pytest`.
-5. **Pull `main` into the branch, push, open a PR into `main`.** Ready for
+5. **Pull `dev` into the branch, push, open a PR into `dev`.** Ready for
    review - a draft only when the person in the session asks for one.
 6. **Wait for every check to be green.** A failing check is fixed at its cause,
    never loosened or skipped to pass.
 7. **Merge** - only when the person in the session asks for that PR, never on
    Claude's own, never while a check is failing. Then delete the branch.
 8. **Check it on dev** (section 3). It is not done until it works there.
+9. **`dev` into `main`** is a PR of its own, only when Pranshu asks for it.
+   After launch, that merge is what customers see.
 
-Never commit to `main` directly. Never commit `.env`, a key, a password, or
+Never commit to `main` or `dev` directly. Never commit `.env`, a key, a password, or
 tenant data - the repository is PUBLIC.
 
 ## 3. How a merge deploys (automatic - no button, no server login)
 
-- **Website:** every merge to `main` builds on Cloudflare Pages and is live on
-  https://dev.greensstorage.com in about a minute.
-- **Backend:** a merge that changes `backend/` runs
+- **Website:** every merge to `dev` builds on Cloudflare Pages and is live on
+  https://dev.greens-storage.pages.dev in about a minute.
+- **Website settings** (the `PUBLIC_...` ones, such as the Cubby key) are kept
+  twice in Cloudflare Pages: Production is `main`, Preview is `dev` and every
+  other branch. A new one is set in both.
+- **Backend:** still deploys from `main` only (Azure trusts no other branch;
+  Visesh changes that). A merge into `main` that changes `backend/` runs
   `.github/workflows/deploy-backend-dev.yml`: the tests, then the deploy to
   Azure, then it waits for `/health` to answer. About 2-3 minutes. If it fails,
   the run is red under GitHub > Actions and nothing broken stays unnoticed.
@@ -64,8 +76,9 @@ tenant data - the repository is PUBLIC.
   app settings of `greens-storage-web-dev` (Azure portal > the app >
   Settings > Environment variables), and are read with `os.getenv(...)`.
   NEVER in code, a commit, a PR, a log or a chat. Ask Visesh for one to be set.
-- **Who may call it from a browser:** CORS allows https://dev.greensstorage.com
-  and http://localhost:4321 only. Another address goes in the
+- **Who may call it from a browser:** CORS allows
+  https://dev.greens-storage.pages.dev, https://dev.greensstorage.com (until
+  launch) and http://localhost:4321 only. Another address goes in the
   `ALLOWED_ORIGINS` app setting - never `*`.
 - **The website calls it** at `https://greens-storage-web-dev.azurewebsites.net/...`.
 - Every answer is JSON. A route that takes input checks it and answers 400 on

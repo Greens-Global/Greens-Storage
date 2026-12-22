@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from main import app
@@ -9,15 +10,24 @@ def test_health():
     assert client.get("/health").json() == {"ok": True}
 
 
-def test_cors_allows_only_the_site():
-    ok = client.options("/health", headers={"Origin": "https://dev.greensstorage.com", "Access-Control-Request-Method": "GET"})
-    assert ok.headers.get("access-control-allow-origin") == "https://dev.greensstorage.com"
-    other = client.options("/health", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
-    assert "access-control-allow-origin" not in other.headers
+def _allowed_origin(origin: str) -> str | None:
+    answer = client.options("/health", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+    return answer.headers.get("access-control-allow-origin")
+
+
+@pytest.mark.parametrize("origin", ["https://dev.greens-storage.pages.dev", "https://dev.greensstorage.com"])
+def test_cors_allows_the_site(origin):
+    assert _allowed_origin(origin) == origin
+
+
+# Anyone may own another pages.dev address, and a pull request's preview is not dev.
+@pytest.mark.parametrize("origin", ["https://evil.example", "https://evil.pages.dev", "https://feat-x.greens-storage.pages.dev"])
+def test_cors_refuses_every_other_address(origin):
+    assert _allowed_origin(origin) is None
 
 
 def test_the_staff_page_may_send_its_sign_in():
-    ok = client.options("/staff/me", headers={"Origin": "https://dev.greensstorage.com", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"})
+    ok = client.options("/staff/me", headers={"Origin": "https://dev.greens-storage.pages.dev", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"})
     assert "authorization" in ok.headers.get("access-control-allow-headers", "").lower()
 
 
