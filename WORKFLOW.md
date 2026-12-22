@@ -41,6 +41,8 @@ is not touched from this repository until production is set up on purpose.
 7. **Merge** - only when the person in the session asks for that PR, never on
    Claude's own, never while a check is failing. Then delete the branch.
 8. **Check it on dev** (section 3). It is not done until it works there.
+   A backend change is the exception for now: it is live only after `dev` goes
+   into `main` (section 3), so check it then.
 9. **`dev` into `main`** is a PR of its own, only when Pranshu asks for it.
    After launch, that merge is what customers see.
 
