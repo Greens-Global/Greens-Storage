@@ -7,7 +7,7 @@ style (Neil, 12/11/2026: "I like these screenshot styles").
 ## The style
 
 - **A pair for every page that changed:** BEFORE (the live
-  dev.greensstorage.com, which is `main`) and AFTER (the branch), the same
+  dev.greens-storage.pages.dev, which is the `dev` branch) and AFTER (the branch), the same
   page, the same window size, numbered in the file names
   (`1-home-before.png`, `2-home-after.png`, `3-home-phone-before.png`,
   `4-home-phone-after.png`).

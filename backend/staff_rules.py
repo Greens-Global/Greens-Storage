@@ -52,8 +52,8 @@ WORDING_FILE_TYPES = (".astro", ".jsx", ".js", ".html")
 MAX_FILES = 3
 MAX_CHANGED_LINES = 60
 
-# The branch that is dev.greensstorage.com.
-DEV_BRANCH = "main"
+# The branch that is dev.greens-storage.pages.dev. Never main: main becomes production.
+DEV_BRANCH = "dev"
 
 # The checks every pull request runs (.github/workflows/ci.yml, plus Cloudflare's build).
 REQUIRED_CHECKS = (
