@@ -1,6 +1,6 @@
 // The parts of the site a visitor works with, each used the way a visitor would and
 // checked for the answer it should give. Runs at desktop and phone width.
-import { expect, test } from '@playwright/test'
+import { expect, test } from './site.mjs'
 
 test('the page-change door lifts off the page after it loads', async ({ page }) => {
   await page.goto('/')
@@ -176,6 +176,15 @@ async function staffSignIn(page) {
   await expect(page.locator('[data-staff-view="workspace"]')).toBeVisible()
 }
 
+// A button in the conversation, pressed as a person does: brought to the middle of the screen,
+// then pressed. Playwright's own scrolling is wrong in WebKit for a box that scrolls inside a
+// page that scrolls: it moved the page by the box's 417px as it clicked, and the click landed
+// beside the button. The page itself does not move (traced 12/22/2026).
+async function press(button) {
+  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await button.click()
+}
+
 async function staffAsk(page, words) {
   await page.getByLabel('What should change?').fill(words)
   await page.getByRole('button', { name: 'Send' }).click()
@@ -195,24 +204,24 @@ test('the staff page (demo): ask for a change, see where and what, preview it, c
   // The preview shows the new words, and the old ones on request.
   const preview = change.locator('[data-preview-text]')
   await expect(preview).toContainText('one business day')
-  await change.getByRole('button', { name: 'Before' }).click()
+  await press(change.getByRole('button', { name: 'Before' }))
   await expect(preview).toContainText('two business days')
   await expect(change.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true')
 
   // The first yes opens the pull request. Nothing goes to dev until the second.
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
-  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
+  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
   await expect(change.locator('[data-progress] li')).toHaveCount(2)
   await expect(change.locator('[data-progress]')).toContainText('All 6 checks passed')
   await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
   await expect(change.getByRole('button', { name: 'Looks good, open pull request' })).toBeHidden()
 
-  await change.getByRole('button', { name: 'Publish to dev' }).click()
+  await press(change.getByRole('button', { name: 'Publish to dev' }))
   await expect(change.locator('[data-progress] li')).toHaveCount(3)
   await expect(change.locator('[data-progress]')).toContainText('Live on dev')
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
 
-  await change.getByRole('button', { name: 'Undo this change' }).click()
+  await press(change.getByRole('button', { name: 'Undo this change' }))
   await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('undone')
 })
 
@@ -273,8 +282,12 @@ test('the staff page (demo): a pull request can be closed without publishing', a
   await staffSignIn(page)
   await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
   const change = page.locator('[data-staff-change]')
-  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
-  await change.getByRole('button', { name: 'Close without publishing' }).click()
+  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
+  // The new buttons are inside the conversation's box, not cut off below its edge.
+  const close = change.getByRole('button', { name: 'Close without publishing' })
+  await expect(close).toBeVisible()
+  expect(await close.evaluate((el) => el.closest('[data-staff-thread]').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0)
+  await press(close)
   await expect(change).toContainText('Dev is unchanged')
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
   await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
@@ -323,7 +336,7 @@ test('a facility opened after looking at a size starts at its name, and the size
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await expect(page.locator('#request-size')).not.toHaveValue('')
   await line.getByRole('link', { name: 'See it' }).click()
-  await expect(page.locator('.price-row.is-wanted')).toBeInViewport()
+  await expect(page.locator('.price-row.is-wanted, .live-row.is-wanted')).toBeInViewport()
   await expect(page.locator('.site-strip')).toBeInViewport()
   await expect(page.locator('.site-strip')).toContainText('Greens Storage Temecula')
 })
@@ -340,6 +353,17 @@ test('the request form refuses a past move-in date, and an error goes once it is
   await page.locator('[data-send]').click()
   await expect(page.locator('[data-error-for="date"]')).toBeVisible()
   await expect(page.locator('#request-date')).toBeFocused()
+})
+
+test('"Near me" works again on a page the Back button brings back', async ({ page }) => {
+  // The browser never answers, so the button stays busy; a restored page says so with "persisted".
+  await page.addInitScript(() => (navigator.geolocation.getCurrentPosition = () => {}))
+  await page.goto('/')
+  const near = page.locator('[data-near-me]').first()
+  await near.click()
+  await expect(near).toBeDisabled()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await expect(near).toBeEnabled()
 })
 
 test.describe('on a touch tablet', () => {
