@@ -141,6 +141,12 @@ four of parking. The file holds sizes and prices only. It must never say how man
 or spaces a facility has: this repository and the site are public, and a test fails if a
 count is added.
 
+**The facility comes first** (Neil, 12/22/2026). A facility page always opens at the facility's
+name, and that name stays at the top of the screen once the title has scrolled away
+(`.site-strip` in `src/styles/facility.css`). A size looked at before (`?size=10x10`) is one
+line under the name and a label on its row in the price list; the page never scrolls to it
+by itself.
+
 **The request form.** "Check availability" on a facility page and the contact form post JSON to
 `PUBLIC_CONTACT_ENDPOINT`. Until that is set, they open the visitor's own mail program
 with the message filled in, addressed to the company inbox. The facility form asks what
@@ -217,8 +223,11 @@ senders on the server.
 
 ## Open items before launch
 
-- **Request form delivery.** Until `PUBLIC_CONTACT_ENDPOINT` points at a mail endpoint,
-  messages only go out if the visitor has a mail program set up.
+- **Request form delivery.** The mail endpoint is `backend/contact.py`: each message goes to
+  its store's own inbox. To switch it on, set the four `FORMS_` settings on the Azure app
+  (listed at the top of that file), then `PUBLIC_CONTACT_ENDPOINT` in the Cloudflare build
+  settings to `https://greens-storage-web-dev.azurewebsites.net/contact`, in that order.
+  Until then messages only go out if the visitor has a mail program set up.
 - **Cubby**, open with Peter at Cubby support:
   - a test or sandbox mode, so a full rental can be tried without a real charge;
   - whether staging and production domains need allow-listing (`localhost` works, and
