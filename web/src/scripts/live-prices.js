@@ -18,6 +18,7 @@ import { dollars, facilitySummary } from '../lib/cubbyUnits.js'
 import { priceLines, specialParts } from '../lib/priceLines.js'
 import { dealStrip } from './deals.js'
 import { GS } from './gs.js'
+import { keepPlace } from './keep-place.js'
 
 const API = 'https://api.cubbystorage.com/sf'
 // After this long the snapshot's prices simply stay.
@@ -90,7 +91,7 @@ async function load() {
     const live = answers.map((a) => (a.status === 'fulfilled' ? a.value : null))
     if (!live.some(Boolean)) return
     GS.locations = list.map((l, i) => ({ ...l, prices: withLive(l.prices, live[i]) }))
-    paint(GS.locations)
+    keepPlace(() => paint(GS.locations))
     document.dispatchEvent(new CustomEvent('gs:prices'))
   } finally {
     clearTimeout(timer)

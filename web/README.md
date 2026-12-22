@@ -141,6 +141,12 @@ four of parking. The file holds sizes and prices only. It must never say how man
 or spaces a facility has: this repository and the site are public, and a test fails if a
 count is added.
 
+**The facility comes first** (Neil, 12/22/2026). A facility page always opens at the facility's
+name, and that name stays at the top of the screen once the title has scrolled away
+(`.site-strip` in `src/styles/facility.css`). A size looked at before (`?size=10x10`) is one
+line under the name and a label on its row in the price list; the page never scrolls to it
+by itself.
+
 **The request form.** "Check availability" on a facility page and the contact form post JSON to
 `PUBLIC_CONTACT_ENDPOINT`. Until that is set, they open the visitor's own mail program
 with the message filled in, addressed to the company inbox. The facility form asks what

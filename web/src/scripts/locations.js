@@ -38,9 +38,6 @@ function showSizeNote(root, size) {
   note.querySelector('[data-size-pic]').replaceChildren(picture)
   note.querySelector('[data-size-label]').textContent = size.kind === 'parking' ? `${size.label} parking space` : size.label
   note.hidden = false
-  // Pressing Enter in the filter box reloads the page; this carries the size along.
-  const keep = Object.assign(document.createElement('input'), { type: 'hidden', name: 'size', value: size.id })
-  root.querySelector('form').append(keep)
   return note.querySelector('[data-size-dismiss]')
 }
 
@@ -136,9 +133,12 @@ function linkCardsAndMap(cards, mapEl, locations, type) {
       map.setActive(slug)
     },
   })
+  // Not on a touch screen: an iPhone sends the pointer event first and, when that shows the
+  // card on the map, swallows the tap itself.
+  const hover = window.matchMedia('(hover: hover)').matches
   cards.forEach((c) => {
-    c.addEventListener('mouseenter', () => map.setActive(c.dataset.slug))
-    c.addEventListener('mouseleave', () => map.setActive(null))
+    if (hover) c.addEventListener('mouseenter', () => map.setActive(c.dataset.slug))
+    if (hover) c.addEventListener('mouseleave', () => map.setActive(null))
     c.addEventListener('focusin', () => map.setActive(c.dataset.slug))
     c.addEventListener('focusout', () => map.setActive(null))
   })
@@ -201,6 +201,13 @@ function init(root) {
     apply()
   }
   input.addEventListener('input', apply)
+  // Enter, or Search on a phone's keyboard: the list is already filtered, so only the keyboard
+  // goes. Sending the form would reload the page and lose the storage type picked.
+  root.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault()
+    input.blur()
+    apply()
+  })
   // The ZIP codes and towns arrive after the page: re-run the search they can answer.
   GS.loadPlaces?.().then(() => input.value.trim() && apply())
   els.clear.addEventListener('click', () => {
