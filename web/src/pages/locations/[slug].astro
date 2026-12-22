@@ -11,6 +11,7 @@ import UnitsSection from '../../components/facility/UnitsSection.jsx'
 import WhereSection from '../../components/facility/WhereSection.jsx'
 import FacilityPeople from '../../components/facility/FacilityPeople.jsx'
 import FacilityQuestions from '../../components/facility/FacilityQuestions.jsx'
+import Icon from '../../components/Icon.jsx'
 import FacilityTop from '../../components/facility/FacilityTop.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
@@ -78,6 +79,9 @@ const jsonLd = [
   headerPhone={{ number: l.phone, label: l.city }}
   phoneBar={{ phone: l.phone, action: { label: 'Sizes and prices', href: '#units', icon: 'arrow-right', twin: true } }}
 >
+  {/* The facility's name, at the top of the screen once the title has scrolled away
+      (src/styles/facility.css). Hidden from screen readers: the title says it already. */}
+  <p class="site-strip" aria-hidden="true"><Icon name="map-pin" size={16} className="flex-none text-lime-deep" /> <strong>Greens Storage {l.city}</strong> <span class="max-[760px]:hidden">{fullAddress}</span></p>
   <FacilityTop location={l} stock={stock} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
   <UnitsSection location={l} stock={stock} hasCubby={hasCubby} nearestUnits={nearestUnits} />
   <HoursSection location={l} payPath={brand.payPath} />

@@ -91,6 +91,12 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
         <div className="grid min-w-0 content-start justify-items-start gap-3">
           <h1 className="text-[clamp(30px,3.4vw,48px)]">Greens Storage {l.city}</h1>
           <p className="-mt-1 text-[15px] font-semibold text-slate">{l.headline}</p>
+          {/* For someone who looked at a size before coming here: filled in, and shown, by
+              src/scripts/facility-page.js. The facility's name always comes first. */}
+          <p className="text-[15px]" data-size-here="" data-city={l.city} hidden>
+            <span data-size-words=""></span>{' '}
+            <a href="#units" className="font-semibold text-lime-deep underline underline-offset-4">See it</a>
+          </p>
           {l.intro && <p className={lede}>{l.intro}</p>}
           {l.rating && (
             <p className="text-[15px] font-semibold">
