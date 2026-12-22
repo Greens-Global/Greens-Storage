@@ -71,7 +71,7 @@ const demo = {
     await steps(['Pull request opened', 'All 6 checks passed'], onStep)
     return { ready: true }
   },
-  publish: (change, onStep) => steps(['Live on the dev site'], onStep),
+  publish: (change, onStep) => steps(['Live on dev.greens-storage.pages.dev'], onStep),
 }
 
 // --- A real backend --------------------------------------------------------------------
