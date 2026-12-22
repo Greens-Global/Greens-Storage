@@ -295,3 +295,62 @@ test('the staff page (demo): an empty request is refused with a message under th
   await expect(page.locator('[data-staff-error]')).toHaveText('Type the change you need.')
   await expect(page.locator('[data-staff-msg="mine"]')).toHaveCount(0)
 })
+
+// ---------- 12/22/2026: the website review ----------
+
+test('a town whose name ends in "ca" is found', async ({ page }) => {
+  await page.goto('/')
+  const search = page.locator('[data-search]').first()
+  await search.locator('input').click()
+  await search.locator('input').pressSequentially('Santa Monica', { delay: 20 })
+  await expect(search.getByRole('option').first()).toContainText('Greens Storage')
+})
+
+test('Enter in the locations filter keeps the storage type that was picked', async ({ page }) => {
+  await page.goto('/locations/')
+  await page.locator('[data-filter-type="climate-controlled"]').click()
+  await page.locator('[data-filter-q]').fill('92592')
+  await page.locator('[data-filter-q]').press('Enter')
+  await expect(page.locator('[data-filter-type="climate-controlled"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/type=climate-controlled/)
+})
+
+test('a facility opened after looking at a size starts at its name, and the size is one line under it', async ({ page }) => {
+  await page.goto('/locations/temecula/?size=10x10')
+  const line = page.locator('[data-size-here]')
+  await expect(line).toContainText('The closest in Temecula is')
+  await expect(page.locator('main h1')).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(page.locator('#request-size')).not.toHaveValue('')
+  await line.getByRole('link', { name: 'See it' }).click()
+  await expect(page.locator('.price-row.is-wanted')).toBeInViewport()
+  await expect(page.locator('.site-strip')).toBeInViewport()
+  await expect(page.locator('.site-strip')).toContainText('Greens Storage Temecula')
+})
+
+test('the request form refuses a past move-in date, and an error goes once it is put right', async ({ page }) => {
+  await page.goto('/locations/temecula/')
+  await page.locator('[data-send]').click()
+  await expect(page.locator('[data-error-for="name"]')).toBeVisible()
+  await page.fill('#request-name', 'Pat Jones')
+  await expect(page.locator('[data-error-for="name"]')).toBeHidden()
+  await page.fill('#request-phone', '(949) 555-0100')
+  await page.fill('#request-email', 'pat@example.com')
+  await page.fill('#request-date', '2020-01-05')
+  await page.locator('[data-send]').click()
+  await expect(page.locator('[data-error-for="date"]')).toBeVisible()
+  await expect(page.locator('#request-date')).toBeFocused()
+})
+
+test.describe('on a touch tablet', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true })
+  test('the menu arrow opens the panel and closes it again', async ({ page }) => {
+    await page.goto('/faq/')
+    const arrow = page.locator('.nav-caret').first()
+    await arrow.tap()
+    await expect(page.locator('.nav-menu').first()).toBeVisible()
+    await arrow.tap()
+    await expect(page.locator('.nav-menu').first()).toBeHidden()
+    await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+  })
+})

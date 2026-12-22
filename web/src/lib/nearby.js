@@ -31,10 +31,15 @@ export function milesText(n) {
 
 const plain = (text) =>
   String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/\s+/g, ' ')
-    .replace(/,?\s*(ca|california)$/, '')
     .trim()
+    .replace(/(,\s*|\s)(ca|california)$/, '')
+    .trim()
+// "San Buenaventura (Ventura)" answers to either name.
+const namesOf = (town) => town.split(/[()]/).map(plain).filter(Boolean)
 
 // The place a search names, or null: a five-digit California ZIP code, or a town's
 // full name ("oceanside", "Oceanside, CA"). A partial word is not a place yet.
@@ -47,7 +52,7 @@ export function placeFor(query, places) {
     return point ? { name: q, coords: point } : null
   }
   if (q.length < 3) return null
-  const town = places.towns?.find(([name]) => name.toLowerCase() === q)
+  const town = places.towns?.find(([name]) => plain(name) === q || (name.includes('(') && namesOf(name).includes(q)))
   return town ? { name: town[0], coords: [town[1], town[2]] } : null
 }
 

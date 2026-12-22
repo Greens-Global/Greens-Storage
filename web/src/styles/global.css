@@ -45,7 +45,8 @@
   --radius-field: 10px;
 
   /* Full-bleed layout: content spans the screen, gutters scale with it. */
-  --spacing-gutter: clamp(20px, 4.5vw, 104px);
+  /* Never under an iPhone's notch when it is held sideways. */
+  --spacing-gutter: max(clamp(20px, 4.5vw, 104px), calc(env(safe-area-inset-left) + 20px), calc(env(safe-area-inset-right) + 20px));
   --spacing-header: 76px;
   --spacing-section: clamp(28px, 2.8vw, 40px);
 

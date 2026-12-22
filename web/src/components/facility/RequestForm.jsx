@@ -148,8 +148,8 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
                   <SizeOptions stock={stock} />
                 </select>
               </Field>
-              <Field name="date" label="Move-in date" hint="(optional)">
-                <input id="request-date" name="date" type="date" className={cx(CONTROL, 'h-12 py-0')} />
+              <Field name="date" label="Move-in date" hint="(optional)" error="Pick today or a later date.">
+                <input id="request-date" name="date" type="date" aria-describedby="request-date-error" className={cx(CONTROL, 'h-12 py-0')} />
               </Field>
               {/* A choice in a list cannot carry a second line, so the fee goes under the row. */}
               <FeeNote id="request-size-fee" className="col-span-full -mt-2" />

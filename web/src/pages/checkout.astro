@@ -41,6 +41,13 @@ const handOff = `(function () {
   cubby
   phoneBar={{ phone: brand.phone, action: null }}
 >
+  {/* Cubby's fields are 14px, inside its own element where our styles cannot reach, and an
+      iPhone zooms the whole page in on any field under 16px. maximum-scale stops that; iPhones
+      ignore it for pinching, so people can still zoom. Only on an iPhone or iPad: elsewhere it
+      would block zooming. */}
+  <script is:inline slot="head">
+    if (window.CSS && CSS.supports('-webkit-touch-callout', 'none')) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1'
+  </script>
   {/* Short heading: the form is what people came for. */}
   <PageHero
     title={hasCubby ? 'Complete your rental' : 'Start your rental'}
