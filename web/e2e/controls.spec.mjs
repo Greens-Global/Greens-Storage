@@ -1,6 +1,6 @@
 // The parts of the site a visitor works with, each used the way a visitor would and
 // checked for the answer it should give. Runs at desktop and phone width.
-import { expect, test } from '@playwright/test'
+import { expect, test } from './site.mjs'
 
 test('the page-change door lifts off the page after it loads', async ({ page }) => {
   await page.goto('/')
@@ -323,7 +323,7 @@ test('a facility opened after looking at a size starts at its name, and the size
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await expect(page.locator('#request-size')).not.toHaveValue('')
   await line.getByRole('link', { name: 'See it' }).click()
-  await expect(page.locator('.price-row.is-wanted')).toBeInViewport()
+  await expect(page.locator('.price-row.is-wanted, .live-row.is-wanted')).toBeInViewport()
   await expect(page.locator('.site-strip')).toBeInViewport()
   await expect(page.locator('.site-strip')).toContainText('Greens Storage Temecula')
 })
@@ -340,6 +340,17 @@ test('the request form refuses a past move-in date, and an error goes once it is
   await page.locator('[data-send]').click()
   await expect(page.locator('[data-error-for="date"]')).toBeVisible()
   await expect(page.locator('#request-date')).toBeFocused()
+})
+
+test('"Near me" works again on a page the Back button brings back', async ({ page }) => {
+  // The browser never answers, so the button stays busy; a restored page says so with "persisted".
+  await page.addInitScript(() => (navigator.geolocation.getCurrentPosition = () => {}))
+  await page.goto('/')
+  const near = page.locator('[data-near-me]').first()
+  await near.click()
+  await expect(near).toBeDisabled()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await expect(near).toBeEnabled()
 })
 
 test.describe('on a touch tablet', () => {

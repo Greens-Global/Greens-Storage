@@ -17,10 +17,12 @@ Run these from `web/`.
 | `npm run check` | Lint, build and test in one go. Run it before pushing |
 | `npm run lint` | ESLint |
 | `npm run test:browser` | Opens every built page in Chromium at desktop and phone width: no errors, no broken images, no sideways scroll, no accessibility problems (axe), and the search, map, gallery, size picker, fit finder, FAQ and menus each work. Run `npm run build` first; once per machine, `npx playwright install chromium` |
+| `npm run test:safari` | The same checks in WebKit, the engine of Safari and of every browser on an iPhone. Once per machine, `npx playwright install webkit` |
 
 **CI** (`.github/workflows/ci.yml`) runs each of these as its own check on every pull
 request: Lint, Build + Page Tests (once without a Cubby key and once with a placeholder),
-Browser Checks, and a Dependency Audit that fails on a high or critical security problem
+Browser Checks (in Chrome's engine and in Safari's, each with live prices off and on; `e2e/site.mjs`
+answers for Cubby with made-up samples), and a Dependency Audit that fails on a high or critical security problem
 in a package the site ships.
 
 **Page-weight budget.** `tests/budget.test.mjs` fails the build when a page sends more

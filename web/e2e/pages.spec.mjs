@@ -1,11 +1,11 @@
-// Every built page, opened in a real browser at desktop and phone width (the two
-// projects in playwright.config.mjs): it loads, nothing on our own site fails, no image
+// Every built page, opened in a real browser at desktop and phone width (the projects
+// in playwright.config.mjs, in Chrome's engine and in Safari's): it loads, nothing on our own site fails, no image
 // is broken, nothing scrolls sideways, and the accessibility checker finds no problems.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './site.mjs'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 
