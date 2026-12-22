@@ -176,11 +176,12 @@ async function staffSignIn(page) {
   await expect(page.locator('[data-staff-view="workspace"]')).toBeVisible()
 }
 
-// A button in the conversation, pressed as a person does: scrolled to, then pressed. The
-// conversation scrolls inside a page that scrolls too, and a click made in the same instant as
-// both of those lands beside the button in WebKit.
+// A button in the conversation, pressed as a person does: brought to the middle of the screen,
+// then pressed. Playwright's own scrolling is wrong in WebKit for a box that scrolls inside a
+// page that scrolls: it moved the page by the box's 417px as it clicked, and the click landed
+// beside the button. The page itself does not move (traced 12/22/2026).
 async function press(button) {
-  await button.scrollIntoViewIfNeeded()
+  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await button.click()
 }
 
