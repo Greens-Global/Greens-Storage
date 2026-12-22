@@ -217,8 +217,11 @@ senders on the server.
 
 ## Open items before launch
 
-- **Request form delivery.** Until `PUBLIC_CONTACT_ENDPOINT` points at a mail endpoint,
-  messages only go out if the visitor has a mail program set up.
+- **Request form delivery.** The mail endpoint is `backend/contact.py`: each message goes to
+  its store's own inbox. To switch it on, set the four `FORMS_` settings on the Azure app
+  (listed at the top of that file), then `PUBLIC_CONTACT_ENDPOINT` in the Cloudflare build
+  settings to `https://greens-storage-web-dev.azurewebsites.net/contact`, in that order.
+  Until then messages only go out if the visitor has a mail program set up.
 - **Cubby**, open with Peter at Cubby support:
   - a test or sandbox mode, so a full rental can be tried without a real charge;
   - whether staging and production domains need allow-listing (`localhost` works, and
