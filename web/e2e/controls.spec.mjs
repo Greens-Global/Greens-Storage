@@ -176,6 +176,14 @@ async function staffSignIn(page) {
   await expect(page.locator('[data-staff-view="workspace"]')).toBeVisible()
 }
 
+// A button in the conversation, pressed as a person does: scrolled to, then pressed. The
+// conversation scrolls inside a page that scrolls too, and a click made in the same instant as
+// both of those lands beside the button in WebKit.
+async function press(button) {
+  await button.scrollIntoViewIfNeeded()
+  await button.click()
+}
+
 async function staffAsk(page, words) {
   await page.getByLabel('What should change?').fill(words)
   await page.getByRole('button', { name: 'Send' }).click()
@@ -195,24 +203,24 @@ test('the staff page (demo): ask for a change, see where and what, preview it, c
   // The preview shows the new words, and the old ones on request.
   const preview = change.locator('[data-preview-text]')
   await expect(preview).toContainText('one business day')
-  await change.getByRole('button', { name: 'Before' }).click()
+  await press(change.getByRole('button', { name: 'Before' }))
   await expect(preview).toContainText('two business days')
   await expect(change.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true')
 
   // The first yes opens the pull request. Nothing goes to dev until the second.
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
-  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
+  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
   await expect(change.locator('[data-progress] li')).toHaveCount(2)
   await expect(change.locator('[data-progress]')).toContainText('All 6 checks passed')
   await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
   await expect(change.getByRole('button', { name: 'Looks good, open pull request' })).toBeHidden()
 
-  await change.getByRole('button', { name: 'Publish to dev' }).click()
+  await press(change.getByRole('button', { name: 'Publish to dev' }))
   await expect(change.locator('[data-progress] li')).toHaveCount(3)
   await expect(change.locator('[data-progress]')).toContainText('Live on dev')
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
 
-  await change.getByRole('button', { name: 'Undo this change' }).click()
+  await press(change.getByRole('button', { name: 'Undo this change' }))
   await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('undone')
 })
 
@@ -273,8 +281,12 @@ test('the staff page (demo): a pull request can be closed without publishing', a
   await staffSignIn(page)
   await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
   const change = page.locator('[data-staff-change]')
-  await change.getByRole('button', { name: 'Looks good, open pull request' }).click()
-  await change.getByRole('button', { name: 'Close without publishing' }).click()
+  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
+  // The new buttons are inside the conversation's box, not cut off below its edge.
+  const close = change.getByRole('button', { name: 'Close without publishing' })
+  await expect(close).toBeVisible()
+  expect(await close.evaluate((el) => el.closest('[data-staff-thread]').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0)
+  await press(close)
   await expect(change).toContainText('Dev is unchanged')
   await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
   await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
