@@ -15,6 +15,7 @@
 import { ADMIN_FEE, adminFeeLine } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, facilitySummary } from '../lib/cubbyUnits.js'
+import { offerNodes } from '../lib/offer.js'
 import { priceLines, specialParts } from '../lib/priceLines.js'
 import { dealStrip } from './deals.js'
 import { GS } from './gs.js'
@@ -46,13 +47,15 @@ function withLive(prices, live) {
 
 // A box of a facility's specials: the "Special" mark, then one line each, the offer in
 // Cubby's words and the sizes after it. Built as text: nothing Cubby sends is read as markup.
-const MARK = 'flex-none self-start rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-lime'
+const MARK = 'offer-mark flex-none self-start rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-lime'
 function specialsBox(specials) {
   const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' })
   const lines = make('span', 'grid gap-0.5')
-  for (const { name, sizes } of specialParts(specials)) {
-    const line = make('span', 'block')
-    line.append(make('strong', 'font-semibold text-ink', name), make('span', 'text-slate', ` ${sizes}`))
+  for (const special of specials) {
+    const line = make('span', 'offer block')
+    const name = make('strong', 'offer-name font-semibold text-ink')
+    name.append(...offerNodes(special))
+    line.append(name, make('span', 'offer-sizes text-slate', ` ${specialParts([special])[0].sizes}`))
     lines.append(line)
   }
   return [make('span', MARK, specials.length > 1 ? 'Specials' : 'Special'), lines]

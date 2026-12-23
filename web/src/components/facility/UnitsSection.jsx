@@ -8,14 +8,14 @@ import PriceList from './PriceList.jsx'
 // This facility's specials, the same pale green box as the home page and the location cards.
 // On a wide screen each special keeps to one line, and the box is as wide as its words.
 const SPECIALS_BOX =
-  'flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[900px]:max-w-none'
+  'specials-panel flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[1023px]:max-w-none'
 const liveIntro = (desk) => `Live prices for the sizes open to rent today. Rent one online in a few minutes, or ${desk.call} and our team will help you choose.`
 
 // The list itself is drawn in the browser from Cubby's live prices (src/scripts/live-units.js,
 // rules in src/lib/cubbyUnits.js): every price to the cent, checked before it is shown,
 // Rent straight to the checkout. Until it arrives the box shows the shape of the rows; if
 // Cubby does not answer, a way to reach us instead of prices.
-const SKELETON_ROW = 'grid grid-cols-[minmax(0,1fr)_9rem_6rem] items-center gap-8 border-b border-line py-5 max-[760px]:grid-cols-[minmax(0,1fr)_6rem]'
+const SKELETON_ROW = 'grid grid-cols-[minmax(0,1fr)_9rem_6rem] items-center gap-8 border-b border-line py-5 max-[760px]:grid-cols-[minmax(0,1fr)_8rem]'
 const BAR = 'block h-4 animate-pulse rounded bg-line'
 //   garages  enclosed garage sizes ("15x40") to list under parking too: stock.parkingGarages
 function LiveUnits({ cubbyId, phone, leadsWithParking, garages, desk }) {
@@ -150,7 +150,7 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
         {hasCubby ? (
           // The heading, what the list is and the fee on the left; this facility's specials
           // from Cubby beside them (src/scripts/live-prices.js fills and shows the box).
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-end gap-x-10 gap-y-4 max-[900px]:grid-cols-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-end gap-x-10 gap-y-4 max-[1023px]:grid-cols-1">
             <div className="grid gap-2">
               <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
               <p className="max-w-[62ch] text-slate">{liveIntro(l.desk)}</p>
