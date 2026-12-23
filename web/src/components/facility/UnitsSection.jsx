@@ -5,10 +5,6 @@ import { button, cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import PriceList from './PriceList.jsx'
 
-// This facility's specials, the same pale green box as the home page and the location cards.
-// On a wide screen each special keeps to one line, and the box is as wide as its words.
-const SPECIALS_BOX =
-  'specials-panel flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[1023px]:max-w-none'
 const liveIntro = (desk) => `Live prices for the sizes open to rent today. Rent one online in a few minutes, or ${desk.call} and our team will help you choose.`
 
 // The list itself is drawn in the browser from Cubby's live prices (src/scripts/live-units.js,
@@ -149,14 +145,15 @@ export default function UnitsSection({ location: l, stock, hasCubby, nearestUnit
       <div className={cx(wrap, 'grid gap-8')}>
         {hasCubby ? (
           // The heading, what the list is and the fee on the left; this facility's specials
-          // from Cubby beside them (src/scripts/live-prices.js fills and shows the box).
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-end gap-x-10 gap-y-4 max-[1023px]:grid-cols-1">
+          // from Cubby fill the space beside them, a card each (src/scripts/live-prices.js
+          // draws and shows them; src/styles/facility.css sizes them by how many there are). With none, the words have the whole width.
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-x-10 gap-y-5 max-[1023px]:grid-cols-1 has-[>ul[hidden]]:grid-cols-1">
             <div className="grid gap-2">
               <h2 className="text-h-lg">Sizes and prices in {l.city}</h2>
               <p className="max-w-[62ch] text-slate">{liveIntro(l.desk)}</p>
               <p className="text-[15px] font-semibold">Monthly rent, plus a {adminFee} at move-in.</p>
             </div>
-            <p className={SPECIALS_BOX} data-live-special={l.slug} hidden></p>
+            <ul className="specials grid gap-2.5" aria-label={`Specials in ${l.city}`} data-live-special={l.slug} hidden></ul>
           </div>
         ) : (
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">

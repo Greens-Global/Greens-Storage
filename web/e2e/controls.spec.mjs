@@ -211,6 +211,72 @@ test('the header menu opens and closes', async ({ page, isMobile }) => {
   }
 })
 
+// ---------- 12/24/2026: the header stays while the page scrolls ----------
+
+const scrollTo = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top)
+
+for (const route of ['/', '/locations/', '/faq/', '/locations/temecula/', '/pay-bill/']) {
+  test(`scrolled down ${route} the header is Pay bill and the menu button, and stays`, async ({ page }) => {
+    await page.goto(route)
+    // Long enough to scroll on every page and screen.
+    await page.evaluate(() => (document.body.style.minHeight = '3000px'))
+    const logo = page.locator('.site-header .logo')
+    const full = (await logo.boundingBox()).height
+    // A short scroll changes nothing: the logo never shrinks (Neil, 12/23/2026).
+    await scrollTo(page, 50)
+    await page.waitForTimeout(400)
+    expect((await logo.boundingBox()).height).toBe(full)
+    for (const top of [500, 1100, 1700]) {
+      await scrollTo(page, top)
+      await expect(logo).toBeHidden()
+      await expect(page.locator('.pay-btn')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })
+    }
+    await scrollTo(page, 0)
+    await expect(logo).toBeVisible()
+  })
+}
+
+test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {
+  await page.goto('/')
+  await scrollTo(page, 900)
+  const button = page.locator('.menu-btn')
+  await button.click()
+  await expect(page.locator('#mobile-menu').getByRole('link', { name: 'Locations', exact: true })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#mobile-menu')).toBeHidden()
+  await expect(button).toBeFocused()
+})
+
+test('the keyboard keeps its place when the header changes size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const phone = page.locator('.header-phone')
+  await phone.focus()
+  await page.keyboard.press('Shift')
+  await scrollTo(page, 900)
+  await page.waitForTimeout(400)
+  await expect(phone).toBeFocused()
+  await phone.evaluate((el) => el.blur())
+  await scrollTo(page, 1000)
+  const button = page.locator('.menu-btn')
+  await expect(button).toBeVisible()
+  await button.focus()
+  await scrollTo(page, 0)
+  await expect(button).toBeHidden()
+  await expect(page.locator('.site-header .brand')).toBeFocused()
+})
+
+test("a facility's name and the small header share one row without touching", async ({ page }) => {
+  await page.goto('/locations/valley-center/')
+  await scrollTo(page, 1400)
+  await expect(page.locator('.site-strip')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })
+  const name = await page.locator('.site-strip strong').boundingBox()
+  const pill = await page.locator('.site-header .bar').boundingBox()
+  expect(name.x + name.width).toBeLessThanOrEqual(pill.x)
+})
+
 // ---------- 12/22/2026: the website review ----------
 
 test('a town whose name ends in "ca" is found', async ({ page }) => {
