@@ -1,4 +1,4 @@
-// Header behaviour: solid after a short scroll, hides while scrolling down, the
+// Header behaviour: a small pill (Pay bill and the menu button) once the page scrolls, the
 // highlight under the nav links, dropdown panels and the full-screen menu. Loaded on
 // every page by app.js.
 import { GS } from './gs.js'
@@ -6,7 +6,10 @@ const html = document.documentElement
 const header = document.querySelector('.site-header')
 const menu = document.getElementById('mobile-menu')
 const menuBtn = document.querySelector('.menu-btn')
-let lastY = window.scrollY
+// The full bar gives way to the small pill past the first of these, and comes back above
+// the second: apart, so a page resting between them does not flicker.
+const SHRINK_BELOW_PX = 140
+const GROW_ABOVE_PX = 60
 let menuOpen = false
 let framePending = false
 
@@ -23,14 +26,24 @@ const placeUnderFeeBar = () => {
   html.style.setProperty('--fee-bar', `${shown}px`)
 }
 
+// Puts the highlight back on the current page's link. Set below, on pages with a nav.
+let settleGlide = () => {}
+
 // At most one header update per frame.
 const updateHeader = () => {
   framePending = false
   placeUnderFeeBar()
-  const y = window.scrollY
-  header.classList.toggle('is-solid', y > 30)
-  header.classList.toggle('is-hidden', y > 400 && y > lastY && !menuOpen)
-  lastY = y
+  const compact = header.classList.contains('is-compact')
+  // Someone moving through the links with the keyboard keeps them until they move on.
+  const onLink = !compact && header.querySelector('.brand:focus-visible, .links :focus-visible, .header-phone:focus-visible')
+  const shrink = window.scrollY > (compact ? GROW_ABOVE_PX : SHRINK_BELOW_PX) && !onLink
+  if (shrink === compact) return
+  const wasOnMenuBtn = document.activeElement === menuBtn
+  header.classList.toggle('is-compact', shrink)
+  // A wide screen's full bar has no menu button: the keyboard carries on from the logo.
+  if (wasOnMenuBtn && !menuBtn.offsetWidth) header.querySelector('.brand')?.focus({ preventScroll: true })
+  // The links had no size while they were left out, so the highlight is measured again.
+  if (!shrink) settleGlide()
 }
 const onScroll = () => {
   if (framePending) return
@@ -106,13 +119,12 @@ if (links && glide) {
     moveTo(current)
     requestAnimationFrame(() => requestAnimationFrame(() => glide.classList.remove('no-anim')))
   }
+  settleGlide = rest
   rest()
   document.fonts?.ready.then(rest)
   window.addEventListener('resize', rest, { passive: true })
 }
 if (header) {
-  // Reached with the Tab key while it was scrolled away: bring it back.
-  header.addEventListener('focusin', () => header.classList.remove('is-hidden'))
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   // The bar's text wraps to a second line on a narrow screen, so its height changes.
@@ -125,8 +137,8 @@ if (header) {
 // A link inside it is followed like any other link.
 // A little longer than the menu's 0.28s closing animation.
 const MENU_CLOSE_MS = 320
-// From this width up the header shows everything itself and the menu button is gone
-// (max-[1280px] on the button in Header.jsx).
+// From this width up the full bar shows everything itself and has no menu button
+// (max-[1280px] on the button in Header.jsx); the small pill has one at every width.
 const MENU_GONE_FROM_PX = 1280
 if (menu && menuBtn) {
   const icons = GS.icons || {}
@@ -154,7 +166,6 @@ if (menu && menuBtn) {
       if (pill) menu.style.setProperty('--menu-top', `${Math.round(pill.bottom + 30)}px`)
       menu.hidden = false
       requestAnimationFrame(() => menu.classList.add('is-open'))
-      header.classList.remove('is-hidden')
       menu.focus({ preventScroll: true })
       return
     }
@@ -185,9 +196,9 @@ if (menu && menuBtn) {
     const next = e.shiftKey ? last : first
     next?.focus()
   })
-  // The window grew past the widths that have a menu button: nothing could close it.
+  // The window grew and the menu button went with it: nothing could close the menu.
   window.matchMedia(`(min-width: ${MENU_GONE_FROM_PX}px)`).addEventListener('change', (e) => {
-    if (e.matches) setMenu(false, { instant: true, returnFocus: false })
+    if (e.matches && !header.classList.contains('is-compact')) setMenu(false, { instant: true, returnFocus: false })
   })
   // Back to a page that was left through the menu: it is restored with the menu shut.
   window.addEventListener('pageshow', (e) => e.persisted && setMenu(false, { instant: true, returnFocus: false }))

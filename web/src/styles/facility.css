@@ -14,8 +14,9 @@
 
 /* The facility's name, kept at the top of the screen once the page's title has scrolled away
    (facility-page.js adds .is-on), so nobody is unsure which facility they are looking at
-   (Neil, 12/22/2026). While the header shows, the name sits just under it. Below the phone
-   menu (z-70) and the header (z-80). */
+   (Neil, 12/22/2026). It is one row with the small header (src/styles/header.css), which sits
+   at its right end: the padding there is that pill's room, so a long name wraps before it.
+   Below the phone menu (z-70) and the header (z-80). */
 .site-strip {
   position: fixed;
   inset: 0 0 auto;
@@ -23,7 +24,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px var(--gutter);
+  min-height: 70px;
+  padding: 9px calc(var(--gutter) + 176px) 9px var(--gutter);
   background: var(--white);
   border-bottom: 1px solid var(--line-light);
   font-size: 15px;
@@ -36,13 +38,17 @@
 .site-strip strong {
   color: var(--ink);
 }
+/* The narrowest phones: Pay bill has no icon there, so its pill needs less room. */
+@media (max-width: 359px) {
+  .site-strip {
+    padding-right: calc(var(--gutter) + 136px);
+    font-size: 13.5px;
+  }
+}
 .site-strip.is-on {
   visibility: visible;
   transform: none;
   transition: transform 0.25s;
-}
-body:has(.site-header:not(.is-hidden)) .site-strip {
-  padding-top: 84px;
 }
 /* A section a link leads to stops below the name. */
 .site-strip ~ section[id] {
