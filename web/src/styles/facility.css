@@ -48,3 +48,184 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
 .site-strip ~ section[id] {
   scroll-margin-top: 92px;
 }
+
+/* ---------- The live price list on a phone and a tablet ----------
+   (src/scripts/live-units.js; Neil, 12/23/2026.) Two columns with a thin line between them:
+   the size and what it has on the left, the price and Rent on the right, every edge lined up
+   down the page. A size on special has its offer in a band over it, from edge to
+   edge. Under 1024px the computer's four columns do not fit: the features ran into the price. */
+@media (max-width: 1023px) {
+  /* A special with its discount leading, in the colors it has on a computer. */
+  .offer:has(.offer-off) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  .offer-name {
+    display: contents;
+  }
+  .offer:has(.offer-off) span:not(.offer-off) {
+    grid-column: 2;
+  }
+  .offer .offer-off {
+    grid-area: 1 / 1 / span 3;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  :is(.row-special, .specials-panel):has(.offer-off) .offer-mark {
+    display: none;
+  }
+  .specials-panel:not([hidden]) {
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 2px var(--gutter);
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+  .specials-panel > span:last-child {
+    flex: 1;
+    gap: 0;
+  }
+  .specials-panel .offer {
+    padding-block: 12px;
+  }
+  .specials-panel .offer + .offer {
+    border-top: 1px solid var(--color-line);
+  }
+  .specials-panel .offer .offer-off {
+    font-size: 28px;
+  }
+
+  .live-row {
+    --side: 8rem;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    align-items: start;
+    gap: 0 28px;
+    padding-block: 0;
+  }
+  .live-row[hidden] {
+    display: none;
+  }
+  .live-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--side) + 14px) 0 auto;
+    width: 1px;
+    background: var(--color-line);
+  }
+  .live-row.is-wanted {
+    background: var(--color-lime-wash);
+    box-shadow: calc(var(--gutter) * -1) 0 0 var(--color-lime-wash), var(--gutter) 0 0 var(--color-lime-wash);
+  }
+  .row-wanted {
+    position: relative;
+    padding-block: 10px;
+    background: var(--color-lime-wash);
+  }
+  .row-about,
+  .row-words {
+    display: contents;
+  }
+  .row-special {
+    position: relative;
+    grid-area: 2 / 1 / auto / span 2;
+    width: auto;
+    max-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 10px var(--gutter);
+    border-radius: 0;
+  }
+
+  /* The left column. */
+  .row-name {
+    display: grid;
+    grid-area: 3 / 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding-top: 16px;
+  }
+  .row-icon {
+    order: 2;
+    width: 56px;
+    height: 42px;
+  }
+  .row-detail {
+    order: 3;
+    grid-column: span 2;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .row-features {
+    grid-area: 4 / 1;
+    padding-block: 8px 16px;
+  }
+  .row-more {
+    grid-area: 5 / 1;
+    justify-self: start;
+    margin-block: 4px 16px;
+  }
+
+  /* The right column: the price, and Rent at the foot of it. */
+  .row-money {
+    display: flex;
+    grid-area: 3 / 2 / span 3;
+    flex-direction: column;
+    align-self: stretch;
+    padding-block: 16px;
+  }
+  .row-price {
+    white-space: normal;
+  }
+  .row-price s {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .on-special .row-rent {
+    font-size: 26px;
+  }
+  .row-then {
+    max-width: 6.5rem;
+    margin-left: auto;
+    line-height: 1.35;
+  }
+  .row-action {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .row-action a {
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 8px;
+    border-radius: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .row-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row-features:has(+ .row-more) {
+    padding-bottom: 0;
+  }
+  .row-more {
+    display: inline-flex;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .live-row {
+    --side: 12rem;
+  }
+  .row-then {
+    max-width: none;
+  }
+}

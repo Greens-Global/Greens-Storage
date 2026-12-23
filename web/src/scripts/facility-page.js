@@ -146,7 +146,7 @@ function wantLiveSize(size) {
       row.classList.add('is-wanted')
       row.prepend(
         Object.assign(document.createElement('p'), {
-          className: 'col-span-full text-[14px] font-bold text-lime-deep',
+          className: 'row-wanted col-span-full text-[14px] font-bold text-lime-deep',
           textContent: exact ? `The ${sizeWords(size)} you looked at` : `Closest in ${city} to the ${sizeWords(size)} you looked at`,
         }),
       )
