@@ -9,7 +9,7 @@
 import { adminFee } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, liveRows, rentHref, withGarages } from '../lib/cubbyUnits.js'
-import { sizeIcon } from '../lib/sizeIcon.js'
+import { looksOf, sizeIcon } from '../lib/sizeIcon.js'
 import { button, cx } from '../lib/ui.js'
 import { offerNodes } from '../lib/offer.js'
 import { keepPlace } from './keep-place.js'
@@ -79,7 +79,7 @@ function el(tag, className, text) {
 // The drawing of a row's unit or space, built as SVG nodes from the shapes sizeIcon works
 // out. It is decoration: the size is said in words beside it.
 function iconFor(row) {
-  const icon = sizeIcon({ width: row.width, depth: row.depth, parking: row.parking, garage: row.garage === true })
+  const icon = sizeIcon({ width: row.width, depth: row.depth, parking: row.parking, garage: row.garage === true, ...looksOf(row.detail) })
   if (!icon) return null
   const NS = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(NS, 'svg')
