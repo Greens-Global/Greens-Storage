@@ -215,7 +215,7 @@ test('the header menu opens and closes', async ({ page, isMobile }) => {
 
 const scrollTo = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top)
 
-for (const route of ['/', '/locations/', '/faq/', '/locations/temecula/', '/pay-bill/']) {
+for (const route of ['/', '/locations/', '/faq/', '/facility/greens-storage-temecula', '/pay-bill/']) {
   test(`scrolled down ${route} the header is Pay bill and the menu button, and stays`, async ({ page }) => {
     await page.goto(route)
     // Long enough to scroll on every page and screen.
@@ -268,7 +268,7 @@ test('the keyboard keeps its place when the header changes size', async ({ page 
 })
 
 test("a facility's name and the small header share one row without touching", async ({ page }) => {
-  await page.goto('/locations/valley-center/')
+  await page.goto('/facility/greens-storage-valley-center')
   await scrollTo(page, 1400)
   await expect(page.locator('.site-strip')).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })

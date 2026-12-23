@@ -156,7 +156,7 @@ for (const count of [1, 2, 3, 6]) {
   test.describe(`with ${count} running at once`, () => {
     test.use({ cubby: { facility: withSpecials(count) } })
     test('every special is a whole card on the screen, at every width', async ({ page }) => {
-      await page.goto('/locations/temecula/')
+      await page.goto('/facility/greens-storage-temecula')
       const cards = page.locator('[data-pick-special]')
       await expect(cards).toHaveCount(count)
       await expect(rows(page)).toHaveCount(1 + 2 * count)
@@ -183,7 +183,7 @@ test.describe('a special that is picked', () => {
   test.use({ cubby: { facility: withSpecials(6) } })
 
   test('goes to its first size and outlines every size that has it, and no other', async ({ page }) => {
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await expect(rows(page)).toHaveCount(13)
     await page.getByRole('button', { name: /First 2 Months 40% Off/ }).click()
     const picked = page.locator('.live-row.is-picked')
@@ -201,7 +201,7 @@ test.describe('a special that is picked', () => {
   })
 
   test('goes to the list at once while it is loading, and to the size when it is there', async ({ page }) => {
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await expect(rows(page)).toHaveCount(13)
     const list = page.locator('[data-live-list]')
     await list.evaluate((el) => el.setAttribute('aria-busy', 'true'))
@@ -216,7 +216,7 @@ test.describe('a special that is picked', () => {
   })
 
   test('clears a filter that was hiding its sizes', async ({ page }) => {
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await page.locator('[data-filter="Small"]').click()
     await expect(page.locator('.live-row:visible')).toHaveCount(1)
     await page.locator('[data-pick-special]').first().click()
