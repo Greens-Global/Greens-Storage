@@ -55,6 +55,41 @@
   scroll-margin-top: 92px;
 }
 
+/* ---------- The specials, a card each, beside the price list's heading ----------
+   (src/scripts/live-prices.js; Neil, 12/23/2026.) One or two are large, in one column; three
+   or more are smaller, in two columns, so every one stays in sight. The discount leads, with
+   how long, who for and which sizes beside it, or under it on a phone. */
+.specials {
+  --off: clamp(34px, 3.4vw, 46px);
+  --pad: 18px;
+  font-size: 17px;
+}
+.specials.is-many {
+  --off: clamp(22px, 2vw, 28px);
+  --pad: 12px;
+  font-size: 14px;
+}
+.special-card {
+  padding: var(--pad);
+}
+.special-card > * {
+  grid-column: 2;
+}
+.special-card .offer-off {
+  grid-area: 1 / 1 / span 4;
+  margin-right: var(--pad);
+  font-size: var(--off);
+}
+.special-card .special-arrow {
+  grid-area: 1 / 3 / span 4;
+}
+@media (max-width: 599px) {
+  .special-card .offer-off {
+    grid-area: 1 / 2;
+    margin-bottom: 6px;
+  }
+}
+
 /* ---------- The live price list on a phone and a tablet ----------
    (src/scripts/live-units.js; Neil, 12/23/2026.) Two columns with a thin line between them:
    the size and what it has on the left, the price and Rent on the right, every edge lined up
@@ -69,9 +104,6 @@
     column-gap: 16px;
     align-items: center;
   }
-  .offer-name {
-    display: contents;
-  }
   .offer:has(.offer-off) span:not(.offer-off) {
     grid-column: 2;
   }
@@ -85,28 +117,8 @@
     text-transform: uppercase;
     white-space: nowrap;
   }
-  :is(.row-special, .specials-panel):has(.offer-off) .offer-mark {
+  .row-special:has(.offer-off) .offer-mark {
     display: none;
-  }
-  .specials-panel:not([hidden]) {
-    width: auto;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 2px var(--gutter);
-    border-width: 1px 0;
-    border-radius: 0;
-  }
-  .specials-panel > span:last-child {
-    flex: 1;
-    gap: 0;
-  }
-  .specials-panel .offer {
-    padding-block: 12px;
-  }
-  .specials-panel .offer + .offer {
-    border-top: 1px solid var(--color-line);
-  }
-  .specials-panel .offer .offer-off {
-    font-size: 28px;
   }
 
   .live-row {
@@ -264,5 +276,20 @@
     grid-area: auto;
     order: -1;
     width: 72px;
+  }
+}
+
+/* The sizes a picked special is on (src/scripts/special-pick.js): a box in the deep green,
+   stronger than the one every special has on a phone. Last, so it wins over the row's own. */
+.live-row.on-special.is-picked {
+  border: 3px solid var(--color-lime-deep);
+  border-radius: 14px;
+  background: var(--color-lime-wash);
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .live-row.on-special.is-picked {
+    margin: 12px -16px;
+    padding-inline: 13px;
   }
 }

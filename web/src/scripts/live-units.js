@@ -203,6 +203,8 @@ function rowFor(row, context) {
   item.dataset.measure = String(row.parking ? row.depth : row.width * row.depth)
   item.dataset.sizeKey = row.parking ? `p${row.depth}` : [row.width, row.depth].sort((a, b) => a - b).join('x')
   item.dataset.collections = JSON.stringify(row.collections)
+  // For src/scripts/special-pick.js, which finds the sizes a special is on.
+  if (row.special) item.dataset.special = row.special.name
   const words = el('div', 'row-words grid min-w-0 gap-1')
   words.append(el('p', SIZE, row.size), el('p', DETAIL, row.detail))
   const name = el('div', NAME)
