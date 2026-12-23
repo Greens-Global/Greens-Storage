@@ -2,9 +2,10 @@
 
 The public website for Greens Storage. The site is the Astro build in `web/`
 (Astro with React used as a template language, Tailwind, browser scripts in
-`web/src/scripts`). `main` deploys to dev.greensstorage.com through
-Cloudflare Pages. The old WordPress theme and plugin are retired: change the
-Astro site only.
+`web/src/scripts`). The `dev` branch deploys to
+dev.greens-storage.pages.dev through Cloudflare Pages; `main` is kept for
+production (WORKFLOW.md, section 1). The old WordPress theme and plugin are
+retired: change the Astro site only.
 
 Checks, from `web/`: `npm run check` (lint, build, tests). Run it before
 every push.
@@ -54,7 +55,7 @@ keys go and what not to touch. It is the one workflow for this repository.
 Modeled on the Greens Nexus guide. For any change someone will SEE (a page,
 a form, an email), without being asked:
 
-1. **Look first.** Read the code, the live page on dev.greensstorage.com,
+1. **Look first.** Read the code, the live page on dev.greens-storage.pages.dev,
    and the Cubby data behind it (read only). Never complete a Cubby
    checkout: the key is live, so stop at the Pay button.
 2. **Plan, then show it.** A short plan in plain words, then BEFORE and
@@ -89,9 +90,12 @@ before every push.
 
 ## Git workflow (non-negotiable)
 
-- `main` = dev.greensstorage.com (Cloudflare Pages); every merge deploys.
-- One branch = one task, born from fresh `main`, one PR per task. Pull
-  `main` into the branch before pushing.
+- `dev` = dev.greens-storage.pages.dev (Cloudflare Pages); every merge
+  deploys. `main` = production once it is set up; until then it shows on
+  dev.greensstorage.com.
+- One branch = one task, born from fresh `dev`, one PR per task, into `dev`.
+  Pull `dev` into the branch before pushing.
+- `dev` goes into `main` in a PR of its own, only when Pranshu asks for it.
 - Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
   and On), Browser Checks (Playwright + accessibility), Dependency Audit,
   Cloudflare Pages. A failing check or a size budget
@@ -101,10 +105,10 @@ before every push.
   in the session asks for one. It merges a PR only when the person in the
   session asks for that PR (Pranshu or a team member), never on its own,
   and never while a check is failing.
-- Never commit to `main`. Never commit `.env` or the Cubby key, and never
-  print the key. The repository is public: no tenant data, no internal
+- Never commit to `main` or `dev`. Never commit `.env` or the Cubby key, and
+  never print the key. The repository is public: no tenant data, no internal
   figures.
-- After a merge, open dev.greensstorage.com and check the change there.
+- After a merge, open dev.greens-storage.pages.dev and check the change there.
 
 ## Who decides
 

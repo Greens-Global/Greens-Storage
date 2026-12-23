@@ -35,6 +35,11 @@ ships, across the whole site. Limits: 500 KB of JavaScript in total, 170 KB for 
 JavaScript file, 107 KB of CSS in total (12/10/2026: 198.6 KB, 147.7 KB for the map, and
 92.7 KB). The limits and a dated note for each raise live in `tests/budget.test.mjs`.
 
+**`overrides` in `package.json`** holds `domutils` at a version without the security problems
+published on 12/22/2026: Astro's SVG tool asks for an older one. It is used only while the
+site is built. Take the line out once `npm audit --omit=dev --audit-level=high` passes
+without it.
+
 **Dependabot** (`.github/dependabot.yml`) opens a pull request every Monday morning with
 package and GitHub Actions updates (minor and patch grouped, majors one at a time); CI
 checks each one before it is merged.

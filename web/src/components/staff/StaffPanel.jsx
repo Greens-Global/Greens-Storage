@@ -159,7 +159,7 @@ function Templates({ devUrl }) {
           </p>
           <p className={ROW} data-published hidden>
             <a href={devUrl} target="_blank" rel="noreferrer" className={LINK}>
-              Open dev.greensstorage.com
+              Open the dev site
             </a>
             <button type="button" className={LINK} data-undo>
               Undo this change

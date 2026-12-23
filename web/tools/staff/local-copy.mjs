@@ -3,7 +3,7 @@
 //
 //   node tools/staff/local-copy.mjs <folder>
 //
-// <folder> must not exist yet. It becomes a `git worktree` of the latest main, with this
+// <folder> must not exist yet. It becomes a `git worktree` of the latest dev, with this
 // folder's node_modules linked in so nothing is installed twice. The engine edits and
 // builds that copy, never the folder you work in. To take it away again:
 //   git worktree remove --force <folder>
@@ -31,8 +31,8 @@ if (!fs.existsSync(path.join(WEB, 'node_modules'))) {
   process.exit(1)
 }
 
-git('fetch', 'origin', 'main', '--quiet')
-git('worktree', 'add', '--detach', copy, 'origin/main')
+git('fetch', 'origin', 'dev', '--quiet')
+git('worktree', 'add', '--detach', copy, 'origin/dev')
 // A junction on Windows, a symbolic link elsewhere.
 fs.symlinkSync(path.join(WEB, 'node_modules'), path.join(copy, 'web', 'node_modules'), 'junction')
 
