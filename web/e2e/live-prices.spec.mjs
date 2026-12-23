@@ -44,6 +44,29 @@ test('on a phone the prices and Rent line up on the right, beside the size and i
   for (const e of edges) expect(e.features).toBeLessThan(e.price)
 })
 
+test('a long special price keeps its “/mo” on the same line on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/locations/temecula/')
+  const price = rows(page).filter({ hasText: "8' × 10'" }).locator('.row-price')
+  const apart = await price.evaluate((p) => {
+    const rent = p.querySelector('.row-rent')
+    rent.textContent = '$144.75'
+    return Math.abs(rent.getBoundingClientRect().bottom - rent.nextElementSibling.getBoundingClientRect().bottom)
+  })
+  expect(apart).toBeLessThan(10)
+})
+
+test('a size is never split over two lines, on the narrowest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/locations/temecula/')
+  await expect(rows(page)).toHaveCount(12)
+  const lines = await rows(page).evaluateAll((all) => all.map((row) => {
+    const size = row.querySelector('.row-words p')
+    return Math.round(size.getBoundingClientRect().height / parseFloat(getComputedStyle(size).lineHeight))
+  }))
+  expect(new Set(lines)).toEqual(new Set([1]))
+})
+
 // 12/23/2026: as a band between two rows, an offer could be read as either size's.
 for (const width of [390, 768]) {
   test(`a special, its size and its price share one box, apart from the other sizes, at ${width}px`, async ({ page }) => {

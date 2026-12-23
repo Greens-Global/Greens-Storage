@@ -168,13 +168,16 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
     padding-top: 16px;
   }
   .row-icon {
-    order: 2;
-    width: 56px;
-    height: 42px;
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    width: clamp(56px, 40vw - 72px, 88px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: -4px;
   }
   .row-detail {
-    order: 3;
-    grid-column: span 2;
+    grid-column: 1;
+    align-self: start;
     font-size: 13.5px;
     line-height: 1.35;
   }
@@ -205,8 +208,9 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
     font-size: 14px;
     line-height: 1.2;
   }
+  /* As large as "$144.75 /mo" can be and stay on one line. */
   .on-special .row-rent {
-    font-size: 26px;
+    font-size: 24px;
   }
   .row-then {
     max-width: 6.5rem;
@@ -243,5 +247,16 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
   }
   .row-then {
     max-width: none;
+  }
+}
+/* The narrowest phones: the drawing over the size, so a size is never split over two lines. */
+@media (max-width: 359px) {
+  .row-name {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row-icon {
+    grid-area: auto;
+    order: -1;
+    width: 72px;
   }
 }

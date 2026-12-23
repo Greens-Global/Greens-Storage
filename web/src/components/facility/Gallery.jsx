@@ -33,7 +33,7 @@ export default function Gallery({ photos, city, fill = false }) {
     <div className={cx('gallery grid grid-cols-[minmax(0,1fr)] gap-3', fill && 'min-[1001px]:h-full min-[1001px]:grid-rows-[minmax(0,1fr)_auto]')} data-gallery="">
       <div
         className={cx(
-          'gallery-main relative aspect-video touch-pan-y overflow-hidden rounded-card bg-paper-2',
+          'gallery-main relative aspect-video touch-pan-y overflow-hidden rounded-card bg-paper-2 shadow-photo',
           fill && 'min-[1001px]:aspect-auto min-[1001px]:min-h-[300px]',
         )}
       >

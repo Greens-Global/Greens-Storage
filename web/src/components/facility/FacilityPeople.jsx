@@ -3,26 +3,26 @@ import { cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import Review from '../Review.jsx'
 
-// The facility's whole Google rating, large, beside the quotes: the figure, its stars, how
+// The facility's whole Google rating, large and white on black, beside the quotes: the figure, its stars, how
 // many reviews it is from, and a link to read them all on Google. These stars are a
 // picture of the figure (hidden from screen readers, which read the sentence); only the
 // quotes carry "N out of 5 stars".
 const READ_ALL =
-  'mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/80 bg-white px-4 py-2.5 text-center text-[14px] font-bold leading-[1.3] ' +
-  'transition-colors duration-150 hover:bg-ink hover:text-white'
+  'mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/70 px-4 py-2.5 text-center text-[14px] font-bold leading-[1.3] ' +
+  'transition-colors duration-150 hover:bg-white hover:text-ink'
 
 function RatingPanel({ rating, quoted }) {
   const filled = Math.round(rating.value)
   return (
-    <div className="grid gap-3 rounded-card border border-lime/30 bg-lime-wash p-[clamp(20px,2.2vw,30px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
-      <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-lime-deep">{rating.source} rating</p>
-      <p className="text-[15px] text-slate">
-        <span className="block font-display text-[64px] font-extrabold leading-[0.95] tracking-[-0.03em] text-ink">{rating.value}</span> from{' '}
+    <div className="grid gap-3 rounded-card bg-ink text-white [&_:focus-visible]:outline-lime p-[clamp(20px,2.2vw,30px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
+      <p className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-lime">{rating.source} rating</p>
+      <p className="text-[15px] text-white/70">
+        <span className="block font-display text-[64px] font-extrabold leading-[0.95] tracking-[-0.03em] text-white">{rating.value}</span> from{' '}
         {rating.count} {rating.source} reviews
       </p>
       <span aria-hidden="true" className="text-[22px] leading-none tracking-[3px] text-star">
         {'★'.repeat(filled)}
-        <span className="text-ink/20">{'★'.repeat(5 - filled)}</span>
+        <span className="text-white/30">{'★'.repeat(5 - filled)}</span>
       </span>
       {/* A full-width pill of its own: a standard button does not wrap, and the panel is narrow. */}
       <a href={rating.url} target="_blank" rel="noreferrer" className={READ_ALL}>
@@ -32,7 +32,7 @@ function RatingPanel({ rating, quoted }) {
         </span>
         <Icon name="arrow-up-right" size={15} className="flex-none" />
       </a>
-      <p className="text-[13px] leading-[1.45] text-slate">
+      <p className="text-[13px] leading-[1.45] text-white/70">
         {quoted && 'A selection of 4 and 5 star reviews. '}
         Rating read from {rating.source} on {reviewsAsOf}.
       </p>
