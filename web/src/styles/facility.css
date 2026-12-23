@@ -52,8 +52,9 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
 /* ---------- The live price list on a phone and a tablet ----------
    (src/scripts/live-units.js; Neil, 12/23/2026.) Two columns with a thin line between them:
    the size and what it has on the left, the price and Rent on the right, every edge lined up
-   down the page. A size on special has its offer in a band over it, from edge to
-   edge. Under 1024px the computer's four columns do not fit: the features ran into the price. */
+   down the page. A size on special is a box of its own with
+   the offer across its top, so nobody has to guess which size and price the offer is for
+   (a band between two rows read as belonging to either). Under 1024px the computer's four columns do not fit: the features ran into the price. */
 @media (max-width: 1023px) {
   /* A special with its discount leading, in the colors it has on a computer. */
   .offer:has(.offer-off) {
@@ -124,6 +125,21 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
     background: var(--color-lime-wash);
     box-shadow: calc(var(--gutter) * -1) 0 0 var(--color-lime-wash), var(--gutter) 0 0 var(--color-lime-wash);
   }
+  /* The box reaches 12px past the text on each side, so sizes and prices keep their edges. */
+  .live-row.on-special {
+    margin: 14px -12px;
+    padding-inline: 10px;
+    overflow: hidden;
+    border: 2px solid var(--color-lime);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .live-row.on-special:not(.is-wanted) {
+    background: #fff;
+  }
+  .live-row.on-special::before {
+    right: calc(var(--side) + 24px);
+  }
   .row-wanted {
     position: relative;
     padding-block: 10px;
@@ -138,8 +154,8 @@ body:has(.site-header:not(.is-hidden)) .site-strip {
     grid-area: 2 / 1 / auto / span 2;
     width: auto;
     max-width: none;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 10px var(--gutter);
+    margin-inline: -10px;
+    padding: 10px;
     border-radius: 0;
   }
 

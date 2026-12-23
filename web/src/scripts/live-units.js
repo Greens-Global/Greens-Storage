@@ -30,8 +30,8 @@ const ROW =
 // The middle of a row: the special, then everything Cubby lists about the space.
 const ABOUT = 'row-about grid content-center justify-items-start gap-2'
 // The special, in Cubby's own words, as a green tag a visitor sees while scanning the list:
-// as wide as its words, on one line on a wide screen. On a phone or a tablet it is a band
-// across the screen with the discount leading (src/lib/offer.js).
+// as wide as its words, on one line on a wide screen. On a phone or a tablet it is
+// the top of a box around the whole size, with the discount leading (src/lib/offer.js).
 const SPECIAL =
   'row-special inline-flex w-fit max-w-[22rem] items-center gap-2 rounded-full bg-lime px-3.5 py-1.5 text-[13.5px] font-bold leading-[1.25] text-ink ' +
   'min-[1100px]:max-w-none min-[1100px]:whitespace-nowrap'
