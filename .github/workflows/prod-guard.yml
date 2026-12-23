@@ -1,0 +1,32 @@
+# PROD (main) takes changes from dev only: a pull request into main from any other branch
+# fails here. It runs only for pull requests into main, so that a pull request into dev
+# from the same commit can never report this check as passed. "edited" is in the list so
+# that changing a pull request's base from dev to main runs it.
+#
+# This stops a mistake, such as the wrong base picked. It is no defense against someone who
+# may write to this repository and edits this file.
+name: PROD guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  guard:
+    name: PROD Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only dev goes into main
+        env:
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD" = dev ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
+            echo "dev into main: a PROD release."
+          else
+            echo "::error::Only dev goes into main (PROD). Change this pull request's base to dev."
+            exit 1
+          fi

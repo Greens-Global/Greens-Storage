@@ -1,4 +1,4 @@
-# Checks every pull request and every push to main. Each job is its own check on the
+# Checks every pull request and every merge to dev and main. Each job is its own check on the
 # pull request, so a failure says at a glance what broke:
 #   Lint                         - ESLint over the site's code and tests
 #   Build + Page Tests           - builds all pages and checks the built HTML (links,
@@ -19,7 +19,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
 
 permissions:

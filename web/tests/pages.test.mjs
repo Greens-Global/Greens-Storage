@@ -44,6 +44,11 @@ test('pages ship no React to the browser', { skip }, () => {
   }
 })
 
+test('the build says which commit it is, for the Verify deploy run', { skip }, () => {
+  const { commit } = JSON.parse(read('/version.json'))
+  assert.match(commit, /^([0-9a-f]{40}|local)$/)
+})
+
 test('there is a 404 page', { skip }, () => {
   const html = fs.readFileSync(path.join(DIST, '404.html'), 'utf8')
   assert.match(html, /class="[^"]*\bsite-header\b/)
