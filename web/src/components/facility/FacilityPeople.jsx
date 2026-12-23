@@ -1,4 +1,3 @@
-import { reviewsAsOf } from '../../lib/reviews.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import Review from '../Review.jsx'
@@ -11,7 +10,7 @@ const READ_ALL =
   'mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/70 px-4 py-2.5 text-center text-[14px] font-bold leading-[1.3] ' +
   'transition-colors duration-150 hover:bg-white hover:text-ink'
 
-function RatingPanel({ rating, quoted }) {
+function RatingPanel({ rating }) {
   const filled = Math.round(rating.value)
   return (
     <div className="grid gap-3 rounded-card bg-ink text-white [&_:focus-visible]:outline-lime p-[clamp(20px,2.2vw,30px)] min-[901px]:sticky min-[901px]:top-[calc(var(--spacing-header)_+_24px)]">
@@ -32,10 +31,6 @@ function RatingPanel({ rating, quoted }) {
         </span>
         <Icon name="arrow-up-right" size={15} className="flex-none" />
       </a>
-      <p className="text-[13px] leading-[1.45] text-white/70">
-        {quoted && 'A selection of 4 and 5 star reviews. '}
-        Rating read from {rating.source} on {reviewsAsOf}.
-      </p>
     </div>
   )
 }
@@ -46,7 +41,8 @@ function RatingPanel({ rating, quoted }) {
 // nothing is invented to fill the space.
 //
 // The rating is the facility's whole Google rating. The quotes are a selection of its
-// 4 and 5 star reviews, and the section says so and links to every review on Google.
+// 4 and 5 star reviews; the panel gives the rating from all of them and links to every one
+// on Google. (It said both in small print until Neil took that out, 12/23/2026.)
 export default function FacilityPeople({ location: l }) {
   const { manager, rating, reviews } = l
   if (!manager && !rating && reviews.length === 0) return null
@@ -57,7 +53,7 @@ export default function FacilityPeople({ location: l }) {
           <div className="grid gap-5">
             <h2 className="text-h-md">What customers say</h2>
             <div className={cx('grid items-start gap-[clamp(20px,2.4vw,32px)]', rating && 'grid-cols-[minmax(250px,300px)_minmax(0,1fr)] max-[900px]:grid-cols-1')}>
-              {rating && <RatingPanel rating={rating} quoted={reviews.length > 0} />}
+              {rating && <RatingPanel rating={rating} />}
               {reviews.length > 0 && (
                 <div className="grid grid-cols-2 gap-[clamp(14px,1.6vw,22px)] max-[700px]:grid-cols-1">
                   {reviews.map((review) => (
