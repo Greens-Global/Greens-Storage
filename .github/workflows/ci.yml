@@ -15,6 +15,10 @@
 #                                  search, map, gallery, size picker, fit finder, FAQ and
 #                                  menus each answer when used
 #   Dependency Audit             - known security problems in the packages the site ships
+#   Words Only                   - only on a staff/... branch (a change staff asked for in
+#                                  Greens Nexus): the site built without the change and
+#                                  with it may differ in words and nothing else. It shows
+#                                  as skipped on every other pull request
 name: CI
 
 on:
@@ -72,7 +76,7 @@ jobs:
         run: npm test
 
   browser:
-    # The first name is the one the staff page's rules ask for (backend/staff_rules.py).
+    # The first name is the one the staff rules ask for (backend/staff_rules.py).
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -120,3 +124,74 @@ jobs:
       # Fails on a high or critical problem in a package the site ships to visitors;
       # moderate and low ones, and build-only tools, are left to routine updates.
       - run: npm audit --omit=dev --audit-level=high
+
+  # A staff change is built in a job of its own, because a build runs the site's code: this
+  # way nothing in the change can reach the job that judges it.
+  words-only-build:
+    name: Words Only Build
+    if: startsWith(github.head_ref, 'staff/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # Built as visitors get it, with Cubby on. A placeholder key: nothing calls Cubby.
+      - run: npm run build -- --outDir "$RUNNER_TEMP/after"
+        env:
+          PUBLIC_CUBBY_KEY: 00000000-0000-4000-8000-000000000000
+      - uses: actions/upload-artifact@v7
+        with:
+          name: words-only-after
+          path: ${{ runner.temp }}/after
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  words-only:
+    name: Words Only
+    needs: words-only-build
+    # Runs even when the build above failed, and then fails for want of its files. Left to
+    # itself it would be skipped, and a skipped check reads as harmless.
+    if: ${{ !cancelled() && startsWith(github.head_ref, 'staff/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The pull request merged into its base (HEAD), and the base alone (HEAD^1): what
+      # differs between the two is this change and nothing else.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Only files in web/src change
+        run: |
+          others="$(git diff --no-renames --name-only HEAD^1 HEAD -- ':(top)' ':(top,exclude)web/src')"
+          if [ -n "$others" ]; then
+            echo "::error::A staff change may only touch files in web/src."
+            exit 1
+          fi
+      # From here on this job runs the base's own code only, never the change's.
+      - name: Go to the site without the change
+        run: git checkout --quiet --detach HEAD^1
+      # No package cache: the job above could have written to it.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build without the change
+        run: npm run build -- --outDir "$RUNNER_TEMP/before"
+        env:
+          PUBLIC_CUBBY_KEY: 00000000-0000-4000-8000-000000000000
+      - uses: actions/download-artifact@v8
+        with:
+          name: words-only-after
+          path: ${{ runner.temp }}/after
+      - name: Compare the two
+        run: node tools/staff/words-only.mjs --before "$RUNNER_TEMP/before" --after "$RUNNER_TEMP/after"
