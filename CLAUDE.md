@@ -102,6 +102,9 @@ before every push.
   Cloudflare Pages. A failing check or a size budget
   (`web/tests/budget.test.mjs`) is fixed at the cause, never loosened to
   pass.
+- A `staff/...` branch is a wording change that staff asked for in Greens Nexus
+  (Operations > Website). It gets one more check, "Words Only": the built pages
+  may differ in words and nothing else. Do not use that branch name by hand.
 - Claude opens a PR ready for review, and as a draft only when the person
   in the session asks for one. It merges a PR only when the person in the
   session asks for that PR (Pranshu or a team member), never on its own,
