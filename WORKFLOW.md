@@ -99,11 +99,15 @@ tenant data - the repository is PUBLIC.
 
 ## 5. Do not touch without Visesh
 
-- `.github/workflows/` (the deploy) and anything in Azure: the resource group
+- `.github/workflows/deploy-backend-dev.yml` (the backend deploy) and anything in
+  Azure: the resource group
   `greens-storage-rg`, the app, its sign-in (managed identity `gs-deploy-dev`,
   which deploys only from `main`).
 - DNS for greensstorage.com (GoDaddy) and anything about the live site.
 - Production of any kind - it does not exist yet, on purpose.
+
+The other files in `.github/workflows/` (the website's checks, "Verify deploy",
+"PROD guard") change in a PR like any other code, when Pranshu says go.
 
 ## 6. When something goes wrong
 
