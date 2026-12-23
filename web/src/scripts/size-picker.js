@@ -309,8 +309,9 @@ function createCrate(stage, onToggle) {
       front: face('wall near front', 0, 0, ''),
       right: face('wall near right', 0, 0, ''),
       roof: face('wall near roof', 0, 0, ''),
-      // The doorway, and in it the door that slides up out of sight.
-      door: el('door', '', '<div class="door-slab"><span class="door-label">GREENS</span></div>'),
+      // The doorway, and in it the door that slides up out of sight: plain green, since a name
+      // on it was cut off on the narrow doors (Neil, 12/23/2026).
+      door: el('door', '', '<div class="door-slab"></div>'),
     }
     world.replaceChildren(parts.floor, parts.back, parts.left, parts.cargo, parts.front, parts.right, parts.roof, parts.door, dimW, dimD, who)
   }
