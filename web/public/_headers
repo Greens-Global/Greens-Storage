@@ -13,6 +13,10 @@ https://dev.greensstorage.com/*
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 
+# Which commit is live (the Verify deploy run on GitHub reads it): always the current one.
+/version.json
+  Cache-Control: no-store
+
 # Fingerprinted files: a changed file gets a new name, so these can be kept for a year.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

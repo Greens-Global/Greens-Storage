@@ -1,0 +1,46 @@
+# After every merge to dev or main: waits until Cloudflare Pages serves that exact commit,
+# then checks that the site works (web/tools/verify-deploy.mjs), the way Greens Nexus does.
+# Cloudflare builds and publishes the site; this run only looks at the result. Each run is
+# also listed under Deployments on the repository's front page, as DEV or PROD.
+#
+# A red run: open it to see which page failed. To put the site back: on DEV, revert the
+# merge with a pull request into dev; on PROD, Cloudflare dashboard > Pages >
+# greens-storage > Deployments > the one before > Rollback (Cloudflare rolls back
+# production only), then fix the cause.
+name: Verify deploy
+run-name: Verify deploy to ${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer merge replaces the check of the one before.
+  group: verify-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ github.ref_name == 'main' && 'PROD is live' || 'DEV is live' }}
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}
+      url: ${{ env.SITE }}
+    env:
+      # main shows on dev.greensstorage.com until launch, then on www.greensstorage.com.
+      SITE: ${{ github.ref_name == 'main' && 'https://dev.greensstorage.com' || 'https://dev.greens-storage.pages.dev' }}
+      CUBBY: ${{ github.ref_name == 'main' && 'require' || 'warn' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Wait for the commit, then check the site
+        working-directory: web
+        run: node tools/verify-deploy.mjs --base "$SITE" --commit "$GITHUB_SHA" --cubby "$CUBBY"
