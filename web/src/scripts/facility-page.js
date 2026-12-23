@@ -1,17 +1,22 @@
-// A facility's page (src/pages/locations/[slug].astro). Four small jobs, each of which the
+// A facility's page (src/pages/locations/[slug].astro). Five small jobs, each of which the
 // page works without:
+//   - the facility's name stays at the top of the screen once the title has scrolled away
 //   - today's hours ("Open now", "Open until 5:30 PM") in place of the standing office and gate hours
-//   - the size a visitor came for (?size=10x10, or a "Check availability" button) is marked in the
-//     price list, in the group that has it, and that group is picked in the request form
+//   - the size a visitor looked at before (?size=10x10) gets one line under the facility's name
+//     and is marked in the price list, live or static; its group is picked in the request form.
+//     The page never moves by itself: the facility comes first (Neil, 12/22/2026)
 //   - the request form is checked and sent, or handed to the mail app
 //   - the Google map loads only when asked for
 import { formatTime, openNow, statusAt } from '../lib/hours.js'
+import { parkingGroup, storageGroup } from '../lib/units.js'
 import { GS } from './app.js'
 import { lockShut } from './send-lock.js'
 
 const FACILITY_TIME_ZONE = 'America/Los_Angeles'
 const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_PHONE_DIGITS = 7
+// Room above a size that is scrolled to: the facility's name, and the header when it shows.
+const SIZE_CLEARANCE_PX = 135
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -60,7 +65,7 @@ function showOpenNow(box) {
 let exactSize = null
 
 // Marks one group of the price list and picks it in the form.
-function wantGroup(id, { item = null, scroll = false } = {}) {
+function wantGroup(id, item = null) {
   const select = document.getElementById('request-size')
   if (select && [...select.options].some((o) => o.value === id)) select.value = id
   document.querySelectorAll('.price-row.is-wanted, [data-size-key].is-wanted').forEach((el) => el.classList.remove('is-wanted'))
@@ -69,7 +74,6 @@ function wantGroup(id, { item = null, scroll = false } = {}) {
   if (!row) return
   row.classList.add('is-wanted')
   item?.classList.add('is-wanted')
-  if (scroll) GS.scrollTo(row)
 }
 
 // "10x10" or "12x40-parking" → which kind of space, how it is measured (floor area for
@@ -81,18 +85,75 @@ function readSize(id) {
   return m[3] ? { kind: 'space', measure: long, key: `p${long}` } : { kind: 'unit', measure: short * long, key: `${short}x${long}` }
 }
 
-// Finds the group for a size from the address (?size=10x10). The facility's own size when
-// it has it; otherwise the smallest size here that is at least as big, or the facility's
-// largest group when nothing is. A facility with no space of that kind marks nothing.
-function wantSize(id, options) {
-  const size = readSize(id)
-  if (!size) return
-  const items = [...document.querySelectorAll(`.price-row[data-kind="${size.kind}"] [data-size-key]`)]
-  if (items.length === 0) return
+// This facility's answer to a size, among the sizes on the page (each carries its key and its
+// measure): the size itself, else the smallest one at least as big, else the largest.
+function closestTo(size, items) {
   const exact = items.find((el) => el.dataset.sizeKey === size.key)
   const byMeasure = (a, b) => Number(a.dataset.measure) - Number(b.dataset.measure)
-  const near = exact ?? items.filter((el) => Number(el.dataset.measure) >= size.measure).sort(byMeasure)[0] ?? items.at(-1)
-  wantGroup(near.closest('.price-row').dataset.group, { ...options, item: exact ?? null })
+  const sorted = [...items].sort(byMeasure)
+  return { exact: Boolean(exact), item: exact ?? sorted.find((el) => Number(el.dataset.measure) >= size.measure) ?? sorted.at(-1) }
+}
+
+// "a 10×10", "an 8×12", "a 40 ft space": the size the visitor looked at.
+const sizeWords = (size) => (size.kind === 'space' ? `${size.measure} ft space` : size.key.replace('x', '×'))
+const withArticle = (words) => `${/^(8|11\D|18\D)/.test(words) ? 'an' : 'a'} ${words}`
+
+// The line under the facility's name about the size looked at, and what this facility has for
+// it. "See it" goes to that size in the list; nothing moves until it is pressed.
+function sizeHere(size, { exact, label, price, target }) {
+  const line = document.querySelector('[data-size-here]')
+  if (!line) return
+  const { city } = line.dataset
+  const cost = price ? `, ${price}` : ''
+  line.querySelector('[data-size-words]').textContent = exact
+    ? `${city} has the ${sizeWords(size)} you looked at${cost}.`
+    : `You looked at ${withArticle(sizeWords(size))}. The closest in ${city} is ${label}${cost}.`
+  line.querySelector('a').addEventListener('click', (event) => {
+    event.preventDefault()
+    // A filter over the live list may have hidden the row: show them all again.
+    if (target.hidden) document.querySelector('[data-live-list] [data-filter=""]')?.click()
+    GS.scrollTo(target, { offset: -SIZE_CLEARANCE_PX })
+  })
+  line.hidden = false
+}
+
+// The static price list (src/components/facility/PriceList.jsx): the size and its group are marked.
+function wantStaticSize(size) {
+  const items = [...document.querySelectorAll(`.price-row[data-kind="${size.kind}"] [data-size-key]`)]
+  if (items.length === 0) return
+  const { exact, item } = closestTo(size, items)
+  const row = item.closest('.price-row')
+  wantGroup(row.dataset.group, exact ? item : null)
+  const label = item.querySelector('strong').textContent
+  sizeHere(size, { exact, label, price: `${item.textContent.replace(label, '').trim()} /mo`, target: row })
+}
+
+// The live list arrives after the page (src/scripts/live-units.js says so with "gs:units"): the
+// closest row gets a line saying what it is. The size's group is picked in the form at once.
+function wantLiveSize(size) {
+  const name = size.kind === 'space' ? parkingGroup(size.measure).name : storageGroup(size.measure).name
+  const group = `${size.kind}s-${name.toLowerCase().replace(/\s+/g, '-')}`
+  wantGroup(group)
+  document.addEventListener(
+    'gs:units',
+    () => {
+      const rows = [...document.querySelectorAll(`.live-row[data-kind="${size.kind}"]`)]
+      if (rows.length === 0) return
+      const { exact, item: row } = closestTo(size, rows)
+      const { size: label, price } = row.dataset
+      const { city } = document.querySelector('[data-size-here]').dataset
+      if (exact) exactSize = { group, label }
+      row.classList.add('is-wanted')
+      row.prepend(
+        Object.assign(document.createElement('p'), {
+          className: 'col-span-full text-[14px] font-bold text-lime-deep',
+          textContent: exact ? `The ${sizeWords(size)} you looked at` : `Closest in ${city} to the ${sizeWords(size)} you looked at`,
+        }),
+      )
+      sizeHere(size, { exact, label, price, target: row })
+    },
+    { once: true },
+  )
 }
 
 const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim()
@@ -108,6 +169,7 @@ function readRequest(form) {
     size: select.value ? oneLine(select.selectedOptions[0].textContent) : 'Not sure yet',
     looked: exactSize && exactSize.group === select.value ? exactSize.label : '',
     date: oneLine(data.get('date')),
+    earliest: form.elements.date.min,
     note: String(data.get('note') ?? '').replace(/\r\n?/g, '\n').trim(),
   }
 }
@@ -118,17 +180,23 @@ function problems(fields, max) {
   if (!fields.name || fields.name.length > max.name) bad.push('name')
   if (fields.phone.replace(/\D/g, '').length < MIN_PHONE_DIGITS || fields.phone.length > max.phone) bad.push('phone')
   if (!EMAIL_PATTERN.test(fields.email) || fields.email.length > max.email) bad.push('email')
+  // The date box offers no past day, but one can still be typed (and some phones let it be picked).
+  if (fields.date && fields.date < fields.earliest) bad.push('date')
   return bad
+}
+
+const CHECKED = ['date', 'name', 'phone', 'email']
+
+function markField(form, name, wrong) {
+  form.elements[name].setAttribute('aria-invalid', String(wrong))
+  form.querySelector(`[data-error-for="${name}"]`).hidden = !wrong
 }
 
 // Shows each problem under its own field and moves to the first one.
 function markProblems(form, bad) {
-  for (const name of ['name', 'phone', 'email']) {
-    const wrong = bad.includes(name)
-    form.elements[name].setAttribute('aria-invalid', String(wrong))
-    form.querySelector(`[data-error-for="${name}"]`).hidden = !wrong
-  }
-  if (bad.length) form.elements[bad[0]].focus()
+  for (const name of CHECKED) markField(form, name, bad.includes(name))
+  const first = CHECKED.find((name) => bad.includes(name))
+  if (first) form.elements[first].focus()
 }
 
 // "2026-12-24" → "12/24/2026"
@@ -217,8 +285,15 @@ function loadMap(frame) {
 const hoursBox = document.querySelector('[data-open-now]')
 if (hoursBox) showOpenNow(hoursBox)
 
-const wanted = new URLSearchParams(window.location.search).get('size')
-if (wanted) wantSize(wanted, { scroll: !window.location.hash })
+// The facility's name at the top of the screen, once the page's own title has scrolled away.
+const strip = document.querySelector('.site-strip')
+const title = document.querySelector('main h1')
+if (strip && title && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => strip.classList.toggle('is-on', !entry.isIntersecting && entry.boundingClientRect.top < 0)).observe(title)
+}
+
+const lookedAt = readSize(new URLSearchParams(window.location.search).get('size') ?? '')
+if (lookedAt) document.querySelector('[data-live-units]') ? wantLiveSize(lookedAt) : wantStaticSize(lookedAt)
 
 document.addEventListener('click', (event) => {
   const ask = event.target.closest('[data-request-group]')
@@ -233,6 +308,11 @@ if (form && card) {
   // No past dates: the earliest move-in is today, at the facility.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: FACILITY_TIME_ZONE }).format(new Date())
   form.elements.date.min = today
+  // A field marked as wrong is cleared as soon as it is right.
+  form.addEventListener('input', ({ target }) => {
+    if (target.getAttribute('aria-invalid') !== 'true') return
+    if (!problems(readRequest(form), JSON.parse(form.dataset.maxLengths)).includes(target.name)) markField(form, target.name, false)
+  })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     sendRequest(form, card).catch(() => show(card, 'failed'))

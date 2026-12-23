@@ -16,9 +16,12 @@ function linkListAndMap(createMap, mapEl) {
       map.setActive(slug)
     },
   })
+  // Not on a touch screen: an iPhone sends the pointer event first and, when that shows the
+  // card on the map, swallows the tap itself.
+  const hover = window.matchMedia('(hover: hover)').matches
   rows.forEach((r) => {
-    r.addEventListener('mouseenter', () => map.setActive(r.dataset.slug))
-    r.addEventListener('mouseleave', () => map.setActive(null))
+    if (hover) r.addEventListener('mouseenter', () => map.setActive(r.dataset.slug))
+    if (hover) r.addEventListener('mouseleave', () => map.setActive(null))
     r.addEventListener('focusin', () => map.setActive(r.dataset.slug))
     r.addEventListener('focusout', () => map.setActive(null))
   })

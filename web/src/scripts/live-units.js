@@ -11,6 +11,7 @@ import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, liveRows, rentHref, withGarages } from '../lib/cubbyUnits.js'
 import { sizeIcon } from '../lib/sizeIcon.js'
 import { button, cx } from '../lib/ui.js'
+import { keepPlace } from './keep-place.js'
 import { rentArrow } from './rent-arrow.js'
 
 const API = 'https://api.cubbystorage.com/sf'
@@ -22,7 +23,7 @@ const WAIT_MS = 10000
 // Rent. The row under the pointer turns white, a little past the text on each side, so
 // the eye can follow it across to its price and Rent.
 const ROW =
-  'live-row grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
+  'live-row [&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)] grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
   'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff] ' +
   'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-start max-[760px]:gap-x-4'
 // The middle of a row: the special, then everything Cubby lists about the space.
@@ -177,9 +178,23 @@ function actionFor(row, { phone, city }) {
   return cell
 }
 
+// The price as one phrase, for the line under the facility's name: a special always with how
+// long it lasts and the regular rent after it, never as if it were the rent.
+function priceWords(price) {
+  if (!price) return ''
+  const { rent, promo, months } = price
+  return promo === null ? `${dollars(rent)} /mo` : `${dollars(promo)} /mo for ${months} ${months === 1 ? 'month' : 'months'}, then ${dollars(rent)}`
+}
+
 function rowFor(row, context) {
   const item = el('li', ROW)
   item.dataset.unit = row.id
+  // For src/scripts/facility-page.js, which finds the size a visitor looked at.
+  item.dataset.size = row.size
+  item.dataset.price = priceWords(row.price)
+  item.dataset.kind = row.parking ? 'space' : 'unit'
+  item.dataset.measure = String(row.parking ? row.depth : row.width * row.depth)
+  item.dataset.sizeKey = row.parking ? `p${row.depth}` : [row.width, row.depth].sort((a, b) => a - b).join('x')
   item.dataset.collections = JSON.stringify(row.collections)
   const words = el('div', 'grid min-w-0 gap-1')
   words.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
@@ -263,8 +278,9 @@ async function load(box) {
     ].filter(Boolean)
     if (box.dataset.lead === 'parking') lists.reverse()
     // A facility with one grouping, or none, needs no filters.
-    listBox.replaceChildren(...(collections.length > 1 ? [filtersFor(collections, listBox)] : []), ...lists)
+    keepPlace(() => listBox.replaceChildren(...(collections.length > 1 ? [filtersFor(collections, listBox)] : []), ...lists))
     listBox.setAttribute('aria-busy', 'false')
+    document.dispatchEvent(new CustomEvent('gs:units'))
   } catch {
     fail()
   } finally {

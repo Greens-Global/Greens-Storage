@@ -120,7 +120,8 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- viewport-fit=cover: without it an iPhone reports no safe areas, and the phone bar sat on the home indicator. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>

@@ -1,0 +1,68 @@
+// What every browser test starts from: Playwright's own `test`, with everything of Cubby's
+// answered here from made-up samples. No test ever reaches Cubby, whichever way the site was
+// built, and no real price, unit count or key is in this public repository.
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { expect, test as base } from '@playwright/test'
+import { ADMIN_FEE } from '../src/data/brand.js'
+
+const FEE = ADMIN_FEE * 100
+
+// True when dist/ was built with a Cubby key: facility pages then draw Cubby's live list, as
+// dev.greensstorage.com does. CI runs these tests once each way.
+export const LIVE = fs.readFileSync(fileURLToPath(new URL('../dist/locations/temecula/index.html', import.meta.url)), 'utf8').includes('data-live-units')
+
+// One pricing group, in the shape of Cubby's storefront answer (src/lib/cubbyUnits.js).
+let made = 0
+function group([width, depth, rate, more = {}]) {
+  const { parking = false, special = null, kind = 'Drive-Up', left = null } = more
+  const promo = special ? (rate * (100 - special.percent)) / 100 : null
+  return {
+    extId: `pg_Sample${String(++made).padStart(4, '0')}`,
+    name: `${width}' x ${depth}' ${parking ? 'Parking' : 'Storage'} - ${kind}`,
+    width,
+    depth,
+    parking,
+    occupied: false,
+    bookingOption: 'RENT',
+    currency: 'USD',
+    marketingBillingCycle: 'MONTHLY',
+    allowedBillingCycles: [{ billingCycle: 'MONTHLY', rate }],
+    price: (promo ?? rate) + FEE,
+    strikethroughPrice: special ? rate + FEE : null,
+    discountPrograms: special
+      ? [{ name: `First ${special.months} Months ${special.percent}% Off`, type: 'PERIODIC', applicationMethod: 'PERCENT_DEDUCTED', applicationPercentage: String(special.percent), discountedMonths: special.months }]
+      : [],
+    displayedUnitsLeft: left,
+    features: ['Ground floor', 'Facility gate', 'Lock & key', 'Outdoor', 'Storage only', 'Swing door'],
+  }
+}
+
+// Enough rows that the list pushes the rest of the page a long way down when it arrives, as
+// the real one does. No 10x10, so a visitor who looked at one is shown the closest size.
+const PARKING = [15, 20, 25, 30, 35, 40, 45, 50].map((depth, i) => [10, depth, 6000 + i * 2000, { parking: true, kind: 'Gravel, Drive-In' }])
+const UNITS = [
+  [5, 10, 9000],
+  [8, 10, 10000, { special: { percent: 50, months: 2 } }],
+  [8, 16, 15000, { left: 2 }],
+  [8, 20, 18000],
+]
+export const FACILITY = { name: 'Sample facility', collections: [{ name: 'All', pricingGroups: [...PARKING, ...UNITS].map(group) }] }
+
+export const test = base.extend({
+  // How Cubby answers in a test: test.use({ cubby: { delay: 1500 } }) or { status: 500 }.
+  cubby: [{ delay: 0, status: 200 }, { option: true }],
+  context: async ({ context, cubby }, use) => {
+    await context.route(/^https:\/\/([\w-]+\.)*(cubbystorage\.com|cubby\.cc)\//, async (route) => {
+      const url = route.request().url()
+      if (!url.includes('/sf/facilities/')) return route.fulfill({ contentType: url.includes('cdn.') ? 'text/javascript' : 'text/html', body: '' })
+      const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+      if (cubby.delay) await new Promise((done) => setTimeout(done, cubby.delay))
+      // The page may have been left, or the test may be over, while Cubby was "thinking".
+      return route.fulfill({ status: cubby.status ?? 200, headers, json: FACILITY }).catch(() => {})
+    })
+    await use(context)
+  },
+})
+export { expect }

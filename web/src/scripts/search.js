@@ -117,7 +117,7 @@ GS.findLocations = (query) => {
 // Whole words only, so "Irvine" is not read as "rv".
 const VEHICLE_WORDS = /\b(rvs?|motor ?homes?|campers?|trailers?|boats?|jet ?skis?|(fifth|5th) ?wheels?|toy ?haulers?|car storage|parking)\b/i
 // "10x10", "10 x 20", "5 by 10", with or without "ft" or "unit" after it.
-const SIZE_WORDS = /^(\d{1,2})\s*(?:x|×|by)\s*(\d{1,2})\s*(?:ft|feet|foot|')?(?:\s+(?:storage\s+)?unit)?$/i
+const SIZE_WORDS = /^(\d{1,2})\s*(?:ft|feet|foot|['’′])?\s*(?:x|×|by)\s*(\d{1,2})\s*(?:ft|feet|foot|['’′])?(?:\s+(?:storage\s+)?unit)?$/i
 const RV_BOAT_TYPE = 'rv-boat'
 const RV_BOAT_URL = '/storage-types/rv-boat/'
 const SIZE_GUIDE_URL = '/size-guide/'
@@ -382,6 +382,8 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     near.querySelector('svg')?.classList.toggle(SPIN, on)
     nearLabel.textContent = on ? 'Locating…' : 'Near me'
   }
+  // Back to this page from the facility "Near me" opened: it is restored as it was left.
+  window.addEventListener('pageshow', (e) => e.persisted && near && setLocating(false))
   near?.addEventListener('click', () => {
     if (!navigator.geolocation) return say('Location is not available in this browser.', { tone: 'error' })
     setLocating(true)
