@@ -44,6 +44,33 @@ test('on a phone the prices and Rent line up on the right, beside the size and i
   for (const e of edges) expect(e.features).toBeLessThan(e.price)
 })
 
+// 12/23/2026: as a band between two rows, an offer could be read as either size's.
+for (const width of [390, 768]) {
+  test(`a special, its size and its price share one box, apart from the other sizes, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/locations/temecula/')
+    await expect(rows(page)).toHaveCount(12)
+    const box = await rows(page)
+      .filter({ hasText: "8' × 10'" })
+      .evaluate((row) => {
+        const own = row.getBoundingClientRect()
+        const inside = ['.row-special', '.row-name', '.row-price', '.row-action a'].every((name) => {
+          const part = row.querySelector(name).getBoundingClientRect()
+          return part.top >= own.top && part.bottom <= own.bottom && part.left >= own.left && part.right <= own.right
+        })
+        return {
+          inside,
+          outlined: parseFloat(getComputedStyle(row).borderTopWidth) > 0 && parseFloat(getComputedStyle(row).borderLeftWidth) > 0,
+          above: own.top - row.previousElementSibling.getBoundingClientRect().bottom,
+          below: row.nextElementSibling.getBoundingClientRect().top - own.bottom,
+        }
+      })
+    expect(box).toMatchObject({ inside: true, outlined: true })
+    expect(box.above).toBeGreaterThanOrEqual(12)
+    expect(box.below).toBeGreaterThanOrEqual(12)
+  })
+}
+
 // 12/23/2026: on a tablet the features ran into the price and the fee on every row.
 for (const width of [320, 390, 768, 820, 1024, 1280]) {
   test(`no words in a row lie over each other at ${width}px`, async ({ page }) => {
