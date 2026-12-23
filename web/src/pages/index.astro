@@ -14,7 +14,7 @@ import Base from '../layouts/Base.astro'
 import { getContent } from '../lib/content.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { money, facilityInventory } from '../lib/inventory.js'
-import { homeQuotes, reviewsAsOf, reviewSummary } from '../lib/reviews.js'
+import { homeQuotes, reviewSummary } from '../lib/reviews.js'
 import { organizationSchema } from '../lib/schema.js'
 import { brand } from '../lib/site.js'
 
@@ -36,7 +36,7 @@ const jsonLd = organizationSchema({ site: Astro.site, brand, locations })
   <Hero locations={locations} />
   <Steps online={online} />
   <HomeLocations locations={rows} />
-  <HomeReviews summary={reviewSummary()} quotes={homeQuotes(locations)} asOf={reviewsAsOf} />
+  <HomeReviews summary={reviewSummary()} quotes={homeQuotes(locations)} />
   <WhyGreens highlights={highlights} />
 
   <script>

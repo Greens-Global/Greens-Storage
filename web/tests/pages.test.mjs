@@ -105,7 +105,8 @@ test('every location page lists its prices, its hours and a way to request a spa
       const words = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
       assert.ok(words.includes(`${entry.value.toFixed(1)} from ${entry.count} Google reviews`), 'shows its Google rating')
       assert.match(html, /<section[^>]*id="reviews"/)
-      assert.ok(text.includes('A selection of 4 and 5 star reviews.'), 'says the quotes are a selection')
+      // The small print is gone (Neil, 12/23/2026); the way to every review is not.
+      assert.ok(!text.includes('A selection of 4 and 5 star reviews') && !/Rating read from/.test(text), 'no small print under the rating')
       assert.ok(text.includes(`Read all ${entry.count} reviews on Google`) && html.includes(entry.url.replace(/&/g, '&amp;')), 'links to every review on Google')
       assert.equal(count(html, /<blockquote/g), entry.quotes.length)
       assert.equal(count(html, /aria-label="[45] out of 5 stars"/g), entry.quotes.length, 'every quote shows 4 or 5 stars')
@@ -447,7 +448,7 @@ test('the home page says how the facilities are rated on Google and quotes three
   assert.ok(html.includes(`rated ${lowest} or higher on Google, from ${total} reviews in all`))
   assert.equal(count(html, /<blockquote/g), 3)
   assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
-  assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
+  assert.ok(!html.includes('A selection of 4 and 5 star reviews'), 'no small print under the reviews (Neil, 12/23/2026)')
   assert.ok(!JSON.stringify(jsonLd(html)).includes('aggregateRating'))
 })
 
