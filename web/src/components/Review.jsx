@@ -22,7 +22,7 @@ const initialOf = (name) => (String(name).trim().match(/\p{L}/u)?.[0] ?? '').toU
 export default function Review({ review, place }) {
   const initial = initialOf(review.name)
   return (
-    <figure className="relative flex h-full flex-col gap-3 rounded-card border border-line bg-paper p-[clamp(20px,2vw,28px)]">
+    <figure className="relative flex h-full flex-col gap-3 rounded-card bg-white shadow-card p-[clamp(20px,2vw,28px)]">
       <span aria-hidden="true" className="pointer-events-none absolute right-5 top-2 font-[Georgia,serif] text-[76px] leading-[0.9] text-lime/45">
         &ldquo;
       </span>
