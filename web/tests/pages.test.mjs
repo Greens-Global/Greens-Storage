@@ -613,15 +613,31 @@ test('every long legal page lists its contents beside the text, and a short one 
     assert.ok(ids.length >= 3, `${slug} lists ${ids.length} sections`)
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}: #${id} leads to a heading`)
   }
-  for (const slug of ['tenant-protection-plan', 'information-security-policy']) {
-    assert.match(read(`/${slug}/`), /aria-label="More policies"/, `${slug} lists the other policies`)
-  }
+  assert.match(read('/tenant-protection-plan/'), /aria-label="More policies"/, 'a short page lists the other policies')
   const plan = read('/tenant-protection-plan/')
   // The company's own wording (the document provided 12/17/2026).
   assert.match(plan, /With our Protection Plan we are finally able to assume limited responsibility for stored goods through SecureLease\./)
   assert.match(plan, /See terms and conditions of SecureLease for protection plan details\./)
   assert.match(plan, /href="https:\/\/www\.safelease\.com\/partner-brochure"/)
-  assert.doesNotMatch(read('/information-security-policy/'), /<p>Information Security Policy<\/p>/, 'the placeholder line is gone')
+})
+
+// Neil, 12/23/2026: no page of its own. How we protect information is section 9 of the
+// Privacy Policy, and the old address leads there.
+test('there is no Information Security Policy page: its old address leads to the Privacy Policy', { skip }, () => {
+  assert.ok(!exists('/information-security-policy/'), 'the page is not built')
+  for (const route of allPages()) assert.doesNotMatch(read(route), /information-security-policy|Information Security Policy/, `${route} does not name it`)
+  assert.match(read('/privacy-policy/'), /<h2 id="security">9\. How We Protect Your Information<\/h2>/)
+  const redirects = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8')
+  for (const from of ['/information-security-policy', '/information-security-policy/']) {
+    assert.match(redirects, new RegExp(`^${from}\\s+/privacy-policy/#security\\s+301\\s*$`, 'm'), `${from} redirects`)
+  }
+  assert.match(fs.readFileSync(path.join(DIST, '.htaccess'), 'utf8'), /\^information-security-policy\/\?\$ \/privacy-policy\/#security \[R=301,NE,L\]/)
+})
+
+// Neil, 12/23/2026: (949) 546-0570 is the number. The Terms of Use once gave 546-0560.
+test('every page gives the one main phone number', { skip }, () => {
+  for (const route of allPages()) assert.doesNotMatch(read(route), /546-0560/, `${route} gives (949) 546-0570`)
+  assert.match(read('/terms-of-use/'), /<p>Phone: \(949\) 546-0570<\/p>/)
 })
 
 test('the location cards and the home list have a place for the specials as prices', { skip }, () => {
