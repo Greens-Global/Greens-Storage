@@ -14,30 +14,34 @@ import NavMenu, { hasNavMenu } from './header/NavMenu.jsx'
 // appears: it opens the full-screen menu, which always has the phone and Pay bill. At
 // 960px and under the nav itself gives way to that menu.
 //
-// src/scripts/header.js drives it by class name. It adds "is-solid" once the page has
-// scrolled and "is-hidden" while scrolling down, moves the "nav-glide" under the
-// hovered link, and toggles "open" and "closed" on a "has-menu" item. Those names, and
-// "links", "nav-item", "nav-link", "active", "nav-caret" and "menu-btn", must stay on
+// Once the page scrolls, the bar gives way to a small pill at the top right: Pay bill and
+// the menu button (three lines), at every width and on every page. It stays there for the
+// whole page, so both are always one tap away and the page keeps the rest of the screen
+// (12/24/2026). The logo never shrinks: it is there at its full size, or not at all. The
+// small pill's own layout is in src/styles/header.css.
+//
+// src/scripts/header.js drives it by class name. It adds "is-compact" once the page has
+// scrolled, moves the "nav-glide" under the hovered link, and toggles "open" and "closed"
+// on a "has-menu" item. Those names, and "bar", "brand", "links", "nav-item", "nav-link",
+// "active", "nav-caret", "header-actions", "header-phone" and "menu-btn", must stay on
 // their elements.
 
 const HEADER = cx(
   'site-header group pointer-events-none fixed inset-x-0 top-[calc(12px_+_var(--fee-bar,0px))] z-[80] px-[max(10px,calc(var(--spacing-gutter)_-_20px))]',
-  'transition-transform duration-300 ease-brand [&.is-hidden]:-translate-y-[110px]',
+  '[&.is-compact]:top-2',
 )
-// The pill tightens once the page scrolls. Near-opaque white, not a blur: the header is
-// fixed, so a blur behind it would be worked out again on every scroll frame.
+// Near-opaque white, not a blur: the header is fixed, so a blur behind it would be worked
+// out again on every scroll frame.
 const BAR = cx(
-  'bar pointer-events-auto relative flex items-center gap-5 rounded-full border border-line bg-white/[0.97] pl-6 pr-2.5 text-ink max-[1280px]:gap-3 max-[359px]:pl-4',
-  'h-[72px] group-[.is-solid]:h-[62px] max-[960px]:h-16 max-[960px]:group-[.is-solid]:h-16',
-  'shadow-[0_6px_20px_rgba(18,20,24,0.08)] transition-[height] duration-300 ease-brand',
+  'bar pointer-events-auto relative flex h-[72px] items-center gap-5 rounded-full border border-line bg-white/[0.97] pl-6 pr-2.5 text-ink max-[1280px]:gap-3 max-[960px]:h-16 max-[359px]:pl-4',
+  'shadow-[0_6px_20px_rgba(18,20,24,0.08)]',
 )
 // A block, so the bar's flex centering puts it exactly in the middle. Drawn inline on a
 // text baseline it sat about 4px high: a line of text keeps room under its baseline.
 // Between 960px and 1100px the bar holds the whole nav in very little room: there the
-// logo is the smaller size from the start, the links sit closer and Pay bill drops its
-// icon (the classes that start "max-[1100px]:min-[960px]:").
-const LOGO =
-  'logo block h-[42px] w-auto transition-[height] duration-300 ease-brand group-[.is-solid]:h-[38px] max-[1100px]:min-[960px]:h-[38px]'
+// logo is a smaller size, the links sit closer and Pay bill drops its icon (the classes
+// that start "max-[1100px]:min-[960px]:").
+const LOGO = 'logo block h-[42px] w-auto max-[1100px]:min-[960px]:h-[38px]'
 
 // Position, width and fade of the spotlight are in header.css (header.js sets them).
 const GLIDE = 'nav-glide pointer-events-none absolute left-0 top-1/2 h-10 rounded-full bg-lime-wash shadow-[inset_0_0_0_1px_rgba(74,117,24,0.2)]'
@@ -65,8 +69,8 @@ const CARET_ICON = 'transition-transform duration-[350ms] ease-brand group-hover
 // The extras drop out before anything wraps: "Call Now!" under 1400px, and the phone
 // under 1280px, where the menu button takes its place (its menu has the phone).
 const ACTIONS =
-  'flex items-center gap-3 border-l border-line pl-[18px] max-[1280px]:gap-2 max-[1280px]:pl-3 max-[960px]:ml-auto max-[960px]:border-l-0 max-[960px]:pl-0'
-const PHONE = 'group/phone inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-bold text-ink max-[1280px]:hidden'
+  'header-actions flex items-center gap-3 border-l border-line pl-[18px] max-[1280px]:gap-2 max-[1280px]:pl-3 max-[960px]:ml-auto max-[960px]:border-l-0 max-[960px]:pl-0'
+const PHONE = 'header-phone group/phone inline-flex items-center gap-2.5 whitespace-nowrap text-[15px] font-bold text-ink max-[1280px]:hidden'
 const PHONE_ICON = 'grid size-9 flex-none place-items-center rounded-full bg-lime text-ink'
 const CALL_US = 'text-[12px] font-semibold text-slate max-[1400px]:hidden'
 // Pay bill: the pale green of the nav highlight with a green edge, so it stands out
