@@ -82,7 +82,11 @@ const MENU_BUTTON = 'menu-btn hidden size-11 flex-none items-center justify-cent
 
 const withSlash = (path) => (path.endsWith('/') ? path : `${path}/`)
 // A link is current on its own page and on every page under it; the home link never is.
-const isCurrent = (href, currentPath) => href !== '/' && withSlash(currentPath).startsWith(withSlash(href))
+// A facility's page (/facility/...) is under Locations in the menu.
+const isCurrent = (href, currentPath) => {
+  const path = withSlash(currentPath).replace(/^\/facility\//, '/locations/')
+  return href !== '/' && path.startsWith(withSlash(href))
+}
 
 function NavItem({ item, current, locations, storageTypes }) {
   const hasMenu = hasNavMenu(item.menu)
@@ -139,7 +143,7 @@ function Actions({ brand, phone }) {
 //   nav           [{ href, label, menu?: 'locations' | 'types', cta?: true }]
 //   locations     for the Locations panel and the phone menu
 //   storageTypes  for the Storage Types panel
-//   currentPath   address of the page being built, e.g. "/locations/escondido/"
+//   currentPath   address of the page being built, e.g. "/facility/greens-storage-escondido"
 //   phone         the number the header and the menu offer to call, when a page has its
 //                 own: { number: '(760) 993-5550', label: 'Escondido facility' }
 //                 (default: the company number, labelled "Call Now!")

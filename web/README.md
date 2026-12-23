@@ -182,6 +182,12 @@ name: the page shows nothing for an empty one. A facility with
 no storage units says so under its price list and names the nearest facility that has
 them, worked out from the same data.
 
+**Facility addresses.** A facility's page is `/facility/greens-storage-<city>`, with no closing
+slash: the address it had on the old site, which Google, the map listings and the ads have
+(Pranshu, 12/24/2026), and the one Cubby links to. Every other page ends with a slash. The
+build writes each as `facility/<id>.html` for that (`facilityFiles` in `astro.config.mjs`), and
+`/locations/<city>/`, where they were on this site before, leads there.
+
 **Old addresses.** `public/_redirects` (and the same list in `public/.htaccess`) sends
 the old site's addresses to their new pages. When a page is removed or renamed, add a
 line to both; a test checks that every redirect leads to a page that exists.

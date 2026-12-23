@@ -114,7 +114,7 @@ test('the locations map shows a pin for every facility', async ({ page }) => {
 })
 
 test('a facility page steps through its photos', async ({ page }) => {
-  await page.goto('/locations/escondido/')
+  await page.goto('/facility/greens-storage-escondido')
   const gallery = page.locator('[data-gallery-step="1"]').locator('xpath=ancestor::*[contains(normalize-space(.), " of ")][1]')
   await expect(gallery).toContainText(/1 of \d+/)
   await page.locator('[data-gallery-step="1"]').click()
@@ -122,7 +122,7 @@ test('a facility page steps through its photos', async ({ page }) => {
 })
 
 test('a facility page shows today’s hours', async ({ page }) => {
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await expect(page.locator('[data-hours-title]').first()).toHaveText('Today’s hours')
 })
 
@@ -215,7 +215,7 @@ test('the header menu opens and closes', async ({ page, isMobile }) => {
 
 const scrollTo = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top)
 
-for (const route of ['/', '/locations/', '/faq/', '/locations/temecula/', '/pay-bill/']) {
+for (const route of ['/', '/locations/', '/faq/', '/facility/greens-storage-temecula', '/pay-bill/']) {
   test(`scrolled down ${route} the header is Pay bill and the menu button, and stays`, async ({ page }) => {
     await page.goto(route)
     // Long enough to scroll on every page and screen.
@@ -268,7 +268,7 @@ test('the keyboard keeps its place when the header changes size', async ({ page 
 })
 
 test("a facility's name and the small header share one row without touching", async ({ page }) => {
-  await page.goto('/locations/valley-center/')
+  await page.goto('/facility/greens-storage-valley-center')
   await scrollTo(page, 1400)
   await expect(page.locator('.site-strip')).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })
@@ -297,7 +297,7 @@ test('Enter in the locations filter keeps the storage type that was picked', asy
 })
 
 test('a facility opened after looking at a size starts at its name, and the size is one line under it', async ({ page }) => {
-  await page.goto('/locations/temecula/?size=10x10')
+  await page.goto('/facility/greens-storage-temecula?size=10x10')
   const line = page.locator('[data-size-here]')
   await expect(line).toContainText('The closest in Temecula is')
   await expect(page.locator('main h1')).toBeInViewport()
@@ -310,7 +310,7 @@ test('a facility opened after looking at a size starts at its name, and the size
 })
 
 test('the request form refuses a past move-in date, and an error goes once it is put right', async ({ page }) => {
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await page.locator('[data-send]').click()
   await expect(page.locator('[data-error-for="name"]')).toBeVisible()
   await page.fill('#request-name', 'Pat Jones')

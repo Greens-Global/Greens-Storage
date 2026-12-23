@@ -26,9 +26,10 @@ function serve(folder) {
       return response.writeHead(400).end()
     }
     // Nothing outside the folder is ever served.
-    if (!`${asked}${path.sep}`.startsWith(root) || !fs.existsSync(asked)) return response.writeHead(404).end()
-    const file = fs.statSync(asked).isDirectory() ? path.join(asked, 'index.html') : asked
-    if (!fs.existsSync(file)) return response.writeHead(404).end()
+    if (!`${asked}${path.sep}`.startsWith(root)) return response.writeHead(404).end()
+    // "/contact/" is contact/index.html, and "/facility/<id>" is facility/<id>.html.
+    const file = [asked, path.join(asked, 'index.html'), `${asked}.html`].find((name) => fs.statSync(name, { throwIfNoEntry: false })?.isFile())
+    if (!file) return response.writeHead(404).end()
     response.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }).end(fs.readFileSync(file))
   })
   return new Promise((ready) => server.listen(0, '127.0.0.1', () => ready(server)))

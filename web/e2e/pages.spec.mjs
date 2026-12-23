@@ -14,8 +14,8 @@ function builtPages(dir = DIST) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) return entry.name === '_astro' ? [] : builtPages(full)
-    if (entry.name !== 'index.html' || fs.readFileSync(full, 'utf8').includes('http-equiv="refresh"')) return []
-    return [`/${path.relative(DIST, dir).split(path.sep).join('/')}/`.replace(/\/+/g, '/')]
+    if (!entry.name.endsWith('.html') || entry.name === '404.html' || fs.readFileSync(full, 'utf8').includes('http-equiv="refresh"')) return []
+    return [`/${path.relative(DIST, full).split(path.sep).join('/')}`.replace(/index\.html$|\.html$/, '')]
   })
 }
 
