@@ -135,6 +135,47 @@ test('the size picker shows the size that is picked', async ({ page }) => {
   await expect(panel).not.toHaveText(before)
 })
 
+// Every moving part of the unit, by when the last one ends.
+const stillMoving = (page) => page.locator('.crate-stage').evaluate((stage) => stage.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
+
+test('the unit opens by itself, fills, and is still again within three seconds', async ({ page }) => {
+  await page.goto('/size-guide/')
+  await page.locator('.crate-stage').scrollIntoViewIfNeeded()
+  await expect(page.locator('.crate-stage')).toHaveClass(/is-cut/)
+  expect(await page.locator('.cargo').count()).toBeGreaterThan(3)
+  await expect.poll(() => stillMoving(page), { timeout: 3000 }).toBe(0)
+  // Every box ends up on the one below it, whatever it dropped from.
+  const off = await page.locator('.cargo-fall, .cargo-drop').evaluateAll((all) => all.filter((e) => !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e).transform)).length)
+  expect(off).toBe(0)
+})
+
+test('every size of unit is drawn inside its space', async ({ page }) => {
+  await page.goto('/size-guide/')
+  const chips = page.locator('[data-size-picker] .sp-chip')
+  for (let i = 0; i < (await chips.count()); i++) {
+    await chips.nth(i).click()
+    await expect.poll(() => stillMoving(page), { timeout: 4000 }).toBe(0)
+    const past = await page.locator('.crate-stage').evaluate((stage) => {
+      const room = stage.getBoundingClientRect()
+      const drawn = [...stage.querySelectorAll('.face, .person, .dim')].map((e) => e.getBoundingClientRect()).filter((r) => r.width)
+      return { left: Math.round(room.left - Math.min(...drawn.map((r) => r.left))), right: Math.round(Math.max(...drawn.map((r) => r.right)) - room.right) }
+    })
+    expect(past.left, `size ${i + 1}`).toBeLessThanOrEqual(0)
+    expect(past.right, `size ${i + 1}`).toBeLessThanOrEqual(0)
+  }
+})
+
+test.describe('with motion turned off', () => {
+  test.use({ reducedMotion: 'reduce' })
+  test('the unit is simply open and full', async ({ page }) => {
+    await page.goto('/size-guide/')
+    await page.locator('.crate-stage').scrollIntoViewIfNeeded()
+    await expect(page.locator('.crate-stage')).toHaveClass(/is-cut/)
+    await expect.poll(() => stillMoving(page), { timeout: 400 }).toBe(0)
+    expect(await page.locator('.cargo').count()).toBeGreaterThan(3)
+  })
+})
+
 test('the RV fit finder redraws for a new vehicle length', async ({ page }) => {
   await page.goto('/storage-types/rv-boat/')
   await page.fill('#fit-length', '38')
