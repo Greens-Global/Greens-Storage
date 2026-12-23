@@ -1,6 +1,5 @@
 // Google ratings and quoted reviews (src/data/reviews.js) worked into what pages show.
-import { googleReviews, MIN_STARS, REVIEWS_READ } from '../data/reviews.js'
-import { usDate } from './inventory.js'
+import { googleReviews, MIN_STARS } from '../data/reviews.js'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
@@ -9,9 +8,6 @@ export const monthYear = (month) => {
   const [year, number] = String(month).split('-')
   return MONTHS[Number(number) - 1] ? `${MONTHS[Number(number) - 1]} ${year}` : ''
 }
-
-// The day the figures were read, as the page prints it: "12/10/2026".
-export const reviewsAsOf = usDate(REVIEWS_READ)
 
 // A facility's Google rating, or null when it has none.
 //   { value: '4.8', count, source: 'Google', url }

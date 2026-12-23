@@ -44,6 +44,11 @@ test('pages ship no React to the browser', { skip }, () => {
   }
 })
 
+test('the build says which commit it is, for the Verify deploy run', { skip }, () => {
+  const { commit } = JSON.parse(read('/version.json'))
+  assert.match(commit, /^([0-9a-f]{40}|local)$/)
+})
+
 test('there is a 404 page', { skip }, () => {
   const html = fs.readFileSync(path.join(DIST, '404.html'), 'utf8')
   assert.match(html, /class="[^"]*\bsite-header\b/)
@@ -100,7 +105,8 @@ test('every location page lists its prices, its hours and a way to request a spa
       const words = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
       assert.ok(words.includes(`${entry.value.toFixed(1)} from ${entry.count} Google reviews`), 'shows its Google rating')
       assert.match(html, /<section[^>]*id="reviews"/)
-      assert.ok(text.includes('A selection of 4 and 5 star reviews.'), 'says the quotes are a selection')
+      // The small print is gone (Neil, 12/23/2026); the way to every review is not.
+      assert.ok(!text.includes('A selection of 4 and 5 star reviews') && !/Rating read from/.test(text), 'no small print under the rating')
       assert.ok(text.includes(`Read all ${entry.count} reviews on Google`) && html.includes(entry.url.replace(/&/g, '&amp;')), 'links to every review on Google')
       assert.equal(count(html, /<blockquote/g), entry.quotes.length)
       assert.equal(count(html, /aria-label="[45] out of 5 stars"/g), entry.quotes.length, 'every quote shows 4 or 5 stars')
@@ -442,7 +448,7 @@ test('the home page says how the facilities are rated on Google and quotes three
   assert.ok(html.includes(`rated ${lowest} or higher on Google, from ${total} reviews in all`))
   assert.equal(count(html, /<blockquote/g), 3)
   assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
-  assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
+  assert.ok(!html.includes('A selection of 4 and 5 star reviews'), 'no small print under the reviews (Neil, 12/23/2026)')
   assert.ok(!JSON.stringify(jsonLd(html)).includes('aggregateRating'))
 })
 
@@ -608,15 +614,31 @@ test('every long legal page lists its contents beside the text, and a short one 
     assert.ok(ids.length >= 3, `${slug} lists ${ids.length} sections`)
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}: #${id} leads to a heading`)
   }
-  for (const slug of ['tenant-protection-plan', 'information-security-policy']) {
-    assert.match(read(`/${slug}/`), /aria-label="More policies"/, `${slug} lists the other policies`)
-  }
+  assert.match(read('/tenant-protection-plan/'), /aria-label="More policies"/, 'a short page lists the other policies')
   const plan = read('/tenant-protection-plan/')
   // The company's own wording (the document provided 12/17/2026).
   assert.match(plan, /With our Protection Plan we are finally able to assume limited responsibility for stored goods through SecureLease\./)
   assert.match(plan, /See terms and conditions of SecureLease for protection plan details\./)
   assert.match(plan, /href="https:\/\/www\.safelease\.com\/partner-brochure"/)
-  assert.doesNotMatch(read('/information-security-policy/'), /<p>Information Security Policy<\/p>/, 'the placeholder line is gone')
+})
+
+// Neil, 12/23/2026: no page of its own. How we protect information is section 9 of the
+// Privacy Policy, and the old address leads there.
+test('there is no Information Security Policy page: its old address leads to the Privacy Policy', { skip }, () => {
+  assert.ok(!exists('/information-security-policy/'), 'the page is not built')
+  for (const route of allPages()) assert.doesNotMatch(read(route), /information-security-policy|Information Security Policy/, `${route} does not name it`)
+  assert.match(read('/privacy-policy/'), /<h2 id="security">9\. How We Protect Your Information<\/h2>/)
+  const redirects = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8')
+  for (const from of ['/information-security-policy', '/information-security-policy/']) {
+    assert.match(redirects, new RegExp(`^${from}\\s+/privacy-policy/#security\\s+301\\s*$`, 'm'), `${from} redirects`)
+  }
+  assert.match(fs.readFileSync(path.join(DIST, '.htaccess'), 'utf8'), /\^information-security-policy\/\?\$ \/privacy-policy\/#security \[R=301,NE,L\]/)
+})
+
+// Neil, 12/23/2026: (949) 546-0570 is the number. The Terms of Use once gave 546-0560.
+test('every page gives the one main phone number', { skip }, () => {
+  for (const route of allPages()) assert.doesNotMatch(read(route), /546-0560/, `${route} gives (949) 546-0570`)
+  assert.match(read('/terms-of-use/'), /<p>Phone: \(949\) 546-0570<\/p>/)
 })
 
 test('the location cards and the home list have a place for the specials as prices', { skip }, () => {

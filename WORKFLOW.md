@@ -34,16 +34,21 @@ is not touched from this repository until production is set up on purpose.
    - Website, from `web/`: `npm run check` (lint, build, tests).
    - Backend, from `backend/`: `pip install -r requirements.txt pytest httpx`
      once, then `python -m pytest`.
-5. **Pull `dev` into the branch, push, open a PR into `dev`.** Ready for
-   review - a draft only when the person in the session asks for one.
+5. **Pull `dev` into the branch, push, open a PR into `dev`.** `dev` is the
+   default branch, so GitHub picks it by itself. Ready for review -
+   a draft only when the person in the session asks for one.
 6. **Wait for every check to be green.** A failing check is fixed at its cause,
    never loosened or skipped to pass.
 7. **Merge** - only when the person in the session asks for that PR, never on
    Claude's own, never while a check is failing. Then delete the branch.
-8. **Check it on dev** (section 3). It is not done until it works there.
+8. **Check it on dev** (section 3): wait for GitHub > Actions > "Verify deploy"
+   to go green, then look at the change on the site. It is not done until it
+   works there.
    A backend change is the exception for now: it is live only after `dev` goes
    into `main` (section 3), so check it then.
 9. **`dev` into `main`** is a PR of its own, only when Pranshu asks for it.
+   GitHub holds `main` to this: no direct push, every CI check green, and the
+   "PROD Guard" check fails a PR into `main` from any branch but `dev`.
    After launch, that merge is what customers see.
 
 Never commit to `main` or `dev` directly. Never commit `.env`, a key, a password, or
@@ -53,6 +58,11 @@ tenant data - the repository is PUBLIC.
 
 - **Website:** every merge to `dev` builds on Cloudflare Pages and is live on
   https://dev.greens-storage.pages.dev in about a minute.
+- **Did it work?** GitHub > Actions > "Verify deploy" runs after every merge,
+  marked DEV or PROD. It waits until the site serves that commit
+  (`/version.json` names it), then checks that the main pages and every
+  facility page load. A missing Cubby key is a warning on DEV and a failure on
+  PROD. The latest of each is under Deployments on the repository's front page.
 - **Website settings** (the `PUBLIC_...` ones, such as the Cubby key) are kept
   twice in Cloudflare Pages: Production is `main`, Preview is `dev` and every
   other branch. A new one is set in both.
@@ -65,7 +75,8 @@ tenant data - the repository is PUBLIC.
   https://greens-storage-web-dev.azurewebsites.net/version - it shows the commit
   that is deployed. `/health` answers `{"ok": true}`.
 - **Deploy again without a code change:** GitHub > Actions >
-  "Deploy backend (dev)" > Run workflow.
+  "Deploy backend (dev)" > Run workflow, with the branch set to `main` (Azure
+  refuses any other).
 
 ## 4. The backend
 
@@ -88,11 +99,15 @@ tenant data - the repository is PUBLIC.
 
 ## 5. Do not touch without Visesh
 
-- `.github/workflows/` (the deploy) and anything in Azure: the resource group
+- `.github/workflows/deploy-backend-dev.yml` (the backend deploy) and anything in
+  Azure: the resource group
   `greens-storage-rg`, the app, its sign-in (managed identity `gs-deploy-dev`,
   which deploys only from `main`).
 - DNS for greensstorage.com (GoDaddy) and anything about the live site.
 - Production of any kind - it does not exist yet, on purpose.
+
+The other files in `.github/workflows/` (the website's checks, "Verify deploy",
+"PROD guard") change in a PR like any other code, when Pranshu says go.
 
 ## 6. When something goes wrong
 

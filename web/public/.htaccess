@@ -47,6 +47,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^(careers|refer-a-friend|account-setup)/?$ /contact/ [R=302,L]
   RewriteRule ^live-cameras/?$ /locations/ [R=302,L]
 
+  # The Information Security Policy page was dropped: it is a section of the Privacy
+  # Policy. NE keeps the "#" as it is.
+  RewriteRule ^information-security-policy/?$ /privacy-policy/#security [R=301,NE,L]
+
   # Storage type pages that were folded into the facility pages.
   RewriteRule ^storage-types/(alarmed-units|video-surveillance)/?$ /storage-types/ [R=301,L]
   RewriteRule ^storage-types/24-hour-access/?$ /locations/escondido/ [R=301,L]

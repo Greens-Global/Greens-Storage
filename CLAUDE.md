@@ -95,7 +95,8 @@ before every push.
   dev.greensstorage.com.
 - One branch = one task, born from fresh `dev`, one PR per task, into `dev`.
   Pull `dev` into the branch before pushing.
-- `dev` goes into `main` in a PR of its own, only when Pranshu asks for it.
+- `dev` is the default branch: every PR goes into `dev`. `dev` goes into
+  `main` (PROD) in a PR of its own, only when Pranshu asks for it.
 - Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
   and On), Browser Checks (Playwright + accessibility), Dependency Audit,
   Cloudflare Pages. A failing check or a size budget
@@ -108,7 +109,8 @@ before every push.
 - Never commit to `main` or `dev`. Never commit `.env` or the Cubby key, and
   never print the key. The repository is public: no tenant data, no internal
   figures.
-- After a merge, open dev.greens-storage.pages.dev and check the change there.
+- After a merge, wait for GitHub > Actions > "Verify deploy" to go green, then
+  open dev.greens-storage.pages.dev and check the change there.
 
 ## Who decides
 

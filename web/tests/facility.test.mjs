@@ -286,9 +286,9 @@ test('statusAt says whether a facility is open and when that changes', () => {
   assert.equal(formatTime(0), '12:00 AM')
 })
 
-test('only a facility that says so lists its garages under parking too: Escondido, not yet Valley Center', () => {
+test('only a facility that says so lists its garages under parking too: Escondido and Valley Center', () => {
   assert.deepEqual(facilityInventory('escondido').parkingGarages, ['15x40', '15x44', '15x45'])
-  assert.deepEqual(facilityInventory('valley-center').parkingGarages, [])
+  assert.deepEqual(facilityInventory('valley-center').parkingGarages, ['12x25', '12x35', '12x50'])
   assert.deepEqual(facilityInventory('temecula').parkingGarages, [])
 })
 
