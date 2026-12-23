@@ -171,7 +171,12 @@ test.describe('with motion turned off', () => {
     await page.goto('/size-guide/')
     await page.locator('.crate-stage').scrollIntoViewIfNeeded()
     await expect(page.locator('.crate-stage')).toHaveClass(/is-cut/)
-    await expect.poll(() => stillMoving(page), { timeout: 400 }).toBe(0)
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+    // By how long each part is set to move, delay and all, not by a stopwatch: a slow machine
+    // can take half a second to draw one frame.
+    const longest = await page.locator('.crate-stage').evaluate((stage) => Math.max(0, ...stage.getAnimations({ subtree: true }).map((a) => a.effect.getComputedTiming().endTime)))
+    expect(longest).toBeLessThan(1)
+    await expect.poll(() => stillMoving(page), { timeout: 4000 }).toBe(0)
     expect(await page.locator('.cargo').count()).toBeGreaterThan(3)
   })
 })
