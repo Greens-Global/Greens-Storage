@@ -139,8 +139,6 @@
 .door-slab {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   /* The same green slats as the door that lifts when a page opens (.door-slats in
      global.css), at this door's scale, with the logo's gray along the bottom. */
   background-color: var(--lime);
@@ -150,18 +148,6 @@
   transform: translateY(calc(var(--lift, 0px) * -1));
   transition: transform 0.45s cubic-bezier(0.65, 0, 0.2, 1);
 }
-.door-label {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--white);
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
 /* One fixed-size shadow, stretched to the unit's footprint (--stretch, set by
    size-picker.js) instead of being given a new width. */
 .crate-shadow {
