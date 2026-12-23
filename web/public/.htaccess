@@ -20,10 +20,13 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Cubby's own links to a facility, and the old site's addresses, are
-  # /facility/greens-storage-<city>. The query string (?utm_...) is kept: ads and map
-  # listings link to these addresses.
-  RewriteRule ^facility/greens-storage-([a-z0-9-]+)/?$ /locations/$1/ [R=301,L]
+  # A facility's page is /facility/greens-storage-<city>, with no closing slash: the address
+  # it had on the old site and has in Cubby's own links. Its file ends in .html. Before
+  # 12/24/2026 it was /locations/<city>/ on this site. The query string (?utm_...) is kept:
+  # ads and map listings link to these addresses.
+  RewriteRule ^facility/([a-z0-9-]+)/$ /facility/$1 [R=301,L]
+  RewriteRule ^facility/([a-z0-9-]+)$ /facility/$1.html [L]
+  RewriteRule ^locations/([a-z0-9-]+)/?$ /facility/greens-storage-$1 [R=301,L]
 
   # Pages of the old site, sent to the page that answers the same question here.
   # The same list as public/_redirects.
@@ -37,7 +40,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^vehicle-storage-guide/?$ /storage-types/rv-boat/ [R=301,L]
   RewriteRule ^vehicle-storage-faqs/?$ /faq/ [R=301,L]
   RewriteRule ^self-storage-guide/?$ /size-guide/ [R=301,L]
-  RewriteRule ^24-hour-access-upon-approval/?$ /locations/escondido/ [R=301,L]
+  RewriteRule ^24-hour-access-upon-approval/?$ /facility/greens-storage-escondido [R=301,L]
   RewriteRule ^alarmed-storage-units/?$ /storage-types/ [R=301,L]
   RewriteRule ^business-center/?$ /storage-types/commercial/ [R=301,L]
   RewriteRule ^video-surveillance/?$ /storage-types/ [R=301,L]
@@ -53,6 +56,6 @@ ErrorDocument 404 /404.html
 
   # Storage type pages that were folded into the facility pages.
   RewriteRule ^storage-types/(alarmed-units|video-surveillance)/?$ /storage-types/ [R=301,L]
-  RewriteRule ^storage-types/24-hour-access/?$ /locations/escondido/ [R=301,L]
+  RewriteRule ^storage-types/24-hour-access/?$ /facility/greens-storage-escondido [R=301,L]
   RewriteRule ^storage-types/business-center/?$ /storage-types/commercial/ [R=301,L]
 </IfModule>

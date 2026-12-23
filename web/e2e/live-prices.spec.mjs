@@ -7,7 +7,7 @@ test.skip(!LIVE, 'this build has no Cubby key, so it has no live prices')
 const rows = (page) => page.locator('.live-row')
 
 test('the live list shows every size, a special with its full terms, and Rent leads to our checkout', async ({ page }) => {
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await expect(rows(page)).toHaveCount(12)
   const special = rows(page).filter({ hasText: "8' × 10'" })
   await expect(special).toContainText('$50')
@@ -18,7 +18,7 @@ test('the live list shows every size, a special with its full terms, and Rent le
 
 test('on a phone a special leads with its discount, at the top of the list and on its size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   const panel = page.locator('[data-live-special="temecula"]')
   await expect(panel).toContainText('First 2 Months 50% Off')
   await expect(panel).toContainText("on 8' × 10' unit")
@@ -32,7 +32,7 @@ test('on a phone a special leads with its discount, at the top of the list and o
 
 test('on a phone the prices and Rent line up on the right, beside the size and its features', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await expect(rows(page)).toHaveCount(12)
   const edges = await rows(page).evaluateAll((all) =>
     all.map((row) => {
@@ -46,7 +46,7 @@ test('on a phone the prices and Rent line up on the right, beside the size and i
 
 test('a long special price keeps its “/mo” on the same line on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   const price = rows(page).filter({ hasText: "8' × 10'" }).locator('.row-price')
   const apart = await price.evaluate((p) => {
     const rent = p.querySelector('.row-rent')
@@ -58,7 +58,7 @@ test('a long special price keeps its “/mo” on the same line on a phone', asy
 
 test('a size is never split over two lines, on the narrowest phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await expect(rows(page)).toHaveCount(12)
   const lines = await rows(page).evaluateAll((all) => all.map((row) => {
     const size = row.querySelector('.row-words p')
@@ -71,7 +71,7 @@ test('a size is never split over two lines, on the narrowest phone', async ({ pa
 for (const width of [390, 768]) {
   test(`a special, its size and its price share one box, apart from the other sizes, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await expect(rows(page)).toHaveCount(12)
     const box = await rows(page)
       .filter({ hasText: "8' × 10'" })
@@ -98,7 +98,7 @@ for (const width of [390, 768]) {
 for (const width of [320, 390, 768, 820, 1024, 1280]) {
   test(`no words in a row lie over each other at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await expect(rows(page)).toHaveCount(12)
     const crowded = await rows(page).evaluateAll((all) =>
       all.filter((row) => {
@@ -118,7 +118,7 @@ for (const width of [320, 390, 768, 820, 1024, 1280]) {
 }
 
 test('a size looked at before is one line under the facility’s name, and its row is labeled', async ({ page }) => {
-  await page.goto('/locations/temecula/?size=8x10')
+  await page.goto('/facility/greens-storage-temecula?size=8x10')
   await expect(page.locator('[data-size-here]')).toContainText('Temecula has the 8×10 you looked at, $50 /mo for 2 months, then $100.')
   await expect(page.locator('.live-row.is-wanted')).toHaveCount(1)
   await expect(page.locator('.live-row.is-wanted')).toContainText('The 8×10 you looked at')
@@ -137,7 +137,7 @@ test.describe('when the prices arrive late', () => {
   for (const section of ['reviews', 'request', 'hours']) {
     test(`a link to #${section} still shows that section once they are in`, async ({ page }) => {
       const top = () => page.locator(`#${section}`).evaluate((el) => Math.round(el.getBoundingClientRect().top))
-      await page.goto(`/locations/temecula/#${section}`)
+      await page.goto(`/facility/greens-storage-temecula#${section}`)
       await expect.poll(top).toBeLessThan(160)
       await expect(rows(page)).toHaveCount(12)
       await expect.poll(top).toBeLessThan(160)
@@ -149,7 +149,7 @@ test.describe('when the prices arrive late', () => {
 test.describe('when Cubby does not answer', () => {
   test.use({ cubby: { status: 500 } })
   test('the page offers the form and the phone instead of prices', async ({ page }) => {
-    await page.goto('/locations/temecula/')
+    await page.goto('/facility/greens-storage-temecula')
     await expect(page.locator('[data-live-failed]')).toBeVisible()
     await expect(page.locator('[data-live-failed]').getByRole('link', { name: 'Check availability' })).toBeVisible()
     await expect(rows(page)).toHaveCount(0)

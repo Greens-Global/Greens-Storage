@@ -50,7 +50,7 @@ function builtPages(dir = DIST) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) return entry.name === '_astro' ? [] : builtPages(full)
-    if (entry.name !== 'index.html' || fs.readFileSync(full, 'utf8').includes('http-equiv="refresh"')) return []
+    if (!entry.name.endsWith('.html') || entry.name === '404.html' || fs.readFileSync(full, 'utf8').includes('http-equiv="refresh"')) return []
     return [full]
   })
 }
@@ -62,7 +62,7 @@ function weigh(file) {
   const firstLoad = withStaticImports(scripts)
   const later = withStaticImports([...firstLoad].flatMap((f) => importsOf(f, DYNAMIC_IMPORT)).filter((f) => !firstLoad.has(f)))
   return {
-    route: `/${path.relative(DIST, path.dirname(file)).split(path.sep).join('/')}/`.replace(/\/+/g, '/'),
+    route: `/${path.relative(DIST, file).split(path.sep).join('/')}`.replace(/index\.html$|\.html$/, ''),
     firstLoadJs: total(firstLoad),
     laterJs: total([...later].filter((f) => !firstLoad.has(f))),
     css: total(styles),

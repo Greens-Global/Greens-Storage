@@ -13,7 +13,9 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const built = fs.existsSync(path.join(DIST, 'index.html'))
 const skip = !built && 'dist/ not found: run `npm run build` first'
 
-const fileFor = (route) => path.join(DIST, route.replace(/^\//, ''), route.endsWith('/') ? 'index.html' : '')
+// "/about/" is about/index.html; "/facility/greens-storage-escondido" is that name with .html,
+// which a host serves without a closing slash; "/version.json" is itself.
+const fileFor = (route) => path.join(DIST, route.replace(/^\//, ''), route.endsWith('/') ? 'index.html' : '') + (/\/[^/.]+$/.test(route) ? '.html' : '')
 const read = (route) => fs.readFileSync(fileFor(route), 'utf8')
 const exists = (route) => fs.existsSync(fileFor(route))
 const count = (html, pattern) => (html.match(pattern) || []).length
@@ -148,10 +150,27 @@ test('the live list and Cubby’s checkout appear only with a Cubby key', { skip
   })
 })
 
-test('old /facility/ addresses lead to the location page', { skip }, () => {
+// 12/24/2026: www.greensstorage.com/facility/greens-storage-escondido is what Google, the map
+// listings and the ads have, so a facility's page is at that very address.
+test('a facility page is at its old site address, with no closing slash', { skip }, async (t) => {
+  const rules = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8').split(/\r?\n/).filter((line) => line.startsWith('/'))
+  const sitemap = read('/sitemap-0.xml')
   for (const l of locations) {
-    const html = read(`/facility/${l.cubbyId}/`)
-    assert.ok(html.includes(l.url), `${l.cubbyId} points to ${l.url}`)
+    await t.test(l.slug, () => {
+      const address = `https://www.greensstorage.com/facility/greens-storage-${l.slug}`
+      const html = read(l.url)
+      assert.equal(l.url, `/facility/greens-storage-${l.slug}`)
+      assert.ok(html.includes(`<link rel="canonical" href="${address}"`), 'search engines are given it')
+      assert.ok(html.includes(`<meta property="og:url" content="${address}"`), 'link previews are given it')
+      assert.ok(sitemap.includes(`<loc>${address}</loc>`), 'the sitemap lists it')
+      assert.ok(!exists(`${l.url}/`), 'it is not also built with a slash')
+      assert.match(html, /<a[^>]*href="\/locations\/"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/locations\/"/, 'the menu marks Locations')
+      assert.ok(read(`/locations/${l.slug}/`).includes(`url=${l.url}"`), 'the address it had here leads to it')
+    })
+  }
+  assert.ok(!rules.some((rule) => rule.startsWith('/facility/')), 'nothing sends it elsewhere')
+  for (const from of ['/locations/:city', '/locations/:city/']) {
+    assert.ok(rules.includes(`${from}  /facility/greens-storage-:city  301`), `${from} is sent on for good`)
   }
 })
 
@@ -173,8 +192,7 @@ test('every internal link and local file on every page exists', { skip }, () => 
     const html = read(route)
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       if (url.startsWith('//')) continue
-      const target = url.endsWith('/') ? fileFor(url) : path.join(DIST, url)
-      if (!fs.existsSync(target)) missing.add(`${route} -> ${url}`)
+      if (!exists(url)) missing.add(`${route} -> ${url}`)
     }
   }
   assert.deepEqual([...missing], [])
@@ -235,10 +253,10 @@ test('pages load no fonts or scripts from Google, and no animation library', { s
 
 test('the sitemap lists the public pages and leaves out the checkout', { skip }, () => {
   const xml = fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8')
-  assert.match(xml, /greensstorage\.com\/locations\/escondido\//)
+  assert.match(xml, /greensstorage\.com\/locations\//)
   assert.match(xml, /greensstorage\.com\/storage-types\//)
   assert.doesNotMatch(xml, /\/checkout\//)
-  assert.doesNotMatch(xml, /\/facility\//)
+  assert.doesNotMatch(xml, /\/locations\/[a-z]/, 'not the address a facility had here before')
   assert.ok(exists('/robots.txt'), 'robots.txt is published')
 })
 
@@ -371,7 +389,7 @@ test('paying a bill starts on our own page: a frame on a computer, one button on
   // For a browser that will not sign in inside a frame.
   assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" target="_blank" rel="noreferrer">Open your account in a new tab<\/a>/)
   // Everywhere else, "Pay bill" leads to that page, not out to the account site.
-  for (const route of ['/', '/faq/', '/contact/', '/locations/escondido/', '/locations/fairfield/']) {
+  for (const route of ['/', '/faq/', '/contact/', '/facility/greens-storage-escondido', '/facility/greens-storage-fairfield']) {
     assert.doesNotMatch(read(route), /href="https:\/\/greensstorage\.cubby\.cc/, `${route} links out to the account site`)
     assert.ok(count(read(route), /href="\/pay-bill\/"/g) >= 3, `${route}: header, phone menu and footer lead to /pay-bill/`)
   }
@@ -551,7 +569,7 @@ test('a facility with no office on site says "Phone" and "our team", never "offi
     assert.match(words, /Our team will call you back/)
   }
   // A facility with an office keeps its wording.
-  const escondido = read('/locations/escondido/').replace(/<[^>]+>/g, ' ')
+  const escondido = read('/facility/greens-storage-escondido').replace(/<[^>]+>/g, ' ')
   assert.match(escondido, /The Escondido office will call you back/)
 })
 
@@ -595,7 +613,7 @@ test('Escondido\'s 24-hour access is written in Neil\'s words, never as a "paid 
   for (const file of everyHtmlFile()) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /paid extra/i, `${path.relative(DIST, file)} says "paid extra"`)
   }
-  assert.ok(read('/locations/escondido/').includes('24-Hour Access available, subject to background check and additional fee.'))
+  assert.ok(read('/facility/greens-storage-escondido').includes('24-Hour Access available, subject to background check and additional fee.'))
   assert.match(read('/faq/'), /24-Hour Access is available, subject to background check and additional fee\./)
 })
 

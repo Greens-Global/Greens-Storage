@@ -10,7 +10,7 @@ const FEE = ADMIN_FEE * 100
 
 // True when dist/ was built with a Cubby key: facility pages then draw Cubby's live list, as
 // dev.greensstorage.com does. CI runs these tests once each way.
-export const LIVE = fs.readFileSync(fileURLToPath(new URL('../dist/locations/temecula/index.html', import.meta.url)), 'utf8').includes('data-live-units')
+export const LIVE = fs.readFileSync(fileURLToPath(new URL('../dist/facility/greens-storage-temecula.html', import.meta.url)), 'utf8').includes('data-live-units')
 
 // One pricing group, in the shape of Cubby's storefront answer (src/lib/cubbyUnits.js).
 let made = 0

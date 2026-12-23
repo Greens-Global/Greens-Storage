@@ -26,7 +26,7 @@ import '../../styles/facility.css'
 
 export async function getStaticPaths() {
   const { locations } = await getContent()
-  return locations.map((location) => ({ params: { slug: location.slug }, props: { location } }))
+  return locations.map((location) => ({ params: { id: location.cubbyId }, props: { location } }))
 }
 
 // Google reads these addresses the way PHP's rawurlencode wrote them on the old site:
@@ -73,6 +73,7 @@ const jsonLd = [
 <Base
   title={`${l.headline}, ${l.state}`}
   description={description}
+  path={l.url}
   image={l.photos[0]}
   imageAlt={`Greens Storage ${l.city}`}
   jsonLd={jsonLd}

@@ -124,6 +124,12 @@ test('a site: the same change on many pages is listed once, with the pages it is
   assert.deepEqual(result.changes, [{ kind: 'text', before: '$25.00 fee', after: '$30.00 fee', pages: ['/', '/contact/'] }])
 })
 
+test('a site: a facility page is named by its address, which has no .html', () => {
+  const file = 'facility/greens-storage-temecula.html'
+  const result = compareSites(site({ [file]: page('<p>Open</p>') }), site({ [file]: page('<p>Closed</p>') }))
+  assert.deepEqual(result.changes[0].pages, ['/facility/greens-storage-temecula'])
+})
+
 test('a site: a file added, removed or changed that is not a page is refused', () => {
   const pages = { 'index.html': page('<p>Home</p>') }
   assert.notDeepEqual(compareSites(site(pages), site(pages, { '_astro/app.js': 'console.log(2)', 'robots.txt': 'User-agent: *' })).problems, [])

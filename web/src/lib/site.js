@@ -8,7 +8,7 @@
 import { brand as brandData, nav as navData } from '../data/brand.js'
 import { locations as locationData } from '../data/locations.js'
 import { storageTypes as typeData } from '../data/storageTypes.js'
-import { cubbyFacilityId } from './cubby.js'
+import { CUBBY_FACILITY_BASE, cubbyFacilityId } from './cubby.js'
 import { quotesFor, ratingFor } from './reviews.js'
 
 export const STATE_NAMES = {
@@ -80,7 +80,9 @@ export function tel(phone) {
   if (digits.length === 10) return `tel:+1${digits}`
   return digits.length === 11 && digits.startsWith('1') ? `tel:+${digits}` : `tel:${digits}`
 }
-export const locationUrl = (slug) => `/locations/${slug}/`
+// A facility's page keeps the address it had on the old site (Pranshu, 12/24/2026), which is
+// also the one Cubby links to: /facility/greens-storage-escondido, with no closing slash.
+export const locationUrl = (cubbyId) => `/${CUBBY_FACILITY_BASE}/${cubbyId}`
 
 // encodeURIComponent, plus the few characters it leaves that some apps misread in a link.
 export const encodeForUrl = (text) => encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
@@ -100,7 +102,7 @@ export function normalizeLocation(raw) {
   return {
     slug: raw.slug,
     cubbyId: cubbyFacilityId(raw.slug, raw.cubbyFacility),
-    url: locationUrl(raw.slug),
+    url: locationUrl(cubbyFacilityId(raw.slug, raw.cubbyFacility)),
     city: raw.city,
     state,
     stateName,

@@ -1,4 +1,4 @@
-// A facility's page (src/pages/locations/[slug].astro). Five small jobs, each of which the
+// A facility's page (src/pages/facility/[id].astro). Five small jobs, each of which the
 // page works without:
 //   - the facility's name stays at the top of the screen once the title has scrolled away
 //   - today's hours ("Open now", "Open until 5:30 PM") in place of the standing office and gate hours
