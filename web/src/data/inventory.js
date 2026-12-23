@@ -12,8 +12,8 @@
 //   garages  large drive-up units that take an RV, boat or work truck
 //   spaces   vehicle parking, by length  p(length, from, { widths, covered, tags })
 //   garagesAsParking  true to list the facility's garages under RV, boat and vehicle
-//            parking too, not only under storage units (Escondido's 15x40s, 12/17/2026).
-//            Left out at Valley Center until the team confirms its garages should be.
+//            parking too, not only under storage units (Escondido's 15x40s, 12/17/2026;
+//            Valley Center's 12x25, 12x35 and 12x50, Neil, 12/23/2026).
 //   leads    'parking' at a facility that is mainly vehicle parking, so its page shows
 //            parking first. Left out, the page shows storage units first.
 //
@@ -60,6 +60,7 @@ export const inventory = {
     ],
   },
   'valley-center': {
+    garagesAsParking: true,
     units: [
       u(5, 5, 54, 'some-upstairs'),
       u(5, 10, 64.5, 'some-upstairs'),

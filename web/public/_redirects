@@ -48,6 +48,11 @@
 /live-cameras  /locations/  302
 /live-cameras/  /locations/  302
 
+# The Information Security Policy page was dropped (Neil, 12/23/2026): how we protect
+# information is a section of the Privacy Policy.
+/information-security-policy  /privacy-policy/#security  301
+/information-security-policy/  /privacy-policy/#security  301
+
 # Storage type pages that were folded into the facility pages.
 /storage-types/alarmed-units  /storage-types/  301
 /storage-types/alarmed-units/  /storage-types/  301
