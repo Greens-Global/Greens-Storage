@@ -25,7 +25,8 @@ export default function Logo({ className, again = false }) {
         <use href="#gs-logo" />
       ) : (
         <g id="gs-logo" fillRule="evenodd">
-          <path d={GRAY_PARTS} fill={GRAY} />
+          {/* On a dark background --logo-word turns this part white (the footer). */}
+          <path d={GRAY_PARTS} style={{ fill: `var(--logo-word, ${GRAY})` }} />
           <path d={GREEN_PARTS} fill={GREEN} />
         </g>
       )}
