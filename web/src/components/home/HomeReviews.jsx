@@ -5,8 +5,7 @@ import Review from '../Review.jsx'
 // review from each of three facilities. Shown only when there are ratings to show.
 //   summary  { count, lowest, facilities } from reviewSummary()
 //   quotes   [{ name, stars, date, text, city, url }] from homeQuotes()
-//   asOf     the day the figures were read, "12/10/2026"
-export default function HomeReviews({ summary, quotes, asOf }) {
+export default function HomeReviews({ summary, quotes }) {
   if (!summary) return null
   return (
     <section className={cx(section, 'border-t border-line bg-white')} id="home-reviews">
@@ -25,9 +24,6 @@ export default function HomeReviews({ summary, quotes, asOf }) {
             <Review review={quote} place={{ city: quote.city, url: `${quote.url}#reviews` }} key={`${quote.city}-${quote.name}`} />
           ))}
         </div>
-        <p className="text-[14px] text-slate">
-          A selection of 4 and 5 star reviews. Ratings read from Google on {asOf}. Each facility&apos;s page links to all of its reviews.
-        </p>
       </div>
     </section>
   )

@@ -448,7 +448,7 @@ test('the home page says how the facilities are rated on Google and quotes three
   assert.ok(html.includes(`rated ${lowest} or higher on Google, from ${total} reviews in all`))
   assert.equal(count(html, /<blockquote/g), 3)
   assert.doesNotMatch(html, /aria-label="[0-3] out of 5 stars"/)
-  assert.ok(html.includes('A selection of 4 and 5 star reviews.'))
+  assert.ok(!html.includes('A selection of 4 and 5 star reviews'), 'no small print under the reviews (Neil, 12/23/2026)')
   assert.ok(!JSON.stringify(jsonLd(html)).includes('aggregateRating'))
 })
 
