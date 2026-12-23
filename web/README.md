@@ -117,7 +117,8 @@ Nothing fades in on scroll and nothing loops. What moves:
 - the padlock on a send button (`SendLock.jsx`, `src/scripts/send-lock.js`), which shuts
   only when a message has really gone;
 - the size picker (`src/scripts/size-picker.js`): the door rolls up and the width and
-  depth lines draw out like a tape measure, all inside about a second;
+  depth lines draw out like a tape measure as the load comes in, piece by piece, all
+  inside about two seconds (the one motion that long; nothing waits for it);
 - the fit finder on the RV and boat page (`types/FitFinder.jsx`, `src/scripts/fit.js`),
   drawn to scale from `src/lib/fit.js`;
 - the list and the map lighting each other up on Locations and the home page;

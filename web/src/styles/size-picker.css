@@ -59,8 +59,20 @@
   transition: transform var(--morph);
   margin-top: 40px;
 }
+/* Opening: the unit turns toward the visitor as its door goes up. */
+.is-opening {
+  --morph: 1.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
 .world * {
   transform-style: preserve-3d;
+}
+
+/* Before it first opens (size-picker.js) the unit is simply there, its lines not drawn. */
+.is-new * {
+  transition: none;
+}
+.is-new .dim {
+  visibility: hidden;
 }
 
 /* A wall or floor. When the unit changes size the script sets the new size at once
@@ -68,7 +80,7 @@
 .face {
   position: absolute;
   backface-visibility: visible;
-  transition: background 0.25s, opacity 0.25s, border-color 0.25s;
+  transition: background 0.5s, opacity 0.5s, border-color 0.5s;
 }
 
 /* Light galvanised-steel container: pale walls, shaded by side so it still reads
@@ -146,7 +158,7 @@
   border: 1px solid var(--lime-shade);
   border-bottom: 3px solid var(--logo-gray);
   transform: translateY(calc(var(--lift, 0px) * -1));
-  transition: transform 0.45s cubic-bezier(0.65, 0, 0.2, 1);
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.18, 1);
 }
 /* One fixed-size shadow, stretched to the unit's footprint (--stretch, set by
    size-picker.js) instead of being given a new width. */
@@ -164,27 +176,51 @@
 }
 
 /* cargo */
-.cargo {
+/* What is placed from the middle of the scene. */
+.cargo,
+.cargo-fall,
+.drive-in,
+.gate-arm-pivot {
   position: absolute;
   left: 0;
   top: 0;
 }
 .cargo-drop {
-  animation: cargo-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: cargo-in 0.62s both;
 }
 /* visibility, not opacity: animating opacity flattens the 3D boxes into cards */
 /* --in (set by size-picker.js) starts each piece just outside the doorway. */
 @keyframes cargo-in {
   from {
-    transform: translateZ(var(--in, 220px));
+    transform: translate3d(0, -7px, var(--in, 220px));
     visibility: hidden;
+    animation-timing-function: cubic-bezier(0.16, 0.84, 0.3, 1);
   }
   1% {
     visibility: visible;
   }
-  to {
-    transform: translateZ(0);
-    visibility: visible;
+  /* In place, a little off the floor; then down onto it. */
+  74% {
+    transform: translate3d(0, -7px, 0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+}
+/* The upper boxes of a stack, each dropping onto the one below it. */
+.cargo-fall {
+  --drop: -30px;
+  animation: arrive 0.24s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+/* The soft shadow a piece settles onto. A box-shadow, not a blur filter: a full unit has
+   sixty of them, and a phone has to keep up. */
+.cargo-ground {
+  color: #12141838;
+  background: currentColor;
+  box-shadow: 0 0 5px 2px;
+  animation: cargo-ground 0.35s ease-out both;
+}
+@keyframes cargo-ground {
+  from {
+    opacity: 0;
   }
 }
 .cargo .face {
@@ -716,8 +752,15 @@ html:not(.js) .sp-main {
   .crate-stage {
     height: 330px;
   }
+  /* Large, and high enough to fill the space it has. */
   .world-wrap {
-    transform: scale(0.72);
+    transform: scale(0.9);
+  }
+  .world {
+    margin-top: -11px;
+  }
+  .crate-shadow {
+    top: 52%;
   }
   .sp-mini-legend {
     gap: 4px 14px;
@@ -873,11 +916,6 @@ html:not(.js) .sp-main {
 .gate-post .b-right {
   background: #aeb3bb;
 }
-.gate-arm-pivot {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
 .gate-arm {
   position: absolute;
   top: -4px;
@@ -889,33 +927,25 @@ html:not(.js) .sp-main {
   animation: gate-lift 0.95s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes gate-lift {
-  0% {
+  0%,
+  100% {
     transform: rotateZ(0deg);
   }
   22%,
   74% {
     transform: rotateZ(78deg);
   }
-  100% {
-    transform: rotateZ(0deg);
-  }
 }
 .drive-in {
-  position: absolute;
-  left: 0;
-  top: 0;
-  animation: drive-in 0.5s 0.15s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: arrive 0.5s 0.15s cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
-@keyframes drive-in {
+/* From outside the space (--from, a vehicle) or from above (a box onto its stack). */
+@keyframes arrive {
   from {
-    transform: translate3d(0, 0, var(--from));
+    transform: translate3d(0, var(--drop, 0), var(--from, 0));
     visibility: hidden;
   }
   1% {
-    visibility: visible;
-  }
-  to {
-    transform: translate3d(0, 0, 0);
     visibility: visible;
   }
 }

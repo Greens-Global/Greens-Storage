@@ -2,8 +2,10 @@
 // comes into view the roll-up door at the front lifts, the roof and near walls turn
 // see-through, and the load moves in through the doorway. Picking a size resizes the
 // unit to real proportions and loads it again, with a 6 ft person for scale and the
-// width and depth drawn out along the ground like a tape measure. From the door
-// starting to lift to the last box landing takes under a second.
+// width and depth drawn out along the ground like a tape measure. The unit turns toward
+// the visitor as it opens, things come in one after another and settle, and boxes stack
+// from the floor up; from the door starting to lift to the last box landing takes about
+// two seconds (Neil, 12/23/2026). The sizes and buttons work all the while.
 //
 // The page prints the picker's frame: <div data-size-picker="{ sizes, icons, ... }">
 // holding an empty size list, stage and details panel
@@ -19,9 +21,15 @@ import { findSize } from '../lib/units.js'
 
 const FT = 10 // px per foot before zoom
 const UNIT_H = 8 // ft, wall height
-const DOOR_ROLL_MS = 450 // matches the .door-slab transition in size-picker.css
+const DOOR_ROLL_MS = 700 // matches the .door-slab transition in size-picker.css
 // The load starts coming in once the door is a little over halfway up.
-const LOAD_WAIT_S = 0.25
+const LOAD_WAIT_S = 0.4
+// Picking another size: the walls get most of the way to their new shape first.
+const RELOAD_WAIT_S = 0.2
+// When an item has slid into place (see cargo-in in size-picker.css), and the gap between
+// one box of a stack dropping and the next.
+const SETTLED_S = 0.34
+const STACK_S = 0.09
 const DOOR_ROLLED_PX = 5 // what is left of the door once it has rolled up
 const DOOR_HEAD_FT = 1 // wall above the doorway, where the door rolls up to
 const MAX_ITEMS = 60
@@ -42,6 +50,10 @@ const TAPE_OUT = [
   { clipPath: 'inset(0 0 0 0)' },
 ]
 const TAPE_MS = 800
+const TAPE_FIRST_MS = 1500 // the first time, as the unit fills
+// How the unit is seen: open, and a little more from the front while it is shut.
+const VIEW_OPEN = { tilt: -26, turn: -38 }
+const VIEW_SHUT = { tilt: -20, turn: -24 }
 // The details panel swapping one size for another.
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)' // --ease-brand in global.css
 const EASE_IN = 'cubic-bezier(0.55, 0, 1, 0.45)'
@@ -65,14 +77,16 @@ const rand = (i, salt) => {
 // measured from the item's centre, b is how far its bottom sits above the floor,
 // and tilt leans it back.
 const P = (tone, w, h, d, x = 0, b = 0, z = 0, tilt = 0) => ({ tone, w, h, d, x, b, z, tilt })
+// A cuboid that is part of box number `level` of a stack, counting from the floor.
+const on = (level, piece) => ({ ...piece, level })
 const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).flat()
 
 // Item name -> (count) => its footprint in feet (w across, d deep) and its cuboids.
 const ITEMS = {
   // stacked cardboard moving boxes
-  boxes: (n) => ({ w: 1.6, d: 1.5, parts: times(n, (i) => P('kraft', 1.5 - i * 0.07, 1.25, 1.4 - i * 0.06, i % 2 ? 0.05 : -0.04, i * 1.25)) }),
+  boxes: (n) => ({ w: 1.6, d: 1.5, parts: times(n, (i) => on(i, P('kraft', 1.5 - i * 0.07, 1.25, 1.4 - i * 0.06, i % 2 ? 0.05 : -0.04, i * 1.25))) }),
   // lidded plastic totes
-  totes: (n) => ({ w: 2, d: 1.5, parts: times(n, (i) => [P('tote', 1.9, 1.1, 1.4, 0, i * 1.3), P('tote-lid', 1.96, 0.2, 1.46, 0, i * 1.3 + 1.1)]) }),
+  totes: (n) => ({ w: 2, d: 1.5, parts: times(n, (i) => [on(i, P('tote', 1.9, 1.1, 1.4, 0, i * 1.3)), on(i, P('tote-lid', 1.96, 0.2, 1.46, 0, i * 1.3 + 1.1))]) }),
   // steel shelving loaded with white file boxes
   shelf: () => ({
     w: 2.5,
@@ -174,7 +188,9 @@ function layoutItems(s) {
           x: (-s.w / 2 + x + it.w / 2) * FT,
           z: (-s.d / 2 + z + it.d / 2) * FT,
           rot: /^(boxes|totes)/.test(it.name) ? (rand(seed, 13) - 0.5) * 7 : 0,
-          delay: Math.min(row * 0.05 + col * 0.02, 0.35),
+          delay: Math.min(row * 0.13 + col * 0.06, 0.85),
+          w: it.w,
+          d: it.d,
         })
         x += it.w + ITEM_GAP
         depth = Math.max(depth, it.d)
@@ -295,7 +311,7 @@ function createCrate(stage, onToggle) {
   const dimD = el('dim')
   const who = el('person')
   who.setAttribute('aria-hidden', 'true')
-  who.innerHTML = '<svg viewBox="0 0 20 60" preserveAspectRatio="none"><circle cx="10" cy="5" r="4.6"/><path d="M4 12h12l2 22h-3l-1 26h-4l-1-18-1 18H5L4 34H2z"/></svg>'
+  who.innerHTML = '<svg viewBox="0 0 20 60" preserveAspectRatio="none"><circle cx="10" cy="5.1" r="5.1"/><path d="M1 16Q1 11.7 5.2 11.7H14.8Q19 11.7 19 16V33.6H16V60H11.1V37.2H8.9V60H4V33.6H1Z"/></svg>'
 
   let kind = null
   let parts = {}
@@ -329,6 +345,8 @@ function createCrate(stage, onToggle) {
   }
 
   let wasOpen = false
+  // Until it first opens the unit is simply there: nothing glides, and its lines are not drawn.
+  stage.classList.add('is-new')
   let cutTimer = null
 
   return {
@@ -338,18 +356,25 @@ function createCrate(stage, onToggle) {
       const D = s.d * FT
       const zoom = zoomFor(s)
       const opening = open && !wasOpen
+      const first = open && stage.classList.contains('is-new')
+      if (first) {
+        stage.classList.remove('is-new')
+        void stage.offsetWidth // so what follows glides from the shape on show
+      }
       wasOpen = open
       stage.classList.toggle('is-open', open)
+      stage.classList.toggle('is-opening', opening)
       stage.classList.toggle('is-parking', parking)
       // The roof and near walls turn see-through only once the door has rolled up.
       clearTimeout(cutTimer)
       if (!open) stage.classList.remove('is-cut')
       else if (!opening || GS.reduced) stage.classList.add('is-cut')
-      else cutTimer = setTimeout(() => stage.classList.add('is-cut'), DOOR_ROLL_MS * 0.8)
+      else cutTimer = setTimeout(() => stage.classList.add('is-cut'), DOOR_ROLL_MS * 0.62)
       hit.hidden = parking
       hit.setAttribute('aria-label', open ? 'Close the unit door' : 'Open the unit door')
       shadow.style.setProperty('--stretch', String(((W + D) * 0.9 * zoom) / SHADOW_BASE_PX))
-      world.style.transform = `rotateX(-26deg) rotateY(-38deg) scale3d(${zoom},${zoom},${zoom})`
+      const view = open || parking ? VIEW_OPEN : VIEW_SHUT
+      world.style.transform = `rotateX(${view.tilt}deg) rotateY(${view.turn}deg) scale3d(${zoom},${zoom},${zoom})`
 
       if (kind !== s.kind) {
         kind = s.kind
@@ -400,12 +425,21 @@ function createCrate(stage, onToggle) {
           parts.cargo.dataset.id = key
           parts.cargo.replaceChildren()
           if (open) {
-            const wait = opening ? LOAD_WAIT_S : 0
+            const wait = opening ? LOAD_WAIT_S : RELOAD_WAIT_S
             layoutItems(s).forEach((item) => {
               const c = el('cargo', `transform: translate3d(${item.x}px, ${H / 2}px, ${item.z}px) rotateY(${item.rot}deg)`)
-              const drop = el('cargo-drop', `animation-delay: ${item.delay + wait}s`)
-              drop.append(...item.parts.map(cuboid))
-              c.append(drop)
+              const starts = item.delay + wait
+              const drop = el('cargo-drop', `animation-delay: ${starts}s`)
+              const ground = el('face cargo-ground', `animation-delay: ${starts + SETTLED_S}s`)
+              setFace(ground, item.w * FT, item.d * FT, 'translateY(-0.4px) rotateX(90deg)')
+              c.append(ground, drop)
+              // What stands on the floor slides in; the rest of a stack drops onto it, box by box.
+              item.parts.forEach((p) => {
+                if (!p.level) return drop.append(cuboid(p))
+                const fall = el('cargo-fall', `animation-delay: ${starts + SETTLED_S + p.level * STACK_S}s`)
+                fall.append(cuboid(p))
+                c.append(fall)
+              })
               parts.cargo.append(c)
             })
           }
@@ -420,14 +454,15 @@ function createCrate(stage, onToggle) {
       Object.assign(dimD.style, { width: `${D}px`, left: `${-D / 2}px`, transform: `translate3d(${W / 2 + 16}px, ${H / 2}px, 0) rotateX(90deg) rotateZ(-90deg)` })
       // A line's new length applies at once, so it is out of sight while the unit
       // changes shape, then pulled out along the ground as the unit settles.
-      if (resized && !GS.reduced) {
-        dimW.animate(TAPE_OUT, { duration: TAPE_MS, easing: 'ease-out' })
-        dimD.animate(TAPE_OUT, { duration: TAPE_MS, easing: 'ease-out' })
+      if ((resized || first) && !GS.reduced) {
+        const duration = first ? TAPE_FIRST_MS : TAPE_MS
+        dimW.animate(TAPE_OUT, { duration, easing: 'ease-out' })
+        dimD.animate(TAPE_OUT, { duration: duration * 1.2, easing: 'ease-out' })
       }
       Object.assign(who.style, {
         height: `${person}px`,
         width: `${person * 0.34}px`,
-        transform: `translate3d(${-W / 2 - 22}px, ${H / 2 - person / 2}px, ${D / 2 + 8}px) rotateY(38deg)`,
+        transform: `translate3d(${-W / 2 - 22}px, ${H / 2 - person / 2}px, ${D / 2 + 8}px) rotateY(${-view.turn}deg)`,
       })
     },
   }
@@ -563,14 +598,17 @@ document.querySelectorAll('[data-size-picker]').forEach((root) => {
   // The panel now holds its details, so the room size-picker.css kept for them can go.
   root.classList.add('is-ready')
 
-  // Roll the door up once the unit is mostly on screen.
+  // Roll the door up once the unit is mostly on screen: the unit, not the whole picker, which
+  // on a phone is far taller than the screen and left the unit shut in plain view (12/23/2026).
   const io = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return
       io.disconnect()
-      setTimeout(() => setOpen(true), 150)
+      // Not behind the door that lifts as the page arrives (motion.css): it would miss the start.
+      const arriving = document.querySelector('.door-transition')?.getAnimations() ?? []
+      Promise.allSettled(arriving.map((a) => a.finished)).then(() => setTimeout(() => open || setOpen(true), 150))
     },
-    { threshold: 0.35 },
+    { threshold: 0.6 },
   )
-  io.observe(root)
+  io.observe(stage)
 })
