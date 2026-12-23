@@ -150,15 +150,15 @@
   align-self: center;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--color-lime);
-  color: var(--color-ink);
+  background: var(--color-marigold);
+  color: var(--color-special);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
 .gs-pin-wrap.on .gs-pin-special {
-  background: var(--color-ink);
-  color: var(--color-lime);
+  background: var(--color-special);
+  color: var(--color-marigold);
 }
 
 /* ---------- preview card ----------

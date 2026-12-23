@@ -16,6 +16,53 @@ test('the live list shows every size, a special with its full terms, and Rent le
   await expect(special.getByRole('link', { name: /^Rent/ })).toHaveAttribute('href', /^\/checkout\/\?unit=pg_/)
 })
 
+test('a special leads with its discount, at the top of the list and on its size', async ({ page }) => {
+  await page.goto('/locations/temecula/')
+  const panel = page.locator('[data-live-special="temecula"]')
+  await expect(panel).toContainText('50% OFF')
+  await expect(panel).toContainText("on 8' × 10' unit")
+  const special = rows(page).filter({ hasText: "8' × 10'" })
+  await expect(special.getByText('50% OFF')).toBeVisible()
+  await expect(special.getByText('First 2 Months')).toBeVisible()
+})
+
+test('on a phone the prices and Rent line up on the right, beside the size and its features', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/locations/temecula/')
+  await expect(rows(page)).toHaveCount(12)
+  const edges = await rows(page).evaluateAll((all) =>
+    all.map((row) => {
+      const box = (name) => row.querySelector(name).getBoundingClientRect()
+      return { size: box('.row-name').left, features: box('.row-features').right, price: box('.row-money').left, rent: box('.row-action a').right }
+    }),
+  )
+  for (const key of ['size', 'price', 'rent']) expect(new Set(edges.map((e) => Math.round(e[key]))).size, `one ${key} edge down the list`).toBe(1)
+  for (const e of edges) expect(e.features).toBeLessThan(e.price)
+})
+
+// 12/23/2026: on a tablet the features ran into the price and the fee on every row.
+for (const width of [320, 390, 768, 820, 1024, 1280]) {
+  test(`no words in a row lie over each other at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/locations/temecula/')
+    await expect(rows(page)).toHaveCount(12)
+    const crowded = await rows(page).evaluateAll((all) =>
+      all.filter((row) => {
+        const words = []
+        const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(walk.currentNode)
+          if (walk.currentNode.textContent.trim() && !walk.currentNode.parentElement.closest('.sr-only')) words.push([...range.getClientRects()].filter((r) => r.width && r.height))
+        }
+        const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5
+        return words.some((a, i) => words.slice(i + 1).some((b) => a.some((x) => b.some((y) => over(x, y)))))
+      }).map((row) => row.dataset.size),
+    )
+    expect(crowded).toEqual([])
+  })
+}
+
 test('a size looked at before is one line under the facility’s name, and its row is labeled', async ({ page }) => {
   await page.goto('/locations/temecula/?size=8x10')
   await expect(page.locator('[data-size-here]')).toContainText('Temecula has the 8×10 you looked at, $50 /mo for 2 months, then $100.')

@@ -6,7 +6,7 @@ const CARD =
   'group/card flex items-center gap-3.5 rounded-card border border-line bg-white p-2 pr-3.5 ' +
   '[transition:border-color_0.2s,box-shadow_0.2s] hover:border-ink/30 hover:shadow-[0_8px_22px_-14px_rgb(16_18_14/0.35)]'
 // A small "Special" pill beside the city, shown by src/scripts/live-prices.js when Cubby has one there.
-const SPECIAL_TAG = 'rounded-full bg-lime px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.4] tracking-[0.04em] text-ink'
+const SPECIAL_TAG = 'rounded-full bg-special px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.4] tracking-[0.04em] text-marigold'
 
 // The other facilities as small cards at the foot of a location page: a photo, the city
 // and its region, and the lowest monthly rate. The rate starts as the snapshot's and

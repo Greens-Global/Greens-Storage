@@ -1,8 +1,8 @@
 // The live unit list on a facility page (markup: LiveUnits in
 // src/components/facility/UnitsSection.jsx). Reads the facility from Cubby's storefront,
 // checks every price (src/lib/cubbyUnits.js) and draws one row per size open to rent:
-// a drawing of it to scale, the size, what kind of space it is, the special on it (Cubby's name for it, in a green
-// tag), the price to the cent with the fee under it, and Rent, which opens our checkout
+// a drawing of it to scale, the size, what kind of space it is, the special on it (Cubby's name for it,
+// the discount first), the price to the cent with the fee under it, and Rent, which opens our checkout
 // with that size in it, with "Only 2 left!" over it when Cubby says a size is nearly gone.
 // An enclosed garage (src/data/inventory.js) is listed under parking too. Everything Cubby
 // sends is put on the page as text, never as markup.
@@ -11,6 +11,7 @@ import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, liveRows, rentHref, withGarages } from '../lib/cubbyUnits.js'
 import { sizeIcon } from '../lib/sizeIcon.js'
 import { button, cx } from '../lib/ui.js'
+import { offerParts } from '../lib/offer.js'
 import { keepPlace } from './keep-place.js'
 import { rentArrow } from './rent-arrow.js'
 
@@ -19,31 +20,31 @@ const API = 'https://api.cubbystorage.com/sf'
 const WAIT_MS = 10000
 
 // Drawing and size | the special and what the space has | price | Rent: nothing floats
-// alone at either edge. On a phone: the size, what it has under it, then the price and
-// Rent. The row under the pointer turns white, a little past the text on each side, so
-// the eye can follow it across to its price and Rent.
+// alone at either edge. The row under the pointer turns white, a little past the text on
+// each side, so the eye can follow it across to its price and Rent. On a phone or a tablet, two columns:
+// the size and what it has on the left, the price and Rent on the right (Neil, 12/23/2026).
+// That layout is in src/styles/facility.css, by the row-... names here.
 const ROW =
   'live-row [&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)] grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
-  'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff] ' +
-  'max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:items-start max-[760px]:gap-x-4'
+  'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff]'
 // The middle of a row: the special, then everything Cubby lists about the space.
-const ABOUT = 'grid content-center justify-items-start gap-2 max-[760px]:col-span-2'
-// The special, in Cubby's own words, as a green tag a visitor sees while scanning the list:
-// as wide as its words, on one line on a wide screen.
+const ABOUT = 'row-about grid content-center justify-items-start gap-2'
+// The special in Cubby's own words, its discount first (src/lib/offer.js), in the specials'
+// own colors: a tag as wide as its words, and on a phone a band across the screen.
 const SPECIAL =
-  'inline-flex w-fit max-w-[22rem] items-center gap-2 rounded-full bg-lime px-3.5 py-1.5 text-[13.5px] font-bold leading-[1.25] text-ink ' +
-  'min-[1100px]:max-w-none min-[1100px]:whitespace-nowrap'
+  'row-special flex w-fit items-center gap-x-3.5 rounded-lg bg-special px-3.5 py-2 text-[13.5px] font-semibold leading-[1.3] text-white'
+const DISCOUNT = 'row-discount flex-none whitespace-nowrap font-display text-[20px] font-extrabold leading-none tracking-[-0.03em] text-marigold'
+const TERMS = 'grid min-[1100px]:flex min-[1100px]:gap-x-3'
 // What the space has, as Cubby lists it: a ticked list that fills the row's middle in as
 // many columns as fit.
-// (About 156px a column: three or four beside the price on a wide screen, two on a phone.)
-const FEATURES = 'group/feat grid w-full grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-x-4 gap-y-0.5 text-[13px] leading-[1.45] text-slate'
+// (About 156px a column: three or four beside the price on a wide screen; one list on a phone.)
+const FEATURES = 'row-features group/feat grid w-full grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-x-4 gap-y-0.5 text-[13px] leading-[1.45] text-slate'
 const FEATURE = 'flex items-start gap-1.5'
 // On a phone a row shows PHONE_FEATURES of its features and a button for the rest;
 // a computer shows them all.
 const PHONE_FEATURES = 4
 const FEATURE_LATER = 'max-[760px]:hidden max-[760px]:group-[.is-open]/feat:flex'
-const MORE_FEATURES =
-  'hidden min-h-11 items-center gap-1 text-[13.5px] font-bold text-lime-deep underline decoration-line underline-offset-[3px] max-[760px]:inline-flex'
+const MORE_FEATURES = 'row-more hidden min-h-11 items-center gap-1 text-[13.5px] font-bold text-lime-deep underline decoration-line underline-offset-[3px]'
 const TICK = 'flex-none font-bold text-lime-deep'
 // Cubby's own groupings of a facility's spaces, as filters above the lists: the same pill,
 // class for class, as the filters on the locations page ("on" marks the one picked).
@@ -52,16 +53,19 @@ const FILTER =
   'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold max-[760px]:min-h-11 ' +
   '[transition:border-color_0.15s,background-color_0.15s] hover:border-lime-deep ' +
   '[&.on]:border-ink [&.on]:bg-ink [&.on]:text-white [&.on]:hover:border-lime-deep'
-const SPECIAL_MARK = 'flex-none rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-lime'
 // The size's own drawing at the left of its row, to scale (src/lib/sizeIcon.js): a little
-// smaller on a phone, where it shares the line with the size.
-const NAME = 'flex items-center gap-4 max-[760px]:gap-3'
-const ICON = 'h-[72px] w-24 flex-none max-[760px]:h-[54px] max-[760px]:w-[72px]'
+// smaller on a phone and after the size, so every size starts at the left edge.
+const NAME = 'row-name flex items-center gap-4'
+const ICON = 'row-icon h-[72px] w-24 flex-none'
+const DETAIL = 'row-detail text-[15px] text-slate'
 const SIZE = 'font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] max-[760px]:text-[21px]'
 const SMALL = 'text-[13.5px] text-slate'
 // Rent, with "Only 2 left!" over it when a size is nearly gone: where the eye already is.
-const ACTION = 'grid justify-items-end gap-1.5 justify-self-end max-[760px]:col-span-2 max-[760px]:justify-items-start max-[760px]:justify-self-start'
-const FEW_LEFT = 'rounded-full bg-alert px-2.5 py-0.5 text-[12px] font-bold leading-[1.4] text-white'
+const ACTION = 'row-action grid justify-items-end gap-1.5 justify-self-end'
+// On a phone the price and Rent are one column, Rent at the foot of it; on a computer each is
+// a column of the row.
+const MONEY = 'row-money contents'
+const FEW_LEFT = 'row-left rounded-full bg-alert px-2.5 py-0.5 text-[12px] font-bold leading-[1.4] text-white'
 const RENT = button({ size: 'sm' })
 
 function el(tag, className, text) {
@@ -93,7 +97,7 @@ function iconFor(row) {
 // long a promotion lasts, and the fee. A size whose price could not be proved says the
 // checkout shows it, and nothing else.
 function priceTag(row, feeWords) {
-  const tag = el('p', 'whitespace-nowrap text-right max-[760px]:text-left max-[760px]:col-start-1')
+  const tag = el('p', 'row-price whitespace-nowrap text-right')
   if (!row.price) {
     tag.append(el('span', SMALL, 'Price shown at checkout'))
     return tag
@@ -104,8 +108,8 @@ function priceTag(row, feeWords) {
     was.setAttribute('aria-label', `Regular rent ${dollars(rent)} a month`)
     tag.append(was)
   }
-  tag.append(el('strong', 'font-display text-[22px] font-extrabold tracking-[-0.02em]', dollars(promo ?? rent)), el('span', SMALL, ' /mo'))
-  if (promo !== null) tag.append(el('span', 'block pt-0.5 text-[13.5px] font-semibold text-lime-deep', `for ${months} ${months === 1 ? 'month' : 'months'}, then ${dollars(rent)}`))
+  tag.append(el('strong', 'row-rent font-display text-[22px] font-extrabold tracking-[-0.02em]', dollars(promo ?? rent)), el('span', SMALL, ' /mo'))
+  if (promo !== null) tag.append(el('span', 'block pt-0.5 text-[13.5px] font-semibold text-marigold-deep row-then', `for ${months} ${months === 1 ? 'month' : 'months'}, then ${dollars(rent)}`))
   tag.append(el('span', 'block pt-1 text-[12.5px] leading-[1.35] text-slate', feeWords))
   // The first month with the fee, the figure people ask the office for.
   const first = el('span', 'block text-[12.5px] leading-[1.35] text-slate', 'First month ')
@@ -129,7 +133,10 @@ function aboutFor(row) {
   const about = el('div', ABOUT)
   if (row.special) {
     const tag = el('p', SPECIAL)
-    tag.append(el('span', SPECIAL_MARK, 'Special'), el('span', '', row.special.name))
+    const { off, parts } = offerParts(row.special)
+    const terms = el('span', TERMS)
+    terms.append(...parts.map((words) => el('span', '', words)))
+    tag.append(el('span', 'sr-only', 'Special:'), ...(off ? [el('strong', DISCOUNT, off)] : []), terms)
     about.append(tag)
   }
   if (row.features.length) {
@@ -187,7 +194,7 @@ function priceWords(price) {
 }
 
 function rowFor(row, context) {
-  const item = el('li', ROW)
+  const item = el('li', cx(ROW, row.special && 'on-special'))
   item.dataset.unit = row.id
   // For src/scripts/facility-page.js, which finds the size a visitor looked at.
   item.dataset.size = row.size
@@ -196,13 +203,15 @@ function rowFor(row, context) {
   item.dataset.measure = String(row.parking ? row.depth : row.width * row.depth)
   item.dataset.sizeKey = row.parking ? `p${row.depth}` : [row.width, row.depth].sort((a, b) => a - b).join('x')
   item.dataset.collections = JSON.stringify(row.collections)
-  const words = el('div', 'grid min-w-0 gap-1')
-  words.append(el('p', SIZE, row.size), el('p', 'text-[15px] text-slate', row.detail))
+  const words = el('div', 'row-words grid min-w-0 gap-1')
+  words.append(el('p', SIZE, row.size), el('p', DETAIL, row.detail))
   const name = el('div', NAME)
   const icon = iconFor(row)
   if (icon) name.append(icon)
   name.append(words)
-  item.append(name, aboutFor(row), priceTag(row, context.feeWords), actionFor(row, context))
+  const money = el('div', MONEY)
+  money.append(priceTag(row, context.feeWords), actionFor(row, context))
+  item.append(name, aboutFor(row), money)
   return item
 }
 
