@@ -74,3 +74,16 @@ test('the place table covers California ZIP codes and towns', () => {
   assert.ok(places.towns.length > 1000)
   assert.ok(Object.keys(places.zips).every((z) => z >= '90000' && z <= '96199'))
 })
+
+// 12/22/2026: "ca" was cut off the end of any search, so "Santa Monica" looked for "Santa Moni".
+test('placeFor: towns that end in "ca", accents and a second name', () => {
+  for (const town of ['Santa Monica', 'Manteca', 'Pacifica', 'Mecca', 'Loma Rica']) {
+    assert.equal(placeFor(town, places)?.name, town)
+    assert.equal(placeFor(`${town}, CA`, places)?.name, town)
+    assert.equal(placeFor(`${town} california`, places)?.name, town)
+  }
+  assert.match(placeFor('Ventura', places).name, /Ventura/)
+  assert.match(placeFor('Paso Robles', places).name, /Paso Robles/)
+  assert.equal(placeFor('Pinon Hills', places)?.name, 'Piñon Hills')
+  assert.ok(places.towns.every(([name]) => placeFor(name, places)), 'every town in the table answers to its own name')
+})

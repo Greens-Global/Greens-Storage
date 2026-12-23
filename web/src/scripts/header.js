@@ -75,13 +75,14 @@ if (links && glide) {
     caret.addEventListener('click', () => {
       const opening = !item.classList.contains('open')
       menus.forEach((m) => m !== item && close(m))
-      item.classList.remove('closed')
+      item.classList.toggle('closed', !opening)
       item.classList.toggle('open', opening)
       sync(item)
     })
     item.addEventListener('mouseenter', () => sync(item))
     item.addEventListener('mouseleave', () => {
-      item.classList.remove('closed')
+      // Closed with its own button, which still has focus: it stays closed.
+      if (!item.contains(document.activeElement)) item.classList.remove('closed')
       requestAnimationFrame(() => sync(item))
     })
     item.addEventListener('focusin', () => sync(item))
@@ -97,7 +98,8 @@ if (links && glide) {
       caret.focus()
     })
   })
-  document.addEventListener('click', (e) => menus.forEach((m) => !m.contains(e.target) && close(m)))
+  // pointerdown, not click: an iPhone or iPad sends no click for a tap on plain page.
+  document.addEventListener('pointerdown', (e) => menus.forEach((m) => !m.contains(e.target) && close(m)))
   // Rest on the current page without sliding in; redo once web fonts settle the widths.
   const rest = () => {
     glide.classList.add('no-anim')
@@ -109,6 +111,8 @@ if (links && glide) {
   window.addEventListener('resize', rest, { passive: true })
 }
 if (header) {
+  // Reached with the Tab key while it was scrolled away: bring it back.
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'))
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   // The bar's text wraps to a second line on a narrow screen, so its height changes.
@@ -228,7 +232,7 @@ if (phoneBar) {
     const close = () => {
       if (callList.open) callList.open = false
     }
-    document.addEventListener('click', (e) => {
+    document.addEventListener('pointerdown', (e) => {
       if (!callList.contains(e.target)) close()
     })
     document.addEventListener('keydown', (e) => {

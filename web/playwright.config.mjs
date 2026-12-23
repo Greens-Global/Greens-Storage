@@ -1,6 +1,9 @@
 // Browser checks of the built site (e2e/): every page at desktop and phone width, the
 // accessibility checker, and the controls a visitor uses. Run `npm run build` first;
-// `npm run test:browser` then serves dist/ and drives a real Chromium against it.
+// `npm run test:browser` then serves dist/ and drives a real Chromium against it, and
+// `npm run test:safari` does the same with WebKit, the engine of Safari and of every browser
+// on an iPhone. Build with any PUBLIC_CUBBY_KEY in the shape of a key to test the live prices
+// (e2e/site.mjs answers for Cubby). CI runs all four.
 import { defineConfig, devices } from '@playwright/test'
 
 // Astro's preview port. Locally a preview that is already running is reused (Astro
@@ -17,6 +20,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' } },
+    { name: 'safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'iphone', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {
     command: `npx astro preview --port ${PORT}`,

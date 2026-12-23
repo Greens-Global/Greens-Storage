@@ -35,7 +35,9 @@ document.querySelectorAll('[data-gallery]').forEach((gallery) => {
       photo.hidden = i !== current && i !== before
     })
     thumbs.forEach((thumb, i) => thumb.classList.toggle('on', i === current))
-    thumbs[current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    // Only the row of thumbnails moves, never the page.
+    const strip = thumbs[current]?.parentElement
+    if (strip) strip.scrollLeft = thumbs[current].offsetLeft - strip.offsetLeft - (strip.clientWidth - thumbs[current].offsetWidth) / 2
     if (count) count.textContent = `Photo ${current + 1} of ${photos.length}`
     tidyUp = setTimeout(() => photos.forEach((photo, i) => (photo.hidden = i !== current)), FADE_MS)
   }

@@ -187,9 +187,13 @@ function start(root) {
     root.querySelector(`[data-staff-view="${name}"] h2`).focus()
   }
 
+  // The end of the conversation, where the newest line and the buttons to press are. Called
+  // after something is shown there: called before, new buttons sat below the edge, cut off.
+  const showEnd = () => (thread.scrollTop = thread.scrollHeight)
+
   function post(node) {
     thread.append(node)
-    thread.scrollTop = thread.scrollHeight
+    showEnd()
     return node
   }
 
@@ -305,7 +309,7 @@ function start(root) {
       done.push(text)
       progress.hidden = false
       rows(progress, step, done, (row, each) => write(row, 'text', each))
-      thread.scrollTop = thread.scrollHeight
+      showEnd()
     }
     // Runs a step that talks to the backend; a failure closes the card with a plain line.
     const attempt = async (work) => {
@@ -333,10 +337,12 @@ function start(root) {
       const answer = await attempt(() => api.openPullRequest(change, tick))
       if (answer?.ready) reveal(card, 'publish')
       else if (answer) close(card, answer.note)
+      showEnd()
     })
     card.querySelector('[data-publish-now]').addEventListener('click', async () => {
       reveal(card, 'publish', false)
       if ((await attempt(() => api.publish(change, tick))) !== null) reveal(card, 'published')
+      showEnd()
     })
     card.querySelector('[data-discard]').addEventListener('click', () => {
       open = null
