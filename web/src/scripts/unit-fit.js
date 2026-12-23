@@ -15,8 +15,8 @@ import { rentArrow } from './rent-arrow.js'
 const API = 'https://api.cubbystorage.com/sf'
 const WAIT_MS = 10000
 const LINK = 'text-[14.5px] font-semibold text-lime-deep underline-offset-4 hover:underline'
-const SPECIAL = 'inline-flex items-center gap-2 rounded-lg bg-special px-3 py-1.5 text-[13px] font-bold leading-[1.3] text-white'
-const MARK = 'text-[11px] font-bold uppercase tracking-[0.05em] text-marigold'
+const SPECIAL = 'inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 text-[13px] font-bold leading-[1.3] text-ink'
+const MARK = 'rounded-full bg-ink px-1.5 py-px text-[10px] font-bold uppercase tracking-[0.05em] text-lime'
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? '', textContent: text ?? '' })
 

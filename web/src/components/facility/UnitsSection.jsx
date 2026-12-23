@@ -5,10 +5,10 @@ import { button, cx, section, wrap } from '../../lib/ui.js'
 import Icon from '../Icon.jsx'
 import PriceList from './PriceList.jsx'
 
-// This facility's specials (src/scripts/live-prices.js), in the specials' own colors: side by
-// side where there is room, and on a phone a panel from edge to edge with one under the other.
+// This facility's specials, the same pale green box as the home page and the location cards.
+// On a wide screen each special keeps to one line, and the box is as wide as its words.
 const SPECIALS_BOX =
-  'specials-panel flex w-fit flex-wrap gap-x-9 gap-y-4 rounded-card bg-special px-6 py-4 text-white max-[1199px]:max-w-[26rem] max-[1023px]:max-w-none'
+  'specials-panel flex w-fit items-start gap-2.5 rounded-card border border-lime/30 bg-lime-wash px-4 py-3 text-[14px] leading-[1.45] min-[1200px]:whitespace-nowrap max-[1199px]:max-w-[34rem] max-[1023px]:max-w-none'
 const liveIntro = (desk) => `Live prices for the sizes open to rent today. Rent one online in a few minutes, or ${desk.call} and our team will help you choose.`
 
 // The list itself is drawn in the browser from Cubby's live prices (src/scripts/live-units.js,

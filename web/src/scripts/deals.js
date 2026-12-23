@@ -10,8 +10,8 @@ import { dollars } from '../lib/cubbyUnits.js'
 const SHOWN = 3
 const SHOWN_COMPACT = 2
 const STRIP = 'flex flex-wrap items-stretch gap-1.5'
-const MARK = 'self-center rounded-full bg-special px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-marigold'
-const TILE = 'grid justify-items-center rounded-[10px] border border-marigold/60 bg-marigold/10 px-2.5 py-1 text-center leading-[1.25]'
+const MARK = 'self-center rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-lime'
+const TILE = 'grid justify-items-center rounded-[10px] border border-lime/30 bg-lime-wash px-2.5 py-1 text-center leading-[1.25]'
 const MORE = 'self-center pl-0.5 text-[12.5px] font-semibold text-slate'
 // On the map's narrow preview card: the mark on a line of its own and two tags sharing
 // the row under it.
@@ -25,7 +25,7 @@ function tile(deal, compact) {
   // Read as one sentence; the crossed-out price would otherwise be heard as the price.
   box.setAttribute('role', 'img')
   box.setAttribute('aria-label', `${deal.size}${deal.parking ? ' space' : ' unit'}: ${dollars(deal.promo)} a month for ${months(deal.months)}, regularly ${dollars(deal.rent)}`)
-  const now = make('span', `${compact ? COMPACT.now : 'text-[14px]'} font-extrabold text-special`, dollars(deal.promo))
+  const now = make('span', `${compact ? COMPACT.now : 'text-[14px]'} font-extrabold text-lime-deep`, dollars(deal.promo))
   now.append(make('span', 'text-[11px] font-semibold', '/mo'))
   box.append(make('span', 'text-[12.5px] font-bold text-ink', deal.size), make('s', 'text-[12px] text-slate', dollars(deal.rent)), now, make('span', 'text-[10.5px] text-slate', compact ? months(deal.months) : `for ${months(deal.months)}`))
   return box

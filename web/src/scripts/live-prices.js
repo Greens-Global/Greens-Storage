@@ -15,7 +15,7 @@
 import { ADMIN_FEE, adminFeeLine } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { dollars, facilitySummary } from '../lib/cubbyUnits.js'
-import { offerParts } from '../lib/offer.js'
+import { offerNodes } from '../lib/offer.js'
 import { priceLines, specialParts } from '../lib/priceLines.js'
 import { dealStrip } from './deals.js'
 import { GS } from './gs.js'
@@ -45,24 +45,20 @@ function withLive(prices, live) {
   return { ...parts, from: cents.length ? dollars(Math.min(...cents)) : null, lines, fee: lines.length ? adminFeeLine : '', specials: live.specials, deals: live.deals }
 }
 
-// A facility's specials, one line each: the discount, the rest of Cubby's name for it, and the
-// sizes it is on. Built as text: nothing Cubby sends is read as markup.
-const OFFER = 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4'
-const DISCOUNT = 'grid font-display text-[34px] font-extrabold leading-[0.95] tracking-[-0.03em] text-marigold'
-function specialLine(special) {
+// A box of a facility's specials: the "Special" mark, then one line each, the offer in
+// Cubby's words and the sizes after it. Built as text: nothing Cubby sends is read as markup.
+const MARK = 'offer-mark flex-none self-start rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-lime'
+function specialsBox(specials) {
   const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' })
-  const { off, parts } = offerParts(special)
-  const line = make('span', OFFER)
-  const words = make('span', off ? 'grid' : 'col-span-2 grid')
-  words.append(...parts.map((text) => make('strong', 'text-[15.5px] font-bold leading-[1.35]', text)), make('span', 'pt-0.5 text-[13.5px] leading-[1.4] text-white/75', specialParts([special])[0].sizes))
-  if (off) {
-    const discount = make('strong', DISCOUNT)
-    const [percent, word] = off.split(' ')
-    discount.append(make('span', '', percent), ' ', make('span', 'text-[17px] tracking-[0.02em]', word))
-    line.append(discount)
+  const lines = make('span', 'grid gap-0.5')
+  for (const special of specials) {
+    const line = make('span', 'offer block')
+    const name = make('strong', 'offer-name font-semibold text-ink')
+    name.append(...offerNodes(special))
+    line.append(name, make('span', 'offer-sizes text-slate', ` ${specialParts([special])[0].sizes}`))
+    lines.append(line)
   }
-  line.append(words)
-  return line
+  return [make('span', MARK, specials.length > 1 ? 'Specials' : 'Special'), lines]
 }
 
 const each = (attr, slug, fn) => document.querySelectorAll(`[${attr}="${CSS.escape(slug)}"]`).forEach(fn)
@@ -72,7 +68,7 @@ function paint(locations) {
     each('data-live-from', slug, (el) => (el.textContent = p.from ? `From ${p.from} a month` : ''))
     each('data-live-offer', slug, (el) => (el.textContent = p.lines.join(' · ')))
     each('data-live-special', slug, (el) => {
-      el.replaceChildren(...p.specials.map(specialLine))
+      el.replaceChildren(...specialsBox(p.specials))
       el.hidden = !p.specials.length
     })
     each('data-live-deals', slug, (el) => {

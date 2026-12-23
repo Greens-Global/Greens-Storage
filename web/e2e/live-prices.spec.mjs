@@ -16,14 +16,18 @@ test('the live list shows every size, a special with its full terms, and Rent le
   await expect(special.getByRole('link', { name: /^Rent/ })).toHaveAttribute('href', /^\/checkout\/\?unit=pg_/)
 })
 
-test('a special leads with its discount, at the top of the list and on its size', async ({ page }) => {
+test('on a phone a special leads with its discount, at the top of the list and on its size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/locations/temecula/')
   const panel = page.locator('[data-live-special="temecula"]')
-  await expect(panel).toContainText('50% OFF')
+  await expect(panel).toContainText('First 2 Months 50% Off')
   await expect(panel).toContainText("on 8' × 10' unit")
   const special = rows(page).filter({ hasText: "8' × 10'" })
-  await expect(special.getByText('50% OFF')).toBeVisible()
-  await expect(special.getByText('First 2 Months')).toBeVisible()
+  for (const place of [panel, special]) {
+    const discount = await place.getByText('50% Off', { exact: true }).boundingBox()
+    const terms = await place.getByText('First 2 Months', { exact: true }).boundingBox()
+    expect(discount.x + discount.width).toBeLessThan(terms.x)
+  }
 })
 
 test('on a phone the prices and Rent line up on the right, beside the size and its features', async ({ page }) => {

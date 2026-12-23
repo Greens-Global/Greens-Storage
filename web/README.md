@@ -107,11 +107,6 @@ month" appears on any built page.
 always with dark text on it; `text-lime-deep` is the green for words on a light
 background. Do not add a second green.
 
-**Specials have their own colors** (Neil, 12/23/2026), so an offer is never mistaken for a
-button: marigold on forest green (`text-marigold` on `bg-special`), with `text-marigold-deep`
-for a special's terms beside its price. They mean a special and nothing else. The discount
-leads ("60% OFF") and every other word of Cubby's name stays with it (`src/lib/offer.js`).
-
 **Motion.** The rules: the visitor causes it, it plays once, a control answers in about
 a quarter of a second, the page-change door takes just under half a second, text is never
 hidden waiting for an animation, and with reduced motion the page shows the end state.
