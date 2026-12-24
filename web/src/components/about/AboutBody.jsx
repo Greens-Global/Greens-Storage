@@ -24,8 +24,8 @@ export default function AboutBody({ locations }) {
         <div className="grid content-start gap-3">
           <h2 className="text-h-md">Our story</h2>
           <p className="text-slate">
-            Greens Storage was founded in 2001 with one facility in Temecula. It has since grown to locations across Riverside and San Diego
-            County, run with the same care for every customer.
+            Greens Storage was founded in 2001 with one facility in Temecula. It has since expanded across California and into Texas, run with
+            the same care for every customer.
           </p>
           <h2 className="mt-4 text-h-sm">Our facilities</h2>
           <p className="text-slate">
