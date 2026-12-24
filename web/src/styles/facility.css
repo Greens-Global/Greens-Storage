@@ -132,20 +132,21 @@
   .live-row[hidden] {
     display: none;
   }
+  /* The divider before the price column: its gap's middle, plus the row's 12px padding. */
   .live-row::before {
     content: '';
     position: absolute;
-    inset: 0 calc(var(--side) + 14px) 0 auto;
+    inset: 0 calc(var(--side) + 26px) 0 auto;
     width: 1px;
     background: var(--color-line);
   }
   .live-row.is-wanted {
     background: var(--color-lime-wash);
-    box-shadow: calc(var(--gutter) * -1) 0 0 var(--color-lime-wash), var(--gutter) 0 0 var(--color-lime-wash);
   }
-  /* The box reaches 12px past the text on each side, so sizes and prices keep their edges. */
+  /* The box sits on the lines' edges; its border and padding put the text 12px in, like
+     every other row. */
   .live-row.on-special {
-    margin: 14px -12px;
+    margin: 14px 0;
     padding-inline: 10px;
     overflow: hidden;
     border: 2px solid var(--color-lime);
@@ -288,8 +289,9 @@
   box-shadow: none;
 }
 @media (min-width: 1024px) {
+  /* On the lines' edges, the text 12px in like every row: 3px of border, 9px of padding. */
   .live-row.on-special.is-picked {
-    margin: 12px -16px;
-    padding-inline: 13px;
+    margin: 12px 0;
+    padding-inline: 9px;
   }
 }
