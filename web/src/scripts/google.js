@@ -11,6 +11,8 @@ import { hasOptedOut, hasSignal } from './opt-out.js'
 const STORE_KEY = 'gs-ad'
 const tracked = mayTrack({ host: window.location.hostname, optedOut: hasSignal() || hasOptedOut() })
 const cubbyCounts = document.querySelector(`script[src="${CUBBY_SCRIPT}"]`) !== null
+// Google holds a visit for a few seconds before it sends it, so where a visitor can opt out it never runs.
+const hasOptOutButton = document.querySelector('[data-privacy-choice]') !== null
 
 function startGoogle() {
   window.dataLayer = window.dataLayer || []
@@ -57,7 +59,7 @@ function carryAdToCheckout(ad) {
 }
 
 if (tracked) {
-  if (!cubbyCounts) startGoogle()
+  if (!cubbyCounts && !hasOptOutButton) startGoogle()
   carryAdToCheckout(adForThisVisit())
 }
 
