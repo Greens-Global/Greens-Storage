@@ -13,9 +13,9 @@ const FACTS = [
 // The About page under its title: what Greens Storage is and how renting works on the
 // left, and every facility with its address on the right.
 //
-// It opens with the company's own "About Us" paragraph, word for word as it stood on the
-// old site (Pranshu, 12/17/2026). This is the one page that names the founder, the
-// founding year and Greens Global; a test keeps them off every other page.
+// It opens with a short story: founded in 2001 in Temecula (Neil, 12/23/2026). No page names
+// the founder or Greens Global, and this is the one page with the founding year; tests keep
+// it that way.
 //   locations  every facility
 export default function AboutBody({ locations }) {
   return (
@@ -23,21 +23,16 @@ export default function AboutBody({ locations }) {
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-[clamp(28px,4vw,64px)] max-[960px]:grid-cols-1')}>
         <div className="grid content-start gap-3">
           <h2 className="text-h-md">Our story</h2>
-          <p className="max-w-[62ch] text-slate">
-            Greens Storage was founded in 2001 by Dr. Rajesh J. Kadakia. The first location was Greens Storage, Temecula, and has since expanded
-            into multiple locations in Riverside and San Diego County. Built on a strong foundation of family values and service, Greens Storage
-            has evolved over the years to become one of the region’s premier storage experiences.
-          </p>
-          <p className="max-w-[62ch] text-slate">
-            Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family
-            owned and operated since 1955.
+          <p className="text-slate">
+            Greens Storage was founded in 2001 with one facility in Temecula. It has since grown to locations across Riverside and San Diego
+            County, run with the same care for every customer.
           </p>
           <h2 className="mt-4 text-h-sm">Our facilities</h2>
-          <p className="max-w-[62ch] text-slate">
+          <p className="text-slate">
             Greens Storage has four facilities in Southern California, in Temecula, Murrieta, Escondido and Valley Center, and one in Fairfield in
             Northern California.
           </p>
-          <p className="max-w-[62ch] text-slate">
+          <p className="text-slate">
             Between them they rent storage units from a 5×5 closet to enclosed garages, and parking for RVs, boats, trailers and cars up to 50 feet
             long.
           </p>

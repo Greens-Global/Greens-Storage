@@ -215,6 +215,23 @@ test.describe('a special that is picked', () => {
     await expect(page.locator('.is-picked').first()).toBeInViewport({ ratio: 1 })
   })
 
+  test('a filter says the list is filtered, and its x or "Show all sizes" takes it off', async ({ page }) => {
+    await page.goto('/facility/greens-storage-temecula')
+    const band = page.getByRole('status').filter({ hasText: 'Showing only' })
+    await expect(band).toBeHidden()
+    const small = page.locator('[data-filter="Small"]')
+    await small.click()
+    await expect(band).toHaveText(/Showing only Small\. The other sizes are hidden\./)
+    await expect(small.locator('[aria-hidden="true"]')).toBeVisible()
+    await page.getByRole('button', { name: 'Show all sizes' }).click()
+    await expect(page.locator('.live-row:visible')).toHaveCount(13)
+    await expect(band).toBeHidden()
+    await small.click()
+    await small.click()
+    await expect(page.locator('.live-row:visible')).toHaveCount(13)
+    await expect(page.locator('[data-filter=""]')).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('clears a filter that was hiding its sizes', async ({ page }) => {
     await page.goto('/facility/greens-storage-temecula')
     await page.locator('[data-filter="Small"]').click()
