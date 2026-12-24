@@ -21,13 +21,13 @@ test('a page with no headings, or no page, has no contents', () => {
   assert.deepEqual(legalContents(undefined), [])
 })
 
-test('the Privacy Policy lists its 16 sections and the three state sections', () => {
+test('the Privacy Policy lists its 16 sections, the opt-out and the three state sections', () => {
   const html = readFileSync(new URL('../src/data/legal/privacy-policy.html', import.meta.url), 'utf8')
   const items = legalContents(html)
   assert.equal(items.filter((h) => h.level === 2).length, 16)
   assert.deepEqual(
     items.filter((h) => h.level === 3).map((h) => h.id),
-    ['california', 'texas', 'other-states'],
+    ['privacy-choices', 'california', 'texas', 'other-states'],
   )
   assert.equal(new Set(items.map((h) => h.id)).size, items.length, 'every section has its own anchor')
 })

@@ -76,6 +76,42 @@ test('a browser that asks not to be tracked is not', async ({ page, google }) =>
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
 })
 
+test('the opt-out button stops Google, removes its cookies and can be undone', async ({ page, context, google }) => {
+  await page.goto(`${WWW}/`)
+  await page.getByRole('link', { name: 'Your Privacy Choices' }).click()
+  await expect(page).toHaveURL(`${WWW}/privacy-policy/#privacy-choices`)
+  const status = page.locator('[data-privacy-status]')
+  await expect(status).toHaveText('Analytics and advertising cookies are allowed in this browser.')
+  await context.addCookies(['_ga', '_gcl_au'].map((name) => ({ name, value: '1', domain: '.greensstorage.com', path: '/' })))
+  await page.getByRole('button', { name: 'Do Not Sell or Share My Personal Information' }).click()
+  await expect(status).toContainText('Opt-Out Request Honored.')
+  expect((await context.cookies(WWW)).filter(({ name }) => name.startsWith('_'))).toEqual([])
+  const asked = google.length
+  await page.goto(`${WWW}/?gclid=TEST`)
+  await page.waitForLoadState('load')
+  expect(google.length, 'nothing more is asked of Google').toBe(asked)
+  expect(await page.evaluate(() => [typeof window.gtag, sessionStorage.length])).toEqual(['undefined', 0])
+  await page.goto(`${WWW}/privacy-policy/`)
+  await page.getByRole('button', { name: 'Undo my opt-out' }).click()
+  await page.goto(`${WWW}/`)
+  await expect.poll(() => google.length).toBeGreaterThan(asked)
+})
+
+test('the Privacy Policy says that a Global Privacy Control signal was honored', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true }))
+  await page.goto(`${WWW}/privacy-policy/#privacy-choices`)
+  await expect(page.locator('[data-privacy-status]')).toContainText('Opt-Out Request Honored.')
+  await expect(page.locator('[data-privacy-button]')).toBeHidden()
+})
+
+test('on the checkout, a visitor who opted out is opted out before Cubby starts Google', async ({ page }) => {
+  test.skip(!LIVE, 'without a Cubby key the checkout has no Cubby script')
+  await page.goto(`${WWW}/privacy-policy/`)
+  await page.locator('[data-privacy-button]').click()
+  await page.goto(`${WWW}/checkout/?unit=pg_Sample0001`)
+  expect((await told(page)).map(([what, how]) => [what, how])).toEqual([['consent', 'default']])
+})
+
 test('the checkout leaves the counting to Cubby, so a visit is not counted twice', async ({ page, google }) => {
   test.skip(!LIVE, 'without a Cubby key the checkout has no Cubby script')
   await page.goto(`${WWW}/checkout/?unit=pg_Sample0001`)
