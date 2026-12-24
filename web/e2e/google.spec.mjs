@@ -78,6 +78,7 @@ test('a browser that asks not to be tracked is not', async ({ page, google }) =>
 
 test('the opt-out button stops Google, removes its cookies and can be undone', async ({ page, context, google }) => {
   await page.goto(`${WWW}/`)
+  await expect.poll(() => google.length).toBe(1)
   await page.getByRole('link', { name: 'Your Privacy Choices' }).click()
   await expect(page).toHaveURL(`${WWW}/privacy-policy/#privacy-choices`)
   const status = page.locator('[data-privacy-status]')
@@ -87,6 +88,7 @@ test('the opt-out button stops Google, removes its cookies and can be undone', a
   await expect(status).toContainText('Opt-Out Request Honored.')
   expect((await context.cookies(WWW)).filter(({ name }) => name.startsWith('_'))).toEqual([])
   const asked = google.length
+  expect(asked, 'Google does not run on the page with the button').toBe(1)
   await page.goto(`${WWW}/?gclid=TEST`)
   await page.waitForLoadState('load')
   expect(google.length, 'nothing more is asked of Google').toBe(asked)

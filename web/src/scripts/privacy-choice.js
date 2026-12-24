@@ -1,6 +1,7 @@
 // The opt-out button in the Privacy Policy ("Your Privacy Choices"): stops Google Analytics and
-// Google Ads in this browser, removes their cookies, and says which choice is in force.
-import { ANALYTICS_ID, OPT_OUT_KEY } from '../lib/google.js'
+// Google Ads in this browser, removes their cookies, and says which choice is in force. Google
+// does not run on this page (google.js), so nothing here can bring the cookies back.
+import { OPT_OUT_KEY } from '../lib/google.js'
 import { hasOptedOut, hasSignal } from './opt-out.js'
 
 const HONORED = 'Opt-Out Request Honored.'
@@ -31,9 +32,6 @@ function removeCookies() {
 
 function optOut() {
   localStorage.setItem(OPT_OUT_KEY, new Date().toISOString())
-  // Google may be running on this page already: stop it first, or it writes its cookies again.
-  window[`ga-disable-${ANALYTICS_ID}`] = true
-  window.gtag?.('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' })
   removeCookies()
 }
 
