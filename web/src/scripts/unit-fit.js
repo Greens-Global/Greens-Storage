@@ -9,7 +9,7 @@ import { ADMIN_FEE } from '../data/brand.js'
 import { cleanCubbyKey } from '../lib/cubby.js'
 import { liveRows, rentHref } from '../lib/cubbyUnits.js'
 import { button, cx } from '../lib/ui.js'
-import { answerFor, lanePart, needFor, sizeText, summaryFor } from '../lib/unitFit.js'
+import { answerFor, fitLabel, lanePart, needFor, sizeText, summaryFor } from '../lib/unitFit.js'
 import { rentArrow } from './rent-arrow.js'
 
 const API = 'https://api.cubbystorage.com/sf'
@@ -51,8 +51,11 @@ function render(facilities, need) {
     if (!row) continue
     const answer = answerFor(facility, need)
     row.dataset.fits = String(answer.fits)
+    row.dataset.exact = String(answer.area === need.w * need.d)
+    row.querySelector('[data-unit-tag]').textContent = fitLabel(answer, need)
     row.querySelector('[data-unit-box]').style.width = lanePart(answer.area)
-    row.querySelector('[data-unit-need]').style.width = `calc(${lanePart(need.w * need.d)} - 6px)`
+    row.querySelector('[data-unit-need]').style.width = `calc(${lanePart(need.w * need.d)} - 8px)`
+    row.querySelector('[data-unit-need-label]').textContent = sizeText(need.w, need.d)
     row.querySelector('[data-unit-text]').textContent = answer.text
     row.querySelector('[data-unit-action]').replaceChildren(...actionFor(facility, answer))
   }

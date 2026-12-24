@@ -12,7 +12,7 @@ import { brand, locations } from '../src/lib/site.js'
 import { googleReviews, MIN_STARS, REVIEWS_READ } from '../src/data/reviews.js'
 import { homeQuotes, monthYear, quotesFor, ratingFor, reviewSummary } from '../src/lib/reviews.js'
 import { facilityQuestions } from '../src/lib/facilityQuestions.js'
-import { answerFor, lanePart, summaryFor } from '../src/lib/fit.js'
+import { answerFor, fitLabel, lanePart, summaryFor } from '../src/lib/fit.js'
 
 const SITE = 'https://www.greensstorage.com'
 
@@ -120,6 +120,18 @@ test('answerFor names the closest fit at one facility, or its longest space when
   assert.equal(tooLong.fits, false)
   assert.equal(tooLong.space, 36)
   assert.equal(tooLong.text, 'Nothing this long here. The longest space is 36 ft.')
+})
+
+test('the fit tag says exact, how much to spare or how much too long, and the chips match the sentence', () => {
+  assert.equal(fitLabel(answerFor(fitFacilities[0], 30), 30), 'Exact fit')
+  assert.equal(fitLabel(answerFor(fitFacilities[0], 22), 22), '8 ft to spare')
+  assert.equal(fitLabel(answerFor(fitFacilities[1], 40), 40), '4 ft too long')
+  assert.deepEqual(answerFor(fitFacilities[0], 22).options, [
+    { kind: 'Open', size: '30 ft', price: '$140' },
+    { kind: 'Covered', size: '30 ft', price: '$210' },
+    { kind: 'Enclosed garage', size: '14×40', price: '$900' },
+  ])
+  assert.deepEqual(answerFor(fitFacilities[1], 40).options, [])
 })
 
 test('summaryFor says where the closest fit is, and says so when nothing is long enough', () => {

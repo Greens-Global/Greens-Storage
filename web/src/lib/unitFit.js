@@ -67,3 +67,10 @@ export function summaryFor(facilities, need) {
 
 // How much of a lane this many square feet take up, as a CSS width.
 export const lanePart = (sqft) => `${Math.min(100, Math.round((sqft / SCALE_SQFT) * 1000) / 10)}%`
+
+// The tag beside a facility's name: how its closest unit compares with the size wanted.
+export function fitLabel(answer, need) {
+  const wanted = need.w * need.d
+  if (!answer.fits) return answer.area === 0 ? 'Vehicle parking only' : `${wanted - answer.area} sq ft short`
+  return answer.area === wanted ? 'Exact fit' : `${answer.area - wanted} sq ft to spare`
+}
