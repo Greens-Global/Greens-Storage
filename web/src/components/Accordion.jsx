@@ -21,7 +21,7 @@ const QUIET = 'font-sans text-[16px] font-semibold'
 const PLUS =
   'grid size-8 flex-none place-items-center rounded-full bg-paper-2 [transition:rotate_0.5s_var(--ease-brand),background-color_0.3s,color_0.3s] ' +
   'group-open:rotate-[135deg] group-open:bg-lime group-open:text-ink'
-const ANSWER = 'max-w-[70ch] pb-[18px] pr-14 text-[15.5px] text-slate'
+const ANSWER = 'pb-[18px] pr-14 text-[15.5px] text-slate'
 
 export default function Accordion({ items, open = 0, id = 'faq', quiet = false }) {
   return (
