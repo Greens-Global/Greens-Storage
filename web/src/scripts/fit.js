@@ -2,7 +2,22 @@
 // The page already shows every facility's answer for a 30 ft vehicle; this redraws each
 // lane and rewrites each sentence when the visitor picks a kind of vehicle or types a
 // length. The rules are in src/lib/fit.js, the same ones the page was printed with.
-import { answerFor, lanePart, summaryFor } from '../lib/fit.js'
+import { CHIP, answerFor, fitLabel, lanePart, summaryFor } from '../lib/fit.js'
+
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? '', textContent: text ?? '' })
+
+// The same as Options in FitFinder.jsx: a chip per kind of space, or the sentence.
+function optionChips(answer) {
+  if (!answer.fits) return el('p', 'text-[15px] text-slate', answer.text)
+  const list = el('ul', 'flex flex-wrap gap-2')
+  list.setAttribute('aria-label', answer.text)
+  for (const o of answer.options) {
+    const chip = el('li', CHIP)
+    chip.append(el('span', 'text-slate', `${o.kind} · ${o.size}`), el('strong', 'font-semibold', `${o.price}/mo`))
+    list.append(chip)
+  }
+  return list
+}
 
 function render(form, length) {
   const facilities = JSON.parse(form.dataset.facilities)
@@ -13,9 +28,12 @@ function render(form, length) {
     if (!row) continue
     const answer = answerFor(facility, length)
     row.dataset.fits = String(answer.fits)
+    row.dataset.exact = String(answer.space === length)
+    row.querySelector('[data-fit-tag]').textContent = fitLabel(answer, length)
     row.querySelector('[data-fit-space]').style.width = lanePart(answer.space)
-    row.querySelector('[data-fit-vehicle]').style.width = `calc(${lanePart(length)} - 6px)`
-    row.querySelector('[data-fit-text]').textContent = answer.text
+    row.querySelector('[data-fit-vehicle]').style.width = `calc(${lanePart(length)} - 8px)`
+    row.querySelector('[data-fit-vehicle-label]').textContent = `${length} ft`
+    row.querySelector('[data-fit-text]').replaceChildren(optionChips(answer))
   }
 }
 
