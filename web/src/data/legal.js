@@ -1,5 +1,6 @@
 // The legal and policy pages, carried over word for word from the current site, except
-// the Privacy Policy, rewritten 12/15/2026 for California and Texas privacy law.
+// the Privacy Policy, rewritten 12/15/2026 for California and Texas privacy law, and the
+// Terms and Conditions, cut 12/24/2026 because they repeated an older privacy notice.
 // The wording of each lives in src/data/legal/<slug>.html; src/pages/[legal].astro
 // prints one page per entry at /<slug>/. The order here is the order of the footer.
 //
@@ -28,7 +29,8 @@ export const legalPages = [
   {
     slug: 'terms-and-conditions',
     title: 'Terms and Conditions',
-    description: 'How Greens Storage collects, protects, uses and shares information when you use our website and services.',
+    description: 'Terms for calls with Greens Storage, reserving for someone else and content you send us, and where our privacy terms are.',
+    updated: '12/24/2026',
   },
   {
     slug: 'rules-regulations',
