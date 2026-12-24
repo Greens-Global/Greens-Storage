@@ -15,13 +15,16 @@ const TILE = 'grid justify-items-center rounded-[10px] border border-lime/30 bg-
 const MORE = 'self-center pl-0.5 text-[12.5px] font-semibold text-slate'
 // On the map's narrow preview card: the mark on a line of its own and two tags sharing
 // the row under it.
+// On a phone: the mark and the count on a line of their own, and the tags sharing the row
+// under it at one width, so none drops to a row by itself.
+const PHONE = { strip: 'max-[560px]:gap-y-[3px]', mark: 'max-[560px]:-order-2', more: 'max-[560px]:-order-2', line: 'hidden basis-full max-[560px]:-order-1 max-[560px]:block', tile: 'max-[560px]:min-w-0 max-[560px]:flex-1 max-[560px]:px-1' }
 const COMPACT = { strip: 'gap-1', tile: 'min-w-0 flex-1 px-1.5', now: 'text-[13px]', more: 'basis-full pt-0.5' }
 
 const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' })
 const months = (n) => `${n} ${n === 1 ? 'month' : 'months'}`
 
 function tile(deal, compact) {
-  const box = make('span', compact ? `${TILE} ${COMPACT.tile}` : TILE)
+  const box = make('span', `${TILE} ${compact ? COMPACT.tile : PHONE.tile}`)
   // Read as one sentence; the crossed-out price would otherwise be heard as the price.
   box.setAttribute('role', 'img')
   box.setAttribute('aria-label', `${deal.size}${deal.parking ? ' space' : ' unit'}: ${dollars(deal.promo)} a month for ${months(deal.months)}, regularly ${dollars(deal.rent)}`)
@@ -33,12 +36,12 @@ function tile(deal, compact) {
 
 //   compact  for a narrow card (the map's preview)
 export function dealStrip(deals = [], { compact = false } = {}) {
-  const strip = make('span', compact ? `${STRIP} ${COMPACT.strip}` : STRIP)
+  const strip = make('span', `${STRIP} ${compact ? COMPACT.strip : PHONE.strip}`)
   const shown = compact ? SHOWN_COMPACT : SHOWN
   const rest = deals.length - shown
-  const mark = make('span', MARK, deals.length > 1 ? 'Specials' : 'Special')
-  // On the narrow card the mark has its own line: a full-width break follows it.
-  strip.append(mark, ...(compact ? [make('span', 'basis-full')] : []), ...deals.slice(0, shown).map((deal) => tile(deal, compact)))
-  if (rest > 0) strip.append(make('span', compact ? `${MORE} ${COMPACT.more}` : MORE, `+${rest} more ${rest === 1 ? 'size' : 'sizes'} on special`))
+  const mark = make('span', compact ? MARK : `${MARK} ${PHONE.mark}`, deals.length > 1 ? 'Specials' : 'Special')
+  // A full-width break after the mark gives it its own line (off a phone, only on the narrow card).
+  strip.append(mark, make('span', compact ? 'basis-full' : PHONE.line), ...deals.slice(0, shown).map((deal) => tile(deal, compact)))
+  if (rest > 0) strip.append(make('span', `${MORE} ${compact ? COMPACT.more : PHONE.more}`, `+${rest} more ${rest === 1 ? 'size' : 'sizes'} on special`))
   return strip
 }
