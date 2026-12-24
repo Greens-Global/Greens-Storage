@@ -29,6 +29,7 @@ import PhoneBar from '../components/PhoneBar.jsx'
 import { feeNotice, fees } from '../data/brand.js'
 import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
+import { privacyOptOut } from '../lib/google.js'
 import { mapPrices } from '../lib/inventory.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
 import { brand, nav, pageTitle } from '../lib/site.js'
@@ -128,6 +129,38 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
     <script is:inline>
       document.documentElement.classList.add('js')
     </script>
+    {/* For a few seconds during a release, a page can name a style or script file that the server
+        it asks does not have yet. Load the page again, twice at most. Before every stylesheet
+        and script, so that it hears the first one fail. */}
+    <script is:inline>
+      ;(function () {
+        var failed = false
+        addEventListener(
+          'error',
+          function (event) {
+            var file = event.target.href || event.target.src || ''
+            if (failed || !/\/_astro\/.+\.(css|js)$/.test(file)) return
+            failed = true
+            try {
+              var tries = Number(sessionStorage.getItem('gs-reloads')) + 1
+              if (tries > 2) return
+              sessionStorage.setItem('gs-reloads', tries)
+              setTimeout(function () { location.reload() }, tries * 1500)
+            } catch {
+              // No storage to count in: a reload could repeat forever, so there is none.
+            }
+          },
+          true,
+        )
+        addEventListener('load', function () {
+          try {
+            if (!failed) sessionStorage.removeItem('gs-reloads')
+          } catch {
+            // Nothing was counted, so nothing to clear.
+          }
+        })
+      })()
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3f4ee" />
@@ -159,6 +192,8 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
         <>
           <link rel="preconnect" href="https://cdn.cubbystorage.com" />
           <link rel="preconnect" href="https://api.cubbystorage.com" crossorigin />
+          {/* Before Cubby's script, which starts Google Analytics and Ads. */}
+          <script is:inline set:html={privacyOptOut} />
           {/* In <head> as Cubby asks; async so it never holds up the page. Cubby reads its key from this tag. */}
           <script is:inline async src={CUBBY_SCRIPT} data-api-key={cubbyKey} />
         </>

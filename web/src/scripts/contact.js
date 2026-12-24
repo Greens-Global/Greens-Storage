@@ -6,9 +6,7 @@
 // its message under it (aria-invalid on the field, the message tied to it with
 // aria-describedby), the cursor goes to the first such field, and each message goes
 // away as its field is put right. A valid form is then either
-//   - posted as JSON to the mail endpoint named in data-endpoint (PUBLIC_CONTACT_ENDPOINT):
-//     { name, email, phone, location, message }. Any 2xx answer means sent, 429 means
-//     too many messages, anything else means it was not sent; or
+//   - sent by our own mail service (send-message.js), once its spam check is set up; or
 //   - with no endpoint, opened in the visitor's mail app as a ready-written email.
 // The result is shown by copying one of the <template data-contact-message> blocks
 // into the live region above the form, so screen readers announce it.
@@ -19,35 +17,23 @@
 //   - nobody fills this form in under MIN_FILL_MS, so a faster send waits until that time has passed
 //   - a web link in the name or the message is refused, with a message under the field
 //   - one browser sends at most MAX_SENDS messages in SEND_WINDOW_MS
-// They raise the cost for a program; they cannot stop a determined one. The endpoint must
-// check again on the server (a challenge such as Cloudflare Turnstile, and its own limits).
+// They raise the cost for a program; they cannot stop a determined one. The service checks
+// again on the server (functions/api/contact.js), with Cloudflare Turnstile.
 //
 // Also here: the email link on each store's row (put together on load, see
 // ContactSide.jsx), and the Facility list sorted nearest first when the browser may say
 // where the visitor is.
 import { GS } from './app.js'
+import { cleanName, hasLink, isEmail, lengthOf, oneLine } from '../lib/contactMessage.js'
 import { byDistance, milesText } from '../lib/nearby.js'
+import { sendLead } from './google.js'
 import { lockShut } from './send-lock.js'
+import { prepareCheck, sendMessage } from './send-message.js'
 
-const HTTP_TOO_MANY_REQUESTS = 429
-const MIN_EMAIL_LENGTH = 6
 const MIN_FILL_MS = 3000
 const MAX_SENDS = 3
 const SEND_WINDOW_MS = 30 * 60 * 1000
 const SENDS_KEY = 'gs-contact-sends'
-// http://, https://, www., a BBCode [url] or [link], an HTML link. A plain email address
-// or "10x10" is fine.
-const LINK_PATTERN = /(https?:\/\/|\bwww\.|\[\/?(url|link)\b|<\s*a\b|href\s*=)/i
-// name@host.tld: no spaces, at least one dot in the host, and no part of the host
-// starting or ending with a hyphen.
-const EMAIL_PATTERN = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/
-
-const oneLine = (value) => value.replace(/\s+/g, ' ').trim()
-// Quotes, brackets and separators would garble the Reply-To header of the email.
-const cleanName = (value) => oneLine(value.replace(/[<>",;]/g, ''))
-// Counted in characters, as PHP's mb_strlen did: an emoji is one, not two.
-const lengthOf = (value) => [...value].length
-
 function readFields(form) {
   const data = new FormData(form)
   const text = (key) => String(data.get(key) ?? '')
@@ -60,15 +46,13 @@ function readFields(form) {
   }
 }
 
-const hasLink = (value) => LINK_PATTERN.test(value)
-
 // The required fields, in the order they are on the form, each with its test. A test
 // answers '' when the field is right, 'message' when it is empty or wrong, and 'links'
 // when it carries a web link.
 //   cities  the facilities in the list; only one of them is accepted
 const checksFor = (cities) => ({
   name: (fields) => (!fields.name ? 'message' : hasLink(fields.name) ? 'links' : ''),
-  email: (fields) => (fields.email.length >= MIN_EMAIL_LENGTH && EMAIL_PATTERN.test(fields.email) ? '' : 'message'),
+  email: (fields) => (isEmail(fields.email) ? '' : 'message'),
   location: (fields) => (cities.includes(fields.location) ? '' : 'message'),
   message: (fields) => (!fields.message ? 'message' : hasLink(fields.message) ? 'links' : ''),
 })
@@ -116,7 +100,7 @@ function countSend(now) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// The email the old site sent: "Website enquiry · Temecula", then the details and the message.
+// The email the mail app opens: "Website message · Temecula", then the details and the message.
 function mailtoLink(to, subject, fields) {
   const fullSubject = fields.location ? `${subject} · ${fields.location}` : subject
   const body = [
@@ -129,23 +113,6 @@ function mailtoLink(to, subject, fields) {
   ].join('\n')
   // Mail apps expect the line breaks in a mailto: link as CRLF.
   return `mailto:${to}?subject=${encodeURIComponent(fullSubject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`
-}
-
-// Returns which message to show: 'sent', 'busy' or 'failed'.
-async function post(endpoint, fields) {
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(fields),
-    })
-    if (response.status === HTTP_TOO_MANY_REQUESTS) return 'busy'
-    return response.ok ? 'sent' : 'failed'
-  } catch {
-    // No connection, or the endpoint cannot be reached: the visitor is told it was
-    // not sent and given the email address to use instead.
-    return 'failed'
-  }
 }
 
 // Puts one of the prepared messages into the live region and brings it into view,
@@ -195,10 +162,12 @@ async function submit(form, card, { maxLengths, checks, state }) {
     return show(card, 'mail')
   }
 
-  const result = await post(endpoint, fields)
+  const result = await sendMessage(form, { form: 'contact', ...fields })
   form.removeAttribute('aria-busy')
-  if (result === 'sent') countSend(Date.now())
-  return result === 'sent' ? showSent(card, form) : show(card, result)
+  if (result !== 'sent') return show(card, result)
+  countSend(Date.now())
+  sendLead({ source: 'contact_form', facility: fields.location })
+  return showSent(card, form)
 }
 
 // What a "Check availability" link asked about: /contact/?facility=Temecula&unit=10x10
@@ -325,6 +294,7 @@ if (form && card) {
     // Whatever goes wrong, the visitor is told it was not sent and how to reach us.
     submit(form, card, { maxLengths, checks, state }).catch(() => show(card, 'failed'))
   })
+  prepareCheck(form)
   prefill(form)
   offerNearest(form)
 }

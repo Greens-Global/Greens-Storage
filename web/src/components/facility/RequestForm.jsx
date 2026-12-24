@@ -1,3 +1,4 @@
+import { MAX_NOTE_LENGTH, SUBJECTS } from '../../lib/contactMessage.js'
 import { money } from '../../lib/inventory.js'
 import { tel } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
@@ -6,8 +7,8 @@ import FeeNote from '../FeeNote.jsx'
 import SendLock from '../SendLock.jsx'
 
 // Longest value each field may hold; src/scripts/facility-page.js checks against the same numbers.
-const MAX_LENGTH = { name: 100, email: 254, phone: 40, note: 1000 }
-const SUBJECT = 'Space request'
+const MAX_LENGTH = { name: 100, email: 254, phone: 40, note: MAX_NOTE_LENGTH }
+const SUBJECT = SUBJECTS.space
 // What the visitor is after. The first is picked to begin with.
 const WANTS = ['Rent a space', 'Tour the facility', 'Ask a question']
 
@@ -101,8 +102,9 @@ function Next({ location: l, hasVehicles }) {
 // request written out.
 //   stock     the facility's sizes (src/lib/inventory.js)
 //   brand     company email, for the mail-app fallback
-//   endpoint  address the script posts to; empty means "open the mail app instead"
-export default function RequestForm({ location: l, stock, brand, endpoint }) {
+//   endpoint  address the script sends to; empty means "open the mail app instead"
+//   checkKey  the spam check's site key (delivery in src/lib/contactMessage.js)
+export default function RequestForm({ location: l, stock, brand, endpoint, checkKey }) {
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="request">
       <div className={wrap}>
@@ -121,6 +123,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             noValidate
             className="request-form grid justify-items-start gap-4"
             data-endpoint={endpoint}
+            data-check-key={checkKey}
             data-email={brand.email}
             data-subject={SUBJECT}
             data-city={l.city}
@@ -169,6 +172,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
             <Field name="note" label="Anything we should know?" hint="(optional)">
               <textarea id="request-note" rows={2} name="note" maxLength={MAX_LENGTH.note} className={cx(CONTROL, 'resize-y')} placeholder="For a vehicle: what it is and how long, bumper to hitch."></textarea>
             </Field>
+            <div className="empty:hidden" data-human-check=""></div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Button type="submit" data-send="">
                 <SendLock /> <span data-send-label="">Send request</span>
@@ -176,6 +180,7 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
               <p className="text-[14.5px] text-slate">No payment, no obligation.</p>
             </div>
           </form>
+          <p className="sr-only" role="status" data-check-note=""></p>
           {/* Results, copied into the live region above by src/scripts/facility-page.js. */}
           <template data-request-message="sent">
             <div className="rounded-[14px] bg-lime-wash p-5" tabIndex={-1} data-request-focus="">

@@ -3,10 +3,11 @@
 import ContactSection from '../components/contact/ContactSection.jsx'
 import PageHero from '../components/PageHero.jsx'
 import Base from '../layouts/Base.astro'
+import { delivery } from '../lib/contactMessage.js'
 import { brand, locations } from '../lib/site.js'
 
-// Where the form posts to. Left empty, the form opens the visitor's mail app instead.
-const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
+// Without the spam check's key the form opens the visitor's mail app instead.
+const { endpoint, checkKey } = delivery(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY)
 ---
 
 <Base
@@ -14,7 +15,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
   description="Call, email or message any Greens Storage facility, or get directions to one."
 >
   <PageHero title="Get in Touch" />
-  <ContactSection brand={brand} locations={locations} endpoint={endpoint} />
+  <ContactSection brand={brand} locations={locations} endpoint={endpoint} checkKey={checkKey} />
   <script>
     import '../scripts/contact.js'
   </script>

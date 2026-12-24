@@ -9,6 +9,7 @@ file. Pull `dev` to get the latest copy - nothing else to install.
 | Part | Folder | Runs on | Dev address |
 |---|---|---|---|
 | Website (pages, Cubby checkout) | `web/` | Cloudflare Pages | https://dev.greens-storage.pages.dev |
+| Contact form email | `web/functions/` | Cloudflare Pages, with the website | https://dev.greens-storage.pages.dev/api/contact |
 | Backend (API) | `backend/` | Azure App Service `greens-storage-web-dev` | https://greens-storage-web-dev.azurewebsites.net |
 
 Like Greens Nexus: the site on Cloudflare, the backend on Azure.

@@ -5,6 +5,10 @@
 // the map point of every California ZIP code and town (built by tools/build-places.mjs
 // from the Census Bureau's Gazetteer). Nothing is sent to an outside service.
 
+// A search in the locations page's address: /locations/?near=temecula. Not "q": Google Analytics
+// reads that one by itself, and people type street addresses and ZIP codes here.
+export const SEARCH_PARAM = 'near'
+
 const EARTH_MILES = 3958.8
 // Locations closer than this to each other share a map area (and its button).
 const AREA_MILES = 150

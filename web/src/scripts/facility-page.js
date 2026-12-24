@@ -7,17 +7,18 @@
 //     The page never moves by itself: the facility comes first (Neil, 12/22/2026)
 //   - the request form is checked and sent, or handed to the mail app
 //   - the Google map loads only when asked for
+import { cleanName, hasLink, isEmail, oneLine as squeeze } from '../lib/contactMessage.js'
 import { formatTime, openNow, statusAt } from '../lib/hours.js'
 import { parkingGroup, storageGroup } from '../lib/units.js'
 import { GS } from './app.js'
+import { sendLead } from './google.js'
 import { lockShut } from './send-lock.js'
+import { prepareCheck, sendMessage } from './send-message.js'
 
 const FACILITY_TIME_ZONE = 'America/Los_Angeles'
-const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_PHONE_DIGITS = 7
 // Room above a size that is scrolled to: the row with the facility's name and the small header.
 const SIZE_CLEARANCE_PX = 92
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -156,13 +157,13 @@ function wantLiveSize(size) {
   )
 }
 
-const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim()
+const oneLine = (value) => squeeze(String(value ?? ''))
 
 function readRequest(form) {
   const data = new FormData(form)
   const select = form.elements.size
   return {
-    name: oneLine(data.get('name')).replace(/[<>",;]/g, ''),
+    name: cleanName(String(data.get('name') ?? '')),
     phone: oneLine(data.get('phone')),
     email: oneLine(data.get('email')),
     want: oneLine(data.get('want')),
@@ -177,9 +178,9 @@ function readRequest(form) {
 // Which fields are wrong, by name. Empty when the request can be sent.
 function problems(fields, max) {
   const bad = []
-  if (!fields.name || fields.name.length > max.name) bad.push('name')
-  if (fields.phone.replace(/\D/g, '').length < MIN_PHONE_DIGITS || fields.phone.length > max.phone) bad.push('phone')
-  if (!EMAIL_PATTERN.test(fields.email) || fields.email.length > max.email) bad.push('email')
+  if (!fields.name || hasLink(fields.name) || fields.name.length > max.name) bad.push('name')
+  if (fields.phone.replace(/\D/g, '').length < MIN_PHONE_DIGITS || hasLink(fields.phone) || fields.phone.length > max.phone) bad.push('phone')
+  if (!isEmail(fields.email)) bad.push('email')
   // The date box offers no past day, but one can still be typed (and some phones let it be picked).
   if (fields.date && fields.date < fields.earliest) bad.push('date')
   return bad
@@ -224,22 +225,8 @@ function show(card, kind) {
   return status
 }
 
-async function post(endpoint, body) {
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body),
-    })
-    if (response.status === HTTP_TOO_MANY_REQUESTS) return 'busy'
-    return response.ok ? 'sent' : 'failed'
-  } catch {
-    return 'failed'
-  }
-}
-
-// Checks the form, then posts it (the same JSON the contact form sends) or opens the
-// mail app. One send at a time.
+// Checks the form, then sends it through our mail service, as the contact form does, or
+// opens the mail app. One send at a time.
 async function sendRequest(form, card) {
   if (form.getAttribute('aria-busy') === 'true') return
   // The padlock on the button snaps shut and the button says "Sent"; a moment later the
@@ -266,9 +253,11 @@ async function sendRequest(form, card) {
   }
 
   form.setAttribute('aria-busy', 'true')
-  const result = await post(endpoint, { name: fields.name, email: fields.email, phone: fields.phone, location: city, message })
+  const result = await sendMessage(form, { form: 'space', name: fields.name, email: fields.email, phone: fields.phone, location: city, message })
   form.removeAttribute('aria-busy')
-  return result === 'sent' ? sent() : show(card, result)
+  if (result !== 'sent') return show(card, result)
+  sendLead({ source: 'facility_request', facility: city })
+  return sent()
 }
 
 // Swaps the placeholder for Google's map.
@@ -308,6 +297,7 @@ if (form && card) {
   // No past dates: the earliest move-in is today, at the facility.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: FACILITY_TIME_ZONE }).format(new Date())
   form.elements.date.min = today
+  prepareCheck(form)
   // A field marked as wrong is cleared as soon as it is right.
   form.addEventListener('input', ({ target }) => {
     if (target.getAttribute('aria-invalid') !== 'true') return

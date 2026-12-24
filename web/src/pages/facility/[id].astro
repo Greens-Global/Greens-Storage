@@ -14,6 +14,7 @@ import FacilityQuestions from '../../components/facility/FacilityQuestions.jsx'
 import Icon from '../../components/Icon.jsx'
 import FacilityTop from '../../components/facility/FacilityTop.jsx'
 import Base from '../../layouts/Base.astro'
+import { delivery } from '../../lib/contactMessage.js'
 import { getContent } from '../../lib/content.js'
 import { cleanCubbyKey } from '../../lib/cubby.js'
 import { gateWeek, weekOf } from '../../lib/hours.js'
@@ -36,8 +37,8 @@ const { location: l } = Astro.props
 const { locations, storageTypes } = await getContent()
 // With a Cubby key the units, prices and "Rent" buttons come live from Cubby.
 const hasCubby = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
-// Where the request form posts. Unset on a preview build: the form opens the mail app.
-const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ''
+// Without the spam check's key the request form opens the visitor's mail app instead.
+const { endpoint, checkKey } = delivery(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY)
 
 const stock = facilityInventory(l.slug)
 const hours = { gate: gateWeek(l.access), office: weekOf(l.office) }
@@ -87,7 +88,7 @@ const jsonLd = [
   <UnitsSection location={l} stock={stock} hasCubby={hasCubby} nearestUnits={nearestUnits} />
   <HoursSection location={l} payPath={brand.payPath} />
   <FacilityPeople location={l} />
-  <RequestForm location={l} stock={stock} brand={brand} endpoint={endpoint} />
+  <RequestForm location={l} stock={stock} brand={brand} endpoint={endpoint} checkKey={checkKey} />
   <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} directionsUrl={directionsUrl} />
   <FacilityQuestions city={l.city} items={questions} phone={l.phone} desk={l.desk} />
   <OtherLocations locations={otherLocations} />

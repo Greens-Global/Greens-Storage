@@ -1,3 +1,4 @@
+import { SEARCH_PARAM } from '../../lib/nearby.js'
 import Icon from '../Icon.jsx'
 
 // The storage types offered as quick filters, in this order.
@@ -13,7 +14,7 @@ const PILL =
 
 // The tools above the list: a city or ZIP box and one pill per storage type.
 // src/scripts/locations.js filters the cards as you type or pick a pill, and applies
-// ?q= and ?type= from the address when the page opens.
+// ?near= and ?type= from the address when the page opens.
 export default function LocationFilters({ storageTypes }) {
   const types = FILTER_TYPES.map((slug) => storageTypes.find((t) => t.slug === slug)).filter(Boolean)
   return (
@@ -22,7 +23,7 @@ export default function LocationFilters({ storageTypes }) {
       <label className="flex h-12 max-w-[460px] items-center gap-2.5 rounded-full border border-line bg-white px-[18px] [transition:box-shadow_0.15s] focus-within:border-lime-deep focus-within:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]">
         <Icon name="search" size={18} className="text-slate" />
         <input
-          name="q"
+          name={SEARCH_PARAM}
           placeholder="City or ZIP code"
           aria-label="City or ZIP code"
           enterKeyHint="search"

@@ -40,7 +40,7 @@ export default function ContactMessages({ brand }) {
         <p className={ERROR}>We couldn&apos;t send that. Please check the form and try again, or email {emailLink}.</p>
       </template>
       <template data-contact-message="busy">
-        <p className={ERROR}>You&apos;ve sent several messages in a short time. Please wait a few minutes, or call {phoneLink}.</p>
+        <p className={ERROR}>We&apos;re getting a lot of messages right now, so this one was not sent. Please wait a few minutes, or call {phoneLink}.</p>
       </template>
       <template data-contact-message="mail">
         <p className={INFO}>
