@@ -134,6 +134,83 @@
 }
 
 @layer components {
+  /* "Find a space that fits" and "Find a unit that fits" (src/components/types/
+     FitFinder.jsx, UnitFinder.jsx), seen from above: a strip of asphalt with a faint
+     mark every sixth of its width, a painted stall open at the left where you pull in,
+     and the green vehicle or block in it. A card with nothing big enough
+     (data-fits="false") dashes the stall and grays what is in it. */
+  .fit-lane {
+    position: relative;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--color-ink-2) repeating-linear-gradient(90deg, #0000 0 calc(100% / 6 - 1px), #ffffff12 0 calc(100% / 6));
+  }
+  .fit-space,
+  .fit-block {
+    position: absolute;
+    left: 0;
+    transition: width 0.25s;
+  }
+  .fit-space {
+    inset-block: 3px;
+    border: 2px solid #ffffffd9;
+    border-left: 0;
+    border-right-width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: #ffffff0f;
+  }
+  .fit-block {
+    inset-block: 9px;
+    left: 5px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-left: 0.75rem;
+    border-radius: 7px 16px 16px 7px;
+    background: var(--color-lime);
+    color: var(--color-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px #00000059;
+  }
+  /* A storage unit's block keeps its corners; a vehicle has a windshield near the front. */
+  .fit-block.is-unit {
+    border-radius: 6px;
+  }
+  .fit-glass {
+    position: absolute;
+    inset-block: 4px;
+    right: 12px;
+    width: 7px;
+    border-radius: 3px;
+    background: #1214184d;
+  }
+  .fit-tag {
+    flex: none;
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    background: var(--color-lime-wash);
+    color: var(--color-lime-deep);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  [data-exact='true'] .fit-tag {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  [data-fits='false'] .fit-tag {
+    background: var(--color-paper-2);
+    color: var(--color-slate);
+  }
+  [data-fits='false'] .fit-space {
+    border-style: dashed;
+    border-color: #ffffff59;
+  }
+  [data-fits='false'] .fit-block {
+    background: var(--color-mute);
+  }
   /* Roll-up door slats in the logo's green: the page-change door and the rail of the
      phone menu. A lighter line at the top of each slat and a darker one at its foot. */
   .door-slats {

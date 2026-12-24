@@ -1,5 +1,5 @@
 import { adminFeeLine } from '../../data/brand.js'
-import { answerFor, lanePart, summaryFor } from '../../lib/fit.js'
+import { CHIP, SCALE_FT, answerFor, fitLabel, lanePart, summaryFor } from '../../lib/fit.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 
 // Typical overall lengths, as a starting point for someone who has not measured yet.
@@ -20,17 +20,45 @@ const CONTROL =
   'w-full rounded-[14px] border border-line bg-white px-3.5 py-[11px] text-[16px] outline-none ' +
   '[transition:border-color_0.15s,box-shadow_0.15s] focus:border-lime-deep focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]'
 
-// One facility's lane, drawn to scale: the outline is the space, the bar inside it is
-// the vehicle. A facility with nothing long enough shows its longest space, grayed, with
-// the vehicle running past the end of it. "group/fit" lets the two parts read
-// data-fits on the row; src/scripts/fit.js sets that and the two widths.
-const ROW = 'group/fit grid grid-cols-[minmax(110px,0.4fr)_minmax(0,1.6fr)] gap-x-6 gap-y-1 border-b border-line py-3.5 max-[560px]:grid-cols-1'
-const LANE = 'relative mb-1.5 h-7'
-const SPACE =
-  'absolute inset-y-0 left-0 rounded-[5px] border-[1.5px] border-lime-shade transition-[width] duration-[250ms] ' +
-  'group-data-[fits=false]/fit:border-dashed group-data-[fits=false]/fit:border-mute'
-const VEHICLE =
-  'absolute inset-y-[5px] left-[3px] rounded-[4px_11px_11px_4px] bg-lime transition-[width] duration-[250ms] group-data-[fits=false]/fit:bg-mute'
+// One facility's card. The lane is drawn to scale (SCALE_FT across, a faint mark every
+// 10 ft): the white stall is the space, the green shape inside it is the vehicle. A
+// facility with nothing long enough shows its longest space, dashed, with a gray vehicle
+// running past the end of it. The look is the .fit-* rules in src/styles/global.css,
+// which read data-fits and data-exact on the card; src/scripts/fit.js sets those, the
+// two widths, the tag and the chips. UnitFinder.jsx uses the same card.
+export const CARD = 'grid gap-3 rounded-card border border-line bg-white p-[clamp(14px,1.8vw,20px)]'
+
+// The scale over the lanes: a label at each tick, the last with its unit. It sits inside
+// the cards' padding and border, so 0 lines up with the start of every lane.
+export function Scale({ ticks, unit, part }) {
+  return (
+    <div className="relative mx-[calc(clamp(14px,1.8vw,20px)_+_1px)] h-4 text-[12px] text-slate" aria-hidden="true">
+      {ticks.map((t, i) => (
+        <span key={t} className="absolute whitespace-nowrap -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: part(t) }}>
+          {i === ticks.length - 1 ? `${t} ${unit}` : t}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// The answer under a lane: a chip for each kind of space that takes the vehicle, or the
+// sentence when nothing does. src/scripts/fit.js builds the same with optionChips().
+function Options({ answer }) {
+  if (!answer.fits) return <p className="text-[15px] text-slate">{answer.text}</p>
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label={answer.text}>
+      {answer.options.map((o) => (
+        <li className={CHIP} key={o.kind}>
+          <span className="text-slate">
+            {o.kind} · {o.size}
+          </span>
+          <strong className="font-semibold">{o.price}/mo</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 // "Find a space that fits": choose a kind of vehicle or type its length, and every
 // facility answers with its closest fit, drawn to scale, and what it costs. Works out
@@ -77,29 +105,36 @@ export default function FitFinder({ facilities }) {
             </h3>
             <p data-fit-summary="">{summaryFor(facilities, DEFAULT_LENGTH)}</p>
           </div>
-          <ul className="border-t border-ink/70" data-fit-results="">
+          <Scale ticks={[0, 10, 20, 30, 40, 50, SCALE_FT]} unit="ft" part={lanePart} />
+          <ul className="grid gap-2.5" data-fit-results="">
             {facilities.map((facility) => {
               const answer = answerFor(facility, DEFAULT_LENGTH)
               return (
-                <li className={ROW} data-slug={facility.slug} data-fits={String(answer.fits)} key={facility.slug}>
-                  <a href={`${facility.url}#units`} className="py-2.5 font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
-                    {facility.city}
-                  </a>
-                  <div>
-                    <div className={LANE} aria-hidden="true">
-                      <span className={SPACE} data-fit-space="" style={{ width: lanePart(answer.space) }}></span>
-                      <span className={VEHICLE} data-fit-vehicle="" style={{ width: `calc(${lanePart(DEFAULT_LENGTH)} - 6px)` }}></span>
-                    </div>
-                    <p className="group-data-[fits=false]/fit:text-slate" data-fit-text="">
-                      {answer.text}
-                    </p>
+                <li className={CARD} data-slug={facility.slug} data-fits={String(answer.fits)} data-exact={String(answer.space === DEFAULT_LENGTH)} key={facility.slug}>
+                  <div className="flex items-center justify-between gap-3">
+                    <a href={`${facility.url}#units`} className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep">
+                      {facility.city}
+                    </a>
+                    <span className="fit-tag" data-fit-tag="">
+                      {fitLabel(answer, DEFAULT_LENGTH)}
+                    </span>
+                  </div>
+                  <div className="fit-lane" aria-hidden="true">
+                    <span className="fit-space" data-fit-space="" style={{ width: lanePart(answer.space) }}></span>
+                    <span className="fit-block" data-fit-vehicle="" style={{ width: `calc(${lanePart(DEFAULT_LENGTH)} - 8px)` }}>
+                      <span data-fit-vehicle-label="">{DEFAULT_LENGTH} ft</span>
+                      <span className="fit-glass"></span>
+                    </span>
+                  </div>
+                  <div data-fit-text="">
+                    <Options answer={answer} />
                   </div>
                 </li>
               )
             })}
           </ul>
           <p className="text-[14px] text-slate">
-            Drawn to scale: the green bar is your vehicle and the outline is the space. Online monthly rates. {adminFeeLine} The facility confirms what
+            Drawn to scale, seen from above: the green shape is your vehicle and the white lines are the closest space. Online monthly rates. {adminFeeLine} The facility confirms what
             is open and the price for your move-in date.
           </p>
         </div>

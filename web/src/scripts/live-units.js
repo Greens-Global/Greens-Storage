@@ -25,8 +25,8 @@ const WAIT_MS = 10000
 // the size and what it has on the left, the price and Rent on the right (Neil, 12/23/2026).
 // That layout is in src/styles/facility.css, by the row-... names here.
 const ROW =
-  'live-row [&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)] grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
-  'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff]'
+  'live-row [&.is-wanted]:bg-lime-wash grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line px-3 py-4 ' +
+  'transition-colors duration-150 hover:bg-white'
 // The middle of a row: the special, then everything Cubby lists about the space.
 const ABOUT = 'row-about grid content-center justify-items-start gap-2'
 // The special, in Cubby's own words, as a green tag a visitor sees while scanning the list:

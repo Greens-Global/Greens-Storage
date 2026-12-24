@@ -1,24 +1,18 @@
 import { adminFeeLine } from '../../data/brand.js'
 import { cx, section, wrap } from '../../lib/ui.js'
-import { DEFAULT_NEED, NEEDS, answerFor, lanePart, needFor, sizeText, summaryFor } from '../../lib/unitFit.js'
+import { DEFAULT_NEED, NEEDS, SCALE_SQFT, answerFor, fitLabel, lanePart, needFor, sizeText, summaryFor } from '../../lib/unitFit.js'
+import { CARD, Scale } from './FitFinder.jsx'
 
 const LABEL = 'text-[15px] font-semibold'
 const CONTROL =
   'w-full rounded-[14px] border border-line bg-white px-3.5 py-[11px] text-[16px] outline-none ' +
   '[transition:border-color_0.15s,box-shadow_0.15s] focus:border-lime-deep focus:shadow-[0_0_0_4px_rgba(144,201,0,0.28)]'
 
-// One facility's lane, drawn to scale like the vehicle finder's (src/components/types/
-// FitFinder.jsx): the outline is the unit, the green bar is the room you need. A facility
-// with nothing big enough shows its largest unit, grayed. src/scripts/unit-fit.js sets
-// data-fits, the two widths, the sentence and the action.
-const ROW =
-  'group/fit grid grid-cols-[minmax(110px,0.4fr)_minmax(0,1.6fr)] gap-x-6 gap-y-1 border-b border-line py-3.5 max-[560px]:grid-cols-1'
-const LANE = 'relative mb-1.5 h-7'
-const UNIT =
-  'absolute inset-y-0 left-0 rounded-[5px] border-[1.5px] border-lime-shade transition-[width] duration-[250ms] ' +
-  'group-data-[fits=false]/fit:border-dashed group-data-[fits=false]/fit:border-mute'
-const NEED =
-  'absolute inset-y-[5px] left-[3px] rounded-[4px] bg-lime transition-[width] duration-[250ms] group-data-[fits=false]/fit:bg-mute'
+// One facility's card, in the vehicle finder's look (src/components/types/FitFinder.jsx):
+// the lane is to scale in square feet, the white lines are the unit and the green block is
+// the room you need. A facility with nothing big enough shows its largest unit, dashed.
+// src/scripts/unit-fit.js sets data-fits, data-exact, the widths, the tag, the sentence
+// and the action.
 const LINK = 'text-[14.5px] font-semibold text-lime-deep underline-offset-4 hover:underline'
 
 // "Find a unit that fits": say what you are storing (or pick a size), and every facility
@@ -73,40 +67,47 @@ export default function UnitFinder({ facilities }) {
             </h3>
             <p data-unit-summary="">{summaryFor(facilities, need)}</p>
           </div>
-          <ul className="border-t border-ink/70" data-unit-results="">
+          <Scale ticks={[0, 100, 200, SCALE_SQFT]} unit="sq ft" part={lanePart} />
+          <ul className="grid gap-2.5" data-unit-results="">
             {facilities.map((facility) => {
               const answer = answerFor(facility, need)
+              const wanted = need.w * need.d
               return (
-                <li className={ROW} data-slug={facility.slug} data-fits={String(answer.fits)} key={facility.slug}>
-                  <a
-                    href={`${facility.url}#units`}
-                    className="py-2.5 font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep"
-                  >
-                    {facility.city}
-                  </a>
-                  <div className="grid gap-1.5">
-                    <div className={LANE} aria-hidden="true">
-                      <span className={UNIT} data-unit-box="" style={{ width: lanePart(answer.area) }}></span>
-                      <span className={NEED} data-unit-need="" style={{ width: `calc(${lanePart(need.w * need.d)} - 6px)` }}></span>
-                    </div>
-                    <p className="group-data-[fits=false]/fit:text-slate" data-unit-text="">
-                      {answer.text}
-                    </p>
-                    {/* The special on that unit and Rent arrive with Cubby's live list; until then, the facility's sizes. */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-unit-action="">
-                      {answer.fits && (
-                        <a href={`${facility.url}#units`} className={LINK}>
-                          See sizes and prices in {facility.city}
-                        </a>
-                      )}
-                    </div>
+                <li className={CARD} data-slug={facility.slug} data-fits={String(answer.fits)} data-exact={String(answer.area === wanted)} key={facility.slug}>
+                  <div className="flex items-center justify-between gap-3">
+                    <a
+                      href={`${facility.url}#units`}
+                      className="font-display text-[19px] font-extrabold underline decoration-line underline-offset-4 hover:decoration-lime-deep"
+                    >
+                      {facility.city}
+                    </a>
+                    <span className="fit-tag" data-unit-tag="">
+                      {fitLabel(answer, need)}
+                    </span>
+                  </div>
+                  <div className="fit-lane" aria-hidden="true">
+                    <span className="fit-space" data-unit-box="" style={{ width: lanePart(answer.area) }}></span>
+                    <span className="fit-block is-unit" data-unit-need="" style={{ width: `calc(${lanePart(wanted)} - 8px)` }}>
+                      <span data-unit-need-label="">{sizeText(need.w, need.d)}</span>
+                    </span>
+                  </div>
+                  <p className="text-[15px]" data-unit-text="">
+                    {answer.text}
+                  </p>
+                  {/* The special on that unit and Rent arrive with Cubby's live list; until then, the facility's sizes. */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden" data-unit-action="">
+                    {answer.fits && (
+                      <a href={`${facility.url}#units`} className={LINK}>
+                        See sizes and prices in {facility.city}
+                      </a>
+                    )}
                   </div>
                 </li>
               )
             })}
           </ul>
           <p className="text-[14px] text-slate">
-            Drawn to scale: the green bar is the room you need and the outline is the unit. Prices are live from our booking system when it answers,
+            Drawn to scale, by floor area: the green block is the room you need and the white lines are the closest unit. Prices are live from our booking system when it answers,
             otherwise online monthly rates. {adminFeeLine}
           </p>
         </div>

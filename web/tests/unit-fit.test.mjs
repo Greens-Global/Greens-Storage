@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { unitFitData } from '../src/lib/inventory.js'
 import { locations } from '../src/lib/site.js'
-import { NEEDS, answerFor, lanePart, needFor, summaryFor } from '../src/lib/unitFit.js'
+import { NEEDS, answerFor, fitLabel, lanePart, needFor, summaryFor } from '../src/lib/unitFit.js'
 
 const unit = (w, d, rent, extra = {}) => ({ w, d, rent, promo: null, months: null, special: null, id: null, ...extra })
 const facility = (city, units, live = false) => ({ slug: city.toLowerCase(), city, url: `/locations/${city.toLowerCase()}/`, live, units })
@@ -33,6 +33,14 @@ test('nothing big enough says so, with the largest unit; a parking-only facility
   const parking = answerFor(facility('D', []), needFor('10x10'))
   assert.equal(parking.fits, false)
   assert.match(parking.text, /vehicle parking/)
+})
+
+test('the fit tag says exact, the square feet to spare or short, and parking only', () => {
+  const f = facility('E', [unit(10, 10, 179), unit(10, 15, 199), unit(8, 10, 114)])
+  assert.equal(fitLabel(answerFor(f, needFor('10x10')), needFor('10x10')), 'Exact fit')
+  assert.equal(fitLabel(answerFor(f, needFor('5x10')), needFor('5x10')), '30 sq ft to spare')
+  assert.equal(fitLabel(answerFor(f, needFor('10x20')), needFor('10x20')), '50 sq ft short')
+  assert.equal(fitLabel(answerFor(facility('F', []), needFor('10x10')), needFor('10x10')), 'Vehicle parking only')
 })
 
 test('the summary names where the closest fit is, and an exact fit as exact', () => {
