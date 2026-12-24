@@ -1,12 +1,10 @@
+import { MAX_LENGTH, SUBJECTS } from '../../lib/contactMessage.js'
 import { control, fieldError } from '../../lib/ui.js'
 import Button from '../Button.jsx'
 import SendLock from '../SendLock.jsx'
 import ContactMessages from './ContactMessages.jsx'
 
-// Longest value each field may hold. Printed on the form so src/scripts/contact.js
-// checks against the same numbers.
-const MAX_LENGTH = { name: 100, email: 254, phone: 40, location: 100, message: 5000 }
-const SUBJECT = 'Website enquiry'
+const SUBJECT = SUBJECTS.contact
 
 const FIELD = 'grid w-full gap-2'
 const LABEL = 'text-[15px] font-semibold text-ink'
@@ -113,8 +111,9 @@ function Fields({ cities }) {
 // and the form still works: its action hands the fields to the visitor's own mail app.
 //   brand     company phone and email
 //   cities    city names for the "Facility" list
-//   endpoint  address the script posts to; empty means "open the mail app instead"
-export default function ContactForm({ brand, cities, endpoint }) {
+//   endpoint  address the script sends to; empty means "open the mail app instead"
+//   checkKey  the spam check's site key (delivery in src/lib/contactMessage.js)
+export default function ContactForm({ brand, cities, endpoint, checkKey }) {
   return (
     <div data-contact-card="">
       <div data-contact-status="" role="status" aria-live="polite"></div>
@@ -124,15 +123,18 @@ export default function ContactForm({ brand, cities, endpoint }) {
         encType="text/plain"
         className="contact-form grid justify-items-start gap-[18px]"
         data-endpoint={endpoint}
+        data-check-key={checkKey}
         data-email={brand.email}
         data-subject={SUBJECT}
         data-max-lengths={JSON.stringify(MAX_LENGTH)}
       >
         <Fields cities={cities} />
+        <div className="empty:hidden" data-human-check=""></div>
         <Button type="submit" data-send="">
           <SendLock /> <span data-send-label="">Send message</span>
         </Button>
       </form>
+      <p className="sr-only" role="status" data-check-note=""></p>
       <ContactMessages brand={brand} />
     </div>
   )

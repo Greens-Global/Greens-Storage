@@ -72,7 +72,9 @@ questions. No walls of text.
 ## Backend (12/17/2026)
 
 Like Greens Nexus: the website (`web/`) stays on Cloudflare Pages, and the
-API is the FastAPI app in `backend/`, on Azure App Service. DEV is
+API is the FastAPI app in `backend/`, on Azure App Service. One exception: the
+service that emails the contact forms runs on Cloudflare with the site
+(`web/functions/`). DEV is
 `greens-storage-web-dev` (resource group `greens-storage-rg`, P0v3, West US
 2), deployed from `main` by `.github/workflows/deploy-backend-dev.yml` (tests
 first; OpenID Connect sign-in, no stored password). Production is not set up
