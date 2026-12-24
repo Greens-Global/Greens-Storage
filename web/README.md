@@ -271,8 +271,10 @@ element, which Tailwind's base reset would otherwise remove.
   `PUBLIC_TURNSTILE_SITE_KEY` is not set they only open a mail program, so nothing is counted;
 - the ad a visitor came from is kept for the visit and added to the checkout link, where
   Cubby saves it with the rental;
-- a browser that sends a Global Privacy Control signal is not counted, and on the checkout
-  Google is told to store nothing in it;
+- a browser that sends a Global Privacy Control signal, or whose visitor pressed the opt-out button, is
+  not counted, and on the checkout Google is told to store nothing in it. The button is in the Privacy
+  Policy (`src/scripts/privacy-choice.js`), and "Your Privacy Choices" in the footer of every page leads
+  to it: keep both for as long as Google Ads runs, and change the policy with any new tracker;
 - what is typed in the search box is taken out of the address Google is given. Its name there is `near`,
   because Google Analytics reads `q` by itself.
 

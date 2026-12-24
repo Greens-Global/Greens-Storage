@@ -76,8 +76,8 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
         </div>
 
         {/* Fine print: the fees and the note on unit sizes as one paragraph, then the legal
-            links on the left and the copyright on the right. On a phone they share two even
-            columns, the copyright in the last spot at the bottom right. */}
+            links on the left and the copyright on the right. On a phone the links
+            are in two even columns, the copyright on a line of its own under them. */}
         <div className="grid gap-3 border-t border-white/20 pb-5 pt-4 text-[12.5px] text-white/70">
           <p>{[...fees, 'Unit sizes are approximate. Inspect your unit before renting.'].join(' ')}</p>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:items-center max-[760px]:gap-x-4 max-[760px]:gap-y-0">
@@ -91,13 +91,19 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
                       </a>
                     </li>
                   ))}
+                  {/* The opt-out link California asks for on every page, with the state's own icon beside it. */}
+                  <li>
+                    <a href="/privacy-policy/#privacy-choices" className={SMALL_LINK}>
+                      Your Privacy Choices
+                      <img src="/img/privacy-options.svg" alt="" width="26" height="12" className="ml-1.5 inline-block" />
+                    </a>
+                  </li>
                 </ul>
               </nav>
             )}
             {/* data-year: src/scripts/app.js sets it to the current year, so it never trails the build. */}
-            <span className="ml-auto max-[760px]:col-start-2 max-[760px]:ml-0">
-              © <span data-year="">{year}</span> Greens Storage. <br className="min-[761px]:hidden" />
-              All rights reserved.
+            <span className="ml-auto max-[760px]:col-span-2 max-[760px]:ml-0 max-[760px]:pt-2">
+              © <span data-year="">{year}</span> Greens Storage. All rights reserved.
             </span>
           </div>
         </div>

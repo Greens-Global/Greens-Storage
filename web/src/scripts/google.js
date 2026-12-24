@@ -6,10 +6,13 @@
 // Nothing a visitor types is ever passed on, in a form or in the search box.
 import { CUBBY_SCRIPT } from '../lib/cubby.js'
 import { ADS_ID, ANALYTICS_ID, LEAD_CONVERSION, adDetails, mayTrack, withAdDetails, withoutSearch } from '../lib/google.js'
+import { hasOptedOut, hasSignal } from './opt-out.js'
 
 const STORE_KEY = 'gs-ad'
-const tracked = mayTrack({ host: window.location.hostname, optedOut: navigator.globalPrivacyControl === true })
+const tracked = mayTrack({ host: window.location.hostname, optedOut: hasSignal() || hasOptedOut() })
 const cubbyCounts = document.querySelector(`script[src="${CUBBY_SCRIPT}"]`) !== null
+// Google holds a visit for a few seconds before it sends it, so where a visitor can opt out it never runs.
+const hasOptOutButton = document.querySelector('[data-privacy-choice]') !== null
 
 function startGoogle() {
   window.dataLayer = window.dataLayer || []
@@ -56,7 +59,7 @@ function carryAdToCheckout(ad) {
 }
 
 if (tracked) {
-  if (!cubbyCounts) startGoogle()
+  if (!cubbyCounts && !hasOptOutButton) startGoogle()
   carryAdToCheckout(adForThisVisit())
 }
 
