@@ -21,7 +21,7 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
         <div className="grid grid-cols-[1.2fr_1.1fr_1.3fr_0.8fr] gap-8 pb-6 pt-[clamp(32px,3.4vw,48px)] max-[900px]:grid-cols-2 max-[520px]:grid-cols-1">
           <div className="max-[900px]:col-span-full">
             <Logo again className="mb-3.5 inline h-11 w-auto align-baseline" />
-            <p className="mb-3 max-w-[34ch] text-[14px] text-white/70">
+            <p className="mb-3 text-[14px] text-white/70">
               Storage units and parking for RVs, boats and vehicles at five facilities in California.
             </p>
             <a href={`mailto:${brand.email}`} className="inline-flex items-center gap-2 text-[14.5px] font-semibold max-[760px]:min-h-11 [&_svg]:text-lime">
@@ -75,35 +75,28 @@ export default function Footer({ brand, locations, storageTypes, fees, legal = [
           </div>
         </div>
 
-        {/* Fine print in one block: the fees on a line, then the legal line. */}
-        <div className="grid gap-2 border-t border-white/20 pb-5 pt-4 text-[12.5px] text-white/70">
-          {/* One line with dots between on wide screens; on phones each fee is its own line, no dots. */}
-          <ul className="flex flex-wrap gap-y-0.5 max-[760px]:flex-col">
-            {fees.map((fee) => (
-              <li className="not-last:after:mx-2.5 not-last:after:content-['·'] max-[760px]:after:hidden" key={fee}>
-                {fee}
-              </li>
-            ))}
-          </ul>
-          {legal.length > 0 && (
-            <nav aria-label="Legal">
-              <ul className="flex flex-wrap gap-x-4 gap-y-0.5">
-                {legal.map((page) => (
-                  <li key={page.slug}>
-                    <a href={`/${page.slug}/`} className={SMALL_LINK}>
-                      {page.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+        {/* Fine print: the fees and the note on unit sizes as one paragraph, then the legal
+            links on the left and the copyright on the right (stacked on a phone). */}
+        <div className="grid gap-3 border-t border-white/20 pb-5 pt-4 text-[12.5px] text-white/70">
+          <p>{[...fees, 'Unit sizes are approximate. Inspect your unit before renting.'].join(' ')}</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            {legal.length > 0 && (
+              <nav aria-label="Legal">
+                <ul className="flex flex-wrap gap-x-4 gap-y-0.5">
+                  {legal.map((page) => (
+                    <li key={page.slug}>
+                      <a href={`/${page.slug}/`} className={SMALL_LINK}>
+                        {page.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             {/* data-year: src/scripts/app.js sets it to the current year, so it never trails the build. */}
-            <span>
+            <span className="ml-auto">
               © <span data-year="">{year}</span> Greens Storage. All rights reserved.
             </span>
-            <span>Unit sizes are approximate. Inspect your unit before renting.</span>
           </div>
         </div>
       </div>

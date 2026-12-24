@@ -12,7 +12,8 @@ import Icon from './Icon.jsx'
 //   quiet  questions in the body font and a lighter weight, for a list under its own
 //          heading (the FAQ page), so the heading reads above them
 
-const ITEM = 'group border-b border-line'
+// Every list sits in a card, whose edge is the line under the last question.
+const ITEM = 'group border-b border-line last:border-b-0'
 // "list-none" and the marker rule take away the browser's own disclosure triangle.
 const QUESTION =
   'flex w-full cursor-pointer list-none items-center justify-between gap-6 py-[15px] text-left font-display ' +
@@ -21,7 +22,7 @@ const QUIET = 'font-sans text-[16px] font-semibold'
 const PLUS =
   'grid size-8 flex-none place-items-center rounded-full bg-paper-2 [transition:rotate_0.5s_var(--ease-brand),background-color_0.3s,color_0.3s] ' +
   'group-open:rotate-[135deg] group-open:bg-lime group-open:text-ink'
-const ANSWER = 'max-w-[70ch] pb-[18px] pr-14 text-[15.5px] text-slate'
+const ANSWER = 'pb-[18px] pr-14 text-[15.5px] text-slate'
 
 export default function Accordion({ items, open = 0, id = 'faq', quiet = false }) {
   return (
