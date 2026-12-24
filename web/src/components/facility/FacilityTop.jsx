@@ -8,6 +8,8 @@ import Gallery from './Gallery.jsx'
 
 const FACT = 'flex items-start gap-2.5 text-[15.5px]'
 const FACT_ICON = 'mt-[3px] flex-none text-lime-deep'
+// Directions and the phone number share a line on a phone.
+const HALF = 'max-[560px]:flex-auto max-[560px]:justify-center max-[560px]:gap-1.5 max-[560px]:px-3 max-[560px]:text-[14px]'
 const FACTS_BOX = 'mt-2 grid w-full gap-4 rounded-card border border-line bg-paper p-[clamp(18px,2vw,26px)]'
 
 // "Storage units from $79 a month. Vehicle parking from $159." Only what the facility has.
@@ -131,15 +133,17 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
                 </li>
               )}
             </ul>
-            <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+            {/* On a phone: sizes across the card, then Directions and the phone number side by side
+                under it (stacked where the two do not fit). */}
+            <div className="flex flex-wrap gap-3 border-t border-line pt-4 max-[560px]:gap-2.5">
               {/* data-bar-twin: the phone bar's Sizes and prices waits while this one is on screen. */}
-              <Button href="#units" data-bar-twin="">
+              <Button href="#units" data-bar-twin="" className="max-[560px]:w-full max-[560px]:justify-center">
                 See sizes and prices <Icon name="arrow-right" size={18} />
               </Button>
-              <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`}>
+              <Button href={tel(l.phone)} variant="ghost" aria-label={`Call Greens Storage ${l.city} at ${l.phone}`} className={cx(HALF, 'max-[560px]:order-1')}>
                 <Icon name="phone" size={18} /> {l.phone}
               </Button>
-              <Button href={directionsUrl} variant="ghost" target="_blank" rel="noreferrer">
+              <Button href={directionsUrl} variant="ghost" target="_blank" rel="noreferrer" className={HALF}>
                 <Icon name="navigation" size={18} /> Directions
               </Button>
             </div>
