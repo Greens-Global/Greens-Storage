@@ -139,7 +139,7 @@ test.describe('the specials in the lists of facilities', () => {
   for (const path of ['/', '/locations/']) {
     test(`on a phone the prices on special share one row, under their label, on ${path}`, async ({ page }) => {
       await page.goto(path)
-      const strip = page.locator('[data-live-deals="greens-storage-temecula"]')
+      const strip = page.locator('[data-live-deals="temecula"]')
       await expect(strip.getByRole('img')).toHaveCount(3)
       for (const width of [320, 390, 430]) {
         await page.setViewportSize({ width, height: 844 })
