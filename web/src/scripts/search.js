@@ -169,7 +169,7 @@ function resultsFor(query, icons) {
 
 document.querySelectorAll('[data-search]').forEach((form) => {
   const field = form.querySelector('.search-field')
-  const input = form.querySelector('input[name=q]')
+  const input = form.querySelector('input[role=combobox]')
   const panel = form.querySelector('.search-results')
   const heading = panel.querySelector('[data-search-heading]')
   const listbox = panel.querySelector('[role=listbox]')
