@@ -32,7 +32,7 @@ export const CARD = 'grid gap-3 rounded-card border border-line bg-white p-[clam
 // the cards' padding and border, so 0 lines up with the start of every lane.
 export function Scale({ ticks, unit, part }) {
   return (
-    <div className="relative mx-[calc(clamp(14px,1.8vw,20px)_+_1px)] h-4 text-[12px] text-mute" aria-hidden="true">
+    <div className="relative mx-[calc(clamp(14px,1.8vw,20px)_+_1px)] h-4 text-[12px] text-slate" aria-hidden="true">
       {ticks.map((t, i) => (
         <span key={t} className="absolute whitespace-nowrap -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: part(t) }}>
           {i === ticks.length - 1 ? `${t} ${unit}` : t}
