@@ -134,6 +134,32 @@ test('the home page shows the live rates', async ({ page }) => {
   await expect(page.locator('[data-live-from="temecula"]')).toHaveText('From $60 a month')
 })
 
+test.describe('the specials in the lists of facilities', () => {
+  test.use({ cubby: { facility: withSpecials(6) } })
+  for (const path of ['/', '/locations/']) {
+    test(`on a phone the prices on special share one row, under their label, on ${path}`, async ({ page }) => {
+      await page.goto(path)
+      const strip = page.locator('[data-live-deals="greens-storage-temecula"]')
+      await expect(strip.getByRole('img')).toHaveCount(3)
+      for (const width of [320, 390, 430]) {
+        await page.setViewportSize({ width, height: 844 })
+        const seen = await strip.evaluate((el) => {
+          const at = (x) => x.getBoundingClientRect()
+          const tags = [...el.querySelectorAll('[role="img"]')]
+          const label = [...el.querySelectorAll('span')].find((x) => x.textContent === 'Specials')
+          return {
+            rows: new Set(tags.map((t) => Math.round(at(t).top))).size,
+            widths: new Set(tags.map((t) => Math.round(at(t).width))).size,
+            cut: tags.filter((t) => t.scrollWidth > t.clientWidth).length,
+            labelAbove: at(label).bottom <= at(tags[0]).top,
+          }
+        })
+        expect(seen, `at ${width}px`).toEqual({ rows: 1, widths: 1, cut: 0, labelAbove: true })
+      }
+    })
+  }
+})
+
 test.describe('when the prices arrive late', () => {
   test.use({ cubby: { delay: 1500 } })
   // 12/22/2026: Safari does not keep the page in place by itself, so on an iPhone the list

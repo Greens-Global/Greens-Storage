@@ -8,6 +8,8 @@ import LocationsMap from '../LocationsMap.jsx'
 // and adds "on".
 const ROW =
   "loc-row group/row grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-line px-4 py-[13px] [grid-template-areas:'city_arrow'_'meta_arrow'] " +
+  // On a phone the arrow sits beside the name, and the rest takes the whole width.
+  "max-[560px]:[grid-template-areas:'city_arrow'_'meta_meta'] " +
   'transition-colors duration-150 hover:bg-paper [&.on]:bg-paper'
 const DETAIL = 'inline-flex items-center gap-1.5 text-[14px] text-slate'
 const DETAIL_ICON = 'text-lime-deep'
