@@ -149,7 +149,8 @@ export default function RequestForm({ location: l, stock, brand, endpoint }) {
                 </select>
               </Field>
               <Field name="date" label="Move-in date" hint="(optional)" error="Pick today or a later date.">
-                <input id="request-date" name="date" type="date" aria-describedby="request-date-error" className={cx(CONTROL, 'h-12 py-0')} />
+                {/* appearance-none: an iPhone's own date field ignores our width and height, and ran off the card. */}
+                <input id="request-date" name="date" type="date" aria-describedby="request-date-error" className={cx(CONTROL, 'h-12 min-w-0 appearance-none py-0 [&::-webkit-date-and-time-value]:text-left')} />
               </Field>
               {/* A choice in a list cannot carry a second line, so the fee goes under the row. */}
               <FeeNote id="request-size-fee" className="col-span-full -mt-2" />
