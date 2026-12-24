@@ -52,6 +52,7 @@ const {
   headerPhone,
   noindex = false,
   cubby = false,
+  path = Astro.url.pathname,
   phoneBar = { phone: brand.phone, action: { label: 'Find storage', href: '/locations/', icon: 'arrow-right' } },
 } = Astro.props
 const { locations, storageTypes } = await getContent()
@@ -66,7 +67,9 @@ const legalLinks = legalPages.filter((page) => !page.index)
 // On a page that is not about one facility, "Call" on a phone offers every facility's number.
 const callFacilities = phoneBar.phone === brand.phone ? locations.map((l) => ({ slug: l.slug, city: l.city, phone: l.phone })) : undefined
 const cubbyKey = cubby ? cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) : ''
-const canonical = new URL(Astro.url.pathname, Astro.site).href
+// The address search engines and link previews are given. A page passes its own `path` when
+// that is not the one Astro builds it at (the facility pages, which have no closing slash).
+const canonical = new URL(path, Astro.site).href
 const fullTitle = pageTitle(title)
 
 // The picture for link previews, as a full address. A page's own picture is used as
@@ -181,7 +184,7 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
       nav={nav}
       locations={locations}
       storageTypes={menuTypes}
-      currentPath={Astro.url.pathname}
+      currentPath={path}
       phone={headerPhone}
     />
 

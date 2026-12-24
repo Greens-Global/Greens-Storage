@@ -1,7 +1,38 @@
 /* The parts of the site header that utility classes cannot express cleanly. Everything
    else about the header is styled in the markup (src/components/Header.jsx and
-   src/components/header/). Nothing here sets a property that a utility on the same
-   element also sets: these rules are not in a Tailwind layer, so they would always win. */
+   src/components/header/). These rules are not in a Tailwind layer, so they always win over
+   a utility on the same element: only the small pill below relies on that. */
+
+/* ---------- the small pill a scrolled page has ----------
+   header.js adds .is-compact. The bar keeps two things, Pay bill and the menu button, and
+   moves to the right-hand corner; the logo, the links and the phone are in the menu. It
+   settles into the corner instead of blinking in. */
+.site-header.is-compact :is(.brand, .links, .header-phone) {
+  display: none;
+}
+.site-header.is-compact .header-actions {
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.site-header.is-compact .menu-btn {
+  display: inline-flex;
+}
+.site-header.is-compact .bar {
+  width: fit-content;
+  height: 54px;
+  margin-left: auto;
+  padding: 0 4px;
+  transform-origin: right center;
+  animation: pill-in 0.25s var(--ease-brand);
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: scaleX(1.4);
+  }
+}
 
 /* ---------- pale highlight behind the nav links ----------
    header.js measures the hovered (or current) item and writes its position and width

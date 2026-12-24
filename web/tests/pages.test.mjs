@@ -13,7 +13,9 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const built = fs.existsSync(path.join(DIST, 'index.html'))
 const skip = !built && 'dist/ not found: run `npm run build` first'
 
-const fileFor = (route) => path.join(DIST, route.replace(/^\//, ''), route.endsWith('/') ? 'index.html' : '')
+// "/about/" is about/index.html; "/facility/greens-storage-escondido" is that name with .html,
+// which a host serves without a closing slash; "/version.json" is itself.
+const fileFor = (route) => path.join(DIST, route.replace(/^\//, ''), route.endsWith('/') ? 'index.html' : '') + (/\/[^/.]+$/.test(route) ? '.html' : '')
 const read = (route) => fs.readFileSync(fileFor(route), 'utf8')
 const exists = (route) => fs.existsSync(fileFor(route))
 const count = (html, pattern) => (html.match(pattern) || []).length
@@ -148,10 +150,27 @@ test('the live list and Cubby’s checkout appear only with a Cubby key', { skip
   })
 })
 
-test('old /facility/ addresses lead to the location page', { skip }, () => {
+// 12/24/2026: www.greensstorage.com/facility/greens-storage-escondido is what Google, the map
+// listings and the ads have, so a facility's page is at that very address.
+test('a facility page is at its old site address, with no closing slash', { skip }, async (t) => {
+  const rules = fs.readFileSync(path.join(DIST, '_redirects'), 'utf8').split(/\r?\n/).filter((line) => line.startsWith('/'))
+  const sitemap = read('/sitemap-0.xml')
   for (const l of locations) {
-    const html = read(`/facility/${l.cubbyId}/`)
-    assert.ok(html.includes(l.url), `${l.cubbyId} points to ${l.url}`)
+    await t.test(l.slug, () => {
+      const address = `https://www.greensstorage.com/facility/greens-storage-${l.slug}`
+      const html = read(l.url)
+      assert.equal(l.url, `/facility/greens-storage-${l.slug}`)
+      assert.ok(html.includes(`<link rel="canonical" href="${address}"`), 'search engines are given it')
+      assert.ok(html.includes(`<meta property="og:url" content="${address}"`), 'link previews are given it')
+      assert.ok(sitemap.includes(`<loc>${address}</loc>`), 'the sitemap lists it')
+      assert.ok(!exists(`${l.url}/`), 'it is not also built with a slash')
+      assert.match(html, /<a[^>]*href="\/locations\/"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/locations\/"/, 'the menu marks Locations')
+      assert.ok(read(`/locations/${l.slug}/`).includes(`url=${l.url}"`), 'the address it had here leads to it')
+    })
+  }
+  assert.ok(!rules.some((rule) => rule.startsWith('/facility/')), 'nothing sends it elsewhere')
+  for (const from of ['/locations/:city', '/locations/:city/']) {
+    assert.ok(rules.includes(`${from}  /facility/greens-storage-:city  301`), `${from} is sent on for good`)
   }
 })
 
@@ -173,8 +192,7 @@ test('every internal link and local file on every page exists', { skip }, () => 
     const html = read(route)
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       if (url.startsWith('//')) continue
-      const target = url.endsWith('/') ? fileFor(url) : path.join(DIST, url)
-      if (!fs.existsSync(target)) missing.add(`${route} -> ${url}`)
+      if (!exists(url)) missing.add(`${route} -> ${url}`)
     }
   }
   assert.deepEqual([...missing], [])
@@ -235,10 +253,10 @@ test('pages load no fonts or scripts from Google, and no animation library', { s
 
 test('the sitemap lists the public pages and leaves out the checkout', { skip }, () => {
   const xml = fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8')
-  assert.match(xml, /greensstorage\.com\/locations\/escondido\//)
+  assert.match(xml, /greensstorage\.com\/locations\//)
   assert.match(xml, /greensstorage\.com\/storage-types\//)
   assert.doesNotMatch(xml, /\/checkout\//)
-  assert.doesNotMatch(xml, /\/facility\//)
+  assert.doesNotMatch(xml, /\/locations\/[a-z]/, 'not the address a facility had here before')
   assert.ok(exists('/robots.txt'), 'robots.txt is published')
 })
 
@@ -371,7 +389,7 @@ test('paying a bill starts on our own page: a frame on a computer, one button on
   // For a browser that will not sign in inside a frame.
   assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" target="_blank" rel="noreferrer">Open your account in a new tab<\/a>/)
   // Everywhere else, "Pay bill" leads to that page, not out to the account site.
-  for (const route of ['/', '/faq/', '/contact/', '/locations/escondido/', '/locations/fairfield/']) {
+  for (const route of ['/', '/faq/', '/contact/', '/facility/greens-storage-escondido', '/facility/greens-storage-fairfield']) {
     assert.doesNotMatch(read(route), /href="https:\/\/greensstorage\.cubby\.cc/, `${route} links out to the account site`)
     assert.ok(count(read(route), /href="\/pay-bill\/"/g) >= 3, `${route}: header, phone menu and footer lead to /pay-bill/`)
   }
@@ -469,15 +487,16 @@ test('every page opens with the fee notice, above the header, with a link to the
 
 // Greens Storage is presented by itself: no owner, parent company, founder, founding
 // year or investing. The address in the legal pages stays, because notices need one.
-// The About page is the one exception (Pranshu, 12/17/2026): it carries the company's
-// own "About Us" paragraph, and has a test of its own below.
-test('no page but About names a parent company, an owner, a founding year or investing', { skip }, () => {
-  for (const route of allPages().filter((r) => r !== '/about/')) {
+// No page names the parent company or the founder (Neil, 12/23/2026). The About page alone
+// says the year Greens Storage was founded, and has a test of its own below.
+test('no page names a parent company or an owner, and none but About gives a founding year or investing', { skip }, () => {
+  for (const route of allPages()) {
     const text = read(route)
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/g, ' ')
     assert.doesNotMatch(text, /greens\s*global/i, `${route} names the parent company`)
     assert.doesNotMatch(text, /kadakia/i, `${route} names a person`)
+    if (route === '/about/') continue
     assert.doesNotMatch(text, /\b(1955|family[- ]owned|since 2001|in 2001)\b/i, `${route} gives the company's history`)
     // The legal pages are the company's legal text, word for word: they are checked for
     // the names above only.
@@ -487,11 +506,10 @@ test('no page but About names a parent company, an owner, a founding year or inv
   }
 })
 
-test('the About page tells the company\'s story in its own words', { skip }, () => {
+test('the About page says only that Greens Storage was founded in 2001', { skip }, () => {
   const html = read('/about/').replace(/<!-- -->/g, '')
-  assert.match(html, /Greens Storage was founded in 2001 by Dr\. Rajesh J\. Kadakia\. The first location was Greens Storage, Temecula,/)
-  assert.match(html, /one of the region’s premier storage experiences\./)
-  assert.match(html, /Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family\s+owned and operated since 1955\./)
+  assert.match(html, /Greens Storage was founded in 2001 with one facility in Temecula\./)
+  assert.doesNotMatch(html, /\b1955\b|family[- ]owned|private investment/i)
 })
 
 test('the contact page is titled Get in Touch and lists each store to reach', { skip }, () => {
@@ -551,7 +569,7 @@ test('a facility with no office on site says "Phone" and "our team", never "offi
     assert.match(words, /Our team will call you back/)
   }
   // A facility with an office keeps its wording.
-  const escondido = read('/locations/escondido/').replace(/<[^>]+>/g, ' ')
+  const escondido = read('/facility/greens-storage-escondido').replace(/<[^>]+>/g, ' ')
   assert.match(escondido, /The Escondido office will call you back/)
 })
 
@@ -595,7 +613,7 @@ test('Escondido\'s 24-hour access is written in Neil\'s words, never as a "paid 
   for (const file of everyHtmlFile()) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /paid extra/i, `${path.relative(DIST, file)} says "paid extra"`)
   }
-  assert.ok(read('/locations/escondido/').includes('24-Hour Access available, subject to background check and additional fee.'))
+  assert.ok(read('/facility/greens-storage-escondido').includes('24-Hour Access available, subject to background check and additional fee.'))
   assert.match(read('/faq/'), /24-Hour Access is available, subject to background check and additional fee\./)
 })
 
@@ -685,42 +703,9 @@ test('the map data carries each store\'s lowest rates and photo, and no counts',
   }
 })
 
-// 12/18/2026: the staff page. It runs on example data: nothing is connected yet.
-const staffTag = (html, view) => html.match(new RegExp(`<section[^>]*data-staff-view="${view}"[^>]*>`))?.[0] ?? ''
-
-test('the staff page is tucked away: a small footer link, out of search, and no person named', { skip }, () => {
-  const html = read('/staff/')
-  assert.match(html, /<meta name="robots" content="noindex/)
-  assert.doesNotMatch(fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8'), /\/staff\//)
-  for (const route of MAIN_PAGES) assert.match(read(route), /<a href="\/staff\/"[^>]*>Staff sign-in<\/a>/, route)
-  assert.doesNotMatch(html, /Pranshu|Miranda|Neil|Visesh/, 'a public page names no staff')
-})
-
-test('the staff page opens on sign-in, says it is a demo, and says production is not changed', { skip }, () => {
-  const html = read('/staff/').replace(/<!-- -->/g, '')
-  assert.ok(staffTag(html, 'signin') && !/\shidden\b/.test(staffTag(html, 'signin')), 'sign-in shows first')
-  assert.match(staffTag(html, 'workspace'), /\shidden\b/, 'the workspace waits for sign-in')
-  assert.match(html, /data-staff-demo[^>]*>[^<]*Demo/)
-  assert.match(html, /Production is not changed/)
-})
-
-test('the staff workspace is a conversation: a thread, a box to type in, and pictures to attach', { skip }, () => {
-  const html = read('/staff/').replace(/<!-- -->/g, '')
-  assert.match(html, /<div[^>]*data-staff-thread[^>]*role="log"|<div[^>]*role="log"[^>]*data-staff-thread/)
-  assert.match(html, /<textarea[^>]*id="staff-request"/)
-  // Screenshots only, of the three kinds the backend accepts (backend/staff_rules.py).
-  assert.match(html, /<input[^>]*type="file"[^>]*accept="image\/png,image\/jpeg,image\/webp"/)
-  assert.match(html, /Looks good, open pull request/)
-  // Two yeses: one opens the pull request, the second sends it to dev.
-  assert.match(html, /Publish to dev/)
-  assert.match(html, /data-api=""/, 'a build with no backend address answers with examples')
-})
-
-// 12/20/2026: Microsoft sign-in, as in Greens Nexus (src/scripts/staffSignIn.js). A build
-// without the tenant and app ids (as here, and on every pull request) ships it turned off.
-test('the staff page is built with Microsoft sign-in off unless its ids are set', { skip }, () => {
-  const html = read('/staff/')
-  assert.match(html, /data-tenant=""[^>]*data-client=""/)
-  assert.match(html, /<p[^>]*role="status"[^>]*data-staff-signin-note[^>]*hidden/)
-  assert.doesNotMatch(html, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/, 'no tenant or app id is written into the page')
+// 12/23/2026: staff ask for website changes in Greens Nexus (Operations > Website), so the
+// public site has no staff page and no link to one.
+test('the public site has no staff page and no link to one', { skip }, () => {
+  assert.ok(!fs.existsSync(path.join(DIST, 'staff')), 'no /staff/ page is built')
+  for (const route of MAIN_PAGES) assert.doesNotMatch(read(route), /href="\/staff\/|Staff sign-in/, route)
 })

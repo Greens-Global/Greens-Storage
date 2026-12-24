@@ -45,20 +45,33 @@ function withLive(prices, live) {
   return { ...parts, from: cents.length ? dollars(Math.min(...cents)) : null, lines, fee: lines.length ? adminFeeLine : '', specials: live.specials, deals: live.deals }
 }
 
-// A box of a facility's specials: the "Special" mark, then one line each, the offer in
-// Cubby's words and the sizes after it. Built as text: nothing Cubby sends is read as markup.
-const MARK = 'offer-mark flex-none self-start rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.5] tracking-[0.05em] text-lime'
-function specialsBox(specials) {
+// A facility's specials as cards (.special-card in src/styles/facility.css): the offer in
+// Cubby's words, the discount largest, then the sizes it is on. Each is a button that leads to
+// those sizes in the list below (src/scripts/special-pick.js). Built as text: nothing Cubby
+// sends is read as markup.
+const CARD = 'special-card grid size-full grid-cols-[auto_1fr_auto] content-center items-center rounded-card border-2 border-lime bg-lime-wash text-left font-semibold leading-[1.3] text-ink transition-colors hover:bg-white'
+const DISCOUNT = 'font-display font-extrabold uppercase leading-none tracking-[-0.03em] whitespace-nowrap'
+const ARROW = 'special-arrow grid size-8 place-items-center rounded-full bg-lime'
+// Up to this many are large, in one column; more are smaller, in two.
+const LARGE_CARDS = 2
+function specialCards(specials) {
   const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' })
-  const lines = make('span', 'grid gap-0.5')
-  for (const special of specials) {
-    const line = make('span', 'offer block')
-    const name = make('strong', 'offer-name font-semibold text-ink')
-    name.append(...offerNodes(special))
-    line.append(name, make('span', 'offer-sizes text-slate', ` ${specialParts([special])[0].sizes}`))
-    lines.append(line)
-  }
-  return [make('span', MARK, specials.length > 1 ? 'Specials' : 'Special'), lines]
+  return specials.map((special) => {
+    const card = make('button', CARD)
+    card.type = 'button'
+    card.dataset.pickSpecial = special.name
+    card.append(...offerNodes(special), make('span', 'text-[0.9em] font-normal text-slate', ` ${specialParts([special])[0].sizes}`))
+    card.querySelector('.offer-off')?.classList.add(...DISCOUNT.split(' '))
+    // Only a large card has room for the arrow.
+    if (specials.length <= LARGE_CARDS) {
+      const arrow = make('span', ARROW, '↓')
+      arrow.setAttribute('aria-hidden', 'true')
+      card.append(arrow)
+    }
+    const item = make('li', '')
+    item.append(card)
+    return item
+  })
 }
 
 const each = (attr, slug, fn) => document.querySelectorAll(`[${attr}="${CSS.escape(slug)}"]`).forEach(fn)
@@ -68,7 +81,8 @@ function paint(locations) {
     each('data-live-from', slug, (el) => (el.textContent = p.from ? `From ${p.from} a month` : ''))
     each('data-live-offer', slug, (el) => (el.textContent = p.lines.join(' · ')))
     each('data-live-special', slug, (el) => {
-      el.replaceChildren(...specialsBox(p.specials))
+      el.replaceChildren(...specialCards(p.specials))
+      for (const name of ['is-many', 'grid-cols-2']) el.classList.toggle(name, p.specials.length > LARGE_CARDS)
       el.hidden = !p.specials.length
     })
     each('data-live-deals', slug, (el) => {

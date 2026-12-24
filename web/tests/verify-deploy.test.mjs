@@ -35,7 +35,7 @@ test('a healthy site with the new commit passes', async () => {
 test('the check opens the facility pages too', () => {
   assert.ok(PAGES.includes('/'))
   assert.ok(PAGES.includes('/checkout/'))
-  assert.ok(PAGES.some((page) => page.startsWith('/locations/') && page !== '/locations/'))
+  assert.ok(PAGES.some((page) => page.startsWith('/facility/')))
 })
 
 test('waits while the site still serves the commit before', async () => {

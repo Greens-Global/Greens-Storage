@@ -1,7 +1,7 @@
 // Greens Storage website: every page is pre-rendered to plain HTML at build time.
 // React components are used as templates (no React runs in the browser unless a
 // component is given a client: directive), and Tailwind supplies the styles.
-import { readdir, readFile, rm } from 'node:fs/promises'
+import { readdir, readFile, rename, rm, rmdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
@@ -27,10 +27,28 @@ const checkCubbyKey = {
   },
 }
 
-// Cubby's own links to a facility, and the old site's addresses, are /facility/<cubby id>.
+// A facility's page is /facility/<cubby id>, as on the old site and in Cubby's own links. The
+// address it had on this site before 12/24/2026 leads there.
 const facilityRedirects = Object.fromEntries(
-  locations.map((l) => [`/facility/${cubbyFacilityId(l.slug, l.cubbyFacility)}`, `/locations/${l.slug}/`]),
+  locations.map((l) => [`/locations/${l.slug}`, `/facility/${cubbyFacilityId(l.slug, l.cubbyFacility)}`]),
 )
+
+// The old site's facility addresses have no closing slash, so neither do these. A host serves
+// facility/<id>.html at that address; Astro builds facility/<id>/index.html, so move each one.
+const facilityFiles = {
+  name: 'facility-pages-without-slash',
+  hooks: {
+    'astro:build:done': async ({ dir, logger }) => {
+      const out = fileURLToPath(new URL('facility/', dir))
+      const pages = (await readdir(out, { withFileTypes: true })).filter((entry) => entry.isDirectory())
+      for (const { name } of pages) {
+        await rename(`${out}${name}/index.html`, `${out}${name}.html`)
+        await rmdir(`${out}${name}`)
+      }
+      logger.info(`${pages.length} facility pages are at /facility/<id>, with no closing slash`)
+    },
+  },
+}
 
 // The React integration always builds its browser runtime (about 220 KB), even though
 // no page here runs React in the browser. Once the site is built, this deletes that
@@ -58,12 +76,16 @@ const dropUnusedReactRuntime = {
 
 export default defineConfig({
   site: 'https://www.greensstorage.com',
-  trailingSlash: 'always',
+  // Our own pages end with a slash; the facility pages do not (facilityFiles, above).
+  trailingSlash: 'ignore',
   integrations: [
     react(),
-    // The checkout is a step in renting, not a page to find in search results, and the
-    // staff page is for our own team.
-    sitemap({ filter: (page) => !['/checkout/', '/facility/', '/staff/'].some((hidden) => page.includes(hidden)) }),
+    sitemap({
+      // The checkout is a step in renting, not a page to find in search results.
+      filter: (page) => !page.includes('/checkout/'),
+      serialize: (item) => (item.url.includes('/facility/') ? { ...item, url: item.url.replace(/\/$/, '') } : item),
+    }),
+    facilityFiles,
     dropUnusedReactRuntime,
     checkCubbyKey,
   ],

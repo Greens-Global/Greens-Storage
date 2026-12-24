@@ -176,7 +176,7 @@ export function comparePage(before, after) {
   return merge(a.map((token, index) => compareTokens(token, b[index])))
 }
 
-const routeOf = (file) => `/${file}`.replace(/index\.html$/, '')
+const routeOf = (file) => `/${file}`.replace(/index\.html$|\.html$/, '')
 const bytesOf = (file) => (typeof file === 'string' ? Buffer.from(file) : file)
 const sameBytes = (a, b) => bytesOf(a).equals(bytesOf(b))
 // A file as text, or null when its bytes are not valid text: such a page is never

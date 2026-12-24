@@ -1,7 +1,9 @@
 # Read by Cloudflare Pages and Netlify. Apache and LiteSpeed hosts use .htaccess instead.
-# Cubby's own links to a facility, and the old site's addresses. The query string is kept.
-/facility/greens-storage-:city  /locations/:city/  301
-/facility/greens-storage-:city/  /locations/:city/  301
+# A facility's page is /facility/greens-storage-<city>, the address it had on the old site and
+# has in Cubby's own links. This is where it was on this site before 12/24/2026. The query
+# string is kept.
+/locations/:city  /facility/greens-storage-:city  301
+/locations/:city/  /facility/greens-storage-:city  301
 
 # Pages of the old site, sent to the page that answers the same question here. Each
 # address is listed with and without its closing slash.
@@ -27,8 +29,8 @@
 /vehicle-storage-faqs/  /faq/  301
 /self-storage-guide  /size-guide/  301
 /self-storage-guide/  /size-guide/  301
-/24-hour-access-upon-approval  /locations/escondido/  301
-/24-hour-access-upon-approval/  /locations/escondido/  301
+/24-hour-access-upon-approval  /facility/greens-storage-escondido  301
+/24-hour-access-upon-approval/  /facility/greens-storage-escondido  301
 /alarmed-storage-units  /storage-types/  301
 /alarmed-storage-units/  /storage-types/  301
 /business-center  /storage-types/commercial/  301
@@ -58,7 +60,7 @@
 /storage-types/alarmed-units/  /storage-types/  301
 /storage-types/video-surveillance  /storage-types/  301
 /storage-types/video-surveillance/  /storage-types/  301
-/storage-types/24-hour-access  /locations/escondido/  301
-/storage-types/24-hour-access/  /locations/escondido/  301
+/storage-types/24-hour-access  /facility/greens-storage-escondido  301
+/storage-types/24-hour-access/  /facility/greens-storage-escondido  301
 /storage-types/business-center  /storage-types/commercial/  301
 /storage-types/business-center/  /storage-types/commercial/  301

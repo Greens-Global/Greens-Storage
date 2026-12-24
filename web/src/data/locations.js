@@ -5,7 +5,7 @@
 // (src/lib/site.js), and every count or "California" in the page copy is worked out
 // from this list. Sizes and prices are in inventory.js, under the same slug.
 //
-//   slug       last part of the page address: /locations/<slug>/
+//   slug       last part of the page address: /facility/greens-storage-<slug>
 //   cityLine   "City, ST 12345": the state and ZIP are read from it
 //   email      the store office's own mailbox, for the Email link on the contact page
 //   headline   what the facility is, for the page title and search results

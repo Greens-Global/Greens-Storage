@@ -41,10 +41,10 @@ function showSizeNote(root, size) {
   return note.querySelector('[data-size-dismiss]')
 }
 
-// The chosen size goes along to whichever facility is opened: /locations/temecula/?size=10x10.
+// The chosen size goes along to whichever facility is opened: /facility/greens-storage-temecula?size=10x10.
 function carrySize(cards, size) {
   cards.forEach((card) =>
-    card.querySelectorAll('a[href^="/locations/"]').forEach((link) => {
+    card.querySelectorAll('a[href^="/facility/"]').forEach((link) => {
       const url = new URL(link.href)
       url.searchParams.set('size', size.id)
       link.href = url.pathname + url.search

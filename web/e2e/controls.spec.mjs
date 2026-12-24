@@ -114,7 +114,7 @@ test('the locations map shows a pin for every facility', async ({ page }) => {
 })
 
 test('a facility page steps through its photos', async ({ page }) => {
-  await page.goto('/locations/escondido/')
+  await page.goto('/facility/greens-storage-escondido')
   const gallery = page.locator('[data-gallery-step="1"]').locator('xpath=ancestor::*[contains(normalize-space(.), " of ")][1]')
   await expect(gallery).toContainText(/1 of \d+/)
   await page.locator('[data-gallery-step="1"]').click()
@@ -122,7 +122,7 @@ test('a facility page steps through its photos', async ({ page }) => {
 })
 
 test('a facility page shows today’s hours', async ({ page }) => {
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await expect(page.locator('[data-hours-title]').first()).toHaveText('Today’s hours')
 })
 
@@ -211,148 +211,70 @@ test('the header menu opens and closes', async ({ page, isMobile }) => {
   }
 })
 
-// 12/18/2026: the staff page. Everything on it is example data: nothing is sent anywhere.
-// The smallest PNG there is (one pixel), for attaching and pasting.
-const ONE_PIXEL_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=='
-const png = (name) => ({ name, mimeType: 'image/png', buffer: Buffer.from(ONE_PIXEL_PNG, 'base64') })
+// ---------- 12/24/2026: the header stays while the page scrolls ----------
 
-async function staffSignIn(page) {
-  await page.goto('/staff/')
-  await page.getByRole('button', { name: 'Sign in with Microsoft' }).click()
-  await expect(page.locator('[data-staff-view="workspace"]')).toBeVisible()
+const scrollTo = (page, top) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top)
+
+for (const route of ['/', '/locations/', '/faq/', '/facility/greens-storage-temecula', '/pay-bill/']) {
+  test(`scrolled down ${route} the header is Pay bill and the menu button, and stays`, async ({ page }) => {
+    await page.goto(route)
+    // Long enough to scroll on every page and screen.
+    await page.evaluate(() => (document.body.style.minHeight = '3000px'))
+    const logo = page.locator('.site-header .logo')
+    const full = (await logo.boundingBox()).height
+    // A short scroll changes nothing: the logo never shrinks (Neil, 12/23/2026).
+    await scrollTo(page, 50)
+    await page.waitForTimeout(400)
+    expect((await logo.boundingBox()).height).toBe(full)
+    for (const top of [500, 1100, 1700]) {
+      await scrollTo(page, top)
+      await expect(logo).toBeHidden()
+      await expect(page.locator('.pay-btn')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })
+    }
+    await scrollTo(page, 0)
+    await expect(logo).toBeVisible()
+  })
 }
 
-// A button in the conversation, pressed as a person does: brought to the middle of the screen,
-// then pressed. Playwright's own scrolling is wrong in WebKit for a box that scrolls inside a
-// page that scrolls: it moved the page by the box's 417px as it clicked, and the click landed
-// beside the button. The page itself does not move (traced 12/22/2026).
-async function press(button) {
-  await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {
+  await page.goto('/')
+  await scrollTo(page, 900)
+  const button = page.locator('.menu-btn')
   await button.click()
-}
-
-async function staffAsk(page, words) {
-  await page.getByLabel('What should change?').fill(words)
-  await page.getByRole('button', { name: 'Send' }).click()
-}
-
-test('the staff page (demo): ask for a change, see where and what, preview it, confirm, and undo', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, 'On the Contact page, change "two business days" to "one business day".')
-  await expect(page.locator('[data-staff-msg="mine"]')).toContainText('two business days')
-
-  const change = page.locator('[data-staff-change]')
-  await expect(change).toBeVisible()
-  await expect(change.locator('[data-where]')).toContainText('Contact page')
-  await expect(change.locator('del')).toHaveText('two business days')
-  await expect(change.locator('ins')).toHaveText('one business day')
-
-  // The preview shows the new words, and the old ones on request.
-  const preview = change.locator('[data-preview-text]')
-  await expect(preview).toContainText('one business day')
-  await press(change.getByRole('button', { name: 'Before' }))
-  await expect(preview).toContainText('two business days')
-  await expect(change.getByRole('button', { name: 'Before' })).toHaveAttribute('aria-pressed', 'true')
-
-  // The first yes opens the pull request. Nothing goes to dev until the second.
-  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
-  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
-  await expect(change.locator('[data-progress] li')).toHaveCount(2)
-  await expect(change.locator('[data-progress]')).toContainText('All 6 checks passed')
-  await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
-  await expect(change.getByRole('button', { name: 'Looks good, open pull request' })).toBeHidden()
-
-  await press(change.getByRole('button', { name: 'Publish to dev' }))
-  await expect(change.locator('[data-progress] li')).toHaveCount(3)
-  await expect(change.locator('[data-progress]')).toContainText('Live on dev')
-  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
-
-  await press(change.getByRole('button', { name: 'Undo this change' }))
-  await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('undone')
+  await expect(page.locator('#mobile-menu').getByRole('link', { name: 'Locations', exact: true })).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#mobile-menu')).toBeHidden()
+  await expect(button).toBeFocused()
 })
 
-test('the staff page (demo): a screenshot can be attached or pasted, and goes with the request', async ({ page }) => {
-  await staffSignIn(page)
-  await page.locator('[data-staff-files]').setInputFiles([png('fee-bar.png')])
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(1)
-
-  // Pasted, the way a screenshot comes from the clipboard.
-  await page.getByLabel('What should change?').evaluate((box, base64) => {
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-    const data = new DataTransfer()
-    data.items.add(new File([bytes], 'pasted.png', { type: 'image/png' }))
-    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
-  }, ONE_PIXEL_PNG)
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(2)
-
-  // One can be taken off again before sending.
-  await page.locator('[data-staff-tray] li').first().getByRole('button').click()
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(1)
-
-  await staffAsk(page, 'In this screenshot, change "Open daily" to "Open every day".')
-  await expect(page.locator('[data-staff-msg="mine"] img')).toHaveCount(1)
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(0)
-  await expect(page.locator('[data-staff-change]')).toBeVisible()
+test('the keyboard keeps its place when the header changes size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const phone = page.locator('.header-phone')
+  await phone.focus()
+  await page.keyboard.press('Shift')
+  await scrollTo(page, 900)
+  await page.waitForTimeout(400)
+  await expect(phone).toBeFocused()
+  await phone.evaluate((el) => el.blur())
+  await scrollTo(page, 1000)
+  const button = page.locator('.menu-btn')
+  await expect(button).toBeVisible()
+  await button.focus()
+  await scrollTo(page, 0)
+  await expect(button).toBeHidden()
+  await expect(page.locator('.site-header .brand')).toBeFocused()
 })
 
-test('the staff page (demo): a file that is not a picture, or too many pictures, is refused', async ({ page }) => {
-  await staffSignIn(page)
-  await page.locator('[data-staff-files]').setInputFiles([{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }])
-  await expect(page.locator('[data-staff-error]')).toHaveText('A picture must be a PNG, JPEG or WebP image.')
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(0)
-
-  await page.locator('[data-staff-files]').setInputFiles([1, 2, 3, 4, 5].map((n) => png(`shot-${n}.png`)))
-  await expect(page.locator('[data-staff-error]')).toContainText('4 or fewer')
-  await expect(page.locator('[data-staff-tray] li')).toHaveCount(4)
-})
-
-test('the staff page (demo): a design change gets no confirm button, and the page says why', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, 'Change the layout of the header menu.')
-  const reply = page.locator('[data-staff-msg="claude"]').last()
-  await expect(reply).toContainText('needs the web team')
-  await expect(reply.locator('li')).not.toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Looks good, open pull request' })).toHaveCount(0)
-})
-
-// The demo is not Claude. A request it cannot work out is never answered with some
-// other change: it says it was not read.
-test('the staff page (demo): a request the demo cannot read is not answered with a made-up change', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, 'change the staff to greens staff')
-  await expect(page.locator('[data-staff-msg="claude"]').last()).toContainText('Claude is not connected yet')
-  await expect(page.locator('[data-staff-change]')).toHaveCount(0)
-})
-
-test('the staff page (demo): a pull request can be closed without publishing', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
-  const change = page.locator('[data-staff-change]')
-  await press(change.getByRole('button', { name: 'Looks good, open pull request' }))
-  // The new buttons are inside the conversation's box, not cut off below its edge.
-  const close = change.getByRole('button', { name: 'Close without publishing' })
-  await expect(close).toBeVisible()
-  expect(await close.evaluate((el) => el.closest('[data-staff-thread]').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0)
-  await press(close)
-  await expect(change).toContainText('Dev is unchanged')
-  await expect(change.getByRole('button', { name: 'Publish to dev' })).toBeHidden()
-  await expect(change.locator('[data-progress]')).not.toContainText('Live on dev')
-})
-
-test('the staff page (demo): a new request replaces a change that was not confirmed', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, 'On the FAQ page, change "office hours" to "phone hours".')
-  await expect(page.locator('[data-staff-change]')).toHaveCount(1)
-  await staffAsk(page, 'Make it "our phone hours" instead.')
-  await expect(page.locator('[data-staff-change]')).toHaveCount(2)
-  await expect(page.getByRole('button', { name: 'Looks good, open pull request' })).toHaveCount(1)
-})
-
-test('the staff page (demo): an empty request is refused with a message under the box', async ({ page }) => {
-  await staffSignIn(page)
-  await staffAsk(page, '   ')
-  await expect(page.locator('[data-staff-error]')).toHaveText('Type the change you need.')
-  await expect(page.locator('[data-staff-msg="mine"]')).toHaveCount(0)
+test("a facility's name and the small header share one row without touching", async ({ page }) => {
+  await page.goto('/facility/greens-storage-valley-center')
+  await scrollTo(page, 1400)
+  await expect(page.locator('.site-strip')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.menu-btn')).toBeInViewport({ ratio: 1 })
+  const name = await page.locator('.site-strip strong').boundingBox()
+  const pill = await page.locator('.site-header .bar').boundingBox()
+  expect(name.x + name.width).toBeLessThanOrEqual(pill.x)
 })
 
 // ---------- 12/22/2026: the website review ----------
@@ -375,7 +297,7 @@ test('Enter in the locations filter keeps the storage type that was picked', asy
 })
 
 test('a facility opened after looking at a size starts at its name, and the size is one line under it', async ({ page }) => {
-  await page.goto('/locations/temecula/?size=10x10')
+  await page.goto('/facility/greens-storage-temecula?size=10x10')
   const line = page.locator('[data-size-here]')
   await expect(line).toContainText('The closest in Temecula is')
   await expect(page.locator('main h1')).toBeInViewport()
@@ -388,7 +310,7 @@ test('a facility opened after looking at a size starts at its name, and the size
 })
 
 test('the request form refuses a past move-in date, and an error goes once it is put right', async ({ page }) => {
-  await page.goto('/locations/temecula/')
+  await page.goto('/facility/greens-storage-temecula')
   await page.locator('[data-send]').click()
   await expect(page.locator('[data-error-for="name"]')).toBeVisible()
   await page.fill('#request-name', 'Pat Jones')

@@ -10,7 +10,7 @@ const FEE = ADMIN_FEE * 100
 
 // True when dist/ was built with a Cubby key: facility pages then draw Cubby's live list, as
 // dev.greensstorage.com does. CI runs these tests once each way.
-export const LIVE = fs.readFileSync(fileURLToPath(new URL('../dist/locations/temecula/index.html', import.meta.url)), 'utf8').includes('data-live-units')
+export const LIVE = fs.readFileSync(fileURLToPath(new URL('../dist/facility/greens-storage-temecula.html', import.meta.url)), 'utf8').includes('data-live-units')
 
 // One pricing group, in the shape of Cubby's storefront answer (src/lib/cubbyUnits.js).
 let made = 0
@@ -49,8 +49,28 @@ const UNITS = [
 ]
 export const FACILITY = { name: 'Sample facility', collections: [{ name: 'All', pricingGroups: [...PARKING, ...UNITS].map(group) }] }
 
+// The same facility with this many different specials running at once (up to 6), each on two
+// parking lengths, and Cubby's own groups "Small" (one unit) and "Gravel", so a filter can hide them.
+const OFFERS = [[60, 3], [50, 3], [50, 2], [40, 2], [30, 2], [25, 2]]
+export function withSpecials(count) {
+  const spaces = OFFERS.slice(0, count).flatMap(([percent, months], i) =>
+    [20, 21].map((depth) => [10, depth + i * 5, 10000 + i * 2000, { parking: true, kind: 'Gravel, Drive-In', special: { percent, months } }]),
+  )
+  const small = [group([5, 5, 5000])]
+  const gravel = spaces.map(group)
+  return {
+    name: 'Sample facility',
+    collections: [
+      { name: 'All', pricingGroups: [...small, ...gravel] },
+      { name: 'Small', pricingGroups: small },
+      { name: 'Gravel', pricingGroups: gravel },
+    ],
+  }
+}
+
 export const test = base.extend({
-  // How Cubby answers in a test: test.use({ cubby: { delay: 1500 } }) or { status: 500 }.
+  // How Cubby answers in a test: test.use({ cubby: { delay: 1500 } }), { status: 500 } or
+  // { facility: withSpecials(6) }.
   cubby: [{ delay: 0, status: 200 }, { option: true }],
   context: async ({ context, cubby }, use) => {
     await context.route(/^https:\/\/([\w-]+\.)*(cubbystorage\.com|cubby\.cc)\//, async (route) => {
@@ -60,7 +80,7 @@ export const test = base.extend({
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
       if (cubby.delay) await new Promise((done) => setTimeout(done, cubby.delay))
       // The page may have been left, or the test may be over, while Cubby was "thinking".
-      return route.fulfill({ status: cubby.status ?? 200, headers, json: FACILITY }).catch(() => {})
+      return route.fulfill({ status: cubby.status ?? 200, headers, json: cubby.facility ?? FACILITY }).catch(() => {})
     })
     await use(context)
   },

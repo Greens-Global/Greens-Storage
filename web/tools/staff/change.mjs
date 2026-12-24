@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { compareSites } from './pagesDiff.mjs'
 import { takePictures } from './preview.mjs'
+import { readSite } from './words-only.mjs'
 
 // Only the site's own source is ever edited. backend/staff_rules.py decides which of
 // these files a staff change may touch; this is the tool's own outer wall.
@@ -43,12 +44,6 @@ function build(repo, outDir) {
   } catch {
     return false
   }
-}
-
-// Every file of a built site, by its address: { 'contact/index.html': bytes }.
-function readSite(folder) {
-  const files = fs.readdirSync(folder, { recursive: true }).map(String).filter((file) => fs.statSync(path.join(folder, file)).isFile())
-  return Object.fromEntries(files.map((file) => [file.split(path.sep).join('/'), fs.readFileSync(path.join(folder, file))]))
 }
 
 // What is wrong with one edit, or '' when it was made.

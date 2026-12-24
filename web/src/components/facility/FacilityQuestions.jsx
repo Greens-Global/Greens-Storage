@@ -31,7 +31,8 @@ export default function FacilityQuestions({ city, items, phone, desk }) {
             </a>
           )}
         </div>
-        <div className="rounded-card border border-line bg-white px-[clamp(18px,2.4vw,32px)] py-2">
+        {/* The card edge is the top line, so the list drops its own. */}
+        <div className="rounded-card border border-line bg-white px-[clamp(18px,2.4vw,32px)] py-2 [&_.accordion]:border-t-0">
           <Accordion items={items} open={-1} id="facility-faq" quiet />
         </div>
       </div>

@@ -34,7 +34,7 @@ def pull_request(**changes: object) -> PullRequest:
     "web/src/data/faqs.js",
     "web/src/data/legal/privacy-policy.html",
     "web/src/pages/index.astro",
-    "web/src/pages/locations/[slug].astro",
+    "web/src/pages/facility/[id].astro",
     "web/src/components/Footer.jsx",
     "web/src/components/contact/ContactForm.jsx",
     "web/src/layouts/Base.astro",

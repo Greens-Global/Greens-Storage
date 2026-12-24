@@ -39,4 +39,3 @@ fs.symlinkSync(path.join(WEB, 'node_modules'), path.join(copy, 'web', 'node_modu
 console.log(`The scratch copy is ready: ${copy}`)
 console.log('Start the backend with it, from backend/ (PowerShell):')
 console.log(`  $env:STAFF_LOCAL_REPO = "${copy}"; python -m uvicorn main:app --port 8000`)
-console.log('Then, in web/.env, set PUBLIC_STAFF_API=http://localhost:8000 and run `npm run dev`.')

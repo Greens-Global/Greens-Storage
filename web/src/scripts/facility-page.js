@@ -1,4 +1,4 @@
-// A facility's page (src/pages/locations/[slug].astro). Five small jobs, each of which the
+// A facility's page (src/pages/facility/[id].astro). Five small jobs, each of which the
 // page works without:
 //   - the facility's name stays at the top of the screen once the title has scrolled away
 //   - today's hours ("Open now", "Open until 5:30 PM") in place of the standing office and gate hours
@@ -15,8 +15,8 @@ import { lockShut } from './send-lock.js'
 const FACILITY_TIME_ZONE = 'America/Los_Angeles'
 const HTTP_TOO_MANY_REQUESTS = 429
 const MIN_PHONE_DIGITS = 7
-// Room above a size that is scrolled to: the facility's name, and the header when it shows.
-const SIZE_CLEARANCE_PX = 135
+// Room above a size that is scrolled to: the row with the facility's name and the small header.
+const SIZE_CLEARANCE_PX = 92
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']

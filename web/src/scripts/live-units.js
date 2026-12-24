@@ -25,8 +25,8 @@ const WAIT_MS = 10000
 // the size and what it has on the left, the price and Rent on the right (Neil, 12/23/2026).
 // That layout is in src/styles/facility.css, by the row-... names here.
 const ROW =
-  'live-row [&.is-wanted]:bg-lime-wash [&.is-wanted]:shadow-[0_0_0_10px_var(--color-lime-wash)] grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 ' +
-  'transition-[background-color,box-shadow] duration-150 hover:bg-white hover:shadow-[-16px_0_0_#fff,16px_0_0_#fff]'
+  'live-row [&.is-wanted]:bg-lime-wash grid grid-cols-[minmax(0,clamp(15rem,24vw,21rem))_minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-2 border-b border-line px-3 py-4 ' +
+  'transition-colors duration-150 hover:bg-white'
 // The middle of a row: the special, then everything Cubby lists about the space.
 const ABOUT = 'row-about grid content-center justify-items-start gap-2'
 // The special, in Cubby's own words, as a green tag a visitor sees while scanning the list:
@@ -53,6 +53,10 @@ const FILTER =
   'inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-[7px] text-[14px] font-semibold max-[760px]:min-h-11 ' +
   '[transition:border-color_0.15s,background-color_0.15s] hover:border-lime-deep ' +
   '[&.on]:border-ink [&.on]:bg-ink [&.on]:text-white [&.on]:hover:border-lime-deep'
+// The x on the picked filter (aria-hidden: the button already says it is pressed).
+const FILTER_X = 'hidden text-[17px] leading-none [.on>&]:inline'
+const FILTERED = 'mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[12px] bg-lime-wash py-2.5 pl-4 pr-2.5 text-[15px]'
+const SHOW_ALL = button({ variant: 'ghost', size: 'sm' })
 const SPECIAL_MARK = 'offer-mark flex-none rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-lime'
 // The size's own drawing at the left of its row, to scale (src/lib/sizeIcon.js): a little
 // smaller on a phone and after the size, so every size starts at the left edge.
@@ -203,6 +207,8 @@ function rowFor(row, context) {
   item.dataset.measure = String(row.parking ? row.depth : row.width * row.depth)
   item.dataset.sizeKey = row.parking ? `p${row.depth}` : [row.width, row.depth].sort((a, b) => a - b).join('x')
   item.dataset.collections = JSON.stringify(row.collections)
+  // For src/scripts/special-pick.js, which finds the sizes a special is on.
+  if (row.special) item.dataset.special = row.special.name
   const words = el('div', 'row-words grid min-w-0 gap-1')
   words.append(el('p', SIZE, row.size), el('p', DETAIL, row.detail))
   const name = el('div', NAME)
@@ -216,11 +222,23 @@ function rowFor(row, context) {
 }
 
 // Cubby's groupings as a row of filters: "All", then each of Cubby's own names. Picking one
-// keeps the rows in it and hides the rest, and a whole list with nothing left in it.
+// keeps the rows in it and hides the rest, and a whole list with nothing left in it. So nobody
+// wonders where the other sizes went, the picked filter wears an x that takes it off, and a
+// band under the row says in words that the list is filtered, with a button to show it all.
 function filtersFor(names, listBox) {
   const bar = el('div', FILTERS)
   bar.setAttribute('role', 'group')
   bar.setAttribute('aria-label', 'Show a kind of space')
+  const status = el('div')
+  status.setAttribute('role', 'status')
+  const band = el('div', FILTERED)
+  const words = el('p')
+  const showAll = el('button', SHOW_ALL, 'Show all sizes')
+  showAll.type = 'button'
+  showAll.addEventListener('click', () => show(''))
+  band.append(words, showAll)
+  band.hidden = true
+  status.append(band)
   const show = (name) => {
     for (const button of bar.children) {
       button.setAttribute('aria-pressed', String(button.dataset.filter === name))
@@ -234,6 +252,8 @@ function filtersFor(names, listBox) {
       }
       block.hidden = shown === 0
     }
+    band.hidden = name === ''
+    words.replaceChildren('Showing only ', el('b', 'font-bold', name), '. The other sizes are hidden.')
   }
   for (const name of ['', ...names]) {
     const button = el('button', FILTER, name || 'All')
@@ -241,10 +261,16 @@ function filtersFor(names, listBox) {
     button.dataset.filter = name
     button.setAttribute('aria-pressed', String(name === ''))
     button.classList.toggle('on', name === '')
-    button.addEventListener('click', () => show(name))
+    // The picked filter's x: a second click on it shows every size again.
+    if (name) {
+      const x = el('span', FILTER_X, '×')
+      x.setAttribute('aria-hidden', 'true')
+      button.append(x)
+    }
+    button.addEventListener('click', () => show(name && button.classList.contains('on') ? '' : name))
     bar.append(button)
   }
-  return bar
+  return [bar, status]
 }
 
 function listFor(title, note, rows, context) {
@@ -287,7 +313,7 @@ async function load(box) {
     ].filter(Boolean)
     if (box.dataset.lead === 'parking') lists.reverse()
     // A facility with one grouping, or none, needs no filters.
-    keepPlace(() => listBox.replaceChildren(...(collections.length > 1 ? [filtersFor(collections, listBox)] : []), ...lists))
+    keepPlace(() => listBox.replaceChildren(...(collections.length > 1 ? filtersFor(collections, listBox) : []), ...lists))
     listBox.setAttribute('aria-busy', 'false')
     document.dispatchEvent(new CustomEvent('gs:units'))
   } catch {
