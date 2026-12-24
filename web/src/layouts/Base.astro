@@ -29,6 +29,7 @@ import PhoneBar from '../components/PhoneBar.jsx'
 import { feeNotice, fees } from '../data/brand.js'
 import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
+import { privacyOptOut } from '../lib/google.js'
 import { mapPrices } from '../lib/inventory.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
 import { brand, nav, pageTitle } from '../lib/site.js'
@@ -159,6 +160,8 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
         <>
           <link rel="preconnect" href="https://cdn.cubbystorage.com" />
           <link rel="preconnect" href="https://api.cubbystorage.com" crossorigin />
+          {/* Before Cubby's script, which starts Google Analytics and Ads. */}
+          <script is:inline set:html={privacyOptOut} />
           {/* In <head> as Cubby asks; async so it never holds up the page. Cubby reads its key from this tag. */}
           <script is:inline async src={CUBBY_SCRIPT} data-api-key={cubbyKey} />
         </>

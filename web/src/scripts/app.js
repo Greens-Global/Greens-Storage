@@ -1,9 +1,10 @@
 // Shared behaviour for every page: the roll-up door that lifts on arrival and two small
-// helpers. The header and the location search have their own files, loaded from here.
+// helpers. The header, the location search and Google's counting have their own files, loaded from here.
 // Page-specific scripts import GS from this file.
 import { GS } from './gs.js'
 import './header.js'
 import './search.js'
+import './google.js'
 
 export { GS }
 

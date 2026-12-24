@@ -27,6 +27,7 @@
 // where the visitor is.
 import { GS } from './app.js'
 import { byDistance, milesText } from '../lib/nearby.js'
+import { sendLead } from './google.js'
 import { lockShut } from './send-lock.js'
 
 const HTTP_TOO_MANY_REQUESTS = 429
@@ -197,8 +198,10 @@ async function submit(form, card, { maxLengths, checks, state }) {
 
   const result = await post(endpoint, fields)
   form.removeAttribute('aria-busy')
-  if (result === 'sent') countSend(Date.now())
-  return result === 'sent' ? showSent(card, form) : show(card, result)
+  if (result !== 'sent') return show(card, result)
+  countSend(Date.now())
+  sendLead({ source: 'contact_form', facility: fields.location })
+  return showSent(card, form)
 }
 
 // What a "Check availability" link asked about: /contact/?facility=Temecula&unit=10x10

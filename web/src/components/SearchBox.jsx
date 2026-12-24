@@ -1,8 +1,9 @@
+import { SEARCH_PARAM } from '../lib/nearby.js'
 import { cx, srOnly } from '../lib/ui.js'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 
-// Location search. It works as a plain form (GET /locations/?q=…); src/scripts/search.js
+// Location search. It works as a plain form (GET /locations/?near=…); src/scripts/search.js
 // adds live results, "Near me" and jumping straight to a single match.
 //
 // With the script the text box is a combobox: the results under it are a list the
@@ -50,7 +51,7 @@ export default function SearchBox({ id = 'loc-q', size = 'md' }) {
         </label>
         <input
           id={id}
-          name="q"
+          name={SEARCH_PARAM}
           placeholder="City or ZIP, e.g. Temecula or 92026"
           data-short-placeholder="City or ZIP code"
           autoComplete="off"
