@@ -61,3 +61,28 @@ test('an unknown address gets the 404 page', async ({ page }) => {
   expect(response.status()).toBe(404)
   await expect(page.locator('main')).toBeVisible()
 })
+
+// Just after a release a style or script file can be missing for a few seconds (src/layouts/Base.astro).
+for (const { file, misses, loads } of [
+  { file: 'css', misses: 1, loads: 2 },
+  { file: 'js', misses: 1, loads: 2 },
+  { file: 'css', misses: 2, loads: 3 },
+  { file: 'css', misses: Infinity, loads: 3 },
+]) {
+  test(`a page whose .${file} file is missing ${misses === Infinity ? 'for good' : `${misses}x`} is loaded ${loads} times`, async ({ page }) => {
+    let opened = 0
+    let missed = 0
+    page.on('request', (r) => r.isNavigationRequest() && r.frame() === page.mainFrame() && (opened += 1))
+    await page.route(new RegExp(`/_astro/Base\\..*\\.${file}$`), (route) => {
+      if (missed >= misses) return route.continue()
+      missed += 1
+      return route.fulfill({ status: 404, contentType: 'text/html', body: '' })
+    })
+    await page.goto('/')
+    await expect.poll(() => opened, { timeout: 15_000 }).toBe(loads)
+    await page.waitForTimeout(5000) // longer than the next reload would take
+    expect(opened).toBe(loads)
+    // A page that came out whole starts the count again; one that did not is left as it is.
+    expect(await page.evaluate(() => sessionStorage.getItem('gs-reloads'))).toBe(misses === Infinity ? '2' : null)
+  })
+}
