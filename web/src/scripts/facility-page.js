@@ -10,6 +10,7 @@
 import { formatTime, openNow, statusAt } from '../lib/hours.js'
 import { parkingGroup, storageGroup } from '../lib/units.js'
 import { GS } from './app.js'
+import { sendLead } from './google.js'
 import { lockShut } from './send-lock.js'
 
 const FACILITY_TIME_ZONE = 'America/Los_Angeles'
@@ -268,7 +269,9 @@ async function sendRequest(form, card) {
   form.setAttribute('aria-busy', 'true')
   const result = await post(endpoint, { name: fields.name, email: fields.email, phone: fields.phone, location: city, message })
   form.removeAttribute('aria-busy')
-  return result === 'sent' ? sent() : show(card, result)
+  if (result !== 'sent') return show(card, result)
+  sendLead({ source: 'facility_request', facility: city })
+  return sent()
 }
 
 // Swaps the placeholder for Google's map.

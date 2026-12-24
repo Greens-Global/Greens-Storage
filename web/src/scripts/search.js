@@ -10,8 +10,8 @@
 // The box is a combobox: Down and Up move through the results, Enter opens the chosen
 // one, Escape puts the list away, and a hidden status line tells screen readers how
 // many were found. Without this script the form still works as a plain link to
-// /locations/?q=…. Loaded on every page by app.js.
-import { REACH_MILES, byDistance, milesText, nearestZip, placeFor, withinReach } from '../lib/nearby.js'
+// /locations/?near=…. Loaded on every page by app.js.
+import { SEARCH_PARAM, REACH_MILES, byDistance, milesText, nearestZip, placeFor, withinReach } from '../lib/nearby.js'
 import { GS } from './gs.js'
 
 // The most facilities the drop-down lists for a place.
@@ -169,7 +169,7 @@ function resultsFor(query, icons) {
 
 document.querySelectorAll('[data-search]').forEach((form) => {
   const field = form.querySelector('.search-field')
-  const input = form.querySelector('input[name=q]')
+  const input = form.querySelector('input[role=combobox]')
   const panel = form.querySelector('.search-results')
   const heading = panel.querySelector('[data-search-heading]')
   const listbox = panel.querySelector('[role=listbox]')
@@ -323,7 +323,7 @@ document.querySelectorAll('[data-search]').forEach((form) => {
     if (q) await GS.loadPlaces()
     const { place, list: results } = q ? GS.searchLocations(q) : { place: null, list: [] }
     if (!place && results.length === 1) return GS.go(results[0].url)
-    GS.go(GS.locationsUrl + (q ? '?q=' + encodeURIComponent(q) : ''))
+    GS.go(GS.locationsUrl + (q ? `?${SEARCH_PARAM}=${encodeURIComponent(q)}` : ''))
   })
 
   // The line under the box: plain words, or words around one link ({ before, link, after }).

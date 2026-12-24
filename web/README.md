@@ -226,6 +226,27 @@ development site creates a real rental and a real charge. Stop at the Pay button
 `src/styles/cubby.css` gives the checkout back the 32px padding Cubby sets on its own
 element, which Tailwind's base reset would otherwise remove.
 
+## Google Analytics and Google Ads
+
+`src/lib/google.js` holds the account numbers, the same ones as the old site, and
+`src/scripts/google.js` does the counting:
+- it runs on `www.greensstorage.com` only. The dev site, a preview and `localhost` tell
+  Google nothing, except on the checkout and Pay Bill, where Cubby does its own counting;
+- **the checkout is Cubby's.** Its script counts the visit, the lead and the paid rental, from
+  the numbers set on the storefront in Cubby. Do not send the purchase conversion from here:
+  a rental would count twice;
+- the two forms count a lead once the message has really been sent. While
+  `PUBLIC_CONTACT_ENDPOINT` is not set they only open a mail program, so nothing is counted;
+- the ad a visitor came from is kept for the visit and added to the checkout link, where
+  Cubby saves it with the rental;
+- a browser that sends a Global Privacy Control signal is not counted, and on the checkout
+  Google is told to store nothing in it;
+- what is typed in the search box is taken out of the address Google is given. Its name there is `near`,
+  because Google Analytics reads `q` by itself.
+
+`e2e/google.spec.mjs` opens the built site as `www.greensstorage.com` with Google answered
+inside the test.
+
 ## Security
 
 Static pages have no login, database or admin screen to attack. The host files set

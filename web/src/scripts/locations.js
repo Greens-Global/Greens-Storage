@@ -1,8 +1,8 @@
 // Locations page: filter the cards by city/ZIP and storage type without a reload,
 // keep the address in sync, and keep the map showing only what is listed. The page
 // is the same static file for everyone, so the filters in the address
-// (/locations/?q=temecula&type=rv-boat&size=10x10) are read and applied here.
-import { REACH_MILES, milesText, withinReach } from '../lib/nearby.js'
+// (/locations/?near=temecula&type=rv-boat&size=10x10) are read and applied here.
+import { SEARCH_PARAM, REACH_MILES, milesText, withinReach } from '../lib/nearby.js'
 import { findSize } from '../lib/units.js'
 import { GS } from './app.js'
 import { createMap } from './map.js'
@@ -18,7 +18,7 @@ const toSlug = (text) => (text ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '')
 // This page's address with the current filters; `drop` names a parameter to leave out.
 function addressWith(q, type, drop) {
   const url = new URL(location.href)
-  q ? url.searchParams.set('q', q) : url.searchParams.delete('q')
+  q ? url.searchParams.set(SEARCH_PARAM, q) : url.searchParams.delete(SEARCH_PARAM)
   type ? url.searchParams.set('type', type) : url.searchParams.delete('type')
   if (drop) url.searchParams.delete(drop)
   return url
@@ -156,7 +156,7 @@ function init(root) {
   }
   const { input } = els
   const params = new URLSearchParams(location.search)
-  input.value = params.get('q') ?? ''
+  input.value = params.get(SEARCH_PARAM) ?? ''
   let type = toSlug(params.get('type'))
   const size = findSize(params.get('size'))
   const dismissSize = showSizeNote(root, size)
@@ -223,9 +223,9 @@ function init(root) {
     clearFilters({ keepType: false })
   })
 
-  // Arriving from a search (?q=, ?type= or ?size=): bring the results up past the
+  // Arriving from a search (?near=, ?type= or ?size=): bring the results up past the
   // page title instead of leaving them below the fold.
-  const filtered = ['q', 'type', 'size'].some((k) => params.get(k))
+  const filtered = [SEARCH_PARAM, 'type', 'size'].some((k) => params.get(k))
   if (filtered && window.scrollY < AT_TOP_PX) setTimeout(() => GS.scrollTo(root), RESULTS_SCROLL_DELAY_MS)
 }
 
