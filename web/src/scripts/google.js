@@ -6,9 +6,10 @@
 // Nothing a visitor types is ever passed on, in a form or in the search box.
 import { CUBBY_SCRIPT } from '../lib/cubby.js'
 import { ADS_ID, ANALYTICS_ID, LEAD_CONVERSION, adDetails, mayTrack, withAdDetails, withoutSearch } from '../lib/google.js'
+import { hasOptedOut, hasSignal } from './opt-out.js'
 
 const STORE_KEY = 'gs-ad'
-const tracked = mayTrack({ host: window.location.hostname, optedOut: navigator.globalPrivacyControl === true })
+const tracked = mayTrack({ host: window.location.hostname, optedOut: hasSignal() || hasOptedOut() })
 const cubbyCounts = document.querySelector(`script[src="${CUBBY_SCRIPT}"]`) !== null
 
 function startGoogle() {

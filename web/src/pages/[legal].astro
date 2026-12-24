@@ -19,6 +19,8 @@ const bodies = import.meta.glob('../data/legal/*.html', { query: '?raw', import:
 const { page } = Astro.props
 // Every heading gets an id, so every long page can list its contents and link to a section.
 const body = withHeadingIds(bodies[`../data/legal/${page.slug}.html`] ?? '')
+  // The opt-out button in the Privacy Policy looks like the site's other buttons.
+  .replace('data-privacy-button', `data-privacy-button class="${button({ size: 'sm' })} max-w-full max-[760px]:h-auto max-[760px]:min-h-11 max-[760px]:whitespace-normal max-[760px]:py-2"`)
 const others = legalPages.filter((p) => !p.index)
 // A page needs this many sections before a list of them is worth the room.
 const MIN_SECTIONS = 3
@@ -182,6 +184,14 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
     </div>
   </section>
 </Base>
+
+{
+  page.slug === 'privacy-policy' && (
+    <script>
+      import '../scripts/privacy-choice.js'
+    </script>
+  )
+}
 
 {
   hasContents && (

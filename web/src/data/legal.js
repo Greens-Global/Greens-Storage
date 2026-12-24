@@ -17,7 +17,7 @@ export const legalPages = [
     slug: 'privacy-policy',
     title: 'Privacy Policy',
     description: 'How Greens Storage collects, uses and shares your information, and your privacy rights in California and Texas.',
-    updated: '12/23/2026',
+    updated: '12/24/2026',
   },
   {
     slug: 'terms-of-use',
