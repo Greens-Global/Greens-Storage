@@ -155,9 +155,41 @@ name, and that name stays at the top of the screen once the title has scrolled a
 line under the name and a label on its row in the price list; the page never scrolls to it
 by itself.
 
-**The request form.** "Check availability" on a facility page and the contact form post JSON to
-`PUBLIC_CONTACT_ENDPOINT`. Until that is set, they open the visitor's own mail program
-with the message filled in, addressed to the company inbox. The facility form asks what
+**The request form.** "Check availability" on a facility page and the contact form send
+to `/api/contact` (`functions/api/contact.js`), a small service Cloudflare Pages runs beside
+the site. It checks the message, asks Cloudflare Turnstile whether a person sent it, and has
+Microsoft 365 email it from our own forms mailbox to the inbox of the store the visitor
+picked (`email` in `src/data/locations.js`). The store's reply goes to the visitor. A message
+from any address but the live one has "[Website test]" in its subject. It is off until these
+are set in Cloudflare Pages (Settings > Variables and Secrets), for Preview and for Production:
+
+| Name | What it is | Kind |
+|---|---|---|
+| `TURNSTILE_SECRET_KEY` | the spam check's secret key | secret |
+| `FORMS_TENANT_ID` | our Microsoft 365 tenant | plain |
+| `FORMS_CLIENT_ID` | the app that may send mail from the forms mailbox only | plain |
+| `FORMS_CLIENT_SECRET` | its secret (it expires: note the date) | secret |
+| `FORMS_SENDER` | the forms mailbox | plain |
+| `PUBLIC_TURNSTILE_SITE_KEY` | the spam check's site key; turns sending on, so set it last | plain |
+
+How to set it up:
+
+1. **Spam check:** in Cloudflare, Turnstile > Add widget, mode Managed. Its hostnames must
+   list `greensstorage.com` and `greens-storage.pages.dev`: each covers every address under
+   it, so www, dev and the previews.
+2. **Microsoft 365:** register an app with a client secret, then let it send from the forms
+   mailbox and nothing else with Exchange Online "RBAC for Applications": the role
+   `Application Mail.Send` with a management scope that holds only that mailbox. Do NOT also
+   grant `Mail.Send` in Entra: the two add up, and the app could then send as anyone. Check
+   it with `Test-ServicePrincipalAuthorization`, for that mailbox and for another one.
+3. **Cloudflare Pages:** add the settings above, then deploy again: the site key is read when
+   the site is built, and a setting reaches the service only with a new deployment.
+
+Every message needs a spam check of its own. For a limit per visitor as well, add a rate
+limiting rule for `/api/contact` in Cloudflare (Security > WAF). To switch the forms off,
+remove `PUBLIC_TURNSTILE_SITE_KEY` and deploy again: they then open the visitor's own mail
+program with the message filled in, addressed to the company inbox, as they do until this is
+set up. The facility form asks what
 the visitor wants (rent a space, tour the facility, ask a question) and the answer goes
 at the top of the message.
 
@@ -236,7 +268,7 @@ element, which Tailwind's base reset would otherwise remove.
   the numbers set on the storefront in Cubby. Do not send the purchase conversion from here:
   a rental would count twice;
 - the two forms count a lead once the message has really been sent. While
-  `PUBLIC_CONTACT_ENDPOINT` is not set they only open a mail program, so nothing is counted;
+  `PUBLIC_TURNSTILE_SITE_KEY` is not set they only open a mail program, so nothing is counted;
 - the ad a visitor came from is kept for the visit and added to the checkout link, where
   Cubby saves it with the rental;
 - a browser that sends a Global Privacy Control signal is not counted, and on the checkout
@@ -252,16 +284,11 @@ inside the test.
 Static pages have no login, database or admin screen to attack. The host files set
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS
 (`public/_headers`, `public/.htaccess`), and keep the dev site out of search results.
-Still to do with the host: redirect the bare domain to `www`, and give the request form a
-mail endpoint that checks the honeypot field, limits field lengths and rate-limits
-senders on the server.
+Still to do with the host: redirect the bare domain to `www`.
 
 ## Open items before launch
 
-- **Request form delivery.** The mail endpoint is `backend/contact.py`: each message goes to
-  its store's own inbox. To switch it on, set the four `FORMS_` settings on the Azure app
-  (listed at the top of that file), then `PUBLIC_CONTACT_ENDPOINT` in the Cloudflare build
-  settings to `https://greens-storage-web-dev.azurewebsites.net/contact`, in that order.
+- **Request form delivery.** Built, and off until its keys are set (see "The request form").
   Until then messages only go out if the visitor has a mail program set up.
 - **Cubby**, open with Peter at Cubby support:
   - a test or sandbox mode, so a full rental can be tried without a real charge;

@@ -86,3 +86,15 @@ export const test = base.extend({
   },
 })
 export { expect }
+
+// Stands in for the forms' spam check (Cloudflare Turnstile): it passes at once, or not at all.
+export async function answerSpamCheck(page, { passes = true, asks = false } = {}) {
+  // `asks`: it shows its box, which is ticked a moment later.
+  const ticked = "setTimeout(() => { options['after-interactive-callback'](); options.callback('human') }, 1500)"
+  const answer = asks ? `(options['before-interactive-callback'](), ${ticked})` : passes ? "options.callback('human')" : "options['error-callback']('300030')"
+  const body = `window.turnstile = {
+    render: (box, options) => { box.append(document.createElement('span')); setTimeout(() => ${answer}, 0); return 'w1' },
+    remove: () => document.querySelector('[data-human-check]').replaceChildren(),
+  }`
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body }))
+}

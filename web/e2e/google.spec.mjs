@@ -2,7 +2,7 @@
 // only, so these tests open the built site at that address: every request to it is answered from
 // the preview server, and every request to Google is answered here. Nothing reaches the real site
 // or Google.
-import { LIVE, expect, test as base } from './site.mjs'
+import { LIVE, answerSpamCheck, expect, test as base } from './site.mjs'
 
 const WWW = 'https://www.greensstorage.com'
 const ADS = 'AW-10778717838'
@@ -45,8 +45,9 @@ async function fillContact(page) {
   await page.selectOption(`${contactForm} [name="location"]`, 'Temecula')
   await page.fill(`${contactForm} [name="message"]`, 'Do you have a 10x10?')
 }
-// The builds the tests run on have no mail address set, so give the form one that is answered here.
+// The builds the tests run on cannot send, so give the form a mail service that is answered here.
 async function mailAnswers(page, form, status) {
+  await answerSpamCheck(page)
   await page.route('**/test-mail', (route) => route.fulfill({ status, json: {} }))
   await page.locator(form).evaluate((el) => (el.dataset.endpoint = '/test-mail'))
 }

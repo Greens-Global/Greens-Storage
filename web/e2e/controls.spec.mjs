@@ -1,6 +1,6 @@
 // The parts of the site a visitor works with, each used the way a visitor would and
 // checked for the answer it should give. Runs at desktop and phone width.
-import { expect, test } from './site.mjs'
+import { answerSpamCheck, expect, test } from './site.mjs'
 
 test('the page-change door lifts off the page after it loads', async ({ page }) => {
   await page.goto('/')
@@ -345,4 +345,107 @@ test.describe('on a touch tablet', () => {
     await expect(page.locator('.nav-menu').first()).toBeHidden()
     await expect(arrow).toHaveAttribute('aria-expanded', 'false')
   })
+})
+
+// The forms with sending turned on. The built pages have no spam-check key, so it is put in
+// as the page loads; the check and our mail service are stood in for.
+async function openWithSending(page, route, { passes = true, asks = false, status = 200 } = {}) {
+  const sent = []
+  await page.route(`**${route}`, async (r) => {
+    const response = await r.fetch()
+    const html = (await response.text()).replace('data-endpoint=""', 'data-endpoint="/api/contact"').replace('data-check-key=""', 'data-check-key="test-key"')
+    await r.fulfill({ response, body: html })
+  })
+  await answerSpamCheck(page, { passes, asks })
+  await page.route('**/api/contact', (r) => {
+    sent.push(r.request().postDataJSON())
+    return r.fulfill({ status, json: { ok: status === 200 } })
+  })
+  await page.goto(route)
+  return sent
+}
+
+async function fillContact(page) {
+  await page.getByLabel('Name', { exact: true }).fill('Ann Lee')
+  await page.getByLabel('Email', { exact: true }).fill('ann@example.com')
+  await page.locator('.contact-form select[name="location"]').selectOption('Temecula')
+  await page.getByLabel('How can we help?').fill('Do you have a 10x10?')
+  await page.getByRole('button', { name: 'Send message' }).click()
+}
+
+test('the contact form sends by itself and says so', async ({ page }) => {
+  const sent = await openWithSending(page, '/contact/')
+  await fillContact(page)
+  await expect(page.locator('.contact-form')).toBeHidden({ timeout: 10_000 })
+  await expect(page.locator('[data-contact-status] [data-contact-focus]')).toBeVisible()
+  expect(sent).toEqual([{ form: 'contact', name: 'Ann Lee', email: 'ann@example.com', phone: '', location: 'Temecula', message: 'Do you have a 10x10?', token: 'human' }])
+})
+
+test('a message that is not sent is never called sent, and stays in the form', async ({ page }) => {
+  const sent = await openWithSending(page, '/contact/', { status: 502 })
+  await fillContact(page)
+  await expect(page.locator('[data-contact-status]')).toContainText("couldn't send", { timeout: 10_000 })
+  await expect(page.getByLabel('How can we help?')).toHaveValue('Do you have a 10x10?')
+  expect(sent).toHaveLength(1)
+})
+
+test('nothing is sent when the spam check does not pass', async ({ page }) => {
+  const sent = await openWithSending(page, '/contact/', { passes: false })
+  await fillContact(page)
+  await expect(page.locator('[data-contact-status]')).toContainText("couldn't send", { timeout: 10_000 })
+  expect(sent).toEqual([])
+})
+
+test('a visitor asked to tick a box is told so, also by a screen reader', async ({ page }) => {
+  const sent = await openWithSending(page, '/contact/', { asks: true })
+  await fillContact(page)
+  await expect(page.locator('[data-check-note]')).toContainText('tick the box', { timeout: 10_000 })
+  await expect(page.locator('.contact-form [data-send]')).toContainText('Tick the box above')
+  await expect(page.locator('.contact-form')).toBeHidden({ timeout: 10_000 })
+  await expect(page.locator('[data-check-note]')).toBeEmpty()
+  expect(sent).toHaveLength(1)
+})
+
+test('a location page request sends by itself and says so', async ({ page }) => {
+  const sent = await openWithSending(page, '/facility/greens-storage-temecula')
+  await page.locator('#request-name').fill('Ann Lee')
+  await page.locator('#request-phone').fill('951 555 0100')
+  await page.locator('#request-email').fill('ann@example.com')
+  await page.getByRole('button', { name: 'Send request' }).click()
+  await expect(page.locator('[data-request-status]')).toContainText('Request sent.')
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ form: 'space', location: 'Temecula', email: 'ann@example.com', token: 'human' })
+})
+
+test('the send button says a message is on its way, and is itself again when it did not go', async ({ page }) => {
+  await openWithSending(page, '/facility/greens-storage-temecula')
+  let release
+  const held = new Promise((done) => { release = done })
+  await page.route('**/api/contact', async (r) => {
+    await held
+    await r.fulfill({ status: 429, json: { ok: false } })
+  })
+  await page.locator('#request-name').fill('Ann Lee')
+  await page.locator('#request-phone').fill('951 555 0100')
+  await page.locator('#request-email').fill('ann@example.com')
+  const button = page.locator('.request-form [data-send]')
+  await button.click()
+  await expect(button).toContainText('Sending')
+  release()
+  await expect(page.locator('[data-request-status]')).toContainText('was not sent')
+  await expect(button).toContainText('Send request')
+  await expect(page.locator('#request-name')).toHaveValue('Ann Lee')
+})
+
+test('when the spam check cannot load, the visitor is told, and can send again', async ({ page }) => {
+  const sent = await openWithSending(page, '/contact/')
+  const blocked = (r) => r.abort()
+  await page.route('https://challenges.cloudflare.com/**', blocked)
+  await fillContact(page)
+  await expect(page.locator('[data-contact-status]')).toContainText("couldn't send", { timeout: 10_000 })
+  expect(sent).toEqual([])
+  await page.unroute('https://challenges.cloudflare.com/**', blocked)
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.locator('.contact-form')).toBeHidden({ timeout: 10_000 })
+  expect(sent).toHaveLength(1)
 })
