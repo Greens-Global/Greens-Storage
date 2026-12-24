@@ -487,15 +487,16 @@ test('every page opens with the fee notice, above the header, with a link to the
 
 // Greens Storage is presented by itself: no owner, parent company, founder, founding
 // year or investing. The address in the legal pages stays, because notices need one.
-// The About page is the one exception (Pranshu, 12/17/2026): it carries the company's
-// own "About Us" paragraph, and has a test of its own below.
-test('no page but About names a parent company, an owner, a founding year or investing', { skip }, () => {
-  for (const route of allPages().filter((r) => r !== '/about/')) {
+// No page names the parent company or the founder (Neil, 12/23/2026). The About page alone
+// says the year Greens Storage was founded, and has a test of its own below.
+test('no page names a parent company or an owner, and none but About gives a founding year or investing', { skip }, () => {
+  for (const route of allPages()) {
     const text = read(route)
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/g, ' ')
     assert.doesNotMatch(text, /greens\s*global/i, `${route} names the parent company`)
     assert.doesNotMatch(text, /kadakia/i, `${route} names a person`)
+    if (route === '/about/') continue
     assert.doesNotMatch(text, /\b(1955|family[- ]owned|since 2001|in 2001)\b/i, `${route} gives the company's history`)
     // The legal pages are the company's legal text, word for word: they are checked for
     // the names above only.
@@ -505,11 +506,10 @@ test('no page but About names a parent company, an owner, a founding year or inv
   }
 })
 
-test('the About page tells the company\'s story in its own words', { skip }, () => {
+test('the About page says only that Greens Storage was founded in 2001', { skip }, () => {
   const html = read('/about/').replace(/<!-- -->/g, '')
-  assert.match(html, /Greens Storage was founded in 2001 by Dr\. Rajesh J\. Kadakia\. The first location was Greens Storage, Temecula,/)
-  assert.match(html, /one of the region’s premier storage experiences\./)
-  assert.match(html, /Greens Storage is the storage arm of Greens Global, a private investment company based out of Southern California, proudly family\s+owned and operated since 1955\./)
+  assert.match(html, /Greens Storage was founded in 2001 with one facility in Temecula\./)
+  assert.doesNotMatch(html, /\b1955\b|family[- ]owned|private investment/i)
 })
 
 test('the contact page is titled Get in Touch and lists each store to reach', { skip }, () => {
