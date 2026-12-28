@@ -1,12 +1,13 @@
 import { cx, section, wrap } from '../../lib/ui.js'
 import FeeNote from '../FeeNote.jsx'
 import Icon from '../Icon.jsx'
+import LiveRate from '../LiveRate.jsx'
 
 // Address and price each keep to one line; a long street name is cut with an ellipsis.
 const WHERE_LINE = 'truncate text-[13.5px] text-slate'
 
 // A location that offers this type: small photo, city, address and its lowest price.
-function WhereRow({ location }) {
+function WhereRow({ location, live, rateKind }) {
   return (
     <a
       href={`${location.url}#units`}
@@ -16,7 +17,13 @@ function WhereRow({ location }) {
       <div className="grid min-w-0 flex-1">
         <strong className="font-display text-[16.5px]">{location.city}</strong>
         <span className={WHERE_LINE}>{location.address}</span>
-        <span className={cx(WHERE_LINE, location.fromLine && 'font-semibold text-lime-deep')}>{location.fromLine || location.phone}</span>
+        <span className={cx(WHERE_LINE, location.fromLine && 'font-semibold text-lime-deep')}>
+          {location.fromLine ? (
+            <LiveRate live={live} slugs={[location.slug]} kind={rateKind} text="From {} a month" fallback="Sizes and prices" saved={location.fromLine} />
+          ) : (
+            location.phone
+          )}
+        </span>
       </div>
       <Icon name="arrow-up-right" size={20} />
     </a>
@@ -28,7 +35,8 @@ function WhereRow({ location }) {
 // five look equally finished.
 //   type   the storage type
 //   where  locations that offer it, with photos and a "from" line
-export default function TypeDetails({ type, where }) {
+//   live, rateKind  with a Cubby key the line is today's lowest rate of this kind (LiveRate)
+export default function TypeDetails({ type, where, live, rateKind }) {
   return (
     <section className={section}>
       <div className={cx(wrap, 'grid gap-[clamp(22px,2.4vw,32px)]')}>
@@ -47,7 +55,7 @@ export default function TypeDetails({ type, where }) {
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-2">
             {where.map((location) => (
               <li key={location.slug}>
-                <WhereRow location={location} />
+                <WhereRow location={location} live={live} rateKind={rateKind} />
               </li>
             ))}
             {where.length === 0 && <li className="text-slate">Call any facility to ask about this option.</li>}

@@ -11,6 +11,7 @@ import SizeTable from '../components/sizeguide/SizeTable.jsx'
 import VehicleParking from '../components/sizeguide/VehicleParking.jsx'
 import Base from '../layouts/Base.astro'
 import { VEHICLES } from '../components/types/FitFinder.jsx'
+import { cleanCubbyKey } from '../lib/cubby.js'
 import { fitAt, facilityInventory } from '../lib/inventory.js'
 import { locations } from '../lib/site.js'
 import { sizes } from '../lib/units.js'
@@ -30,8 +31,10 @@ const vehicleRows = VEHICLES.map(([length, name, about]) => {
     .map((l) => fitAt(l.slug, Number(length)).open)
     .filter(Boolean)
     .sort((a, b) => a.length - b.length || a.from - b.from)[0]
-  return best && { name, about, space: best.length, from: best.from }
+  return best && { length, name, about, space: best.length, from: best.from }
 }).filter(Boolean)
+// With a Cubby key both are today's, put in by src/scripts/live-prices.js.
+const live = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
 const stocks = locations.map((l) => ({ city: l.city, stock: facilityInventory(l.slug) }))
 const coveredCities = stocks.filter(({ stock }) => stock.hasCovered).map(({ city }) => city)
 const garageCities = stocks.filter(({ stock }) => stock.hasGarages).map(({ city }) => city)
@@ -62,9 +65,10 @@ const pickerConfig = {
   />
   <PickerShowroom config={pickerConfig} tips={tips} />
   <SizeTable units={sizes} />
-  <VehicleParking rows={vehicleRows} covered={coveredCities} garages={garageCities} />
+  <VehicleParking rows={vehicleRows} live={live} covered={coveredCities} garages={garageCities} />
 
   <script>
     import '../scripts/size-picker.js'
+    import '../scripts/live-prices.js'
   </script>
 </Base>

@@ -324,6 +324,29 @@ const everyHtmlFile = () =>
     .filter((file) => String(file).endsWith('.html'))
     .map((file) => path.join(DIST, String(file)))
 
+// 12/28/2026: "from" prices came from a saved list, and pages offered prices nobody could rent
+// at. With a Cubby key every price is read from Cubby in the browser, so the pages themselves
+// carry only the figures that do not change: the fee and the protection plans.
+test('with a Cubby key no page is printed with a rent, in its words or in its data', { skip }, () => {
+  if (!/data-live-units/.test(read(locations[0].url))) return
+  const STANDING = ['$25.00', '$14', '$25']
+  const types = storageTypes.map((t) => `/storage-types/${t.slug}/`)
+  for (const route of ['/', '/locations/', '/self-storage/', '/size-guide/', ...types, ...locations.map((l) => l.url)]) {
+    const amounts = read(route).replace(/<!-- -->/g, '').match(/\$\d[\d,]*(\.\d+)?/g) ?? []
+    assert.deepEqual(amounts.filter((a) => !STANDING.includes(a)), [], `${route} is printed with a saved price`)
+    assert.doesNotMatch(read(route), /&quot;rent&quot;:\d/, `${route} carries saved rents in its data`)
+  }
+})
+
+test('what search engines read about a facility has no price to go out of date', { skip }, () => {
+  for (const l of locations) {
+    const html = read(l.url)
+    const description = /<meta name="description" content="([^"]*)"/.exec(html)[1]
+    assert.doesNotMatch(description, /\$/, `${l.slug}: the description has a price`)
+    assert.doesNotMatch(JSON.stringify(jsonLd(html)), /\$\d|priceRange/, `${l.slug}: the structured data has a price`)
+  }
+})
+
 test('every page that shows a price says the One-Time $25.00 Administrative Fee beside it', { skip }, () => {
   const note = /<p[^>]*class="fee-note[^"]*"[^>]*>Plus a One-Time \$25\.00 Administrative Fee at move-in\.<\/p>/
   for (const route of ['/', '/locations/', '/size-guide/', '/storage-types/rv-boat/', ...locations.map((l) => l.url)]) {
@@ -686,18 +709,21 @@ test('every contact address is whole and readable, Escondido written with N.', {
   }
 })
 
-test('the map data carries each store\'s lowest rates and photo, and no counts', { skip }, () => {
+test('the map data carries what each store has and its photo, its rates only without a Cubby key, and no counts', { skip }, () => {
+  const usesCubby = /data-live-units/.test(read(locations[0].url))
   const html = read('/locations/')
   // Base.astro writes it as one line: window.GS = {...};
   const data = JSON.parse(html.match(/window\.GS = (\{.*?\});<\/script>/)?.[1] ?? 'null')
   assert.ok(data, 'the page data was found')
   for (const l of data.locations) {
     const stock = facilityInventory(l.slug)
-    assert.equal(l.prices.from, money(stock.from), `${l.slug} pin price`)
-    assert.ok(l.prices.lines.length > 0 && l.prices.lines.every((line) => /from \$\d/.test(line)))
-    assert.equal(l.prices.fee, 'Plus a One-Time $25.00 Administrative Fee at move-in.', `${l.slug} map card states the fee`)
+    // With a key the rates, and the fee beside them, come from src/scripts/live-prices.js.
+    assert.equal(l.prices.from, usesCubby ? null : money(stock.from), `${l.slug} pin price`)
+    assert.ok(l.prices.lines.length > 0 && l.prices.lines.every((line) => /from \$\d/.test(line) !== usesCubby))
+    assert.equal(l.prices.fee, usesCubby ? '' : 'Plus a One-Time $25.00 Administrative Fee at move-in.', `${l.slug} map card states the fee`)
+    assert.deepEqual(l.garages, stock.garages.map((g) => g.id), `${l.slug} names its garage sizes for the live prices`)
     assert.ok(l.photo, `${l.slug} has a photo for its card`)
-    assert.deepEqual(Object.keys(l.prices).sort(), ['fee', 'from', 'lines', 'longest', 'specials', 'units', 'vehicleLabel', 'vehicles'])
+    assert.deepEqual(Object.keys(l.prices).sort(), ['fee', 'from', 'hasUnits', 'hasVehicles', 'lines', 'longest', 'specials', 'units', 'vehicleLabel', 'vehicles'])
     assert.deepEqual(l.prices.specials, [], 'specials come from Cubby in the browser, never from the build')
     assert.match(l.cubbyId, /^greens-storage-[a-z-]+$/, `${l.slug} carries its Cubby facility for the live prices`)
   }

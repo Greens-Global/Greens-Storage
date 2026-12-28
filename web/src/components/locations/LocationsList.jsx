@@ -9,7 +9,7 @@ import SizeNote from './SizeNote.jsx'
 // ones a filter rules out, puts them nearest first for a ZIP code or town, and shows the
 // "no match" row (data-empty) when a storage type leaves none. The script finds the
 // cards by "loc-cards" and data-slug.
-export default function LocationsList({ locations, storageTypes, network }) {
+export default function LocationsList({ locations, storageTypes, network, live }) {
   return (
     <section className="relative pb-section pt-[clamp(28px,3vw,44px)]" data-locations="">
       <div className={wrap}>
@@ -23,7 +23,7 @@ export default function LocationsList({ locations, storageTypes, network }) {
           <ul className="loc-cards grid gap-2.5">
             {locations.map((l) => (
               <li key={l.slug} data-slug={l.slug} data-types={l.types.join(' ')} className="[&.on>.loc-card]:border-lime-deep [&.on>.loc-card]:bg-lime-wash">
-                <LocationCard location={l} />
+                <LocationCard location={l} live={live} />
               </li>
             ))}
             <li className="rounded-card bg-white p-10 text-center text-slate" data-empty="" hidden>

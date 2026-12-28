@@ -338,15 +338,15 @@ test('openingHoursSpec groups days that share the same hours', () => {
   assert.equal(spec[1].closes, '13:00')
 })
 
-test('facilitySchema describes a facility with its address, hours and lowest price', () => {
+test('facilitySchema describes a facility with its address and hours, and no price that can go out of date', () => {
   const l = locations[0]
-  const schema = facilitySchema({ site: SITE, brand, location: l, stock: facilityInventory(l.slug), image: '/img/a.jpg' })
+  const schema = facilitySchema({ site: SITE, brand, location: l, image: '/img/a.jpg' })
   assert.equal(schema['@type'], 'SelfStorage')
   assert.equal(schema.url, `${SITE}${l.url}`)
   assert.equal(schema.address.postalCode, l.zip)
   assert.match(schema.telephone, /^\+1\d{10}$/)
   assert.equal(schema.image, `${SITE}/img/a.jpg`)
-  assert.match(schema.priceRange, /^From \$\d+ a month$/)
+  assert.doesNotMatch(JSON.stringify(schema), /\$\d/)
   assert.ok(schema.openingHoursSpecification.length > 0)
 })
 

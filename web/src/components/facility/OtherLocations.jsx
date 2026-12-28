@@ -9,9 +9,8 @@ const CARD =
 const SPECIAL_TAG = 'rounded-full bg-lime px-2 py-0.5 text-[10.5px] font-bold uppercase leading-[1.4] tracking-[0.04em] text-ink'
 
 // The other facilities as small cards at the foot of a location page: a photo, the city
-// and its region, and the lowest monthly rate. The rate starts as the snapshot's and
-// src/scripts/live-prices.js puts Cubby's live one in its place, with a "Special" pill
-// beside the city when the facility has a special.
+// and its region, and the lowest monthly rate. With a Cubby key the
+// rate is Cubby's, put in by src/scripts/live-prices.js, with a "Special" pill beside the city when the facility has a special.
 //   locations  every facility except the one being shown, each with a "from" line
 export default function OtherLocations({ locations }) {
   if (locations.length === 0) return null
@@ -37,7 +36,7 @@ export default function OtherLocations({ locations }) {
                 </span>
                 <span className="text-[13px] text-slate">{other.region}</span>
                 {other.fromLine && (
-                  <span className="text-[13.5px] font-semibold text-lime-deep" data-live-from={other.slug}>
+                  <span className="live-slot text-[13.5px] font-semibold text-lime-deep" data-live-from={other.slug}>
                     {other.fromLine}
                   </span>
                 )}

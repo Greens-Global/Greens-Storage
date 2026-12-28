@@ -18,7 +18,7 @@ import { delivery } from '../../lib/contactMessage.js'
 import { getContent } from '../../lib/content.js'
 import { cleanCubbyKey } from '../../lib/cubby.js'
 import { gateWeek, weekOf } from '../../lib/hours.js'
-import { money, facilityInventory } from '../../lib/inventory.js'
+import { facilityInventory, money } from '../../lib/inventory.js'
 import { byDistance, milesText } from '../../lib/nearby.js'
 import { breadcrumbSchema, facilitySchema } from '../../lib/schema.js'
 import { brand, directionsUrl as directionsTo, encodeForUrl } from '../../lib/site.js'
@@ -47,14 +47,15 @@ const directionsUrl = directionsTo(l)
 const mapUrl = `https://maps.google.com/maps?q=${encodeForUrl(`Greens Storage ${fullAddress}`)}&z=14&output=embed`
 
 const typesHere = storageTypes.filter((type) => l.types.includes(type.slug))
-// The other facilities, each with its lowest price under its name.
+// The other facilities, each with its lowest price under its name (with a Cubby key,
+// today's: src/scripts/live-prices.js).
 const otherLocations = locations
   .filter((other) => other.slug !== l.slug)
   .map((other) => {
     const from = facilityInventory(other.slug).from
-    return { ...other, fromLine: from == null ? '' : `From ${money(from)} a month` }
+    return { ...other, fromLine: from == null ? '' : hasCubby ? 'Sizes and prices' : `From ${money(from)} a month` }
   })
-const questions = facilityQuestions(l, stock)
+const questions = facilityQuestions(l, stock, { live: hasCubby })
 // For a facility with parking only: the nearest one that has storage units.
 const closest = byDistance(
   locations.filter((other) => other.slug !== l.slug && facilityInventory(other.slug).unitGroups.length > 0),
@@ -62,11 +63,11 @@ const closest = byDistance(
 )[0]
 const nearestUnits = closest ? { city: closest.city, url: closest.url, miles: milesText(closest.miles).toLowerCase() } : null
 
-const fromText = stock.from == null ? '' : ` From ${money(stock.from)} a month.`
-const description = `${l.headline}, at ${fullAddress}.${fromText} Gate open ${l.access.replace('Daily', 'daily')}. Call ${l.phone}.`
+// No price here: search engines keep this text for weeks, and prices change (12/28/2026).
+const description = `${l.headline}, at ${fullAddress}. Gate open ${l.access.replace('Daily', 'daily')}. Call ${l.phone}.`
 const site = Astro.site
 const jsonLd = [
-  facilitySchema({ site, brand, location: l, stock, image: l.photos[0]?.large }),
+  facilitySchema({ site, brand, location: l, image: l.photos[0]?.large }),
   breadcrumbSchema({ site, trail: [['Home', '/'], ['Locations', '/locations/'], [l.city, l.url]] }),
 ]
 ---
@@ -84,11 +85,11 @@ const jsonLd = [
   {/* The facility's name, at the top of the screen once the title has scrolled away
       (src/styles/facility.css). Hidden from screen readers: the title says it already. */}
   <p class="site-strip" aria-hidden="true"><Icon name="map-pin" size={16} className="flex-none text-lime-deep" /> <strong>Greens Storage {l.city}</strong> <span class="max-[760px]:hidden">{fullAddress}</span></p>
-  <FacilityTop location={l} stock={stock} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
+  <FacilityTop location={l} stock={stock} live={hasCubby} hours={hours} fullAddress={fullAddress} directionsUrl={directionsUrl} />
   <UnitsSection location={l} stock={stock} hasCubby={hasCubby} nearestUnits={nearestUnits} />
   <HoursSection location={l} payPath={brand.payPath} />
   <FacilityPeople location={l} />
-  <RequestForm location={l} stock={stock} brand={brand} endpoint={endpoint} checkKey={checkKey} />
+  <RequestForm location={l} stock={stock} live={hasCubby} brand={brand} endpoint={endpoint} checkKey={checkKey} />
   <WhereSection location={l} fullAddress={fullAddress} types={typesHere} mapUrl={mapUrl} directionsUrl={directionsUrl} />
   <FacilityQuestions city={l.city} items={questions} phone={l.phone} desk={l.desk} />
   <OtherLocations locations={otherLocations} />

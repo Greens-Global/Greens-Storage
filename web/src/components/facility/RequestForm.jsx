@@ -1,5 +1,6 @@
 import { MAX_NOTE_LENGTH, SUBJECTS } from '../../lib/contactMessage.js'
 import { money } from '../../lib/inventory.js'
+import { groupOption } from '../../lib/priceLines.js'
 import { tel } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
@@ -47,12 +48,14 @@ function Field({ name, label, hint, error, children }) {
 
 // The facility's size groups, as the choices of the "What do you need?" list:
 // "Small unit, 5×5 to 5×10 (from $79 a month)". A facility that is mainly parking lists
-// parking first, like its price list.
-function SizeOptions({ stock }) {
+// parking first, like its price list. With a Cubby key the prices are today's, added by
+// src/scripts/live-prices.js; a group with nothing open to rent stays, with no price, so
+// someone can still ask about it (Pranshu, 12/28/2026).
+function SizeOptions({ stock, live }) {
   const options = (groups) =>
     groups.map((g) => (
-      <option value={g.id} key={g.id}>
-        {g.option} (from {money(g.from)} a month)
+      <option value={g.id} data-live-label={live ? g.option : undefined} key={g.id}>
+        {groupOption(g.option, live ? null : money(g.from))}
       </option>
     ))
   const units = stock.unitGroups.length > 0 && <optgroup label="Storage units">{options(stock.unitGroups)}</optgroup>
@@ -101,10 +104,11 @@ function Next({ location: l, hasVehicles }) {
 // script, or without a mail endpoint, it opens the visitor's own mail app with the
 // request written out.
 //   stock     the facility's sizes (src/lib/inventory.js)
+//   live      the site has a Cubby key, so its prices come from Cubby
 //   brand     company email, for the mail-app fallback
 //   endpoint  address the script sends to; empty means "open the mail app instead"
 //   checkKey  the spam check's site key (delivery in src/lib/contactMessage.js)
-export default function RequestForm({ location: l, stock, brand, endpoint, checkKey }) {
+export default function RequestForm({ location: l, stock, live, brand, endpoint, checkKey }) {
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="request">
       <div className={wrap}>
@@ -147,8 +151,8 @@ export default function RequestForm({ location: l, stock, brand, endpoint, check
             </fieldset>
             <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 max-[560px]:grid-cols-1">
               <Field name="size" label="What do you need?">
-                <select id="request-size" name="size" className={cx(CONTROL, 'h-12')} aria-describedby="request-size-fee">
-                  <SizeOptions stock={stock} />
+                <select id="request-size" name="size" className={cx(CONTROL, 'h-12')} aria-describedby="request-size-fee" data-live-options={live ? l.slug : undefined}>
+                  <SizeOptions stock={stock} live={live} />
                 </select>
               </Field>
               <Field name="date" label="Move-in date" hint="(optional)" error="Pick today or a later date.">

@@ -141,7 +141,13 @@ Cubby expects its components to be used.
 with the date they were read. It holds no availability, so the page says a size is one
 the facility has, not that one is free today. To refresh it, read the sizes and rates again
 and change the date at the top of the file. With `PUBLIC_CUBBY_KEY` set, Cubby's live
-list takes the place of the static one.
+list takes the place of the static one, and **no page is printed with a rent** (12/28/2026:
+the saved ones went out of date and offered prices nobody could rent at; a test fails one).
+Every "from" price is read from Cubby in the visitor's browser each time a page opens
+(`src/scripts/live-prices.js`, worked out in `src/lib/liveFigures.js`), so there is nothing to
+refresh and no schedule. Where Cubby does not answer, the page shows words without a price.
+A size group that is full stays in the request form with no price. The page description and
+the structured data search engines read carry no price at all.
 The page sorts a facility's sizes into Small, Medium, Large and Extra large
 (`src/lib/inventory.js`, by floor area for units and by length for parking; enclosed
 garages are always Extra large), so a facility never shows more than four rows of units and
@@ -288,17 +294,15 @@ Static pages have no login, database or admin screen to attack. The host files s
 (`public/_headers`, `public/.htaccess`), and keep the dev site out of search results.
 Still to do with the host: redirect the bare domain to `www`.
 
-## Open items before launch
+## Open items
 
-- **Request form delivery.** Built, and off until its keys are set (see "The request form").
-  Until then messages only go out if the visitor has a mail program set up.
+The site went live on www.greensstorage.com on 12/28/2026.
+
 - **Cubby**, open with Peter at Cubby support:
   - a test or sandbox mode, so a full rental can be tried without a real charge;
-  - whether staging and production domains need allow-listing (`localhost` works, and
-    Stripe's live mode needs HTTPS on any real domain);
   - opened with nothing in the cart, the checkout shows unfinished labels
     ("paymentForm.cardInformation"); a "choose a facility" line above it points people on;
-  - before launch, one real end-to-end rental on staging, and whether the header's
+  - one real end-to-end rental, paid and then refunded, and whether the header's
     "Find a unit" and the home search should use Cubby's `<cubby-search>`.
 - **Old pages still on a temporary redirect** (careers, refer a friend, account setup,
   live cameras): decide whether each gets a page here.

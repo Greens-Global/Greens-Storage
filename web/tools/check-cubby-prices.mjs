@@ -12,7 +12,7 @@ import { cleanCubbyKey } from '../src/lib/cubby.js'
 import { liveRows } from '../src/lib/cubbyUnits.js'
 import { locations } from '../src/lib/site.js'
 
-const SITE = process.env.SITE_URL || 'https://dev.greensstorage.com'
+const SITE = process.env.SITE_URL || 'https://www.greensstorage.com'
 const API = 'https://api.cubbystorage.com/sf'
 
 async function storefrontKey() {

@@ -6,12 +6,41 @@
 //   vehicles      lowest vehicle rate, or null
 //   vehicleLabel  'Vehicle parking', or 'RV garages' at a facility with no open spaces
 //   longest       the longest vehicle the facility takes, in feet
-export function priceLines({ units, vehicles, vehicleLabel, longest }) {
+//   hasUnits      the facility has storage units; with no rate, the line only names them
+//   hasVehicles   the same for vehicle spaces and garages
+export function priceLines({ units, vehicles, vehicleLabel, longest, hasUnits = false, hasVehicles = false }) {
+  const from = (rate) => (rate ? ` from ${rate}` : '')
   const lines = []
-  if (units) lines.push(`Storage units from ${units}`)
-  if (vehicles) lines.push(`${vehicleLabel} from ${vehicles}, up to ${longest} ft`)
+  if (units || hasUnits) lines.push(`Storage units${from(units)}`)
+  if (vehicles || hasVehicles) lines.push(`${vehicleLabel}${from(vehicles)}, up to ${longest} ft`)
   return lines
 }
+
+// "Storage units from $79 a month. Vehicle parking from $289.50.", at the top of a facility's
+// page. Only the kinds with a rate; '' when there is none.
+//   garagesOnly  the vehicle rate is for an enclosed garage, not a parking space
+export function facilityLine({ units, vehicles, garagesOnly = false }) {
+  const parts = []
+  if (units) parts.push(`Storage units from ${units} a month`)
+  if (vehicles) parts.push(`${garagesOnly ? 'Enclosed RV garages' : 'Vehicle parking'} from ${vehicles}${parts.length ? '' : ' a month'}`)
+  return parts.length ? `${parts.join('. ')}.` : ''
+}
+
+// "storage units start at $79 a month and vehicle parking starts at $84 a month", for the
+// answer to "How much does storage cost?".
+export function costWords({ units, spaces, garages }) {
+  return listed(
+    [
+      units && `storage units start at ${units} a month`,
+      spaces && `vehicle parking starts at ${spaces} a month`,
+      garages && `enclosed garages start at ${garages} a month`,
+    ].filter(Boolean),
+  )
+}
+
+// A size group as the request form offers it: "Small unit, 5×5 to 5×10 (from $79 a month)".
+// With no rate, a group that is full, it is still there to ask about.
+export const groupOption = (label, rate) => (rate ? `${label} (from ${rate} a month)` : label)
 
 // "a", "a and b", "a, b and c"
 const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`)

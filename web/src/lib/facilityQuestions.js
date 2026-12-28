@@ -2,14 +2,18 @@
 // src/data/locations.js and its sizes in src/data/inventory.js. Nothing here is typed
 // per facility, so an answer can never drift from the hours or prices shown above it.
 import { money, pricesAsOf } from './inventory.js'
+import { costWords } from './priceLines.js'
 import { joinList } from './site.js'
 
 const officeLine = (office) => office.map(([days, hours]) => (hours === 'Closed' ? `closed ${days}` : `${days} ${hours}`)).join(', ')
 
-// → [{ question, answer }]
-export function facilityQuestions(l, stock) {
+// → [{ question, answer, lead }]
+//   live  the site has a Cubby key: the cost answer opens with a sentence of its own (lead),
+//         which src/scripts/live-prices.js rewrites with today's rents
+//   lead  { slug, text }, only on that answer
+export function facilityQuestions(l, stock, { live = false } = {}) {
   const items = []
-  const add = (question, answer) => items.push({ question, answer })
+  const add = (question, answer, lead) => items.push({ question, answer, ...(lead && { lead }) })
 
   add(
     `What are the hours at Greens Storage ${l.city}?`,
@@ -17,13 +21,12 @@ export function facilityQuestions(l, stock) {
   )
 
   if (stock.from != null) {
-    const parts = []
-    if (stock.unitsFrom != null) parts.push(`storage units start at ${money(stock.unitsFrom)} a month`)
-    if (stock.spacesFrom != null) parts.push(`vehicle parking starts at ${money(stock.spacesFrom)} a month`)
-    if (stock.garagesFrom != null) parts.push(`enclosed garages start at ${money(stock.garagesFrom)} a month`)
+    const price = (n) => (n == null ? null : money(n))
+    const saved = costWords({ units: price(stock.unitsFrom), spaces: price(stock.spacesFrom), garages: price(stock.garagesFrom) })
     add(
       `How much does storage cost in ${l.city}?`,
-      `On ${pricesAsOf}, ${joinList(parts)}. There is a One-Time $25.00 Administrative Fee at move-in, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. ${l.desk.confirms.replace(/^./, (c) => c.toUpperCase())} the price for your move-in date.`,
+      `${live ? '' : `On ${pricesAsOf}, ${saved}. `}There is a One-Time $25.00 Administrative Fee at move-in, and what you store must be covered: by one of our protection plans, $14 or $25 a month, or by your own insurance. ${l.desk.confirms.replace(/^./, (c) => c.toUpperCase())} the price for your move-in date.`,
+      live && { slug: l.slug, text: 'The monthly rent depends on the size and the kind of space.' },
     )
   }
 
