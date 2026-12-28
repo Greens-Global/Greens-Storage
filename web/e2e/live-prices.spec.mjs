@@ -134,6 +134,32 @@ test('the home page shows the live rates', async ({ page }) => {
   await expect(page.locator('[data-live-from="temecula"]')).toHaveText('From $60 a month')
 })
 
+// 12/28/2026: these were read from a saved list and showed prices nobody could rent at.
+test('a facility page shows the live rates at its top, in its request form and in its cost answer', async ({ page }) => {
+  await page.goto('/facility/greens-storage-temecula')
+  await expect(page.locator('[data-live-top]')).toHaveText('Storage units from $90 a month. Vehicle parking from $60.')
+  await expect(page.locator('[data-live-cost]')).toHaveText('Right now, storage units start at $90 a month and vehicle parking starts at $60 a month.')
+  const options = page.locator('#request-size option')
+  await expect(options.filter({ hasText: 'Small space' })).toHaveText('Small space, 15 to 20 ft (from $60 a month)')
+  await expect(options.filter({ hasText: 'Large space, 35' })).toHaveText('Large space, 35 to 40 ft (from $140 a month)')
+  // Nothing that size is open to rent: still there to ask about, with no price.
+  await expect(options.filter({ hasText: 'Large unit' })).toHaveText('Large unit, 8×40')
+})
+
+test('the RV page and the size guide show the live rates, and the finder keeps them when it is used', async ({ page }) => {
+  await page.goto('/storage-types/rv-boat/')
+  const temecula = page.locator('[data-fit-results] [data-slug="temecula"]')
+  await expect(temecula).toContainText('Open · 30 ft$120/mo')
+  await page.selectOption('#fit-kind', '36')
+  await expect(temecula).toContainText('Open · 40 ft$160/mo')
+  await expect(page.locator('#lengths [data-live-rate="spaces-small"]')).toHaveText('$60 a month')
+  await expect(page.locator('#facilities [data-live-rate="open"][data-live-slugs="temecula"]')).toHaveText('from $60')
+  await expect(page.locator('#facilities [data-live-rate="covered"]')).toHaveText('Full right now')
+  await page.goto('/size-guide/')
+  await expect(page.locator('[data-live-fit="28"]')).toContainText('30 ft space')
+  await expect(page.locator('[data-live-fit="28"] [data-fit-rate]')).toHaveText('$120 /mo')
+})
+
 test.describe('the specials in the lists of facilities', () => {
   test.use({ cubby: { facility: withSpecials(6) } })
   for (const path of ['/', '/locations/']) {
@@ -270,6 +296,18 @@ test.describe('a special that is picked', () => {
 
 test.describe('when Cubby does not answer', () => {
   test.use({ cubby: { status: 500 } })
+  test('no page shows a rent, and every place for one says something useful instead', async ({ page }) => {
+    for (const path of ['/', '/locations/', '/self-storage/', '/size-guide/', '/storage-types/rv-boat/', '/storage-types/drive-up/', '/facility/greens-storage-temecula']) {
+      await page.goto(path)
+      if (path !== '/self-storage/') await expect(page.locator('html')).toHaveClass(/prices-in/)
+      const words = await page.locator('main').innerText()
+      expect(words.match(/\$\d[\d,.]*/g)?.filter((a) => !/^\$(25\.00|14|25)$/.test(a)) ?? [], path).toEqual([])
+      const slots = page.locator('.live-slot')
+      for (const text of await slots.allTextContents()) expect(text.trim(), path).not.toBe('')
+    }
+    await expect(page.locator('[data-live-top]')).toBeVisible()
+    await expect(page.locator('[data-live-top]')).toHaveText('Call us for today’s prices.')
+  })
   test('the page offers the form and the phone instead of prices', async ({ page }) => {
     await page.goto('/facility/greens-storage-temecula')
     await expect(page.locator('[data-live-failed]')).toBeVisible()

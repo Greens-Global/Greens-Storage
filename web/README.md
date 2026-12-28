@@ -141,7 +141,13 @@ Cubby expects its components to be used.
 with the date they were read. It holds no availability, so the page says a size is one
 the facility has, not that one is free today. To refresh it, read the sizes and rates again
 and change the date at the top of the file. With `PUBLIC_CUBBY_KEY` set, Cubby's live
-list takes the place of the static one.
+list takes the place of the static one, and **no page is printed with a rent** (12/28/2026:
+the saved ones went out of date and offered prices nobody could rent at; a test fails one).
+Every "from" price is read from Cubby in the visitor's browser each time a page opens
+(`src/scripts/live-prices.js`, worked out in `src/lib/liveFigures.js`), so there is nothing to
+refresh and no schedule. Where Cubby does not answer, the page shows words without a price.
+A size group that is full stays in the request form with no price. The page description and
+the structured data search engines read carry no price at all.
 The page sorts a facility's sizes into Small, Medium, Large and Extra large
 (`src/lib/inventory.js`, by floor area for units and by length for parking; enclosed
 garages are always Extra large), so a facility never shows more than four rows of units and

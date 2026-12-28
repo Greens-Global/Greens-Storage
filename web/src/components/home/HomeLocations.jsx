@@ -28,9 +28,9 @@ function LocationRow({ location: l }) {
         <span className={DETAIL}>
           <Icon name="phone" size={14} className={DETAIL_ICON} /> {l.phone}
         </span>
-        {/* The snapshot's rate; src/scripts/live-prices.js puts Cubby's live one in its place. */}
+        {/* src/scripts/live-prices.js puts Cubby's live rate here. */}
         {l.fromLine && (
-          <span className="text-[14px] font-semibold text-lime-deep" data-live-from={l.slug}>
+          <span className="live-slot text-[14px] font-semibold text-lime-deep" data-live-from={l.slug}>
             {l.fromLine}
           </span>
         )}
