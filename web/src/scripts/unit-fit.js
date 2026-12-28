@@ -61,26 +61,27 @@ function render(facilities, need) {
   }
 }
 
-// A facility's live units in the finder's shape, or null to keep the snapshot: Cubby did
-// not answer, or has no storage unit with a proved price open to rent right now.
+// A facility's live units in the finder's shape, or null when Cubby did not answer: then its
+// sizes stay as printed. One whose price cannot be proved is there without it.
 async function liveUnits(facility, key, signal) {
   if (!facility.cubbyId) return null
   const response = await fetch(`${API}/facilities/${encodeURIComponent(facility.cubbyId)}`, { headers: { Authorization: `Bearer ${key}` }, signal })
   if (!response.ok) return null
   const { units } = liveRows(await response.json(), ADMIN_FEE * 100)
-  const priced = units
-    .filter((r) => r.price)
-    .map((r) => ({
-      w: r.width,
-      d: r.depth,
-      rent: r.price.rent / 100,
-      promo: r.price.promo == null ? null : r.price.promo / 100,
-      months: r.price.months,
-      special: r.special?.name ?? null,
-      id: r.rentable ? r.id : null,
-    }))
-  return priced.length ? priced : null
+  return units.map((r) => ({
+    w: r.width,
+    d: r.depth,
+    rent: r.price ? r.price.rent / 100 : null,
+    promo: r.price?.promo == null ? null : r.price.promo / 100,
+    months: r.price?.months ?? null,
+    special: r.special?.name ?? null,
+    id: r.rentable ? r.id : null,
+  }))
 }
+
+// A facility with Cubby's units in place of the printed ones. One that has storage units, none
+// of them open to rent, is full; one that never had any stays vehicle parking.
+const withUnits = (facility, units) => ({ ...facility, live: true, units, full: units.length === 0 && facility.units.length > 0 })
 
 async function goLive(facilities) {
   const key = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY)
@@ -89,7 +90,7 @@ async function goLive(facilities) {
   const timer = setTimeout(() => stop.abort(), WAIT_MS)
   try {
     const answers = await Promise.allSettled(facilities.map((f) => liveUnits(f, key, stop.signal)))
-    return facilities.map((f, i) => (answers[i].status === 'fulfilled' && answers[i].value ? { ...f, live: true, units: answers[i].value } : f))
+    return facilities.map((f, i) => (answers[i].status === 'fulfilled' && answers[i].value ? withUnits(f, answers[i].value) : f))
   } finally {
     clearTimeout(timer)
   }

@@ -3,8 +3,10 @@
 // in the browser, like src/lib/fit.js is for vehicles. A facility's units come in one
 // small shape, from the snapshot (src/lib/inventory.js, unitFitData) or from Cubby's live
 // list (src/scripts/unit-fit.js):
-//   { w, d, rent, promo, months, special, id }   dollars; promo, months, special and id
-//                                                 only from Cubby, id only when it rents online
+//   { w, d, rent, promo, months, special, id }   dollars; rent is null when it is not known (or
+//                                                 not proved); promo, months, special and id only
+//                                                 from Cubby, id only when it rents online
+// A facility that has storage units but none open to rent right now is `full`.
 // Nothing is guessed: an answer is always one of the facility's own units.
 
 // The drawing is to scale: this many square feet fill the width of a lane.
@@ -31,15 +33,17 @@ export const sizeText = (w, d) => `${w}' × ${d}'`
 const join = (list) => (list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`)
 const area = (u) => u.w * u.d
 // What a unit costs to begin with: the promotional rent during a special, else the rent.
-const firstRent = (u) => u.promo ?? u.rent
+const firstRent = (u) => u.promo ?? u.rent ?? Number.MAX_SAFE_INTEGER
 
 // One facility's answer for this size.
 //   fits   whether it has a unit at least this big
 //   area   the square feet drawn in its lane: the closest fit, or its largest unit
 //   unit   the closest fit (the smallest unit big enough, the cheapest where two tie), or null
 //   text   the sentence under the lane
+//   full   it has storage units, and none is open to rent
 export function answerFor(facility, need) {
   const units = facility.units
+  if (facility.full) return { fits: false, area: 0, unit: null, full: true, text: 'No storage unit is available here right now.' }
   if (units.length === 0) return { fits: false, area: 0, unit: null, text: 'No storage units here: this facility is vehicle parking.' }
   const wanted = need.w * need.d
   const unit = units.filter((u) => area(u) >= wanted).sort((a, b) => area(a) - area(b) || firstRent(a) - firstRent(b))[0] ?? null
@@ -51,7 +55,9 @@ export function answerFor(facility, need) {
   const text =
     unit.promo != null
       ? `A ${size} unit, ${money(unit.promo)} a month for ${unit.months} ${unit.months === 1 ? 'month' : 'months'}, then ${money(unit.rent)}.`
-      : `A ${size} unit, ${facility.live ? '' : 'from '}${money(unit.rent)} a month.`
+      : unit.rent == null
+        ? `A ${size} unit.`
+        : `A ${size} unit, ${facility.live ? '' : 'from '}${money(unit.rent)} a month.`
   return { fits: true, area: area(unit), unit, text }
 }
 
@@ -71,6 +77,7 @@ export const lanePart = (sqft) => `${Math.min(100, Math.round((sqft / SCALE_SQFT
 // The tag beside a facility's name: how its closest unit compares with the size wanted.
 export function fitLabel(answer, need) {
   const wanted = need.w * need.d
+  if (answer.full) return 'Full right now'
   if (!answer.fits) return answer.area === 0 ? 'Vehicle parking only' : `${wanted - answer.area} sq ft short`
   return answer.area === wanted ? 'Exact fit' : `${answer.area - wanted} sq ft to spare`
 }

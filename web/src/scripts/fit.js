@@ -1,8 +1,11 @@
 // "Find a space that fits" on the RV and boat page (src/components/types/FitFinder.jsx).
 // The page already shows every facility's answer for a 30 ft vehicle; this redraws each
 // lane and rewrites each sentence when the visitor picks a kind of vehicle or types a
-// length. The rules are in src/lib/fit.js, the same ones the page was printed with.
+// length. The rules are in src/lib/fit.js, the same ones the page was printed with. Once
+// Cubby answers (src/scripts/live-prices.js says so with "gs:prices"), a facility's lane and
+// prices come from the spaces open to rent right now.
 import { CHIP, answerFor, fitLabel, lanePart, summaryFor } from '../lib/fit.js'
+import { GS } from './gs.js'
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? '', textContent: text ?? '' })
 
@@ -13,14 +16,21 @@ function optionChips(answer) {
   list.setAttribute('aria-label', answer.text)
   for (const o of answer.options) {
     const chip = el('li', CHIP)
-    chip.append(el('span', 'text-slate', `${o.kind} · ${o.size}`), el('strong', 'font-semibold', `${o.price}/mo`))
+    chip.append(el('span', 'text-slate', `${o.kind} · ${o.size}`))
+    if (o.price) chip.append(el('strong', 'font-semibold', `${o.price}/mo`))
     list.append(chip)
   }
   return list
 }
 
+// The facilities with Cubby's spaces in place of the saved ones, where Cubby answered.
+function withLive(facilities) {
+  const figures = new Map((GS.locations ?? []).map((l) => [l.slug, l.figures]))
+  return facilities.map((f) => (figures.get(f.slug) ? { ...f, ...figures.get(f.slug).fit, live: true } : f))
+}
+
 function render(form, length) {
-  const facilities = JSON.parse(form.dataset.facilities)
+  const facilities = withLive(JSON.parse(form.dataset.facilities))
   document.querySelector('[data-fit-title]').textContent = `Spaces for a ${length} ft vehicle`
   document.querySelector('[data-fit-summary]').textContent = summaryFor(facilities, length)
   for (const facility of facilities) {
@@ -54,5 +64,6 @@ if (form) {
     update()
   })
   input.addEventListener('input', update)
+  document.addEventListener('gs:prices', update)
   form.addEventListener('submit', (event) => event.preventDefault())
 }

@@ -15,11 +15,12 @@ const META_ICON = 'flex-none text-lime-deep'
 
 // A facility as one slim row: photo, name and county, address and gate hours on a
 // line, then what it has and what it costs, with the link. Five rows fit beside the map.
-export default function LocationCard({ location: l }) {
-  // "Storage units from $79 · Vehicle parking from $159, up to 50 ft": what the facility has
-  // and its lowest monthly rates, the same lines as its map card. Built from the snapshot;
-  // src/scripts/live-prices.js puts Cubby's live rates, and the sizes on special, in their place.
-  const offer = mapPrices(l.slug).lines.join(' · ')
+//   live  the site has a Cubby key, so its prices come from Cubby
+export default function LocationCard({ location: l, live }) {
+  // "Storage units from $79 · Vehicle parking from $289.50, up to 50 ft": what the facility has
+  // and its lowest monthly rates, the same lines as its map card. With a Cubby key it is
+  // printed without the rates; src/scripts/live-prices.js adds them, and the sizes on special.
+  const offer = mapPrices(l.slug, undefined, { priced: !live }).lines.join(' · ')
   return (
     <div className={CARD}>
       {/* Beside the details on a computer; on a phone a short band across the top, so the

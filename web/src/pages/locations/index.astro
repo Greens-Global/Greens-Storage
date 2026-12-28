@@ -6,9 +6,12 @@ import LocationsList from '../../components/locations/LocationsList.jsx'
 import PageHero from '../../components/PageHero.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
+import { cleanCubbyKey } from '../../lib/cubby.js'
 import { brand, network } from '../../lib/site.js'
 
 const { locations, storageTypes } = await getContent()
+// With a Cubby key the prices come live from Cubby (src/scripts/live-prices.js).
+const live = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
 const everyFacility = `${network.cities}. Every facility is gated, clean and managed on site.`
 ---
 
@@ -18,7 +21,7 @@ const everyFacility = `${network.cities}. Every facility is gated, clean and man
   phoneBar={{ phone: brand.phone, action: { label: 'Search', href: '#find', icon: 'search', twin: true } }}
 >
   <PageHero title={`Storage facilities in ${network.where}`} lede={everyFacility} />
-  <LocationsList locations={locations} storageTypes={storageTypes} network={network} />
+  <LocationsList locations={locations} storageTypes={storageTypes} network={network} live={live} />
 
   <script>
     import '../../scripts/locations.js'

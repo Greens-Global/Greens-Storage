@@ -65,9 +65,11 @@ const make = (tag, className, text) => {
 }
 
 // The rate a pin shows: for RV and boat storage the parking rate, for the other storage
-// types the unit rate, and with no type picked the lowest of all.
+// types the unit rate, and with no type picked the lowest of all. Cubby's live rates have one
+// for each type (byType), so a drive-up pin never shows the price of an indoor unit.
 const priceFor = (l, type) => {
   const p = l.prices ?? {}
+  if (type && p.byType) return p.byType[type]
   if (type === 'rv-boat') return p.vehicles
   if (type) return p.units
   return p.from

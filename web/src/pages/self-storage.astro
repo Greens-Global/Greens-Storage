@@ -8,6 +8,7 @@ import PageHero from '../components/PageHero.jsx'
 import UnitFinder from '../components/types/UnitFinder.jsx'
 import Base from '../layouts/Base.astro'
 import { getContent, sitePhoto } from '../lib/content.js'
+import { cleanCubbyKey } from '../lib/cubby.js'
 import { unitFitData } from '../lib/inventory.js'
 import { breadcrumbSchema } from '../lib/schema.js'
 
@@ -15,7 +16,9 @@ const { locations } = await getContent()
 // Rows of drive-up units at Escondido, the photo the page opens on.
 const photo = await sitePhoto('escondido-01.webp')
 // Only the facilities that have storage units; a parking-only facility is on the RV page.
-const facilities = unitFitData(locations).filter((f) => f.units.length > 0)
+// With a Cubby key they are printed without a price: src/scripts/unit-fit.js has today's.
+const live = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+const facilities = unitFitData(locations, undefined, { priced: !live }).filter((f) => f.units.length > 0)
 const name = 'Self-Storage'
 const lede =
   'Storage units from a walk-in closet to a large garage, at ' +
@@ -29,7 +32,7 @@ const jsonLd = breadcrumbSchema({ site: Astro.site, trail: [['Home', '/'], [name
       Find a unit that fits <Icon name="arrow-right" size={18} />
     </Button>
   </PageHero>
-  <UnitFinder facilities={facilities} />
+  <UnitFinder facilities={facilities} live={live} />
 
   <script>
     import '../scripts/unit-fit.js'

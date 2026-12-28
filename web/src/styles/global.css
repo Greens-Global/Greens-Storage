@@ -211,6 +211,19 @@
   [data-fits='false'] .fit-block {
     background: var(--color-mute);
   }
+  /* Where a live price goes (src/scripts/live-prices.js): blank, with its room kept, until
+     Cubby answers or cannot. After 5 seconds it shows the words it was printed with, also
+     with reduced motion, whose rule below takes every other delay away. */
+  .js:not(.prices-in) .live-slot {
+    visibility: hidden;
+    animation: live-slot 0s forwards;
+    animation-delay: 5s !important;
+  }
+  @keyframes live-slot {
+    to {
+      visibility: visible;
+    }
+  }
   /* Roll-up door slats in the logo's green: the page-change door and the rail of the
      phone menu. A lighter line at the top of each slat and a darker one at its foot. */
   .door-slats {

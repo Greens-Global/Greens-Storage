@@ -20,7 +20,8 @@ const LINK = 'text-[14.5px] font-semibold text-lime-deep underline-offset-4 hove
 // Printed from the snapshot; src/scripts/unit-fit.js redraws it on every change and swaps
 // in Cubby's live units, prices and specials when it can.
 //   facilities  in the shape unitFitData() makes (src/lib/inventory.js)
-export default function UnitFinder({ facilities }) {
+//   live        the site has a Cubby key, so its prices come from Cubby
+export default function UnitFinder({ facilities, live }) {
   const need = needFor(DEFAULT_NEED)
   return (
     <section className={cx(section, 'scroll-mt-[var(--spacing-header)]')} id="fit">
@@ -107,8 +108,8 @@ export default function UnitFinder({ facilities }) {
             })}
           </ul>
           <p className="text-[14px] text-slate">
-            Drawn to scale, by floor area: the green block is the room you need and the white lines are the closest unit. Prices are live from our booking system when it answers,
-            otherwise online monthly rates. {adminFeeLine}
+            Drawn to scale, by floor area: the green block is the room you need and the white lines are the closest unit. {' '}
+            {live ? 'Prices are live from our booking system.' : 'Prices are our online monthly rates.'} {adminFeeLine}
           </p>
         </div>
       </div>

@@ -2,14 +2,16 @@ import { money } from '../../lib/inventory.js'
 import { joinList } from '../../lib/site.js'
 import { cx, section, wrap } from '../../lib/ui.js'
 import FeeNote from '../FeeNote.jsx'
+import LiveRate from '../LiveRate.jsx'
 
 const HEAD = 'border-b border-ink/70 pb-2.5 pr-5 text-left text-[13.5px] font-bold text-slate'
 const CELL = 'border-b border-line py-3.5 pr-5 align-baseline max-[760px]:block max-[760px]:border-0 max-[760px]:py-0.5 max-[760px]:pr-0'
 
 // Vehicle spaces by length, the way they are rented: each range of lengths with the
 // kinds of vehicle it suits, the lowest monthly rate and the facilities that have it.
-//   lengths  [{ name, range, bestFor, from, cities }]  from src/pages/storage-types/[slug].astro
-export default function RvLengths({ lengths }) {
+//   lengths  [{ id, slugs, name, range, bestFor, from, cities }]  from src/pages/storage-types/[slug].astro
+//   live     with a Cubby key the rate is today's (LiveRate)
+export default function RvLengths({ lengths, live }) {
   if (lengths.length === 0) return null
   return (
     <section className={section} id="lengths">
@@ -35,7 +37,9 @@ export default function RvLengths({ lengths }) {
                   <span className="block text-[13.5px] text-slate">{row.name}</span>
                 </th>
                 <td className={CELL}>{row.bestFor}</td>
-                <td className={cx(CELL, 'whitespace-nowrap font-semibold')}>{money(row.from)} a month</td>
+                <td className={cx(CELL, 'whitespace-nowrap font-semibold')}>
+                  <LiveRate live={live} slugs={row.slugs} kind={row.id} text="{} a month" fallback="Call us" saved={`${money(row.from)} a month`} />
+                </td>
                 <td className={cx(CELL, 'pr-0 text-slate')}>{joinList(row.cities)}</td>
               </tr>
             ))}

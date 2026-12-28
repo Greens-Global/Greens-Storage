@@ -13,11 +13,14 @@ const have = (cities, what) => (cities.length ? `${joinList(cities)} ${cities.le
 
 // Closing band of the size guide, for vehicles: how long each kind usually is, the
 // space to ask for and what it costs, then the way to the page that finds one.
-//   rows     [{ name, about, space, from }]  a typical vehicle and the lowest rate for
-//            a space that takes it, at any facility
+//   rows     [{ length, name, about, space, from }]  a typical vehicle and the lowest rate
+//            for a space that takes it, at any facility
+//   live     with a Cubby key the space and its rate are the closest one open to rent right
+//            now (src/scripts/live-prices.js), "Full right now" when none that long is; no
+//            saved rate is printed
 //   covered  cities with covered spaces
 //   garages  cities with enclosed garages
-export default function VehicleParking({ rows, covered, garages }) {
+export default function VehicleParking({ rows, live, covered, garages }) {
   return (
     <section className={cx(section, 'bg-white')} id="vehicles">
       <div className={cx(wrap, 'grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-x-[clamp(28px,5vw,80px)] gap-y-6 max-[900px]:grid-cols-1')}>
@@ -43,11 +46,19 @@ export default function VehicleParking({ rows, covered, garages }) {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.name}>
+                <tr data-live-fit={live ? row.length : undefined} key={row.name}>
                   <th scope="row" className={cx(CELL, 'text-left font-semibold')}>{row.name}</th>
                   <td className={cx(CELL, 'text-slate max-[520px]:hidden')}>{row.about}</td>
-                  <td className={CELL}>{row.space} ft space</td>
-                  <td className={cx(CELL, 'whitespace-nowrap pr-0 text-right font-semibold')}>{money(row.from)} /mo</td>
+                  <td className={CELL}>
+                    <span className={live ? 'live-slot' : undefined} data-fit-space-words="">
+                      {row.space} ft space
+                    </span>
+                  </td>
+                  <td className={cx(CELL, 'whitespace-nowrap pr-0 text-right font-semibold')}>
+                    <span className={live ? 'live-slot' : undefined} data-fit-rate="">
+                      {live ? 'Call us' : `${money(row.from)} /mo`}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

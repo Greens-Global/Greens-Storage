@@ -6,7 +6,8 @@ import Icon from './Icon.jsx'
 // item open at a time; a browser too old for that just lets several stay open.
 // The slide-open is in src/styles/motion.css (it looks for the "accordion" class); the
 // group-open classes below turn the plus into a lime cross.
-//   items  [{ question, answer }]
+//   items  [{ question, answer, lead }]; lead is a first sentence about today's prices, only
+//          on a facility's page ({ slug, text }, src/lib/facilityQuestions.js)
 //   open   index of the item that starts open (-1 for none)
 //   id     names the group and prefixes the answer ids, when a page has more than one list
 //   quiet  questions in the body font and a lighter weight, for a list under its own
@@ -27,7 +28,7 @@ const ANSWER = 'pb-[18px] pr-14 text-[15.5px] text-slate'
 export default function Accordion({ items, open = 0, id = 'faq', quiet = false }) {
   return (
     <div className="accordion border-t border-line">
-      {items.map(({ question, answer }, i) => {
+      {items.map(({ question, answer, lead }, i) => {
         const answerId = `${id}-${i + 1}`
         return (
           <details className={ITEM} name={id} open={i === open} key={answerId}>
@@ -38,6 +39,13 @@ export default function Accordion({ items, open = 0, id = 'faq', quiet = false }
               </span>
             </summary>
             <p className={ANSWER} id={answerId}>
+              {lead && (
+                <>
+                  <span className="live-slot" data-live-cost={lead.slug}>
+                    {lead.text}
+                  </span>{' '}
+                </>
+              )}
               {answer}
             </p>
           </details>

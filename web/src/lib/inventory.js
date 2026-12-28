@@ -214,17 +214,21 @@ export function facilityInventory(slug, data = inventoryData) {
 // browser formats nothing. Web rates only, as on the price list; no counts. vehicleLabel
 // and longest go along so src/scripts/live-prices.js can write the same lines with
 // Cubby's live rates.
-export function mapPrices(slug, data = inventoryData) {
+//   priced  false on a site with a Cubby key: the lines name what the facility has, and the
+//           saved rates are not printed at all, so an old price is never on a page
+export function mapPrices(slug, data = inventoryData, { priced = true } = {}) {
   const stock = facilityInventory(slug, data)
-  const price = (n) => (n == null ? null : money(n))
+  const price = (n) => (n == null || !priced ? null : money(n))
   const parts = {
+    hasUnits: stock.hasUnits || stock.hasGarages,
+    hasVehicles: stock.hasVehicles,
     units: price(stock.unitsFrom),
     vehicles: price(stock.vehiclesFrom),
     vehicleLabel: stock.hasSpaces ? 'Vehicle parking' : 'RV garages',
     longest: stock.longest,
   }
   const lines = priceLines(parts)
-  return { from: price(stock.from), ...parts, lines, fee: lines.length ? adminFeeLine : '', specials: [] }
+  return { from: price(stock.from), ...parts, lines, fee: priced && lines.length ? adminFeeLine : '', specials: [] }
 }
 
 // What the first month comes to at a given rent, with the lower protection plan.
@@ -253,8 +257,10 @@ export function fitAt(slug, length, data = inventoryData) {
   }
 }
 
-// The same data in the small shape the fit finder reads in the browser.
-export function fitData(locations, data = inventoryData) {
+// The same data in the small shape the fit finder reads in the browser. With `priced` false
+// (a site with a Cubby key) every rate is 0, "not known yet", until Cubby's live ones arrive.
+export function fitData(locations, data = inventoryData, { priced = true } = {}) {
+  const rate = (n) => (n == null ? null : priced ? n : 0)
   return locations
     .map((l) => {
       const raw = data[l.slug] ?? EMPTY
@@ -263,8 +269,8 @@ export function fitData(locations, data = inventoryData) {
         city: l.city,
         url: l.url,
         phone: l.phone,
-        spaces: raw.spaces.map((s) => [s.d, s.from, s.covered]),
-        garages: raw.garages.map((g) => [Math.max(g.w, g.d), g.from, Math.min(g.w, g.d)]),
+        spaces: raw.spaces.map((s) => [s.d, rate(s.from), rate(s.covered)]),
+        garages: raw.garages.map((g) => [Math.max(g.w, g.d), rate(g.from), Math.min(g.w, g.d)]),
       }
     })
     .filter((y) => y.spaces.length || y.garages.length)
@@ -272,8 +278,9 @@ export function fitData(locations, data = inventoryData) {
 
 // Each facility's storage units in the small shape the self-storage finder reads
 // (src/lib/unitFit.js): the snapshot's sizes and lowest web rates. Garages for vehicles
-// are left out; src/scripts/unit-fit.js swaps in Cubby's live units when it can.
-export function unitFitData(locations, data = inventoryData) {
+// are left out; src/scripts/unit-fit.js swaps in Cubby's live units when it can. With
+// `priced` false (a site with a Cubby key) the sizes go without their saved rates.
+export function unitFitData(locations, data = inventoryData, { priced = true } = {}) {
   return locations.map((l) => {
     const raw = data[l.slug] ?? EMPTY
     return {
@@ -282,7 +289,7 @@ export function unitFitData(locations, data = inventoryData) {
       url: l.url,
       cubbyId: l.cubbyId,
       live: false,
-      units: raw.units.map((u) => ({ w: u.w, d: u.d, rent: u.from, promo: null, months: null, special: null, id: null })),
+      units: raw.units.map((u) => ({ w: u.w, d: u.d, rent: priced ? u.from : null, promo: null, months: null, special: null, id: null })),
     }
   })
 }

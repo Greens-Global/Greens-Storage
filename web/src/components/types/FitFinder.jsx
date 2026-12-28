@@ -53,7 +53,7 @@ function Options({ answer }) {
           <span className="text-slate">
             {o.kind} · {o.size}
           </span>
-          <strong className="font-semibold">{o.price}/mo</strong>
+          {o.price && <strong className="font-semibold">{o.price}/mo</strong>}
         </li>
       ))}
     </ul>

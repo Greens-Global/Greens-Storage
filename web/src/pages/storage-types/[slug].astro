@@ -10,6 +10,7 @@ import RvLengths from '../../components/types/RvLengths.jsx'
 import TypeDetails from '../../components/types/TypeDetails.jsx'
 import Base from '../../layouts/Base.astro'
 import { getContent } from '../../lib/content.js'
+import { cleanCubbyKey } from '../../lib/cubby.js'
 import { fitData, money, facilityInventory } from '../../lib/inventory.js'
 import { breadcrumbSchema } from '../../lib/schema.js'
 import { locationsWithType } from '../../lib/site.js'
@@ -25,6 +26,11 @@ const VEHICLE_TYPE = 'rv-boat'
 const { type } = Astro.props
 const { locations } = await getContent()
 const isVehicles = type.slug === VEHICLE_TYPE
+// With a Cubby key every price here is today's, put in by src/scripts/live-prices.js.
+const live = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
+// Which live rate the list of facilities shows (src/lib/liveFigures.js).
+const LIVE_RATE = { [VEHICLE_TYPE]: 'vehicles', 'drive-up': 'drive-up', 'climate-controlled': 'climate-controlled' }
+const rateKind = LIVE_RATE[type.slug] ?? 'units'
 
 // Each facility that offers the type, with the lowest price that applies to it.
 const where = locationsWithType(type.slug, locations).map((l) => {
@@ -48,13 +54,15 @@ const vehicleFacilities = isVehicles
 // lowest rate and where.
 const vehicleLengths = SIZE_GROUPS.map((name) => {
   const having = vehicleFacilities
-    .map(({ location, stock }) => ({ city: location.city, group: stock.spaceGroups.find((g) => g.name === name) }))
+    .map(({ location, stock }) => ({ slug: location.slug, city: location.city, group: stock.spaceGroups.find((g) => g.name === name) }))
     .filter((entry) => entry.group)
   if (having.length === 0) return null
   const feet = having.flatMap(({ group }) => group.sizes.map((size) => size.measure))
   const shortest = Math.min(...feet)
   const longest = Math.max(...feet)
   return {
+    id: having[0].group.id,
+    slugs: having.map(({ slug }) => slug),
     name: `${name} space`,
     range: shortest === longest ? `${shortest} ft` : `${shortest} to ${longest} ft`,
     bestFor: parkingGroup(shortest).holds.replace(' & ', ' and '),
@@ -83,13 +91,14 @@ const jsonLd = breadcrumbSchema({
       )
     }
   </PageHero>
-  {isVehicles && <FitFinder facilities={fitData(locations)} />}
-  {isVehicles && <RvLengths lengths={vehicleLengths} />}
-  {isVehicles && <RvFacilities facilities={vehicleFacilities} />}
-  <TypeDetails type={type} where={where} />
+  {isVehicles && <FitFinder facilities={fitData(locations, undefined, { priced: !live })} />}
+  {isVehicles && <RvLengths lengths={vehicleLengths} live={live} />}
+  {isVehicles && <RvFacilities facilities={vehicleFacilities} live={live} />}
+  <TypeDetails type={type} where={where} live={live} rateKind={rateKind} />
 
   <!-- Only the RV and boat page has the finder; on the others this finds nothing to do. -->
   <script>
     import '../../scripts/fit.js'
+    import '../../scripts/live-prices.js'
   </script>
 </Base>

@@ -1,4 +1,5 @@
 import { money } from '../../lib/inventory.js'
+import { facilityLine } from '../../lib/priceLines.js'
 import { tel } from '../../lib/site.js'
 import { cx, lede, wrap } from '../../lib/ui.js'
 import Button from '../Button.jsx'
@@ -12,15 +13,18 @@ const FACT_ICON = 'mt-[3px] flex-none text-lime-deep'
 const HALF = 'max-[560px]:flex-auto max-[560px]:justify-center max-[560px]:gap-1.5 max-[560px]:px-3 max-[560px]:text-[14px]'
 const FACTS_BOX = 'mt-2 grid w-full gap-4 rounded-card border border-line bg-paper p-[clamp(18px,2vw,26px)]'
 
-// "Storage units from $79 a month. Vehicle parking from $159." Only what the facility has.
-function priceLine(stock) {
-  const parts = []
-  if (stock.unitsFrom != null) parts.push(`Storage units from ${money(stock.unitsFrom)} a month`)
-  if (stock.vehiclesFrom != null) {
-    const what = stock.hasSpaces ? 'Vehicle parking' : 'Enclosed RV garages'
-    parts.push(`${what} from ${money(stock.vehiclesFrom)}${parts.length ? '' : ' a month'}`)
+// "Storage units from $79 a month. Vehicle parking from $289.50." With a Cubby key it is
+// today's, written by src/scripts/live-prices.js; the page itself is printed with no price.
+function PriceLine({ slug, stock, live }) {
+  if (live) {
+    return (
+      <span className="live-slot" data-live-top={slug}>
+        Call us for today’s prices.
+      </span>
+    )
   }
-  return parts.length ? `${parts.join('. ')}.` : ''
+  const price = (n) => (n == null ? null : money(n))
+  return facilityLine({ units: price(stock.unitsFrom), vehicles: price(stock.vehiclesFrom), garagesOnly: !stock.hasSpaces })
 }
 
 // Today's hours as two lines, because they are different things: the office is when
@@ -61,11 +65,11 @@ function TodaysHours({ location: l, hours }) {
 // Photos on the right, as tall as the left side, so both columns start at the name and end
 // at the buttons.
 //   stock          the facility's sizes and prices (src/lib/inventory.js)
+//   live           the site has a Cubby key, so its prices come from Cubby
 //   hours          { gate, office }: each a seven-day week from src/lib/hours.js
 //   fullAddress    street, city, state and ZIP on one line
 //   directionsUrl  Google Maps directions to the facility
-export default function FacilityTop({ location: l, stock, hours, fullAddress, directionsUrl }) {
-  const prices = priceLine(stock)
+export default function FacilityTop({ location: l, stock, live, hours, fullAddress, directionsUrl }) {
   return (
     <section className="relative overflow-hidden bg-white pb-[clamp(28px,3vw,44px)] pt-[calc(var(--spacing-header)_+_clamp(28px,3.5vw,48px))]">
       <nav aria-label="Breadcrumb" className={cx(wrap, 'pb-3')}>
@@ -123,11 +127,11 @@ export default function FacilityTop({ location: l, stock, hours, fullAddress, di
                   {fullAddress}
                 </a>
               </li>
-              {prices && (
+              {stock.from != null && (
                 <li className={FACT}>
                   <Icon name="credit-card" size={18} className={FACT_ICON} />
                   <span>
-                    {prices}
+                    <PriceLine slug={l.slug} stock={stock} live={live} />
                     <FeeNote className="pt-0.5" />
                   </span>
                 </li>

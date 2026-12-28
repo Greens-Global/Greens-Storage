@@ -22,11 +22,11 @@ const { locations } = await getContent()
 // With a Cubby key, renting happens online and the steps say so.
 const online = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) !== ''
 
-// Each facility with its lowest monthly rate from the snapshot; the browser swaps in
-// Cubby's live rate (src/scripts/live-prices.js).
+// Each facility with its lowest monthly rate: Cubby's live one, put in by the browser
+// (src/scripts/live-prices.js), or the saved one on a site without a Cubby key.
 const rows = locations.map((location) => {
   const { from } = facilityInventory(location.slug)
-  return { ...location, fromLine: from == null ? '' : `From ${money(from)} a month` }
+  return { ...location, fromLine: from == null ? '' : online ? 'Sizes and prices' : `From ${money(from)} a month` }
 })
 
 const jsonLd = organizationSchema({ site: Astro.site, brand, locations })

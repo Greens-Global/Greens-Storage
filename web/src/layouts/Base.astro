@@ -30,7 +30,7 @@ import { feeNotice, fees } from '../data/brand.js'
 import { legalPages } from '../data/legal.js'
 import { getContent } from '../lib/content.js'
 import { privacyOptOut } from '../lib/google.js'
-import { mapPrices } from '../lib/inventory.js'
+import { facilityInventory, mapPrices } from '../lib/inventory.js'
 import { CUBBY_SCRIPT, cleanCubbyKey } from '../lib/cubby.js'
 import { brand, nav, pageTitle } from '../lib/site.js'
 import '../styles/fonts.css'
@@ -88,6 +88,8 @@ const shareAlt = imageAlt ?? (ownImage ? fullTitle : DEFAULT_SHARE_ALT)
 const jsonLdScripts = [jsonLd].flat().filter(Boolean).map((data) => JSON.stringify(data).replace(/</g, '\\u003c'))
 
 const icon = (name, size, className) => renderToStaticMarkup(createElement(Icon, { name, size, className }))
+// With a Cubby key no saved rate is printed: the browser reads today's from Cubby.
+const priced = cleanCubbyKey(import.meta.env.PUBLIC_CUBBY_KEY) === ''
 // What the search box, maps and menu button need in the browser (src/scripts).
 const browserData = {
   locationsUrl: '/locations/',
@@ -106,7 +108,8 @@ const browserData = {
     // For the map's pins and preview cards, and src/scripts/live-prices.js.
     cubbyId: l.cubbyId,
     photo: l.photos[0]?.thumb ?? '',
-    prices: mapPrices(l.slug),
+    prices: mapPrices(l.slug, undefined, { priced }),
+    garages: facilityInventory(l.slug).garages.map((g) => g.id),
   })),
   icons: {
     arrowRight: icon('arrow-right', 16, 'go'),

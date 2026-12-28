@@ -3,7 +3,6 @@
 // and questions with their answers. Built from the same data as the visible page, so
 // the two cannot disagree. Plain JavaScript, unit-tested.
 import { gateWeek, openingHoursSpec, weekOf } from './hours.js'
-import { money } from './inventory.js'
 import { tel } from './site.js'
 
 const CONTEXT = 'https://schema.org'
@@ -25,8 +24,9 @@ export function organizationSchema({ site, brand, locations }) {
 }
 
 // One facility. The office hours are the opening hours; the gate hours go in as a second,
-// named set, since a customer with a code can come and go outside office hours.
-export function facilitySchema({ site, brand, location: l, stock, image }) {
+// named set, since a customer with a code can come and go outside office hours. No price:
+// this is written when the site is built, and prices change between builds (12/28/2026).
+export function facilitySchema({ site, brand, location: l, image }) {
   const schema = {
     '@context': CONTEXT,
     '@type': 'SelfStorage',
@@ -54,7 +54,6 @@ export function facilitySchema({ site, brand, location: l, stock, image }) {
   }
   if (gateWeek(l.access)[0]) schema.additionalProperty = { '@type': 'PropertyValue', name: 'Gate access hours', value: l.access }
   if (image) schema.image = abs(site, image)
-  if (stock?.from != null) schema.priceRange = `From ${money(stock.from)} a month`
   // No aggregateRating: the ratings on the page are Google's, and Google's rules for
   // review markup do not allow a business to mark up ratings gathered on another site.
   return schema
