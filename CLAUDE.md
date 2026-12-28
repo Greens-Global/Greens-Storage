@@ -2,10 +2,10 @@
 
 The public website for Greens Storage. The site is the Astro build in `web/`
 (Astro with React used as a template language, Tailwind, browser scripts in
-`web/src/scripts`). The `dev` branch deploys to
-dev.greens-storage.pages.dev through Cloudflare Pages; `main` is kept for
-production (WORKFLOW.md, section 1). The old WordPress theme and plugin are
-retired: change the Astro site only.
+`web/src/scripts`). Through Cloudflare Pages, the `dev` branch deploys to
+dev.greens-storage.pages.dev and `main` to www.greensstorage.com, the live
+site customers use (WORKFLOW.md, section 1). The old WordPress theme and
+plugin are retired: change the Astro site only.
 
 Checks, from `web/`: `npm run check` (lint, build, tests). Run it before
 every push.
@@ -77,8 +77,8 @@ service that emails the contact forms runs on Cloudflare with the site
 (`web/functions/`). DEV is
 `greens-storage-web-dev` (resource group `greens-storage-rg`, P0v3, West US
 2), deployed from `main` by `.github/workflows/deploy-backend-dev.yml` (tests
-first; OpenID Connect sign-in, no stored password). Production is not set up
-yet. Settings and keys live in the Azure app settings, never in this public
+first; OpenID Connect sign-in, no stored password). It has no production
+app. Settings and keys live in the Azure app settings, never in this public
 repository. Tests: from `backend/`, `python -m pytest`.
 
 ## Run locally
@@ -90,13 +90,19 @@ before every push.
 
 ## Git workflow (non-negotiable)
 
-- `dev` = dev.greens-storage.pages.dev (Cloudflare Pages); every merge
-  deploys. `main` = production once it is set up; until then it shows on
-  dev.greensstorage.com.
+- `dev` = dev.greens-storage.pages.dev (DEV). `main` =
+  www.greensstorage.com (PROD, live since 12/28/2026). Every merge deploys by
+  itself, so a merge into `main` reaches customers in about a minute.
+- Every change goes to `dev` first and is checked there before it goes into
+  `main` (Pranshu, 12/28/2026).
 - One branch = one task, born from fresh `dev`, one PR per task, into `dev`.
   Pull `dev` into the branch before pushing.
 - `dev` is the default branch: every PR goes into `dev`. `dev` goes into
-  `main` (PROD) in a PR of its own, only when Pranshu asks for it.
+  `main` (PROD) in a PR of its own, only when Pranshu asks for it, and is
+  merged only after somebody other than the person who opened it approves it on
+  GitHub (Pranshu, 12/28/2026). Only Pranshu may merge into `main` without that
+  approval. Claude never approves a PR, and uses Pranshu's exception only when
+  Pranshu asks for that PR to be merged.
 - Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
   and On), Browser Checks (Playwright + accessibility), Dependency Audit,
   Cloudflare Pages. A failing check or a size budget
@@ -113,7 +119,8 @@ before every push.
   never print the key. The repository is public: no tenant data, no internal
   figures.
 - After a merge, wait for GitHub > Actions > "Verify deploy" to go green, then
-  open dev.greens-storage.pages.dev and check the change there.
+  open the site it went to (dev.greens-storage.pages.dev, or
+  www.greensstorage.com for `main`) and check the change there.
 
 ## Who decides
 

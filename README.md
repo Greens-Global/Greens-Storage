@@ -16,7 +16,7 @@ npm run check   # lint, build and test: run before pushing
 ```
 
 Everything else (how the code fits together, conventions, the Cubby key, old addresses,
-open items before launch) is in [`web/README.md`](web/README.md).
+open items) is in [`web/README.md`](web/README.md).
 
 ## History
 
