@@ -16,11 +16,13 @@ Like Greens Nexus: the site on Cloudflare, the backend on Azure.
 | Branch | What it is | Website address |
 |---|---|---|
 | `dev` | DEV: all work goes here first | https://dev.greens-storage.pages.dev |
-| `main` | Kept for PRODUCTION | https://dev.greensstorage.com until launch, then https://www.greensstorage.com |
+| `main` | PROD: the live site customers use | https://www.greensstorage.com |
 | any other | One task, one PR | its own preview link, in the PR's Cloudflare comment |
 
-**Only DEV exists.** Nothing here deploys to greensstorage.com - the live site
-is not touched from this repository until production is set up on purpose.
+**The site is live since 12/28/2026.** Every change goes to `dev` first and is
+checked there (Pranshu, 12/28/2026). It reaches customers only when `dev` is
+merged into `main`. https://dev.greensstorage.com, the address `main` had
+before launch, still shows `main`: do not use it to check work on `dev`.
 
 ## 2. Making a change, start to finish
 
@@ -49,16 +51,21 @@ is not touched from this repository until production is set up on purpose.
    into `main` (section 3), so check it then.
 9. **`dev` into `main`** is a PR of its own, only when Pranshu asks for it.
    GitHub holds `main` to this: no direct push, every CI check green, and the
-   "PROD Guard" check fails a PR into `main` from any branch but `dev`.
-   After launch, that merge is what customers see.
+   "PROD Guard" check fails a PR into `main` from any branch but `dev`. It also
+   needs one approval from somebody other than the person who opened it
+   (Pranshu, 12/28/2026). Anything new merged into `dev` while the PR is open
+   joins it and cancels the approval: look again, then approve again.
+   That merge is what customers see: wait for "Verify deploy" to go green for
+   PROD, then look at https://www.greensstorage.com.
 
 Never commit to `main` or `dev` directly. Never commit `.env`, a key, a password, or
 tenant data - the repository is PUBLIC.
 
 ## 3. How a merge deploys (automatic - no button, no server login)
 
-- **Website:** every merge to `dev` builds on Cloudflare Pages and is live on
-  https://dev.greens-storage.pages.dev in about a minute.
+- **Website:** every merge builds on Cloudflare Pages and is live in about a
+  minute: `dev` on https://dev.greens-storage.pages.dev, `main` on
+  https://www.greensstorage.com.
 - **Did it work?** GitHub > Actions > "Verify deploy" runs after every merge,
   marked DEV or PROD. It waits until the site serves that commit
   (`/version.json` names it), then checks that the main pages and every
@@ -91,8 +98,8 @@ tenant data - the repository is PUBLIC.
   Settings > Environment variables), and are read with `os.getenv(...)`.
   NEVER in code, a commit, a PR, a log or a chat. Ask Visesh for one to be set.
 - **Who may call it from a browser:** CORS allows
-  https://dev.greens-storage.pages.dev, https://dev.greensstorage.com (until
-  launch) and http://localhost:4321 only. Another address goes in the
+  https://dev.greens-storage.pages.dev, https://dev.greensstorage.com
+  and http://localhost:4321 only. Another address goes in the
   `ALLOWED_ORIGINS` app setting - never `*`.
 - **The website calls it** at `https://greens-storage-web-dev.azurewebsites.net/...`.
 - Every answer is JSON. A route that takes input checks it and answers 400 on
@@ -104,14 +111,17 @@ tenant data - the repository is PUBLIC.
   Azure: the resource group
   `greens-storage-rg`, the app, its sign-in (managed identity `gs-deploy-dev`,
   which deploys only from `main`).
-- DNS for greensstorage.com (GoDaddy) and anything about the live site.
-- Production of any kind - it does not exist yet, on purpose.
+- DNS for greensstorage.com (GoDaddy) and the custom domains in Cloudflare
+  Pages: a wrong change there takes the live site down.
 
 The other files in `.github/workflows/` (the website's checks, "Verify deploy",
 "PROD guard") change in a PR like any other code, when Pranshu says go.
 
 ## 6. When something goes wrong
 
+- **The live site is broken after a merge into `main`:** put the last good
+  version back first: Cloudflare Pages > greens-storage > Deployments > the one
+  before > Rollback. Then fix the cause on `dev`.
 - **A red check on a PR:** read its log, fix the cause, push again.
 - **The backend deploy is red:** GitHub > Actions > the run > the failed step.
   "Backend Tests" = a test failed; "Deploy to Azure" = tell Visesh.

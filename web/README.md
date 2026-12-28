@@ -288,17 +288,15 @@ Static pages have no login, database or admin screen to attack. The host files s
 (`public/_headers`, `public/.htaccess`), and keep the dev site out of search results.
 Still to do with the host: redirect the bare domain to `www`.
 
-## Open items before launch
+## Open items
 
-- **Request form delivery.** Built, and off until its keys are set (see "The request form").
-  Until then messages only go out if the visitor has a mail program set up.
+The site went live on www.greensstorage.com on 12/28/2026.
+
 - **Cubby**, open with Peter at Cubby support:
   - a test or sandbox mode, so a full rental can be tried without a real charge;
-  - whether staging and production domains need allow-listing (`localhost` works, and
-    Stripe's live mode needs HTTPS on any real domain);
   - opened with nothing in the cart, the checkout shows unfinished labels
     ("paymentForm.cardInformation"); a "choose a facility" line above it points people on;
-  - before launch, one real end-to-end rental on staging, and whether the header's
+  - one real end-to-end rental, paid and then refunded, and whether the header's
     "Find a unit" and the home search should use Cubby's `<cubby-search>`.
 - **Old pages still on a temporary redirect** (careers, refer a friend, account setup,
   live cameras): decide whether each gets a page here.
