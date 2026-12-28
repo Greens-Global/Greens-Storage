@@ -100,7 +100,9 @@ before every push.
 - `dev` is the default branch: every PR goes into `dev`. `dev` goes into
   `main` (PROD) in a PR of its own, only when Pranshu asks for it, and is
   merged only after somebody other than the person who opened it approves it on
-  GitHub (Pranshu, 12/28/2026). Claude never approves a PR.
+  GitHub (Pranshu, 12/28/2026). Only Pranshu may merge into `main` without that
+  approval. Claude never approves a PR, and uses Pranshu's exception only when
+  Pranshu asks for that PR to be merged.
 - Every PR needs the CI checks green: Lint, Build + Page Tests (Cubby Off
   and On), Browser Checks (Playwright + accessibility), Dependency Audit,
   Cloudflare Pages. A failing check or a size budget

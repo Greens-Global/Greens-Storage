@@ -54,7 +54,9 @@ before launch, still shows `main`: do not use it to check work on `dev`.
    "PROD Guard" check fails a PR into `main` from any branch but `dev`. It also
    needs one approval from somebody other than the person who opened it
    (Pranshu, 12/28/2026). Anything new merged into `dev` while the PR is open
-   joins it and cancels the approval: look again, then approve again.
+   joins it and cancels the approval: look again, then approve again. Pranshu
+   alone may merge into `main` without that approval; the checks and "PROD
+   Guard" hold for Pranshu too.
    That merge is what customers see: wait for "Verify deploy" to go green for
    PROD, then look at https://www.greensstorage.com.
 
