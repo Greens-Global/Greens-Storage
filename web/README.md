@@ -287,6 +287,17 @@ element, which Tailwind's base reset would otherwise remove.
 `e2e/google.spec.mjs` opens the built site as `www.greensstorage.com` with Google answered
 inside the test.
 
+## Chat
+
+Swivl's chat from the old site, "Chat with Greens Storage", is on every page except the checkout and
+Pay Bill (12/29/2026). `src/scripts/chat.js` starts it after the page is ready: chatbot 824 where our
+bar shows at the bottom of the screen, 823 on a computer. What it says and
+the photo on its card are set in Swivl's own dashboard; its colors, font and buttons are ours, in
+`src/styles/chat.css`. Both files lean on Swivl's class names (`.sce-Dot`, `.scc-bubble` and others): if
+Swivl renames them the chat still works, but goes back to Swivl's look and its button sits on our phone
+bar again.
+The browser tests answer for Swivl themselves, so none of them starts a conversation.
+
 ## Security
 
 Static pages have no login, database or admin screen to attack. The host files set
