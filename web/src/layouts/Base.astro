@@ -11,6 +11,7 @@
 //   jsonLd       structured data for search engines: one schema.org object or a list
 //   noindex      keep the page out of search engines (the checkout)
 //   cubby        load Cubby's script: set on pages that print Cubby components
+//   chat         false leaves out Swivl's chat (src/scripts/chat.js): the checkout and Pay Bill
 //   phoneBar     what the bar at the bottom of a phone screen offers:
 //                { phone, action: { label, href, icon, external } }
 //                (default: the main number and Find storage)
@@ -54,6 +55,7 @@ const {
   noindex = false,
   cubby = false,
   path = Astro.url.pathname,
+  chat = true,
   phoneBar = { phone: brand.phone, action: { label: 'Find storage', href: '/locations/', icon: 'arrow-right' } },
 } = Astro.props
 const { locations, storageTypes } = await getContent()
@@ -243,5 +245,12 @@ const browserDataScript = `window.GS = ${JSON.stringify(browserData).replace(/</
     <script>
       import '../scripts/app.js'
     </script>
+    {
+      chat && (
+        <script>
+          import '../scripts/chat.js'
+        </script>
+      )
+    }
   </body>
 </html>

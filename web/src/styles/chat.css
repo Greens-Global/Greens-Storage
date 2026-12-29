@@ -1,0 +1,185 @@
+/* Our look for Swivl's chat. src/scripts/chat.js puts this inside the chat's own shadow root, where
+   the page's styles do not reach but its colors and font do. The class names are Swivl's, and
+   most lines need !important because Swivl sets its colors on the parts themselves. If Swivl renames
+   a part, that part goes back to Swivl's look and still works. */
+.sce-SwivlEmbedWrapper, .sce-SwivlEmbedWrapper *:not(svg, svg *) {
+  font-family: var(--font-sans) !important;
+}
+.sce-SwivlEmbed {
+  box-shadow: 0 0 0 1px rgb(18 20 24 / .07), 0 18px 50px -12px rgb(18 20 24 / .4) !important;
+}
+/* header, and the closed bar on a computer */
+.sce-Header, .sce-Header .sce-arrowWrapper {
+  background: var(--color-ink) !important;
+  box-shadow: none !important;
+}
+.sce-heading {
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.sce-arrow {
+  border: 0 !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-right: 2.5px solid #fff !important;
+  border-bottom: 2.5px solid #fff !important;
+  opacity: 1 !important;
+  rotate: 45deg;
+  margin-top: -4px;
+}
+/* our lime and our icon in place of Swivl's picture */
+.sce-headerAvatar, .sce-Dot .sce-dotAvatar {
+  background: var(--color-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121418' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z'/%3E%3Cpath d='M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01'/%3E%3C/svg%3E") center / 56% no-repeat !important;
+}
+.sce-headerAvatar {
+  transform: scale(.88);
+}
+.sce-headerAvatar img, .sce-dotAvatar img {
+  display: none;
+}
+.sce-Dot .sce-dotAvatar {
+  box-shadow: 0 10px 24px -6px rgb(18 20 24 / .45) !important;
+}
+/* conversation */
+.sce-chatWrapper, .scc-messageList {
+  background: var(--color-paper) !important;
+}
+.scc-bubble .scc-bubbleContent {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.scc-bubble.swivl-botBubble {
+  background: #fff !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-line);
+  border-radius: 16px 16px 16px 4px !important;
+}
+.scc-bubble.swivl-userBubble {
+  background: var(--color-lime) !important;
+  color: var(--color-ink) !important;
+  border-radius: 16px 16px 4px 16px !important;
+}
+.scc-bubble.swivl-botBubble a {
+  color: var(--color-lime-deep) !important;
+  font-weight: 600;
+}
+.scc-ListItem [class*='text-grey'] {
+  color: var(--color-slate) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  margin-top: 3px;
+}
+.scc-typingIndicator span {
+  background: var(--color-slate) !important;
+}
+/* choices: outlined like our second buttons; the picked one turns lime */
+.scc-Buttons .scc-ButtonsItem.swivl-primaryButton {
+  background: #fff !important;
+  color: var(--color-ink) !important;
+  border: 1.5px solid var(--color-ink) !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+/* Only with a mouse: on a phone the choice under the finger that opened the chat would look picked. */
+@media (hover: hover) {
+  .scc-Buttons .scc-ButtonsItem.swivl-primaryButton:hover {
+    background: var(--color-lime-wash) !important;
+  }
+}
+.scc-Buttons:has(> .shouldHide) > .scc-ButtonsItem:not(.shouldHide) {
+  background: var(--color-lime) !important;
+  border-color: var(--color-lime) !important;
+}
+/* location and unit cards */
+.scc-LocationCell {
+  background: #fff !important;
+  border: 1px solid var(--color-line);
+  border-radius: 12px !important;
+}
+.scc-LocationPicker .swivl-primaryButton, .scc-SpacePicker .swivl-primaryButton {
+  background: var(--color-lime) !important;
+  color: var(--color-ink) !important;
+  border-radius: 999px !important;
+  font-weight: 700;
+}
+/* message box */
+.scc-form.scc-normalInput {
+  height: 58px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  border-top: 1px solid var(--color-line);
+  align-items: center;
+}
+.scc-ListWrapper {
+  bottom: 58px !important;
+}
+.scc-noForm .scc-ListWrapper {
+  bottom: 0 !important;
+}
+.scc-formInput {
+  color: var(--color-ink) !important;
+  background: transparent !important;
+  margin-left: 18px !important;
+  min-width: 0;
+}
+.scc-formInput::placeholder {
+  color: var(--color-slate);
+  opacity: 1;
+}
+.scc-formButton.swivl-primaryButton {
+  background: var(--color-lime) !important;
+  color: var(--color-ink) !important;
+  border-radius: 999px !important;
+  height: 40px !important;
+  width: 76px !important;
+  font-size: 14px !important;
+  font-weight: 700;
+  margin: 0 10px !important;
+}
+.scc-formButton.swivl-primaryButton:hover {
+  background: var(--color-lime-hi) !important;
+}
+.scc-form.scc-normalInput:focus-within {
+  border-top-color: var(--color-lime-deep);
+}
+.scc-formButton:focus-visible {
+  outline: 2px solid var(--color-ink) !important;
+  outline-offset: 2px;
+}
+/* the small card */
+.sce-CTAView {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card);
+  filter: none !important;
+  overflow: visible;
+}
+.sce-CTAView .sce-ctaTitle {
+  color: var(--color-ink);
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em;
+}
+.sce-CTAView .sce-ctaBody {
+  color: var(--color-slate);
+  font-size: 13.5px !important;
+  line-height: 1.5;
+  padding: 14px 16px 18px !important;
+}
+.sce-CTAView .sce-ctaClose {
+  background: var(--color-ink) !important;
+  color: #fff !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  right: -8px !important;
+  top: -10px !important;
+}
+.sce-CTAView .sce-ctaClose * {
+  color: #fff !important;
+  fill: #fff !important;
+}

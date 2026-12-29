@@ -224,6 +224,11 @@
       visibility: visible;
     }
   }
+  /* Swivl's chat (src/scripts/chat.js) sits above everything, so it leaves while the phone
+     menu, or the list of facilities to call (PhoneBar.jsx), is open. */
+  body:has(.mobile-menu.is-open, .call-list[open]) #swivlRoot {
+    display: none;
+  }
   /* Roll-up door slats in the logo's green: the page-change door and the rail of the
      phone menu. A lighter line at the top of each slat and a darker one at its foot. */
   .door-slats {

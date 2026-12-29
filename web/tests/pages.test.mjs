@@ -251,6 +251,20 @@ test('pages load no fonts or scripts from Google, and no animation library', { s
   for (const f of scripts) assert.doesNotMatch(fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'), /ScrollTrigger|gsap/i, `${f} still carries the animation library`)
 })
 
+// 12/29/2026 (Pranshu): Swivl's chat from the old site, on every page but the two that take payments.
+test('the chat is on every page except the checkout and Pay Bill, and the Privacy Policy names it', { skip }, () => {
+  const withScripts = (route) => {
+    const html = read(route)
+    const files = [...html.matchAll(/<script[^>]*src="\/(_astro\/[^"]+\.js)"/g)].map((m) => fs.readFileSync(path.join(DIST, m[1]), 'utf8'))
+    return [html, ...files].join('\n')
+  }
+  const NO_CHAT = ['/checkout/', '/pay-bill/']
+  for (const route of new Set([...allPages(), ...NO_CHAT])) {
+    assert.equal(withScripts(route).includes('embed.swivl.chat'), !NO_CHAT.includes(route), route)
+  }
+  assert.match(read('/privacy-policy/'), /website chat<\/strong> is run for us by Swivl/)
+})
+
 test('the sitemap lists the public pages and leaves out the checkout', { skip }, () => {
   const xml = fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8')
   assert.match(xml, /greensstorage\.com\/locations\//)
