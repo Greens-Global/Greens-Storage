@@ -73,6 +73,8 @@ export const test = base.extend({
   // { facility: withSpecials(6) }.
   cubby: [{ delay: 0, status: 200 }, { option: true }],
   context: async ({ context, cubby }, use) => {
+    // Nor does any test start a chat: Swivl's script is empty here (e2e/chat.spec.mjs has a stand-in).
+    await context.route(/^https:\/\/([\w-]+\.)*swivl\.(chat|studio)\//, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
     await context.route(/^https:\/\/([\w-]+\.)*(cubbystorage\.com|cubby\.cc)\//, async (route) => {
       const url = route.request().url()
       if (!url.includes('/sf/facilities/')) return route.fulfill({ contentType: url.includes('cdn.') ? 'text/javascript' : 'text/html', body: '' })

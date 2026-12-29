@@ -251,6 +251,20 @@ test('pages load no fonts or scripts from Google, and no animation library', { s
   for (const f of scripts) assert.doesNotMatch(fs.readFileSync(path.join(DIST, '_astro', f), 'utf8'), /ScrollTrigger|gsap/i, `${f} still carries the animation library`)
 })
 
+// 12/29/2026 (Pranshu): Swivl's chat from the old site, on every page but the two that take payments.
+test('the chat is on every page except the checkout and Pay Bill, and the Privacy Policy names it', { skip }, () => {
+  const withScripts = (route) => {
+    const html = read(route)
+    const files = [...html.matchAll(/<script[^>]*src="\/(_astro\/[^"]+\.js)"/g)].map((m) => fs.readFileSync(path.join(DIST, m[1]), 'utf8'))
+    return [html, ...files].join('\n')
+  }
+  const NO_CHAT = ['/checkout/', '/pay-bill/']
+  for (const route of new Set([...allPages(), ...NO_CHAT])) {
+    assert.equal(withScripts(route).includes('embed.swivl.chat'), !NO_CHAT.includes(route), route)
+  }
+  assert.match(read('/privacy-policy/'), /website chat<\/strong> is run for us by Swivl/)
+})
+
 test('the sitemap lists the public pages and leaves out the checkout', { skip }, () => {
   const xml = fs.readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8')
   assert.match(xml, /greensstorage\.com\/locations\//)
@@ -405,12 +419,14 @@ test('paying a bill starts on our own page: a frame on a computer, one button on
   const html = read('/pay-bill/')
   const frame = /<iframe[^>]*>/.exec(html)
   assert.ok(frame, 'the page has the frame')
-  assert.match(frame[0], /max-\[760px\]:hidden/, 'the frame is left out on a phone')
+  assert.match(html, /<div class="pay-frame max-\[760px\]:hidden">\s*<iframe/, 'the frame is left out on a phone')
   assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" class="[^"]*btn[^"]*">[\s\S]{0,400}?Sign in to pay<\/a>/, 'a phone gets one button to the account site')
   assert.match(frame[0], /src="https:\/\/greensstorage\.cubby\.cc"/, 'the frame shows the account site')
   assert.match(frame[0], /title="[^"]{10,}"/, 'the frame has a name a screen reader can say')
-  // For a browser that will not sign in inside a frame.
-  assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" target="_blank" rel="noreferrer">Open your account in a new tab<\/a>/)
+  // For a browser that will not sign in inside a frame. No new tab (Pranshu, 12/29/2026),
+  // and straight to /signin, so the Back button returns to our page.
+  assert.match(html, /<\/iframe>\s*<p[^>]*>\s*Trouble signing in here\? <a href="https:\/\/greensstorage\.cubby\.cc\/signin"[^>]*>Click Here<\/a> or call us at/, 'the help line comes with the frame')
+  assert.doesNotMatch(html, /<a[^>]*cubby\.cc[^>]*target=/, 'the account never opens in a new tab')
   // Everywhere else, "Pay bill" leads to that page, not out to the account site.
   for (const route of ['/', '/faq/', '/contact/', '/facility/greens-storage-escondido', '/facility/greens-storage-fairfield']) {
     assert.doesNotMatch(read(route), /href="https:\/\/greensstorage\.cubby\.cc/, `${route} links out to the account site`)

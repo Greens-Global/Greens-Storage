@@ -4,9 +4,17 @@
 // pay stays on our site (12/17/2026). The frame is another site's page: nothing about
 // it can be styled or read from here, and it scrolls on its own, so it is given the whole
 // screen under one slim title line, and ends where the screen ends (Neil, 12/28/2026: the
-// title and its text took too much of the page). The line beside the title opens the same
-// portal in a tab of its own, for a browser that will not sign in inside a frame. The intro
+// title and its text took too much of the page). The help line opens the same
+// portal full screen, in the same tab (Pranshu, 12/29/2026: paying a bill never opens a new
+// one), for a browser that will not sign in inside a frame. It goes straight to /signin: the
+// portal's front address forwards there, so Back would only be sent forward again. The intro
 // is for a phone only: the portal says the same on its first screen.
+// The help line shows right under the portal's "Get login code" button (Pranshu,
+// 12/29/2026). Nothing can be put inside the portal, so the line lies over it, at the place
+// the button has by the portal's own layout; if Cubby moves the button, the numbers in the
+// styles below move with it. What the portal shows next cannot be seen from here either, so
+// at the first click or key inside it the line goes under the frame, clear of the code and
+// payment screens. Without the script, or in an old browser, it is under the frame all along.
 // On a phone (under 761px, where the phone bar shows) the frame is left out: it was
 // taller than the screen, scrolled on its own under the finger, and a phone browser may
 // refuse the portal's sign-in inside another site's page. A phone gets one button that
@@ -20,6 +28,7 @@ import { button, wrap } from '../lib/ui.js'
 ---
 
 <Base
+  chat={false}
   phoneBar={{ phone: brand.phone, action: null }}
   title="Pay Your Bill"
   description="Sign in to your Greens Storage account to pay your bill and manage your rentals. No password: you get a login code by email or text."
@@ -28,12 +37,7 @@ import { button, wrap } from '../lib/ui.js'
     compact
     title="Pay your bill"
     lede="Sign in with the email address or mobile number on your account. You get a login code, so there is no password to remember."
-  >
-    <p slot="actions" class="text-[14px] text-slate max-[760px]:hidden [&_a]:font-bold [&_a]:underline">
-      Trouble signing in here? <a href={brand.payUrl} target="_blank" rel="noreferrer">Open your account in a new tab</a> or call us at{' '}
-      <a href={brand.phoneHref}>{brand.phone}</a>.
-    </p>
-  </PageHero>
+  />
   <section class="pay-account bg-paper pb-section pt-5">
     <div class={wrap}>
       <div class="hidden max-[760px]:grid max-[760px]:justify-items-start max-[760px]:gap-3">
@@ -44,33 +48,47 @@ import { button, wrap } from '../lib/ui.js'
           Opens your account page. Need a hand? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
         </p>
       </div>
-      <iframe
-        src={brand.payUrl}
-        title="Sign in to your Greens Storage account and pay your bill"
-        allow="payment"
-        loading="lazy"
-        class="block w-full rounded-card border border-line bg-white max-[760px]:hidden"></iframe>
+      <div class="pay-frame max-[760px]:hidden">
+        <iframe
+          src={brand.payUrl}
+          title="Sign in to your Greens Storage account and pay your bill"
+          allow="payment"
+          loading="lazy"
+          class="block w-full rounded-card border border-line bg-white"></iframe>
+        <p class="pay-help text-center text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
+          Trouble signing in here? <a href={`${brand.payUrl}/signin`} aria-label="Click Here to open the full login page">Click Here</a> or call us at{' '}
+          <a href={brand.phoneHref}>{brand.phone}</a>.
+        </p>
+        <script is:inline>
+          (function () {
+            var box = document.querySelector('.pay-frame')
+            var frame = box.querySelector('iframe')
+            var CHECK_EVERY_MS = 150
+            if (!navigator.userActivation) return
+            frame.addEventListener('load', function () {
+              // On a slow connection the login can be in use before the frame has fully loaded.
+              if (document.activeElement === frame && navigator.userActivation.hasBeenActive) return
+              box.classList.add('help-on-login')
+              // A click or a key inside the frame counts as the visitor's own act on this page too.
+              var timer = setInterval(function () {
+                if (document.activeElement !== frame || !navigator.userActivation.isActive) return
+                box.classList.remove('help-on-login')
+                clearInterval(timer)
+              }, CHECK_EVERY_MS)
+            }, { once: true })
+          })()
+        </script>
+      </div>
     </div>
   </section>
 </Base>
 
 <style is:global>
-  /* The help line has no row of its own on a phone, where the page says it under the button. */
-  @media (max-width: 760px) {
-    .page-hero:has(+ .pay-account) h1 + div + div {
-      display: none;
-    }
-  }
-  /* Where the frame shows. 189px is all that stands above and below it: the fee notice, the
-     header, the title line and a little air. */
+  /* Where the frame shows. 207px is all that stands above and below it: the fee notice, the
+     header, the title line and the help line under it, which stays on the screen. */
   @media (min-width: 761px) {
     .page-hero:has(+ .pay-account) {
       padding-block: 92px 10px;
-      & > div {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-      }
       h1 {
         font-size: 26px;
       }
@@ -80,8 +98,36 @@ import { button, wrap } from '../lib/ui.js'
     }
     .pay-account {
       padding-top: 10px;
+      .pay-frame {
+        --frame: max(480px, 100svh - 207px);
+        /* The portal's login card and the bottom of its button, from the top of the card. */
+        --card: 394px;
+        --button: 329px;
+        position: relative;
+        container-type: inline-size;
+        padding-bottom: 26px;
+      }
       iframe {
-        height: max(480px, 100svh - 189px);
+        height: var(--frame);
+      }
+      .pay-help {
+        position: absolute;
+        top: calc(var(--frame) + 6px);
+        left: 50%;
+        width: max-content;
+        translate: -50% 0;
+        line-height: 20px;
+      }
+      /* The portal centers the card above its own 103px footer. */
+      .help-on-login .pay-help {
+        top: calc(var(--button) + max(0px, (var(--frame) - 103px - var(--card)) / 2) + 16px);
+      }
+      /* From 960px of its own width the portal draws a taller card. */
+      @container (min-width: 962px) {
+        .help-on-login .pay-help {
+          --card: 522px;
+          --button: 393px;
+        }
       }
     }
   }
