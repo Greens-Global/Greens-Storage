@@ -273,6 +273,19 @@ test('a section picked from the contents of a legal page lands below the title',
   expect((await heading.boundingBox()).y).toBeGreaterThan(band.y + band.height)
 })
 
+// 12/28/2026 (Neil): the title took too much of the page and the account was cut off.
+test('on a laptop the whole account area of Pay Bill fits on the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone opens the account site itself')
+  for (const [width, height] of [[1440, 800], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pay-bill/')
+    const frame = await page.locator('main iframe').boundingBox()
+    expect(frame.y).toBeLessThan(200)
+    expect(frame.y + frame.height).toBeLessThanOrEqual(height)
+    expect(frame.height).toBeGreaterThan(height * 0.7)
+  }
+})
+
 test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {
   await page.goto('/')
   await scrollTo(page, 900)
