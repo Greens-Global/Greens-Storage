@@ -286,6 +286,31 @@ test('on a laptop the whole account area of Pay Bill fits on the screen', async 
   }
 })
 
+// Pranshu, 12/29/2026: the help line is right under the portal's "Get login code" button. It
+// lies over another site's page, so it must be gone from there before the code and the payment
+// screens: at the first click inside.
+test('the Pay Bill help line leaves the login once the visitor uses it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone opens the account site itself')
+  await page.route('https://greensstorage.cubby.cc/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<input aria-label="Email" style="margin-top:200px">' }))
+  await page.setViewportSize({ width: 1024, height: 700 })
+  await page.goto('/pay-bill/')
+  const line = page.getByText('Trouble signing in here?')
+  await expect(page.locator('.help-on-login')).toHaveCount(1)
+  // 16px under the button, in the portal's narrow layout and in its wide one.
+  for (const [width, height, button] of [[1024, 700, 329], [1280, 720, 393]]) {
+    await page.setViewportSize({ width, height })
+    const top = (await page.locator('main iframe').boundingBox()).y
+    expect(Math.abs((await line.boundingBox()).y - top - button - 16)).toBeLessThan(2)
+  }
+  const frame = await page.locator('main iframe').boundingBox()
+  await page.frameLocator('main iframe').getByLabel('Email').click()
+  await expect(page.locator('.help-on-login')).toHaveCount(0)
+  const under = await line.boundingBox()
+  expect(under.y).toBeGreaterThanOrEqual(frame.y + frame.height)
+  expect(under.y + under.height).toBeLessThanOrEqual(720)
+})
+
 test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {
   await page.goto('/')
   await scrollTo(page, 900)

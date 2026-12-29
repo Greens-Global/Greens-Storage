@@ -405,12 +405,14 @@ test('paying a bill starts on our own page: a frame on a computer, one button on
   const html = read('/pay-bill/')
   const frame = /<iframe[^>]*>/.exec(html)
   assert.ok(frame, 'the page has the frame')
-  assert.match(frame[0], /max-\[760px\]:hidden/, 'the frame is left out on a phone')
+  assert.match(html, /<div class="pay-frame max-\[760px\]:hidden">\s*<iframe/, 'the frame is left out on a phone')
   assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" class="[^"]*btn[^"]*">[\s\S]{0,400}?Sign in to pay<\/a>/, 'a phone gets one button to the account site')
   assert.match(frame[0], /src="https:\/\/greensstorage\.cubby\.cc"/, 'the frame shows the account site')
   assert.match(frame[0], /title="[^"]{10,}"/, 'the frame has a name a screen reader can say')
-  // For a browser that will not sign in inside a frame.
-  assert.match(html, /<a href="https:\/\/greensstorage\.cubby\.cc" target="_blank" rel="noreferrer">Open your account in a new tab<\/a>/)
+  // For a browser that will not sign in inside a frame. No new tab (Pranshu, 12/29/2026),
+  // and straight to /signin, so the Back button returns to our page.
+  assert.match(html, /<\/iframe>\s*<p[^>]*>\s*Trouble signing in here\? <a href="https:\/\/greensstorage\.cubby\.cc\/signin"[^>]*>Click Here<\/a> or call us at/, 'the help line comes with the frame')
+  assert.doesNotMatch(html, /<a[^>]*cubby\.cc[^>]*target=/, 'the account never opens in a new tab')
   // Everywhere else, "Pay bill" leads to that page, not out to the account site.
   for (const route of ['/', '/faq/', '/contact/', '/facility/greens-storage-escondido', '/facility/greens-storage-fairfield']) {
     assert.doesNotMatch(read(route), /href="https:\/\/greensstorage\.cubby\.cc/, `${route} links out to the account site`)

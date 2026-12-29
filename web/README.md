@@ -127,9 +127,11 @@ Nothing fades in on scroll and nothing loops. What moves:
 **Pay bill.** The one button in the header, at every width, and in the phone menu and the
 footer. It opens `/pay-bill/` (`brand.payPath`, `src/pages/pay-bill.astro`), which shows
 Cubby's tenant portal (`brand.payUrl`) in a frame under our own header, so a customer who
-came to pay stays on the site. The line under the frame opens the portal in a tab of its
-own, for a browser that will not sign in inside a frame. Cubby decides whether its portal
-may be framed: if it ever stops allowing that, link Pay bill straight to `brand.payUrl`.
+came to pay stays on the site. The help line opens the portal full screen in the same tab,
+for a browser that will not sign in inside a frame. It lies over the portal, right under its
+"Get login code" button, and goes under the frame at the first click or key inside it. If
+Cubby moves that button, change the numbers in the page's styles. Cubby decides whether its
+portal may be framed: if it ever stops allowing that, link Pay bill straight to `brand.payUrl`.
 
 **Cubby.** Live units, prices and the checkout come from Cubby's web components.
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with
