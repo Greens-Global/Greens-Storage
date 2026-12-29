@@ -12,8 +12,12 @@ const PHOTO_SIZES = '(max-width: 960px) 92vw, 46vw'
 //   imageFocus which part of the photo stays in the band, as CSS object-position
 //              (default: the middle); the top of the band sits under the header
 //   compact    shorter heading, for pages where the content below is the point
+//   keep       from 1024px up the band and the whole header stay at the top while the page
+//              scrolls under them (the legal pages; Neil, 12/28/2026). It only marks the
+//              band "data-keep-header": header.js then leaves the header at its full size,
+//              and the styles are in src/pages/[legal].astro.
 //   actions    buttons under the intro
-export default function PageHero({ title, lede, image, imageFocus, compact = false, actions }) {
+export default function PageHero({ title, lede, image, imageFocus, compact = false, keep = false, actions }) {
   // With a photo, or the short checkout heading, every row spans the full width.
   const stacked = Boolean(image) || compact
   const row = 'col-span-full'
@@ -22,6 +26,7 @@ export default function PageHero({ title, lede, image, imageFocus, compact = fal
   const photo = typeof image === 'string' ? { large: image } : image
   return (
     <section
+      data-keep-header={keep ? '' : undefined}
       className={cx(
         'page-hero relative overflow-hidden border-b border-line bg-white',
         'pt-[calc(var(--spacing-header)_+_clamp(22px,2.4vw,32px))] pb-[clamp(20px,2vw,28px)]',

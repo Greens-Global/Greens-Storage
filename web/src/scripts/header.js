@@ -12,6 +12,9 @@ const SHRINK_BELOW_PX = 140
 const GROW_ABOVE_PX = 60
 let menuOpen = false
 let framePending = false
+// A page whose title band stays at the top (PageHero's "keep": the legal pages) keeps the
+// whole header with it, at the widths where the band stays.
+const keepsHeader = document.querySelector('[data-keep-header]') ? window.matchMedia('(min-width: 1024px)') : null
 
 // The fee bar (src/components/FeeBar.jsx) is part of the page and scrolls away with
 // it. The header is fixed, so it sits below however much of the bar is still on
@@ -36,7 +39,7 @@ const updateHeader = () => {
   const compact = header.classList.contains('is-compact')
   // Someone moving through the links with the keyboard keeps them until they move on.
   const onLink = !compact && header.querySelector('.brand:focus-visible, .links :focus-visible, .header-phone:focus-visible')
-  const shrink = window.scrollY > (compact ? GROW_ABOVE_PX : SHRINK_BELOW_PX) && !onLink
+  const shrink = window.scrollY > (compact ? GROW_ABOVE_PX : SHRINK_BELOW_PX) && !onLink && !keepsHeader?.matches
   if (shrink === compact) return
   const wasOnMenuBtn = document.activeElement === menuBtn
   header.classList.toggle('is-compact', shrink)

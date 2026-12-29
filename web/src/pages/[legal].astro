@@ -1,6 +1,7 @@
 ---
 // /<slug>/ for every legal and policy page in src/data/legal.js: the title band, then
 // the page's wording exactly as it stands in src/data/legal/<slug>.html.
+import Icon from '../components/Icon.jsx'
 import PageHero from '../components/PageHero.jsx'
 import { legalPages } from '../data/legal.js'
 import Base from '../layouts/Base.astro'
@@ -45,7 +46,8 @@ const policies = others.filter((p) => p.slug !== page.slug)
 // A laptop narrower than 1280px has room for the left card only; a tablet or phone has
 // the contents folded above the text instead.
 const LAYOUT = 'min-[1024px]:grid min-[1024px]:grid-cols-[270px_minmax(0,1fr)] min-[1280px]:grid-cols-[270px_minmax(0,1fr)_270px] min-[1024px]:items-start min-[1024px]:gap-x-[clamp(32px,3vw,56px)]'
-const CARD = 'sticky top-[calc(var(--spacing-header)_+_24px)] mt-4 max-h-[calc(100vh_-_var(--spacing-header)_-_48px)] overflow-y-auto rounded-card border border-line bg-white p-5'
+// The cards stop just under the title band, which stays at the top from 1024px up.
+const CARD = 'sticky top-[calc(var(--band-h)_+_20px)] max-h-[calc(100vh_-_var(--band-h)_-_40px)] overflow-y-auto rounded-card border border-line bg-white p-5'
 const PANEL = `${CARD} max-[1023px]:hidden`
 const PANEL_RIGHT = `${CARD} max-[1279px]:hidden`
 const HEADING = 'mb-2.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-slate'
@@ -54,11 +56,14 @@ const LINK = 'block rounded-r-lg border-l-2 border-transparent px-2.5 leading-sn
 // [padding, top-level text, sub-section text]: the side card is compact, the folded list on a
 // phone has 44px rows to tap.
 const SIDE = ['py-1.5', 'text-[14.5px] text-ink', 'text-[14px] text-slate']
+// Call and email, one to a row: the icons line up under each other and with the names of the
+// policies above them.
+const CONTACT = 'flex items-center gap-2.5'
 const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
 ---
 
 <Base title={page.title} description={page.description}>
-  <PageHero title={page.title} compact lede={page.updated ? `Last updated ${page.updated}` : undefined} />
+  <PageHero title={page.title} compact keep lede={page.updated ? `Last updated ${page.updated}` : undefined} />
   <section class={section}>
     <div class:list={[wrap, hasSide && LAYOUT]}>
       {
@@ -175,9 +180,18 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
               </nav>
             )}
             <p class={HEADING}>Questions?</p>
-            <p class="text-[14.5px] text-slate [&_a]:font-bold [&_a]:underline">
-              Call us at <a href={brand.phoneHref}>{brand.phone}</a> or email <a href={`mailto:${brand.email}`}>{brand.email}</a>.
-            </p>
+            <ul>
+              <li>
+                <a href={brand.phoneHref} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
+                  <span class={CONTACT}><Icon name="phone" size={16} className="flex-none text-lime-deep" /> {brand.phone}</span>
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${brand.email}`} class={`${LINK} ${SIDE[0]} ${SIDE[1]}`}>
+                  <span class={CONTACT}><Icon name="mail" size={16} className="flex-none text-lime-deep" /> {brand.email}</span>
+                </a>
+              </li>
+            </ul>
           </aside>
         )
       }
@@ -214,6 +228,9 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
         // Of the headings in the reading band, the first one is the section being read:
         // two short sections can both be in it, and the one just jumped to is the upper.
         var inBand = {}
+        // What the title band covers, where it stays at the top; the small header elsewhere.
+        var band = document.querySelector('[data-keep-header]')
+        var covered = band && getComputedStyle(band).position === 'sticky' ? band.offsetHeight : 96
         var seen = new IntersectionObserver(
           function (entries) {
             entries.forEach(function (e) {
@@ -225,8 +242,8 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
             }
           },
           // The band starts above where a section lands when its link is clicked (the
-          // heading's scroll margin, 108px), so the section just jumped to is the one marked.
-          { rootMargin: '-96px 0px -65% 0px' },
+          // heading's scroll margin), so the section just jumped to is the one marked.
+          { rootMargin: '-' + covered + 'px 0px -55% 0px' },
         )
         Object.keys(byId).forEach(function (id) {
           var h = document.getElementById(id)
@@ -338,6 +355,38 @@ const FOLDED = ['py-3', 'text-[15px] text-ink', 'text-[14.5px] text-slate']
   .legal-body :global(h2[id]),
   .legal-body :global(h3[id]) {
     scroll-margin-top: calc(var(--spacing-header) + 32px);
+  }
+  /* The title band stays at the top with the header over it (PageHero's "keep"). --band-h is
+     its height, the "Last updated" line beside the title so that it is always the same.
+     Whatever is scrolled to, a section or a link reached with the keyboard, stops below it. */
+  @media (min-width: 1024px) {
+    :global(html:has([data-keep-header])) {
+      --band-h: 152px;
+      scroll-padding-top: var(--band-h);
+    }
+    /* Above the cards, below the phone menu (z-70) and the header (z-80). */
+    :global([data-keep-header]) {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: var(--band-h);
+      padding-top: 96px;
+    }
+    :global([data-keep-header] > div) {
+      display: flex;
+      align-items: baseline;
+      column-gap: 16px;
+    }
+    :global([data-keep-header] + section) {
+      padding-top: 20px;
+    }
+    .legal-body {
+      padding-top: 0;
+    }
+    .legal-body :global(h2[id]),
+    .legal-body :global(h3[id]) {
+      scroll-margin-top: 20px;
+    }
   }
 
   /* /legal-pages/: the other pages, one to a row, with a hairline between rows. */

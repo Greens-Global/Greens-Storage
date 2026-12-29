@@ -237,6 +237,55 @@ for (const route of ['/', '/locations/', '/faq/', '/facility/greens-storage-teme
   })
 }
 
+// 12/28/2026 (Neil): on a computer the header and the title of a legal page stay where they
+// are, and only the text scrolls.
+for (const route of ['/rules-regulations/', '/privacy-policy/', '/tenant-protection-plan/']) {
+  test(`on ${route} the header and the title stay put while the text scrolls`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone keeps the small header')
+    await page.goto(route)
+    await page.evaluate(() => (document.body.style.minHeight = '3000px'))
+    const title = page.locator('h1')
+    const logo = page.locator('.site-header .logo')
+    // Once the fee notice has scrolled away.
+    await scrollTo(page, 60)
+    await page.waitForTimeout(400)
+    const [titleAt, logoAt] = [await title.boundingBox(), await logo.boundingBox()]
+    // Within the text: the band leaves with the section it belongs to, at the footer.
+    const most = await page.evaluate(() => document.querySelector('main').offsetHeight - innerHeight)
+    for (const top of [200, 700, 2000].filter((y) => y < Math.max(most, 201))) {
+      await scrollTo(page, top)
+      await page.waitForTimeout(400)
+      expect(await title.boundingBox()).toEqual(titleAt)
+      expect(await logo.boundingBox()).toEqual(logoAt)
+    }
+  })
+}
+
+test('a section picked from the contents of a legal page lands below the title', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the contents are folded on a phone')
+  await page.goto('/rules-regulations/')
+  const link = page.locator('[data-toc]').nth(4)
+  await link.click()
+  const heading = page.locator(`#${await link.getAttribute('data-toc')}`)
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  await expect(link).toHaveAttribute('aria-current', 'true')
+  const band = await page.locator('.page-hero').boundingBox()
+  expect((await heading.boundingBox()).y).toBeGreaterThan(band.y + band.height)
+})
+
+// 12/28/2026 (Neil): the title took too much of the page and the account was cut off.
+test('on a laptop the whole account area of Pay Bill fits on the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone opens the account site itself')
+  for (const [width, height] of [[1440, 800], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/pay-bill/')
+    const frame = await page.locator('main iframe').boundingBox()
+    expect(frame.y).toBeLessThan(200)
+    expect(frame.y + frame.height).toBeLessThanOrEqual(height)
+    expect(frame.height).toBeGreaterThan(height * 0.7)
+  }
+})
+
 test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {
   await page.goto('/')
   await scrollTo(page, 900)
