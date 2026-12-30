@@ -59,7 +59,7 @@ const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
       }
       <h1>Pay your <span>bill.</span></h1>
       <p class="pay-phone">Sign in with the email address or mobile number on your account. You get a login code, so there is no password to remember.</p>
-      <p class="pay-desk">Pay today, pay ahead or set up AutoPay. Need a hand? Our team can help.</p>
+      <p class="pay-desk">Pay today, pay ahead or set up AutoPay. Need help? Call our team.</p>
       <div class="pay-desk">
         <a href={brand.phoneHref} class={button({ size: 'sm' })}>Call {brand.phone}</a>
         <a href={`${brand.payUrl}/signin`}>Trouble signing in? Open the full login page</a>
@@ -72,7 +72,7 @@ const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
           <Icon name="credit-card" size={18} /> Sign in to pay
         </a>
         <p>
-          Opens your account page. Need a hand? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
+          Opens your account page. Need help? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
         </p>
       </div>
       <iframe src={brand.payUrl} title="Sign in to your Greens Storage account and pay your bill" allow="payment" loading="lazy"></iframe>
