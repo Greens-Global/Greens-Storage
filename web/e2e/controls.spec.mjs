@@ -286,29 +286,61 @@ test('on a laptop the whole account area of Pay Bill fits on the screen', async 
   }
 })
 
-// Pranshu, 12/29/2026: the help line is right under the portal's "Get login code" button. It
-// lies over another site's page, so it must be gone from there before the code and the payment
-// screens: at the first click inside.
-test('the Pay Bill help line leaves the login once the visitor uses it', async ({ page, isMobile }) => {
+// 12/30/2026 (after Neil: the screen after login looked gimmicky and wasted white space): our
+// photo half with the help on the left, the account edge to edge on the right, one screen.
+test('Pay Bill is our photo and help beside the account, on one screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone opens the account site itself')
-  await page.route('https://greensstorage.cubby.cc/**', (route) =>
-    route.fulfill({ contentType: 'text/html', body: '<input aria-label="Email" style="margin-top:200px">' }))
-  await page.setViewportSize({ width: 1024, height: 700 })
+  await page.route('https://greensstorage.cubby.cc/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>Account</p>' }))
   await page.goto('/pay-bill/')
-  const line = page.getByText('Trouble signing in here?')
-  await expect(page.locator('.help-on-login')).toHaveCount(1)
-  // 16px under the button, in the portal's narrow layout and in its wide one.
-  for (const [width, height, button] of [[1024, 700, 329], [1280, 720, 393]]) {
+  const link = page.getByRole('link', { name: 'Trouble signing in? Open the full login page' })
+  const call = page.locator('.pay-hero').getByRole('link', { name: /^Call/ })
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+  for (const [width, height] of [[1920, 1000], [1440, 800], [1280, 720], [1024, 700]]) {
     await page.setViewportSize({ width, height })
-    const top = (await page.locator('main iframe').boundingBox()).y
-    expect(Math.abs((await line.boundingBox()).y - top - button - 16)).toBeLessThan(2)
+    const frame = await page.locator('main iframe').boundingBox()
+    const hero = await page.locator('.pay-hero').boundingBox()
+    expect(Math.abs(frame.x - (hero.x + hero.width)), `${width}px: the account starts where the photo ends`).toBeLessThan(2)
+    expect(Math.abs(frame.x + frame.width - width), `${width}px: and runs to the edge`).toBeLessThan(2)
+    expect(frame.width, `${width}px: frame`).toBeGreaterThanOrEqual(640)
+    expect(Math.abs(hero.y + hero.height - height), `${width}px: the photo ends with the screen`).toBeLessThan(2)
+    await expect(page.locator('.pay-top')).toBeInViewport({ ratio: 1 })
+    await expect(link).toBeInViewport({ ratio: 1 })
+    await expect(call).toBeInViewport({ ratio: 1 })
+    expect(await sideways()).toBe(false)
+    // Nothing of ours lies over the account: what it shows there cannot be seen from here.
+    const covered = await page.evaluate(() => {
+      const iframe = document.querySelector('main iframe')
+      const { x, y, width: w, height: h } = iframe.getBoundingClientRect()
+      const at = [0.05, 0.25, 0.5, 0.75, 0.95]
+      return at.flatMap((i) => at.map((j) => document.elementFromPoint(x + w * i, y + h * j))).filter((el) => el !== iframe).length
+    })
+    expect(covered, `${width}px: points of the account that are covered`).toBe(0)
+    // The photo is sharp: the file is at least as big as it is drawn.
+    const sharp = () => page.locator('.pay-hero img').evaluate((img) => {
+      const file = Number(/(\d+)w/.exec(img.srcset.split(',').find((s) => img.currentSrc.endsWith(s.trim().split(' ')[0])) ?? '')?.[1])
+      const drawn = Math.max(img.clientWidth, (img.clientHeight * img.getAttribute('width')) / img.getAttribute('height'))
+      return file / drawn
+    })
+    await expect.poll(sharp, `${width}px: photo file against drawn width`).toBeGreaterThanOrEqual(1)
   }
+  // A tablet: the photo is a band across the top, with the help on it.
+  await page.setViewportSize({ width: 820, height: 1100 })
   const frame = await page.locator('main iframe').boundingBox()
-  await page.frameLocator('main iframe').getByLabel('Email').click()
-  await expect(page.locator('.help-on-login')).toHaveCount(0)
-  const under = await line.boundingBox()
-  expect(under.y).toBeGreaterThanOrEqual(frame.y + frame.height)
-  expect(under.y + under.height).toBeLessThanOrEqual(720)
+  const hero = await page.locator('.pay-hero').boundingBox()
+  expect(frame.y).toBeGreaterThanOrEqual(hero.y + hero.height - 1)
+  expect(frame.y + frame.height).toBeLessThanOrEqual(1100)
+  await expect(link).toBeInViewport({ ratio: 1 })
+  expect(await sideways()).toBe(false)
+  // A phone held sideways still sees the account start on the first screen.
+  await page.setViewportSize({ width: 844, height: 390 })
+  expect((await page.locator('main iframe').boundingBox()).y).toBeLessThanOrEqual(250)
+  await expect(link).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'Pay your bill.' })).toBeInViewport({ ratio: 1 })
+  // The phone's one button starts at the width where the frame ends, with no width in between.
+  await page.setViewportSize({ width: 760, height: 1000 })
+  await expect(page.locator('main iframe')).toBeHidden()
+  await expect(link).toBeHidden()
+  await expect(page.getByRole('link', { name: 'Sign in to pay' })).toBeVisible()
 })
 
 test('the small header opens the full menu, and closing it hands focus back', async ({ page }) => {

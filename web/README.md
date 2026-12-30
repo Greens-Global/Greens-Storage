@@ -127,11 +127,16 @@ Nothing fades in on scroll and nothing loops. What moves:
 **Pay bill.** The one button in the header, at every width, and in the phone menu and the
 footer. It opens `/pay-bill/` (`brand.payPath`, `src/pages/pay-bill.astro`), which shows
 Cubby's tenant portal (`brand.payUrl`) in a frame under our own header, so a customer who
-came to pay stays on the site. The help line opens the portal full screen in the same tab,
-for a browser that will not sign in inside a frame. It lies over the portal, right under its
-"Get login code" button, and goes under the frame at the first click or key inside it. If
-Cubby moves that button, change the numbers in the page's styles. Cubby decides whether its
-portal may be framed: if it ever stops allowing that, link Pay bill straight to `brand.payUrl`.
+came to pay stays on the site. On a computer the page is two halves that fill the screen: a
+facility photo with the headline, the phone number and the sign-in help on the left, and a
+dark "Your account" band with the portal under it on the right. A tablet has the photo as a
+band across the top; a phone has a plain title and one button that opens the portal itself.
+The help has a link to the portal full screen, in the same tab, for a browser that will not
+sign in inside a frame. The portal's own look is set in Cubby, in the storefront's
+Styleguide: it uses Primary, Surface, Border radius and Density, not Spacing. The checkout
+uses the same Styleguide, so check both after a change there. Cubby decides whether its
+portal may be framed: if it ever stops allowing that, link Pay bill straight to
+`brand.payUrl`.
 
 **Cubby.** Live units, prices and the checkout come from Cubby's web components.
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with
