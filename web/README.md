@@ -137,6 +137,8 @@ Styleguide: it uses Primary, Surface, Border radius and Density, not Spacing. Th
 uses the same Styleguide, so check both after a change there. Cubby decides whether its
 portal may be framed: if it ever stops allowing that, link Pay bill straight to
 `brand.payUrl`.
+The portal needs some seconds to show its login, so `/pay-bill/` shows a gray outline of it until
+then. The outline has the login's sizes: if Cubby changes its login, change `.pay-card` too.
 
 **Cubby.** Live units, prices and the checkout come from Cubby's web components.
 A page that prints one passes `cubby` to the layout, which loads Cubby's script with

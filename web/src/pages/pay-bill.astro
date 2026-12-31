@@ -11,8 +11,11 @@
 // The help has the link to the portal full screen, for a browser that will not sign in inside
 // a frame: in the same tab (Pranshu, 12/29/2026: paying a bill never opens a new one), and
 // straight to /signin, because the portal's front address forwards there, so Back would only
-// be sent forward again. Nothing of ours lies over the frame: what the portal shows cannot be
-// seen from here, and a customer may already be signed in when the page opens.
+// be sent forward again. Once the portal has loaded nothing of ours lies over the frame: what it
+// shows cannot be seen from here, and a customer may already be signed in when the page opens.
+// Until then a gray outline of the portal's login covers it (Pranshu, 12/31/2026: the space was
+// blank for some seconds). The portal's own files take that long: Cubby sends about 3.2 MB,
+// uncompressed.
 // The portal's colors, corners and spacing are set in Cubby: storefront > Styleguide. It uses
 // Primary, Surface, Border radius and Density there, and our checkout uses that page too.
 // On a phone (under 761px, where the phone bar shows) the frame is left out: it was
@@ -76,6 +79,27 @@ const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
         </p>
       </div>
       <iframe src={brand.payUrl} title="Sign in to your Greens Storage account and pay your bill" allow="payment" loading="lazy"></iframe>
+      <div class="pay-skeleton" role="status" hidden>
+        <span class="sr-only">Loading your account</span>
+        <div class="pay-card" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <script is:inline>
+        ;(function () {
+          // The frame says when the portal's files are in, not when its login shows. That is
+          // mostly 1 to 2.7 seconds later (measured 12/31/2026).
+          var LOGIN_SHOWS_MS = 2500
+          // Never left in the way, even if the frame does not finish loading.
+          var LONGEST_MS = 15000
+          var frame = document.querySelector('.pay-account iframe')
+          var skeleton = document.querySelector('.pay-skeleton')
+          function done() {
+            skeleton.hidden = true
+          }
+          skeleton.hidden = false
+          setTimeout(done, LONGEST_MS)
+          frame.addEventListener('load', function () { setTimeout(done, LOGIN_SHOWS_MS) }, { once: true })
+        })()
+      </script>
     </section>
   </div>
 </Base>
@@ -114,7 +138,8 @@ const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
     }
   }
   .pay-top,
-  .pay-desk {
+  .pay-desk,
+  .pay-skeleton {
     display: none;
   }
   @media (max-width: 760.98px) {
@@ -196,10 +221,81 @@ const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
       }
     }
     .pay-account {
+      position: relative;
       padding: 0;
       iframe {
         height: max(480px, var(--screen) - var(--photo));
       }
+    }
+    /* The outline of the portal's login, in the login's own place and sizes, so nothing jumps
+       when it shows: a card in the middle of the frame above the portal's 61px footer. */
+    .pay-skeleton:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 0 13px 61px;
+      background: #f9f9f9;
+      container-type: inline-size;
+      pointer-events: none;
+      &::after {
+        position: absolute;
+        inset: auto 0 0;
+        height: 61px;
+        border-top: 1px solid var(--color-line);
+        background: #fff;
+        content: '';
+      }
+    }
+    .pay-card {
+      width: min(640px, 100%);
+      height: 266px;
+      padding: 41px 33px 0;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 0 0 1px var(--color-line);
+      i {
+        display: block;
+        height: 20px;
+        border-radius: 8px;
+        background: #e6e8e3;
+        animation: pay-pulse 1.6s ease-in-out infinite;
+      }
+      i:nth-child(1) {
+        width: 46%;
+      }
+      i:nth-child(2) {
+        width: 90%;
+        height: 14px;
+        margin-top: 24px;
+      }
+      i:nth-child(3) {
+        height: 40px;
+        margin-top: 46px;
+        border-radius: 16px;
+      }
+      i:nth-child(4) {
+        height: 32px;
+        margin-top: 16px;
+        border-radius: 16px;
+        background: #cdd3c2;
+      }
+    }
+    @container (min-width: 936px) {
+      .pay-card {
+        height: 330px;
+        padding: 73px 65px 0;
+      }
+    }
+  }
+  @keyframes pay-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pay-card i {
+      animation: none;
     }
   }
   /* A short window, such as a phone held sideways: a lower band, so the account shows sooner. */
