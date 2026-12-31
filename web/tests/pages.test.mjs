@@ -431,7 +431,9 @@ test('paying a bill starts on our own page: a frame on a computer, one button on
   assert.match(hero[0], /<h1[^>]*>Pay your <span[^>]*>bill\.<\/span><\/h1>/)
   assert.match(hero[0], /href="tel:/, 'with the phone number')
   assert.match(hero[0], /<a href="https:\/\/greensstorage\.cubby\.cc\/signin"[^>]*>Trouble signing in\? Open the full login page<\/a>/)
-  assert.doesNotMatch(html, /<\/iframe>\s*<(?!\/section)/, 'nothing of ours goes with the frame')
+  // 12/31/2026: the space was blank while the portal loads, so an outline of its login shows.
+  // It starts hidden: without scripts nothing would take it away again.
+  assert.match(html, /<\/iframe>\s*<div class="pay-skeleton" role="status" hidden>/, 'only the loading outline goes with the frame')
   assert.doesNotMatch(html, /<a[^>]*cubby\.cc[^>]*target=/, 'the account never opens in a new tab')
   // Everywhere else, "Pay bill" leads to that page, not out to the account site.
   for (const route of ['/', '/faq/', '/contact/', '/facility/greens-storage-escondido', '/facility/greens-storage-fairfield']) {

@@ -286,6 +286,32 @@ test('on a laptop the whole account area of Pay Bill fits on the screen', async 
   }
 })
 
+// 12/31/2026 (Pranshu): the account space was blank for some seconds while Cubby loads.
+test('Pay Bill shows the outline of the login until the account has loaded', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone opens the account site itself')
+  let answer
+  const asked = new Promise((resolve) => { answer = resolve })
+  await page.route('https://greensstorage.cubby.cc/**', async (route) => {
+    await asked
+    await route.fulfill({ contentType: 'text/html', body: '<p>Account</p>' })
+  })
+  await page.goto('/pay-bill/', { waitUntil: 'domcontentloaded' })
+  const outline = page.locator('.pay-skeleton')
+  const card = page.locator('.pay-card')
+  // The place of Cubby's own login card (measured 12/31/2026), so nothing jumps.
+  for (const [width, height, cardHeight] of [[1920, 1000, 330], [1440, 900, 266], [1024, 768, 266], [800, 1000, 266]]) {
+    await page.setViewportSize({ width, height })
+    await expect(outline).toBeVisible()
+    const frame = await page.locator('main iframe').boundingBox()
+    const box = await card.boundingBox()
+    expect(Math.abs(box.width - 640), `${width}px: card width`).toBeLessThan(2)
+    expect(Math.abs(box.height - cardHeight), `${width}px: card height`).toBeLessThan(2)
+    expect(Math.abs(box.y - frame.y - (frame.height - 61 - cardHeight) / 2), `${width}px: card top`).toBeLessThan(2)
+  }
+  answer()
+  await expect(outline).toBeHidden()
+})
+
 // 12/30/2026 (after Neil: the screen after login looked gimmicky and wasted white space): our
 // photo half with the help on the left, the account edge to edge on the right, one screen.
 test('Pay Bill is our photo and help beside the account, on one screen', async ({ page, isMobile }) => {
@@ -308,6 +334,7 @@ test('Pay Bill is our photo and help beside the account, on one screen', async (
     await expect(call).toBeInViewport({ ratio: 1 })
     expect(await sideways()).toBe(false)
     // Nothing of ours lies over the account: what it shows there cannot be seen from here.
+    await expect(page.locator('.pay-skeleton')).toBeHidden()
     const covered = await page.evaluate(() => {
       const iframe = document.querySelector('main iframe')
       const { x, y, width: w, height: h } = iframe.getBoundingClientRect()
