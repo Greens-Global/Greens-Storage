@@ -2,29 +2,35 @@
 // /pay-bill/: where a customer signs in and pays. The account itself is Cubby's tenant
 // portal; it is shown here in a frame, under our own header, so a customer who came to
 // pay stays on our site (12/17/2026). The frame is another site's page: nothing about
-// it can be styled or read from here, and it scrolls on its own, so it is given the whole
-// screen under one slim title line, and ends where the screen ends (Neil, 12/28/2026: the
-// title and its text took too much of the page). The help line opens the same
-// portal full screen, in the same tab (Pranshu, 12/29/2026: paying a bill never opens a new
-// one), for a browser that will not sign in inside a frame. It goes straight to /signin: the
-// portal's front address forwards there, so Back would only be sent forward again. The intro
-// is for a phone only: the portal says the same on its first screen.
-// The help line shows right under the portal's "Get login code" button (Pranshu,
-// 12/29/2026). Nothing can be put inside the portal, so the line lies over it, at the place
-// the button has by the portal's own layout; if Cubby moves the button, the numbers in the
-// styles below move with it. What the portal shows next cannot be seen from here either, so
-// at the first click or key inside it the line goes under the frame, clear of the code and
-// payment screens. Without the script, or in an old browser, it is under the frame all along.
+// it can be styled or read from here, and it scrolls on its own.
+// On a computer (12/30/2026, after Neil: the screen after login looked gimmicky and wasted
+// white space) the page is two halves that fill the screen: our photo with the headline, the
+// phone number and the sign-in help on the left, and on the right a dark "Your account" band
+// with the portal under it, edge to edge and without a box, on the portal's own background
+// color, so it reads as part of our page. On a tablet the photo is a band across the top.
+// The help has the link to the portal full screen, for a browser that will not sign in inside
+// a frame: in the same tab (Pranshu, 12/29/2026: paying a bill never opens a new one), and
+// straight to /signin, because the portal's front address forwards there, so Back would only
+// be sent forward again. Nothing of ours lies over the frame: what the portal shows cannot be
+// seen from here, and a customer may already be signed in when the page opens.
+// The portal's colors, corners and spacing are set in Cubby: storefront > Styleguide. It uses
+// Primary, Surface, Border radius and Density there, and our checkout uses that page too.
 // On a phone (under 761px, where the phone bar shows) the frame is left out: it was
 // taller than the screen, scrolled on its own under the finger, and a phone browser may
-// refuse the portal's sign-in inside another site's page. A phone gets one button that
-// opens the portal itself, full screen. The phone bar offers Call alone: the visitor
-// came to pay.
-import PageHero from '../components/PageHero.jsx'
+// refuse the portal's sign-in inside another site's page. A phone gets a plain title and one
+// button that opens the portal itself, full screen. The phone bar offers Call alone: the
+// visitor came to pay.
 import Base from '../layouts/Base.astro'
+import { getContent } from '../lib/content.js'
 import { brand } from '../lib/site.js'
 import Icon from '../components/Icon.jsx'
-import { button, wrap } from '../lib/ui.js'
+import { button } from '../lib/ui.js'
+
+// The photo that opens the home page: the lowest "heroRank" in src/data/locations.js.
+const { locations } = await getContent()
+const shown = locations.filter((l) => l.hero).toSorted((a, b) => a.heroRank - b.heroRank)[0]
+// An empty picture: a phone does not show the photo, so it does not download it either.
+const NO_PHOTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
 ---
 
 <Base
@@ -33,101 +39,207 @@ import { button, wrap } from '../lib/ui.js'
   title="Pay Your Bill"
   description="Sign in to your Greens Storage account to pay your bill and manage your rentals. No password: you get a login code by email or text."
 >
-  <PageHero
-    compact
-    title="Pay your bill"
-    lede="Sign in with the email address or mobile number on your account. You get a login code, so there is no password to remember."
-  />
-  <section class="pay-account bg-paper pb-section pt-5">
-    <div class={wrap}>
-      <div class="hidden max-[760px]:grid max-[760px]:justify-items-start max-[760px]:gap-3">
+  <div class="pay-page">
+    <section class="pay-hero">
+      {
+        shown && (
+          <picture>
+            <source media="(max-width: 760.98px)" srcset={NO_PHOTO} />
+            <img
+              src={shown.hero.large}
+              srcset={shown.hero.srcset}
+              sizes="(max-width: 1023px) 100vw, max(35vw, 134vh)"
+              width={shown.hero.largeWidth}
+              height={shown.hero.largeHeight}
+              alt={`Greens Storage in ${shown.city}`}
+              fetchpriority="high"
+            />
+          </picture>
+        )
+      }
+      <h1>Pay your <span>bill.</span></h1>
+      <p class="pay-phone">Sign in with the email address or mobile number on your account. You get a login code, so there is no password to remember.</p>
+      <p class="pay-desk">Pay today, pay ahead or set up AutoPay. Need help? Call our team.</p>
+      <div class="pay-desk">
+        <a href={brand.phoneHref} class={button({ size: 'sm' })}>Call {brand.phone}</a>
+        <a href={`${brand.payUrl}/signin`}>Trouble signing in? Open the full login page</a>
+      </div>
+    </section>
+    <div class="pay-top"><h2>Your account</h2> Bills, AutoPay, cards and receipts.</div>
+    <section class="pay-account" aria-label="Your account">
+      <div class="pay-phone">
         <a href={brand.payUrl} class={button()}>
           <Icon name="credit-card" size={18} /> Sign in to pay
         </a>
-        <p class="text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
-          Opens your account page. Need a hand? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
+        <p>
+          Opens your account page. Need help? Call us at <a href={brand.phoneHref}>{brand.phone}</a>.
         </p>
       </div>
-      <div class="pay-frame max-[760px]:hidden">
-        <iframe
-          src={brand.payUrl}
-          title="Sign in to your Greens Storage account and pay your bill"
-          allow="payment"
-          loading="lazy"
-          class="block w-full rounded-card border border-line bg-white"></iframe>
-        <p class="pay-help text-center text-[14px] text-slate [&_a]:font-bold [&_a]:underline">
-          Trouble signing in here? <a href={`${brand.payUrl}/signin`} aria-label="Click Here to open the full login page">Click Here</a> or call us at{' '}
-          <a href={brand.phoneHref}>{brand.phone}</a>.
-        </p>
-        <script is:inline>
-          (function () {
-            var box = document.querySelector('.pay-frame')
-            var frame = box.querySelector('iframe')
-            var CHECK_EVERY_MS = 150
-            if (!navigator.userActivation) return
-            frame.addEventListener('load', function () {
-              // On a slow connection the login can be in use before the frame has fully loaded.
-              if (document.activeElement === frame && navigator.userActivation.hasBeenActive) return
-              box.classList.add('help-on-login')
-              // A click or a key inside the frame counts as the visitor's own act on this page too.
-              var timer = setInterval(function () {
-                if (document.activeElement !== frame || !navigator.userActivation.isActive) return
-                box.classList.remove('help-on-login')
-                clearInterval(timer)
-              }, CHECK_EVERY_MS)
-            }, { once: true })
-          })()
-        </script>
-      </div>
-    </div>
-  </section>
+      <iframe src={brand.payUrl} title="Sign in to your Greens Storage account and pay your bill" allow="payment" loading="lazy"></iframe>
+    </section>
+  </div>
 </Base>
 
 <style is:global>
-  /* Where the frame shows. 207px is all that stands above and below it: the fee notice, the
-     header, the title line and the help line under it, which stays on the screen. */
+  /* A phone: a plain title band and the one button. */
+  .pay-hero {
+    padding: calc(var(--spacing-header) + 26px) var(--spacing-gutter) 22px;
+    border-bottom: 1px solid var(--color-line);
+    background: #fff;
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(28px, 2.8vw, 40px);
+    }
+    p {
+      color: var(--color-slate);
+    }
+    img {
+      display: none;
+    }
+  }
+  .pay-account {
+    padding: 20px var(--spacing-gutter) var(--spacing-section);
+    p {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--color-slate);
+    }
+    p a {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+    }
+  }
+  .pay-top,
+  .pay-desk {
+    display: none;
+  }
+  @media (max-width: 760.98px) {
+    .pay-account iframe {
+      display: none;
+    }
+  }
+  /* Where the frame shows: the photo is a band across the top, 300px with the header on it,
+     and the frame takes the rest of the screen. #f9f9f9 is the portal's own background. */
   @media (min-width: 761px) {
-    .page-hero:has(+ .pay-account) {
-      padding-block: 92px 10px;
-      h1 {
-        font-size: 26px;
+    .pay-page {
+      --photo: 300px;
+      /* 1px less: --fee-bar is a whole number, and the notice can be a fraction taller. */
+      --screen: calc(100svh - var(--fee-bar, 32px) - 1px);
+      background: #f9f9f9;
+    }
+    .pay-phone {
+      display: none;
+    }
+    .pay-hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 12px;
+      height: var(--photo);
+      padding-bottom: 20px;
+      border: 0;
+      overflow: hidden;
+      background: var(--color-ink);
+      color: #fff;
+      &::after {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(180deg, rgb(16 18 14 / 0.3), rgb(16 18 14 / 0.5) 45%, rgb(16 18 14 / 0.9));
+        content: '';
       }
-      h1 + div {
-        display: none;
+      img {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 30%;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 4vw, 60px);
+        line-height: 1.02;
+        color: #fff;
+      }
+      h1 span {
+        color: var(--color-lime);
+      }
+      p.pay-desk {
+        display: block;
+        max-width: 34ch;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 0.9);
+      }
+      div.pay-desk {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 18px;
+      }
+      a:not(.btn) {
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      :focus-visible {
+        outline-color: var(--color-lime);
       }
     }
     .pay-account {
-      padding-top: 10px;
-      .pay-frame {
-        --frame: max(480px, 100svh - 207px);
-        /* The portal's login card and the bottom of its button, from the top of the card. */
-        --card: 394px;
-        --button: 329px;
-        position: relative;
-        container-type: inline-size;
-        padding-bottom: 26px;
-      }
+      padding: 0;
       iframe {
-        height: var(--frame);
+        height: max(480px, var(--screen) - var(--photo));
       }
-      .pay-help {
-        position: absolute;
-        top: calc(var(--frame) + 6px);
-        left: 50%;
-        width: max-content;
-        translate: -50% 0;
-        line-height: 20px;
-      }
-      /* The portal centers the card above its own 103px footer. */
-      .help-on-login .pay-help {
-        top: calc(var(--button) + max(0px, (var(--frame) - 103px - var(--card)) / 2) + 16px);
-      }
-      /* From 960px of its own width the portal draws a taller card. */
-      @container (min-width: 962px) {
-        .help-on-login .pay-help {
-          --card: 522px;
-          --button: 393px;
-        }
+    }
+  }
+  /* A short window, such as a phone held sideways: a lower band, so the account shows sooner. */
+  @media (min-width: 761px) and (max-width: 1023.98px) and (max-height: 600px) {
+    .pay-page {
+      --photo: 210px;
+    }
+    .pay-hero p.pay-desk {
+      display: none;
+    }
+  }
+  /* A computer: the photo fills the left of the screen, and the account the right, under a
+     dark band of ours that the header rests on. The band is 146px with the header's room. */
+  @media (min-width: 1024px) {
+    .pay-page {
+      --photo: 146px;
+      display: grid;
+      grid-template-columns: minmax(340px, 35vw) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+    .pay-hero {
+      grid-row: 1 / 3;
+      height: auto;
+      min-height: var(--screen);
+      padding-right: 32px;
+      padding-bottom: 40px;
+    }
+    .pay-top {
+      display: block;
+      height: var(--photo);
+      padding: 104px var(--spacing-gutter) 0 32px;
+      background: var(--color-ink);
+      font-size: 14.5px;
+      line-height: 28px;
+      color: rgb(255 255 255 / 0.72);
+      h2 {
+        display: inline;
+        margin-right: 14px;
+        font-size: 22px;
+        color: #fff;
       }
     }
   }
